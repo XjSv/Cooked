@@ -66,4 +66,22 @@ class UnitConverterFiltersTest extends FilterTestCase {
 		$this->assertSame( 'ml', $result['unit'] );
 		$this->assertSame( 123.0, $result['amount'] );
 	}
+
+	public function test_single_ingredient_keeps_a_tiny_metric_amount() {
+		$GLOBALS['recipe_settings'] = [
+			'nutrition' => [ 'servings' => 1 ],
+		];
+		$GLOBALS['_cooked_test_query_vars']['measurement_system'] = 'imperial';
+
+		$html = $this->capture_output( function () {
+			Cooked_Recipes::single_ingredient( [
+				'name'        => 'saffron',
+				'amount'      => '0.25',
+				'measurement' => 'ml',
+			] );
+		} );
+
+		$this->assertStringContainsString( '>0.25<', $html );
+		$this->assertStringContainsString( '>ml<', $html );
+	}
 }

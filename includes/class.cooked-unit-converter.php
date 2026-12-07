@@ -40,6 +40,13 @@ class Cooked_Unit_Converter {
 	const ML_TBSP_MAX = 60;
 
 	/**
+	 * Teaspoons in one tablespoon. At this size, imperial volume steps up to tablespoons.
+	 *
+	 * @since 1.18.0
+	 */
+	const TSP_PER_TBSP = 3;
+
+	/**
 	 * Fluid ounces in one cup. At this size, imperial volume steps up to cups.
 	 *
 	 * @since 1.18.0
@@ -332,6 +339,9 @@ class Cooked_Unit_Converter {
 
 		if ( $options['round_converted'] ) {
 			$converted = self::round_converted_amount( $converted, $target );
+			if ( 0.0 === (float) $converted && 0.0 !== $original ) {
+				return null;
+			}
 		}
 
 		/**
@@ -423,7 +433,7 @@ class Cooked_Unit_Converter {
 		if ( in_array( $from, [ 'cup', 'floz' ], true ) && $options['density_cups'] ) {
 			$grams = self::grams_from_volume( $amount, $from, $ingredient_name );
 			if ( null !== $grams ) {
-				return $grams >= self::STEP_UP_THRESHOLD ? 'kg' : 'g';
+				return self::reaches( $grams, 'g', self::STEP_UP_THRESHOLD, $options ) ? 'kg' : 'g';
 			}
 		}
 
@@ -433,7 +443,7 @@ class Cooked_Unit_Converter {
 				return null;
 			}
 
-			return $ml['amount'] >= self::STEP_UP_THRESHOLD ? 'l' : 'ml';
+			return self::reaches( $ml['amount'], 'ml', self::STEP_UP_THRESHOLD, $options ) ? 'l' : 'ml';
 		}
 
 		if ( 'gal' === $from ) {
@@ -446,7 +456,7 @@ class Cooked_Unit_Converter {
 				return null;
 			}
 
-			return $grams['amount'] >= self::STEP_UP_THRESHOLD ? 'kg' : 'g';
+			return self::reaches( $grams['amount'], 'g', self::STEP_UP_THRESHOLD, $options ) ? 'kg' : 'g';
 		}
 
 		return null;
@@ -461,7 +471,7 @@ class Cooked_Unit_Converter {
 	 */
 	private static function resolve_imperial_target( $from, $amount, $ingredient_name, $options ) {
 		if ( 'ml' === $from ) {
-			return self::resolve_ml_imperial( $amount );
+			return self::resolve_ml_imperial( $amount, $options );
 		}
 
 		if ( 'l' === $from ) {
@@ -488,17 +498,18 @@ class Cooked_Unit_Converter {
 	}
 
 	/**
-	 * @param float $amount Millilitres.
+	 * @param float $amount  Millilitres.
+	 * @param array $options Normalized flags.
 	 * @return string
 	 */
-	private static function resolve_ml_imperial( $amount ) {
+	private static function resolve_ml_imperial( $amount, $options ) {
 		if ( $amount <= self::ML_TSP_MAX ) {
 			return 'tsp';
 		}
 
 		if ( $amount < self::ML_TBSP_MAX ) {
-			$tbsp = self::convert( $amount, 'ml', 'tbsp' );
-			if ( $tbsp && $tbsp['amount'] >= 1 ) {
+			$tsp = self::convert( $amount, 'ml', 'tsp' );
+			if ( $tsp && self::reaches( $tsp['amount'], 'tsp', self::TSP_PER_TBSP, $options ) ) {
 				return 'tbsp';
 			}
 
@@ -506,11 +517,28 @@ class Cooked_Unit_Converter {
 		}
 
 		$floz = self::convert( $amount, 'ml', 'floz' );
-		if ( $floz && $floz['amount'] >= self::FLOZ_PER_CUP ) {
+		if ( $floz && self::reaches( $floz['amount'], 'floz', self::FLOZ_PER_CUP, $options ) ) {
 			return 'cup';
 		}
 
 		return 'floz';
+	}
+
+	/**
+	 * Whether an amount in the smaller unit reaches a step-up threshold once it is rounded.
+	 *
+	 * @param float  $amount    Amount in the smaller unit.
+	 * @param string $unit      Smaller unit key.
+	 * @param float  $threshold Amount at which the larger unit takes over.
+	 * @param array  $options   Normalized flags.
+	 * @return bool
+	 */
+	private static function reaches( $amount, $unit, $threshold, $options ) {
+		if ( $options['round_converted'] ) {
+			$amount = self::round_converted_amount( $amount, $unit );
+		}
+
+		return $amount >= $threshold;
 	}
 
 	/**
@@ -544,7 +572,7 @@ class Cooked_Unit_Converter {
 		}
 
 		if ( 'tsp' === $unit ) {
-			return self::snap_cooking_fraction( $amount, [ 0, 0.25, 0.5, 0.75, 1 ] );
+			return self::snap_cooking_fraction( $amount, [ 0, 0.125, 0.25, 0.5, 0.75, 1 ] );
 		}
 
 		if ( 'tbsp' === $unit ) {

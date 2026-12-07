@@ -4,36 +4,46 @@ Donate link: https://github.com/sponsors/XjSv
 Tags: recipe, food blog, cooking, nutrition, recipe schema
 Requires at least: 6.8
 Tested up to: 7.2
-Stable tag: 1.17.1
+Stable tag: 1.18.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Free WordPress recipe plugin: recipe schema, nutrition labels, timers, metric/imperial switching, allergens, step videos, recipe imports and more.
+Free WordPress recipe plugin: recipe schema, nutrition labels, timers, metric/US Customary switching, allergens, step videos, recipe imports and more.
 
 == Description ==
 
-Cooked makes it easy to create, display and share beautiful recipes in WordPress. You get Google-ready recipe schema, nutrition facts, interactive timers, printable recipes, metric/imperial switching and more, all free. Check out the full list below.
+Cooked makes it easy to create, display and share beautiful recipes in WordPress. You get Google-ready recipe schema, nutrition facts, interactive timers, printable recipes, Metric / US Customary switching and more, all free.
+
+![A recipe card with nutrition facts](https://ps.w.org/cooked/assets/screenshot-1.png)
 
 Be sure to check out the **[Live Preview](https://wordpress.org/plugins/cooked/?preview=1)** as well as the **[Cooked Documentation](https://docs.cooked.pro/)** if you need some help!
 
 = Quality design & usability =
 
-Using the drag & drop recipe builder, you can create your recipes quickly and without limitations. Add ingredients, directions—and then add a gallery, nutrition facts, cooking times and much more.
+Using the drag & drop recipe builder, you can create your recipes quickly and without limitations. Add ingredients, directions — and then add a gallery, nutrition facts, cooking times and much more.
 
 = Google-friendly =
 
 Cooked automatically adds Google-ready Recipe structured data (JSON-LD, schema.org) to every recipe you publish, including ingredients, step-by-step instructions, times and nutrition, so your recipes can show up as rich results in search.
 
-= Many premium features already included =
+= Built for readers, not just authors =
+
+Your readers can scale servings up or down and switch between Metric and US Customary with one click — and the conversion is smart about it: teaspoons and tablespoons stay as written, amounts round to kitchen-friendly numbers (235 ml, not 236.59 ml), and cups of recognized dry ingredients convert to grams. Interactive timers count down right on the recipe page, step photos and video clips walk readers through the tricky parts, and a full-screen cook mode keeps the screen awake while their hands are busy.
+
+![Switch between Metric and US Customary](https://ps.w.org/cooked/assets/screenshot-12.png)
+
+![Interactive cooking timers](https://ps.w.org/cooked/assets/screenshot-8.png)
+
+= Everything in the free version =
 
 Most recipe plugins require that you purchase a PRO version for features like nutrition facts, galleries, powerful searching, timers, etc. The standard version of Cooked includes all of these. Here's what you get out of the box:
 
 * Drag & drop recipe builder with section headings and Bulk Add for ingredients and directions.
 * Google Recipe schema (JSON-LD) on every recipe.
 * Responsive recipe grid that adapts to any screen size.
-* Servings switcher and metric/imperial unit conversion.
-* Allergen labels for the 14 major allergens (FDA + EU), with icons.
+* Servings switcher and Metric / US Customary unit conversion, with kitchen-friendly rounding.
+* Allergen labels for the 14 major allergens, with icons.
 * Ingredient substitutions for dietary needs and preferences.
 * Step images and step video clips.
 * Interactive cooking timers.
@@ -43,11 +53,11 @@ Most recipe plugins require that you purchase a PRO version for features like nu
 * Dark Mode (Off, On or Auto).
 * Powerful recipe search with categories and sorting.
 * Related recipes.
-* Photo galleries.
-* Works with Envira Gallery, Soliloquy Slider, and Slider Revolution.
+* Photo galleries - including Envira Gallery, Soliloquy Slider and Slider Revolution.
 * Prep & cook times, difficulty levels and recipe notes.
 * Author pages listing each author's recipes.
 * Import from WP Recipe Maker, Delicious Recipes or CSV.
+* Widgets for recipe lists, recipe cards, recipe search, recipe categories and nutrition.
 * WPML and Polylang support.
 * Works with Elementor and Divi.
 * Built for developers: 167 actions and filters, REST API and WP-CLI.
@@ -65,6 +75,8 @@ Want even more? [Cooked Pro](https://cooked.pro/get-cooked/) adds:
 * Modern Grid, Fitness, Full-Width and Compact layouts, with Load More or infinite scroll.
 * Ingredient links (great for affiliate links).
 * Next & previous recipe navigation.
+* **Beta:** Shopping list that combines matching ingredients from recipes, with amounts scaled to the chosen servings and shown in Metric or US Customary, grouped by aisle (guests too).
+* **Beta:** Weekly meal planner for logged-in readers to schedule recipes in breakfast, lunch, dinner, and snack slots, then add that week to the shopping list.
 
 = Developers love it =
 
@@ -90,7 +102,7 @@ Yes. Every recipe outputs Recipe structured data as JSON-LD. If another plugin a
 Yes. Cooked includes importers for both, plus CSV import for bulk recipes, with sample files included.
 
 = Can readers change servings or units? =
-Yes. Readers can scale a recipe up or down and switch between metric and imperial. Ingredient amounts update instantly, including in the print view.
+Yes. Readers can scale a recipe up or down and switch between Metric and US Customary. Ingredient amounts update instantly, including in the print view.
 
 = Does it work with Elementor or Divi? =
 Yes. Cooked shortcodes work in both.
@@ -118,29 +130,43 @@ Please report security bugs found in the source code of the Cooked plugin throug
 
 == Screenshots ==
 
-1. Recipe Display
-2. Adding Ingredients
-3. Adding Directions
-4. Recipe Template
-5. Nutrition Facts
-6. Cooking Timers
-7. Gallery Builder
-8. Recipe Shortcodes
+1. Recipe Card with Nutrition Facts
+2. Recipe Display
+3. Dark Mode
+4. Drag & Drop Recipe Builder
+5. Adding Ingredients
+6. Adding Directions
+7. Recipe Template
+8. Interactive Cooking Timers
+9. Cooking Timers
+10. Step Images & Video
+11. Scale Servings Up or Down
+12. Switch Between Metric and US Customary
+13. Nutrition Facts
+14. Allergen Labels
+15. Photo Gallery
+16. Gallery Builder
+17. Recipe Shortcodes
 
 == Upgrade Notice ==
 
-Version 1.18.0
+Version 1.18.0 makes switching between Metric and US Customary smarter: amounts round to easy kitchen numbers, spoon amounts stay as written, and dry cups switch to grams. It also closes two security gaps and speeds up recipe pages. If your site already shows converted amounts, some numbers will change.
 
 == Changelog ==
 
 = 1.18.0 =
-* **TWEAK:** Changed the measurement system switcher icon to a measuring cup.
-* **TWEAK:** The measurement system switcher shows Metric or US Customary for the units a recipe is written in.
-* **TWEAK:** Switching measurement systems leaves teaspoons and tablespoons as written. Other converted amounts use kitchen numbers, such as 235 ml instead of 236.59 ml and 115 g instead of 113.40 g, and large amounts step up to litres or kilograms. Cups and fluid ounces of recognized dry ingredients convert to grams. Ingredient names the table does not recognize, including non-English names, stay on the volume conversion. Sites that already show converted amounts will see different numbers.
-* **NEW:** Unit Conversion settings to keep spoons unchanged, round converted amounts, and weigh dry cups. All three are on until changed.
-* **NEW:** Filters for unit conversion: cooked_unit_conversion_target, cooked_converted_ingredient_amount, cooked_ingredient_density_table, and cooked_unit_conversion_rounding.
-* **FIX:** Gallery shortcode options are limited to their expected values and escaped in the markup, so a quote in an attribute cannot add a script when the recipe is viewed.
-* **FIX:** The browse page only uses recipe categories and other recipe taxonomies that already exist, and child terms are rendered from that term, so a visitor cannot add another shortcode to the page.
+* **NEW:** Unit Conversion settings let you choose whether teaspoons and tablespoons stay as written, whether converted amounts are rounded to easy kitchen numbers, and whether cups of dry ingredients are shown in grams. All three are on by default.
+* **NEW:** Developers can fine-tune unit conversion with four new filters: cooked_unit_conversion_target, cooked_converted_ingredient_amount, cooked_ingredient_density_table, and cooked_unit_conversion_rounding.
+* **TWEAK:** The measurement system switcher now uses a measuring cup icon.
+* **TWEAK:** The measurement system switcher now shows Metric or US Customary, matching the units the recipe is written in.
+* **TWEAK:** When readers switch measurement systems, teaspoons and tablespoons stay as written, and other amounts are rounded to easy kitchen numbers, such as 235 ml instead of 236.59 ml, or 115 g instead of 113.40 g. Large amounts move up to litres or kilograms. Cups and fluid ounces of common dry ingredients switch to grams. Ingredients Cooked doesn't recognize, including names in other languages, convert by volume as before. If your site already shows converted amounts, some numbers will change.
+* **TWEAK:** Teaspoons and tablespoons only decide whether a recipe opens in Metric or US Customary when the recipe uses no other units.
+* **TWEAK:** Added new basket, calendar, copy, and trash icons.
+* **TWEAK:** The recipe search box and search button now have softly rounded corners.
+* **TWEAK:** Recipe lists, browse pages, and the settings screen load faster.
+* **FIX:** The Cooked settings screen now fits smaller screens, and its tabs scroll sideways instead of running off the edge.
+* **FIX:** Closed a security gap in the recipe gallery where a specially crafted gallery setting could run unwanted code when someone viewed the recipe.
+* **FIX:** Closed a security gap on the recipe browse page that let visitors add their own content to the page.
 
 = 1.17.1 =
 * **FIX:** Fixed bug where Envira Gallery, Soliloquy Slider, and Slider Revolution were missing from the recipe gallery. Lite versions are detected, Slider Revolution aliases stay as text, and the option stays available before a gallery or slider exists.
@@ -189,7 +215,7 @@ Version 1.18.0
 * **NEW:** Added a "Show Website Logo" option to the Print View settings. When enabled, the site logo (or site name) appears at the top of the recipe print screen.
 
 = 1.15.0 =
-* **NEW:** Metric/Imperial measurement system switcher. Convert ingredient units between systems with a new toggle alongside the servings switcher. Option available in settings to enable/disable the switcher.
+* **NEW:** Metric/US Customary measurement system switcher. Convert ingredient units between systems with a new toggle alongside the servings switcher. Option available in settings to enable/disable the switcher.
 * **NEW:** Added allergen support. Mark up to 14 major allergens (FDA + EU) on a recipe via a new sidebar meta box. Allergen icons are shown on recipe cards (option available in settings to enable/disable) and can be added to single recipes via `[cooked-info include="allergens"]`.
 * **TWEAK:** Added `[cooked-recipe-card]` documentation in the recipe "Shortcodes" tab.
 * **FIX:** Fix to prevent website from crashing if `[cooked-recipe id="3587"]` shortcode is used in recipe template with the same ID as the recipe.

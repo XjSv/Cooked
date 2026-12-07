@@ -212,6 +212,45 @@ class RecipesTest extends TestCase {
         $this->assertSame( 'imperial', $system );
     }
 
+    public function test_recipe_measurement_system_ignores_spoons_when_other_units_exist() {
+        $system = Cooked_Recipes::recipe_measurement_system( [
+            'ingredients' => [
+                [ 'measurement' => 'g' ],
+                [ 'measurement' => 'g' ],
+                [ 'measurement' => 'tbsp' ],
+                [ 'measurement' => 'tsp' ],
+                [ 'measurement' => 'tsp', 'sub_measurement' => 'tbsp' ],
+            ],
+        ] );
+
+        $this->assertSame( 'metric', $system );
+    }
+
+    public function test_recipe_measurement_system_counts_spoons_when_they_are_the_only_units() {
+        $system = Cooked_Recipes::recipe_measurement_system( [
+            'ingredients' => [
+                [ 'measurement' => 'tbsp' ],
+                [ 'measurement' => 'tsp' ],
+                [ 'measurement' => 'pinch' ],
+            ],
+        ] );
+
+        $this->assertSame( 'imperial', $system );
+    }
+
+    public function test_recipe_measurement_system_ties_go_to_metric_even_with_spoons() {
+        $system = Cooked_Recipes::recipe_measurement_system( [
+            'ingredients' => [
+                [ 'measurement' => 'g' ],
+                [ 'measurement' => 'cup' ],
+                [ 'measurement' => 'tbsp' ],
+                [ 'measurement' => 'tsp' ],
+            ],
+        ] );
+
+        $this->assertSame( 'metric', $system );
+    }
+
     public function test_recipe_measurement_system_falls_back_to_metric_without_system_units() {
         $system = Cooked_Recipes::recipe_measurement_system( [
             'ingredients' => [

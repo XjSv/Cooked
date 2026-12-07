@@ -1143,6 +1143,7 @@ class Cooked_Recipes {
             'metric' => 0,
             'imperial' => 0,
         ];
+        $spoons = $counts;
         $measurements = Cooked_Measurements::get();
         $ingredients = ( isset( $recipe['ingredients'] ) && is_array( $recipe['ingredients'] ) ) ? $recipe['ingredients'] : [];
 
@@ -1155,10 +1156,20 @@ class Cooked_Recipes {
                     continue;
                 }
                 $system = $measurements[ $ingredient[ $field ] ]['system'];
-                if ( isset( $counts[ $system ] ) ) {
+                if ( ! isset( $counts[ $system ] ) ) {
+                    continue;
+                }
+                if ( in_array( $ingredient[ $field ], [ 'tsp', 'tbsp' ], true ) ) {
+                    $spoons[ $system ]++;
+                } else {
                     $counts[ $system ]++;
                 }
             }
+        }
+
+        // Both systems measure with spoons, so spoons decide only when no other unit does.
+        if ( ! $counts['metric'] && ! $counts['imperial'] ) {
+            $counts = $spoons;
         }
 
         if ( $counts['imperial'] > $counts['metric'] ) {
@@ -1475,9 +1486,12 @@ class Cooked_Recipes {
     }
 
     /**
-     * @return array
+     * Unit conversion flags from the settings, for Cooked_Unit_Converter.
+     *
+     * @since 1.18.0
+     * @return array keep_spoons, round_converted, density_cups.
      */
-    private static function unit_conversion_options() {
+    public static function unit_conversion_options() {
         global $_cooked_settings;
 
         if ( ! isset( $_cooked_settings['unit_conversion'] ) || ! is_array( $_cooked_settings['unit_conversion'] ) ) {

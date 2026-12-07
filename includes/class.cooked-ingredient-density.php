@@ -307,6 +307,7 @@ class Cooked_Ingredient_Density {
 			'whole-wheat flour'      => 'whole wheat flour',
 			'icing sugar'            => 'powdered sugar',
 			'confectioners\' sugar'  => 'powdered sugar',
+			'confectioner\'s sugar'  => 'powdered sugar',
 			'confectioners sugar'    => 'powdered sugar',
 			'sugar'                  => 'granulated sugar',
 			'cocoa'                  => 'cocoa powder',
@@ -349,6 +350,8 @@ class Cooked_Ingredient_Density {
 			'unsweetened',
 			'natural',
 			'dutch',
+			'process',
+			'processed',
 			'dutch-process',
 			'dutch-processed',
 		];
@@ -360,6 +363,7 @@ class Cooked_Ingredient_Density {
 	 */
 	private static function normalize( $name ) {
 		$name = strtolower( wp_strip_all_tags( (string) $name ) );
+		$name = str_replace( [ "\u{2018}", "\u{2019}" ], "'", $name );
 		$name = preg_replace( '/\([^)]*\)/', ' ', $name );
 		$name = preg_replace( '/\s+/', ' ', $name );
 

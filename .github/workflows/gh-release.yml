@@ -14,39 +14,51 @@ jobs:
   release:
     name: "Release"
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
-          ref: ${{ github.event.inputs.tag }}
+          ref: ${{ inputs.tag }}
 
       - name: Verify tag is on main branch
         run: |
-          git fetch origin main
-          if git merge-base --is-ancestor ${{ github.event.inputs.tag }} origin/main; then
+          git fetch --force --tags origin main
+          if ! git rev-parse --verify --quiet "refs/tags/$TAG^{commit}" > /dev/null; then
+            echo "Error: $TAG is not a tag."
+            exit 1
+          fi
+          if git merge-base --is-ancestor "refs/tags/$TAG" origin/main; then
             echo "Success: Tag is on the main branch."
           else
             echo "Error: Tag was not pushed to the main branch. Skipping release."
             exit 1
           fi
 
-      - name: Get tag message for release body
-        id: tag_message
+      - name: Verify tag matches plugin version
         run: |
-          MESSAGE=$(git tag -l --format='%(contents)' ${{ github.event.inputs.tag }})
-          if [ -z "$MESSAGE" ]; then
-            MESSAGE=$(git log -1 --format=%s ${{ github.event.inputs.tag }})
+          VERSION="${TAG#v}"
+          PLUGIN_VERSION=$(grep -m1 -E '^[[:space:]]*\*[[:space:]]*Version:' cooked.php | tr -d '\r' | awk '{print $NF}')
+          STABLE_TAG=$(grep -m1 -E '^Stable tag:' readme.txt | tr -d '\r' | awk '{print $NF}')
+          if [ "$PLUGIN_VERSION" != "$VERSION" ] || [ "$STABLE_TAG" != "$VERSION" ]; then
+            echo "Error: tag $TAG does not match cooked.php Version ($PLUGIN_VERSION) and readme.txt Stable tag ($STABLE_TAG)."
+            exit 1
           fi
-          MESSAGE="${MESSAGE//'%'/'%25'}"
-          MESSAGE="${MESSAGE//$'\n'/'%0A'}"
-          MESSAGE="${MESSAGE//$'\r'/'%0D'}"
-          echo "body=$MESSAGE" >> $GITHUB_OUTPUT
+
+      - name: Write release notes
+        run: |
+          if [ "$(git cat-file -t "refs/tags/$TAG")" = "tag" ]; then
+            git tag -l --format='%(contents:subject)%0a%0a%(contents:body)' "$TAG" > "$RUNNER_TEMP/release-notes.md"
+          else
+            git log -1 --format=%B "$TAG" > "$RUNNER_TEMP/release-notes.md"
+          fi
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.3.14
 
       - name: Build the project
         run: bun install && bun run build
@@ -54,7 +66,7 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '7.4'
           tools: composer
           coverage: none
 
@@ -62,11 +74,16 @@ jobs:
         run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
 
       - name: Create plugin zip
-        run: bunx bestzip build/cooked.zip cooked.php LICENSE readme.txt wpml-config.xml assets/ includes/ languages/ sample-data/ templates/ vendor/
+        run: |
+          STAGE="$RUNNER_TEMP/package"
+          mkdir -p "$STAGE/cooked" build
+          rsync -rc --exclude-from=.distignore ./ "$STAGE/cooked/"
+          (cd "$STAGE" && zip -rq "$GITHUB_WORKSPACE/build/cooked.zip" cooked)
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.inputs.tag }}
-          body: ${{ steps.tag_message.outputs.body }}
+          tag_name: ${{ inputs.tag }}
+          body_path: ${{ runner.temp }}/release-notes.md
           files: build/cooked.zip
+          fail_on_unmatched_files: true

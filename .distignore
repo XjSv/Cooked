@@ -32,3 +32,12 @@ notes
 *.bak
 .env
 .env.example
+/build
+/scripts
+/gulpfile.js
+/readme.md
+/CONTRIBUTING.md
+/SECURITY.md
+/composer.json
+/composer.lock
+/.npmrc

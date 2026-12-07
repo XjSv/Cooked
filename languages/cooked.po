@@ -39,13 +39,13 @@ msgstr ""
 #: includes/class.cooked-recipe-meta.php:954
 #: includes/class.cooked-recipe-meta.php:1021
 #: includes/class.cooked-recipe-meta.php:1072
-#: includes/class.cooked-settings.php:815
+#: includes/class.cooked-settings.php:826
 msgid "Add Image"
 msgstr ""
 
 #: includes/class.cooked-admin-enqueues.php:139
 #: includes/class.cooked-recipe-meta.php:954
-#: includes/class.cooked-settings.php:815
+#: includes/class.cooked-settings.php:826
 msgid "Change Image"
 msgstr ""
 
@@ -54,7 +54,7 @@ msgid "Use this Image"
 msgstr ""
 
 #: includes/class.cooked-admin-enqueues.php:144
-#: includes/class.cooked-recipe-meta.php:1322
+#: includes/class.cooked-recipe-meta.php:1326
 msgid "Add to Gallery"
 msgstr ""
 
@@ -144,9 +144,9 @@ msgstr ""
 #: includes/class.cooked-functions.php:134
 #: includes/class.cooked-recipe-meta.php:209
 #: includes/class.cooked-recipe-meta.php:450
-#: includes/class.cooked-recipe-meta.php:1400
-#: includes/class.cooked-recipes.php:851
-#: includes/class.cooked-recipes.php:883
+#: includes/class.cooked-recipe-meta.php:1404
+#: includes/class.cooked-recipes.php:895
+#: includes/class.cooked-recipes.php:927
 msgid "Ingredients"
 msgstr ""
 
@@ -155,14 +155,14 @@ msgstr ""
 #: includes/class.cooked-functions.php:135
 #: includes/class.cooked-recipe-meta.php:209
 #: includes/class.cooked-recipe-meta.php:456
-#: includes/class.cooked-recipe-meta.php:1431
-#: includes/class.cooked-recipes.php:855
-#: includes/class.cooked-recipes.php:884
+#: includes/class.cooked-recipe-meta.php:1435
+#: includes/class.cooked-recipes.php:899
+#: includes/class.cooked-recipes.php:928
 msgid "Directions"
 msgstr ""
 
 #: includes/class.cooked-enqueues.php:56
-#: includes/class.cooked-recipe-meta.php:1646
+#: includes/class.cooked-recipe-meta.php:1650
 msgid "Timer"
 msgstr ""
 
@@ -173,7 +173,7 @@ msgid "What's new in %s?"
 msgstr ""
 
 #: includes/class.cooked-functions.php:127
-#: includes/class.cooked-shortcodes.php:750
+#: includes/class.cooked-shortcodes.php:819
 msgid "Print"
 msgstr ""
 
@@ -190,7 +190,7 @@ msgid "Information"
 msgstr ""
 
 #: includes/class.cooked-functions.php:132
-#: includes/class.cooked-recipe-meta.php:1591
+#: includes/class.cooked-recipe-meta.php:1595
 #: includes/class.cooked-settings.php:339
 msgid "Excerpt"
 msgstr ""
@@ -201,10 +201,10 @@ msgstr ""
 
 #: includes/class.cooked-functions.php:136
 #: includes/class.cooked-import.php:165
-#: includes/class.cooked-recipe-meta.php:1615
-#: includes/class.cooked-recipes.php:858
+#: includes/class.cooked-recipe-meta.php:1619
+#: includes/class.cooked-recipes.php:902
 #: includes/class.cooked-settings.php:340
-#: includes/class.cooked-shortcodes.php:869
+#: includes/class.cooked-shortcodes.php:938
 msgid "Notes"
 msgstr ""
 
@@ -301,7 +301,7 @@ msgstr ""
 
 #: includes/class.cooked-import.php:215
 #: includes/class.cooked-import.php:238
-#: includes/class.cooked-settings.php:742
+#: includes/class.cooked-settings.php:753
 msgid "reload"
 msgstr ""
 
@@ -589,7 +589,7 @@ msgid "cans"
 msgstr ""
 
 #: includes/class.cooked-measurements.php:221
-#: includes/class.cooked-recipes.php:1136
+#: includes/class.cooked-recipes.php:1226
 #: includes/class.cooked-settings.php:344
 msgid "Servings"
 msgstr ""
@@ -928,7 +928,7 @@ msgid "Layout"
 msgstr ""
 
 #: includes/class.cooked-recipe-meta.php:468
-#: includes/class.cooked-recipe-meta.php:1512
+#: includes/class.cooked-recipe-meta.php:1516
 msgid "Gallery"
 msgstr ""
 
@@ -1005,10 +1005,10 @@ msgid "Difficulty Level"
 msgstr ""
 
 #: includes/class.cooked-recipe-meta.php:625
-#: includes/class.cooked-recipe-meta.php:1374
+#: includes/class.cooked-recipe-meta.php:1378
 #: includes/class.cooked-settings.php:341
-#: includes/class.cooked-shortcodes.php:532
-#: includes/class.cooked-shortcodes.php:765
+#: includes/class.cooked-shortcodes.php:601
+#: includes/class.cooked-shortcodes.php:834
 msgid "Prep Time"
 msgstr ""
 
@@ -1019,19 +1019,19 @@ msgid "minutes"
 msgstr ""
 
 #: includes/class.cooked-recipe-meta.php:630
-#: includes/class.cooked-recipe-meta.php:1375
+#: includes/class.cooked-recipe-meta.php:1379
 #: includes/class.cooked-settings.php:342
-#: includes/class.cooked-shortcodes.php:533
-#: includes/class.cooked-shortcodes.php:774
+#: includes/class.cooked-shortcodes.php:602
+#: includes/class.cooked-shortcodes.php:843
 msgid "Cook Time"
 msgstr ""
 
 #: includes/class.cooked-recipe-meta.php:635
-#: includes/class.cooked-recipe-meta.php:1376
+#: includes/class.cooked-recipe-meta.php:1380
 #: includes/class.cooked-settings.php:343
-#: includes/class.cooked-shortcodes.php:534
-#: includes/class.cooked-shortcodes.php:785
-#: includes/class.cooked-shortcodes.php:792
+#: includes/class.cooked-shortcodes.php:603
+#: includes/class.cooked-shortcodes.php:854
+#: includes/class.cooked-shortcodes.php:861
 msgid "Total Time"
 msgstr ""
 
@@ -1089,27 +1089,27 @@ msgid "Nutrition Information"
 msgstr ""
 
 #: includes/class.cooked-recipe-meta.php:1165
-#: includes/class.cooked-shortcodes.php:1156
+#: includes/class.cooked-shortcodes.php:1230
 msgid "Nutrition Facts"
 msgstr ""
 
 #: includes/class.cooked-recipe-meta.php:1183
-#: includes/class.cooked-shortcodes.php:1124
+#: includes/class.cooked-shortcodes.php:1198
 msgid "Amount per serving"
 msgstr ""
 
 #: includes/class.cooked-recipe-meta.php:1193
-#: includes/class.cooked-shortcodes.php:1134
+#: includes/class.cooked-shortcodes.php:1208
 msgid "% Daily Value *"
 msgstr ""
 
 #: includes/class.cooked-recipe-meta.php:1212
-#: includes/class.cooked-shortcodes.php:1066
+#: includes/class.cooked-shortcodes.php:1140
 msgid "Includes"
 msgstr ""
 
 #: includes/class.cooked-recipe-meta.php:1244
-#: includes/class.cooked-shortcodes.php:1160
+#: includes/class.cooked-shortcodes.php:1234
 msgid "The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice."
 msgstr ""
 
@@ -1122,241 +1122,241 @@ msgid "Choose one..."
 msgstr ""
 
 #. translators: a title for the video section of the recipe editor, where users can paste a YouToub or Vimeo URL into the field below.
-#: includes/class.cooked-recipe-meta.php:1298
+#: includes/class.cooked-recipe-meta.php:1302
 #, php-format
 msgid "%1$s or %2$s Video"
 msgstr ""
 
 #. translators: a message describing how to display a video from YouTube or Vimeo.
-#: includes/class.cooked-recipe-meta.php:1302
+#: includes/class.cooked-recipe-meta.php:1306
 #, php-format
 msgid "If you would like to display a video as the first item in your gallery, you can paste a valid %1$s or %2$s URL below."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1307
+#: includes/class.cooked-recipe-meta.php:1311
 msgid "Gallery Items"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1338
+#: includes/class.cooked-recipe-meta.php:1342
 msgid "Recipe Information"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1339
+#: includes/class.cooked-recipe-meta.php:1343
 msgid "This will display the recipe author, cooking times, etc."
 msgstr ""
 
 #. translators: "include and exclude" section title
 #. translators: "left and right" section title
-#: includes/class.cooked-recipe-meta.php:1348
-#: includes/class.cooked-recipe-meta.php:1358
+#: includes/class.cooked-recipe-meta.php:1352
+#: includes/class.cooked-recipe-meta.php:1362
 #, php-format
 msgid "\"%1$s\" and \"%2$s\""
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1350
+#: includes/class.cooked-recipe-meta.php:1354
 msgid "This will allow you to include or exclude content from the shortcode output."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1359
+#: includes/class.cooked-recipe-meta.php:1363
 msgid "Used like \"include\", but will position the content to the left or right."
 msgstr ""
 
 #: includes/class.cooked-recipe-meta.php:396
-#: includes/class.cooked-recipe-meta.php:1369
-#: includes/class.cooked-recipe-meta.php:1415
-#: includes/class.cooked-recipe-meta.php:1446
-#: includes/class.cooked-recipe-meta.php:1471
-#: includes/class.cooked-recipe-meta.php:1495
-#: includes/class.cooked-recipe-meta.php:1555
-#: includes/class.cooked-recipe-meta.php:1600
-#: includes/class.cooked-recipe-meta.php:1630
-#: includes/class.cooked-recipe-meta.php:1675
-#: includes/class.cooked-recipe-meta.php:1808
+#: includes/class.cooked-recipe-meta.php:1373
+#: includes/class.cooked-recipe-meta.php:1419
+#: includes/class.cooked-recipe-meta.php:1450
+#: includes/class.cooked-recipe-meta.php:1475
+#: includes/class.cooked-recipe-meta.php:1499
+#: includes/class.cooked-recipe-meta.php:1559
+#: includes/class.cooked-recipe-meta.php:1604
+#: includes/class.cooked-recipe-meta.php:1634
+#: includes/class.cooked-recipe-meta.php:1679
+#: includes/class.cooked-recipe-meta.php:1812
 msgid "Available Variables"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1373
+#: includes/class.cooked-recipe-meta.php:1377
 #: includes/class.cooked-settings.php:336
-#: includes/class.cooked-shortcodes.php:529
-#: includes/class.cooked-shortcodes.php:699
+#: includes/class.cooked-shortcodes.php:598
+#: includes/class.cooked-shortcodes.php:768
 msgid "Author"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1377
-#: includes/class.cooked-shortcodes.php:530
-#: includes/class.cooked-shortcodes.php:710
+#: includes/class.cooked-recipe-meta.php:1381
+#: includes/class.cooked-shortcodes.php:599
+#: includes/class.cooked-shortcodes.php:779
 msgid "Difficulty"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1378
+#: includes/class.cooked-recipe-meta.php:1382
 msgid "Servings Switcher"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1379
+#: includes/class.cooked-recipe-meta.php:1383
 #: includes/class.cooked-settings.php:337
-#: includes/class.cooked-shortcodes.php:812
-#: includes/class.cooked-shortcodes.php:815
+#: includes/class.cooked-shortcodes.php:881
+#: includes/class.cooked-shortcodes.php:884
 #: includes/class.cooked-taxonomies.php:39
 msgid "Category"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1380
+#: includes/class.cooked-recipe-meta.php:1384
 msgid "Print Mode"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1381
+#: includes/class.cooked-recipe-meta.php:1385
 msgid "Full-Screen Mode"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1401
+#: includes/class.cooked-recipe-meta.php:1405
 msgid "This will display the list of ingredients, added via the \"Ingredients\" tab."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1407
+#: includes/class.cooked-recipe-meta.php:1411
 msgid "This will allow you to hide or show the checkboxes:"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1417
+#: includes/class.cooked-recipe-meta.php:1421
 msgid "Show checkboxes"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1418
+#: includes/class.cooked-recipe-meta.php:1422
 msgid "Hide checkboxes"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1432
+#: includes/class.cooked-recipe-meta.php:1436
 msgid "This will display the list of directions, added via the \"Directions\" tab."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1438
+#: includes/class.cooked-recipe-meta.php:1442
 msgid "This will allow you to hide or show the numbers:"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1448
+#: includes/class.cooked-recipe-meta.php:1452
 msgid "Show numbers"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1449
+#: includes/class.cooked-recipe-meta.php:1453
 msgid "Hide numbers"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1462
+#: includes/class.cooked-recipe-meta.php:1466
 msgid "Featured Image"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1463
+#: includes/class.cooked-recipe-meta.php:1467
 msgid "This will display the featured image, if one is set."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1473
-#: includes/class.cooked-recipe-meta.php:1497
-#: includes/class.cooked-recipe-meta.php:1602
+#: includes/class.cooked-recipe-meta.php:1477
+#: includes/class.cooked-recipe-meta.php:1501
+#: includes/class.cooked-recipe-meta.php:1606
 msgid "None"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1486
+#: includes/class.cooked-recipe-meta.php:1490
 msgid "Nutrition Label"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1487
+#: includes/class.cooked-recipe-meta.php:1491
 msgid "This will display the Nutrition Facts label, if data is present."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1513
+#: includes/class.cooked-recipe-meta.php:1517
 msgid "This will display the gallery, if one is set or created from the \"Gallery\" tab."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1521
+#: includes/class.cooked-recipe-meta.php:1525
 msgid "Set the width of the gallery."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1528
+#: includes/class.cooked-recipe-meta.php:1532
 msgid "Set the image size ratio."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1538
+#: includes/class.cooked-recipe-meta.php:1542
 msgid "Set the navigation style."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1545
+#: includes/class.cooked-recipe-meta.php:1549
 msgid "Enable or disable \"Full-Screen\" mode."
 msgstr ""
 
 #. translators: related to the width of  slideshows: "80% or 300px" section title
-#: includes/class.cooked-recipe-meta.php:1560
+#: includes/class.cooked-recipe-meta.php:1564
 #, php-format
 msgid "ex: \"%1$s\" or \"%2$s\""
 msgstr ""
 
 #. translators: related to the image ratio for slideshows: "ex: 800/600" section title
-#: includes/class.cooked-recipe-meta.php:1565
+#: includes/class.cooked-recipe-meta.php:1569
 #, php-format
 msgid "ex: \"%s\""
 msgstr ""
 
 #. translators: related to the navigation style for slideshows: "dots, thumbs or false" section title
-#: includes/class.cooked-recipe-meta.php:1570
+#: includes/class.cooked-recipe-meta.php:1574
 #, php-format
 msgid "\"%1$s\", \"%2$s\", or \"%3$s\""
 msgstr ""
 
 #. translators: related to allowing full screen for slideshows: "true or false" section title
-#: includes/class.cooked-recipe-meta.php:1575
+#: includes/class.cooked-recipe-meta.php:1579
 #, php-format
 msgid "\"%1$s\" or \"%2$s\""
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1592
+#: includes/class.cooked-recipe-meta.php:1596
 msgid "This will display the excerpt, if one is available from the \"Layout & Content\" tab."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1616
+#: includes/class.cooked-recipe-meta.php:1620
 msgid "This will display the notes, if one is available from the \"Layout & Content\" tab."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1622
+#: includes/class.cooked-recipe-meta.php:1626
 msgid "This will allow you to hide or show the header for the notes section:"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1632
+#: includes/class.cooked-recipe-meta.php:1636
 msgid "Show header"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1633
+#: includes/class.cooked-recipe-meta.php:1637
 msgid "Hide header"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1647
+#: includes/class.cooked-recipe-meta.php:1651
 msgid "This will display a special link to start a cooking timer."
 msgstr ""
 
 #. translators: "seconds, minutes and hours" section title
-#: includes/class.cooked-recipe-meta.php:1656
+#: includes/class.cooked-recipe-meta.php:1660
 #, php-format
 msgid "\"%1$s\", \"%2$s\" and \"%3$s\""
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1658
+#: includes/class.cooked-recipe-meta.php:1662
 msgid "Use just one or a combination of all three to set the timer length"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1665
+#: includes/class.cooked-recipe-meta.php:1669
 msgid "Add a short description for this timer, if applicable."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1677
+#: includes/class.cooked-recipe-meta.php:1681
 msgid "Time in seconds"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1678
+#: includes/class.cooked-recipe-meta.php:1682
 msgid "Time in minutes"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1679
+#: includes/class.cooked-recipe-meta.php:1683
 msgid "Time in hours"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1680
+#: includes/class.cooked-recipe-meta.php:1684
 msgid "Timer Description"
 msgstr ""
 
@@ -1375,36 +1375,36 @@ msgstr ""
 msgid "All %s"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:940
+#: includes/class.cooked-recipes.php:984
 msgid "Beginner"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:941
+#: includes/class.cooked-recipes.php:985
 msgid "Intermediate"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:942
+#: includes/class.cooked-recipes.php:986
 msgid "Advanced"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:968
+#: includes/class.cooked-recipes.php:1012
 msgid "Cooked Gallery"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:972
+#: includes/class.cooked-recipes.php:1016
 msgid "Envira Gallery"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:976
+#: includes/class.cooked-recipes.php:1020
 msgid "Soliloquy Slider"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:980
+#: includes/class.cooked-recipes.php:1024
 msgid "Slider Revolution"
 msgstr ""
 
 #. translators: singular and plural quarter "serving" size
-#: includes/class.cooked-recipes.php:1103
+#: includes/class.cooked-recipes.php:1193
 #, php-format
 msgid "Quarter (%s Serving)"
 msgid_plural "Quarter (%s Servings)"
@@ -1412,7 +1412,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: singular and plural quarter "serving" size
-#: includes/class.cooked-recipes.php:1106
+#: includes/class.cooked-recipes.php:1196
 #, php-format
 msgid "Half (%s Serving)"
 msgid_plural "Half (%s Servings)"
@@ -1420,7 +1420,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: singular and plural quarter "serving" size
-#: includes/class.cooked-recipes.php:1109
+#: includes/class.cooked-recipes.php:1199
 #, php-format
 msgid "Default (%s Serving)"
 msgid_plural "Default (%s Servings)"
@@ -1428,25 +1428,25 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: singular and plural quarter "serving" size
-#: includes/class.cooked-recipes.php:1112
+#: includes/class.cooked-recipes.php:1202
 #, php-format
 msgid "Double (%s Servings)"
 msgstr ""
 
 #. translators: singular and plural quarter "serving" size
-#: includes/class.cooked-recipes.php:1115
+#: includes/class.cooked-recipes.php:1205
 #, php-format
 msgid "Triple (%s Servings)"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:1129
-#: includes/class.cooked-shortcodes.php:531
+#: includes/class.cooked-recipes.php:1219
+#: includes/class.cooked-shortcodes.php:600
 msgid "Yields"
 msgstr ""
 
 #. translators: singular and plural "serving" sizes
-#: includes/class.cooked-recipes.php:1133
-#: includes/class.cooked-recipes.php:1144
+#: includes/class.cooked-recipes.php:1223
+#: includes/class.cooked-recipes.php:1234
 #, php-format
 msgid "%s Serving"
 msgid_plural "%s Servings"
@@ -1455,51 +1455,51 @@ msgstr[1] ""
 
 #. translators: singular and plural "steps"
 #. translators: %d: step number
-#: includes/class.cooked-recipes.php:1335
+#: includes/class.cooked-recipes.php:1466
 #: includes/class.cooked-seo.php:84
 #, php-format
 msgid "Step %d"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:1395
+#: includes/class.cooked-recipes.php:1526
 msgid "Browse"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:1413
+#: includes/class.cooked-recipes.php:1544
 #: includes/class.cooked-settings.php:263
 msgid "No categories"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:1416
+#: includes/class.cooked-recipes.php:1547
 #: includes/class.cooked-settings.php:312
 #: includes/class.cooked-taxonomies.php:38
 #: includes/class.cooked-taxonomies.php:48
 msgid "Categories"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:1418
+#: includes/class.cooked-recipes.php:1549
 #: includes/class.cooked-taxonomies.php:41
-#: includes/widgets/recipe-categories.php:63
+#: includes/widgets/recipe-categories.php:75
 msgid "All Categories"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:1489
+#: includes/class.cooked-recipes.php:1620
 msgid "Find a recipe..."
 msgstr ""
 
-#: includes/class.cooked-recipes.php:1504
+#: includes/class.cooked-recipes.php:1635
 msgid "Newest first"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:1508
+#: includes/class.cooked-recipes.php:1639
 msgid "Oldest first"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:1512
+#: includes/class.cooked-recipes.php:1643
 msgid "Alphabetical (A-Z)"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:1516
+#: includes/class.cooked-recipes.php:1647
 msgid "Alphabetical (Z-A)"
 msgstr ""
 
@@ -1657,151 +1657,151 @@ msgstr ""
 msgid "Choose which user roles can use the WP Editor for the Excerpt, Directions & Notes fields."
 msgstr ""
 
-#: includes/class.cooked-settings.php:451
+#: includes/class.cooked-settings.php:462
 msgid "Advanced Settings"
 msgstr ""
 
 #. translators: an option to only show recipes with the [cooked-recipe] shortcode.
-#: includes/class.cooked-settings.php:461
+#: includes/class.cooked-settings.php:472
 msgid "Disable Public Recipes"
 msgstr ""
 
 #. translators: an option to only show recipes with the [cooked-recipe] shortcode.
-#: includes/class.cooked-settings.php:461
+#: includes/class.cooked-settings.php:472
 #, php-format
 msgid "Only show recipes using the %s shortcode."
 msgstr ""
 
 #. translators: an option to disable "meta" tags.
-#: includes/class.cooked-settings.php:463
+#: includes/class.cooked-settings.php:474
 #, php-format
 msgid "Disable %s Tags"
 msgstr ""
 
 #. translators: an option to disable "meta" tags.
-#: includes/class.cooked-settings.php:463
+#: includes/class.cooked-settings.php:474
 msgid "Prevents duplicates when tags already exist."
 msgstr ""
 
-#: includes/class.cooked-settings.php:464
+#: includes/class.cooked-settings.php:475
 msgid "Disable \"Servings Switcher\""
 msgstr ""
 
-#: includes/class.cooked-settings.php:464
+#: includes/class.cooked-settings.php:475
 msgid "Removes the servings dropdown on recipes."
 msgstr ""
 
-#: includes/class.cooked-settings.php:466
+#: includes/class.cooked-settings.php:477
 msgid "Disable Recipe Schema Output"
 msgstr ""
 
-#: includes/class.cooked-settings.php:466
+#: includes/class.cooked-settings.php:477
 msgid "You should only do this if you're using something else to output schema information."
 msgstr ""
 
-#: includes/class.cooked-settings.php:467
+#: includes/class.cooked-settings.php:478
 msgid "Disable Recipe Archive Page"
 msgstr ""
 
-#: includes/class.cooked-settings.php:479
+#: includes/class.cooked-settings.php:490
 msgid "Design"
 msgstr ""
 
-#: includes/class.cooked-settings.php:483
+#: includes/class.cooked-settings.php:494
 msgid "Dark Mode"
 msgstr ""
 
-#: includes/class.cooked-settings.php:500
+#: includes/class.cooked-settings.php:511
 msgid "Author Images"
 msgstr ""
 
-#: includes/class.cooked-settings.php:501
+#: includes/class.cooked-settings.php:512
 msgid "If you do not want to display the author images (avatars), you can disable them here."
 msgstr ""
 
-#: includes/class.cooked-settings.php:508
+#: includes/class.cooked-settings.php:519
 msgid "Hide Author Images"
 msgstr ""
 
-#: includes/class.cooked-settings.php:519
+#: includes/class.cooked-settings.php:530
 msgid "Main Color"
 msgstr ""
 
-#: includes/class.cooked-settings.php:520
+#: includes/class.cooked-settings.php:531
 msgid "Used on buttons, cooking timer, etc."
 msgstr ""
 
-#: includes/class.cooked-settings.php:526
+#: includes/class.cooked-settings.php:537
 msgid "Main Color (on hover)"
 msgstr ""
 
-#: includes/class.cooked-settings.php:527
+#: includes/class.cooked-settings.php:538
 msgid "Used when hovering over buttons."
 msgstr ""
 
-#: includes/class.cooked-settings.php:533
+#: includes/class.cooked-settings.php:544
 msgid "First Responsive Breakpoint"
 msgstr ""
 
-#: includes/class.cooked-settings.php:534
+#: includes/class.cooked-settings.php:545
 msgid "Set the first responsive breakpoint. Best for large tablets."
 msgstr ""
 
-#: includes/class.cooked-settings.php:540
+#: includes/class.cooked-settings.php:551
 msgid "Second Responsive Breakpoint"
 msgstr ""
 
-#: includes/class.cooked-settings.php:541
+#: includes/class.cooked-settings.php:552
 msgid "Set the second responsive breakpoint. Best for small tablets."
 msgstr ""
 
-#: includes/class.cooked-settings.php:547
+#: includes/class.cooked-settings.php:558
 msgid "Third Responsive Breakpoint"
 msgstr ""
 
-#: includes/class.cooked-settings.php:548
+#: includes/class.cooked-settings.php:559
 msgid "Set the third responsive breakpoint. Best for phones and other small devices."
 msgstr ""
 
-#: includes/class.cooked-settings.php:556
+#: includes/class.cooked-settings.php:567
 msgid "Permalinks"
 msgstr ""
 
-#: includes/class.cooked-settings.php:560
+#: includes/class.cooked-settings.php:571
 msgid "Recipe Permalink"
 msgstr ""
 
-#: includes/class.cooked-settings.php:563
+#: includes/class.cooked-settings.php:574
 msgid "recipe-name"
 msgstr ""
 
-#: includes/class.cooked-settings.php:567
+#: includes/class.cooked-settings.php:578
 msgid "Recipe Author Permalink"
 msgstr ""
 
-#: includes/class.cooked-settings.php:570
+#: includes/class.cooked-settings.php:581
 msgid "author-name"
 msgstr ""
 
-#: includes/class.cooked-settings.php:574
+#: includes/class.cooked-settings.php:585
 msgid "Recipe Category Permalink"
 msgstr ""
 
-#: includes/class.cooked-settings.php:577
+#: includes/class.cooked-settings.php:588
 msgid "recipe-category-name"
 msgstr ""
 
 #. translators: posts_per_page default
-#: includes/class.cooked-settings.php:588
+#: includes/class.cooked-settings.php:599
 #, php-format
 msgid "WordPress Default %s"
 msgstr ""
 
-#: includes/class.cooked-settings.php:593
+#: includes/class.cooked-settings.php:604
 msgid "Show All (no pagination)"
 msgstr ""
 
-#: includes/class.cooked-settings.php:737
+#: includes/class.cooked-settings.php:748
 msgid "Begin Migration"
 msgstr ""
 
@@ -1811,7 +1811,7 @@ msgstr ""
 msgid "Public recipes are currently disabled. You can change this at the bottom of the %s page."
 msgstr ""
 
-#: includes/class.cooked-shortcodes.php:333
+#: includes/class.cooked-shortcodes.php:340
 msgid "(recipe not found or in draft status)"
 msgstr ""
 
@@ -1820,7 +1820,7 @@ msgid "Search Categories"
 msgstr ""
 
 #: includes/class.cooked-taxonomies.php:42
-#: includes/widgets/recipe-categories.php:60
+#: includes/widgets/recipe-categories.php:72
 msgid "Parent Category"
 msgstr ""
 
@@ -1871,7 +1871,7 @@ msgid "Title (optional):"
 msgstr ""
 
 #: includes/widgets/recipe-card.php:90
-#: includes/widgets/recipe-categories.php:55
+#: includes/widgets/recipe-categories.php:67
 #: includes/widgets/recipe-list.php:63
 msgid "Widget Title (optional):"
 msgstr ""
@@ -1923,7 +1923,7 @@ msgstr ""
 msgid "Hide Excerpt"
 msgstr ""
 
-#: includes/widgets/recipe-categories.php:73
+#: includes/widgets/recipe-categories.php:85
 msgid "Hide Empty Categories"
 msgstr ""
 
@@ -2165,11 +2165,11 @@ msgstr ""
 msgid "h6"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:1491
+#: includes/class.cooked-recipes.php:1622
 msgid "Search"
 msgstr ""
 
-#: includes/class.cooked-shortcodes.php:756
+#: includes/class.cooked-shortcodes.php:825
 msgid "Fullscreen"
 msgstr ""
 
@@ -2233,41 +2233,41 @@ msgstr ""
 msgid "ex. Apple Sauce, Tofu, etc."
 msgstr ""
 
-#: includes/class.cooked-recipes.php:1276
-#: includes/class.cooked-recipes.php:1290
+#: includes/class.cooked-recipes.php:1348
+#: includes/class.cooked-recipes.php:1362
 msgid "or"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1693
+#: includes/class.cooked-recipe-meta.php:1697
 msgid "Next & Previous Recipe Navigation"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1694
+#: includes/class.cooked-recipe-meta.php:1698
 msgid "This will display navigation links to the next and previous recipes."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1698
+#: includes/class.cooked-recipe-meta.php:1702
 msgid "This shortcode automatically displays the previous and next recipe links based on the current recipe page. No parameters are required."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1703
+#: includes/class.cooked-recipe-meta.php:1707
 msgid "Usage"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1705
+#: includes/class.cooked-recipe-meta.php:1709
 msgid "Simply add the shortcode to your recipe template or content area. The navigation will automatically show the previous and next recipes based on recipe ID order."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1718
+#: includes/class.cooked-recipe-meta.php:1722
 #: includes/class.cooked-related-recipes.php:35
 msgid "Related Recipes"
 msgstr ""
 
-#: includes/class.cooked-shortcodes.php:1224
+#: includes/class.cooked-shortcodes.php:1298
 msgid "Recipe not found."
 msgstr ""
 
-#: includes/class.cooked-shortcodes.php:1241
+#: includes/class.cooked-shortcodes.php:1315
 msgid "No related recipes found."
 msgstr ""
 
@@ -2285,41 +2285,41 @@ msgstr ""
 msgid "Create translations of your browse page in %s for full multilingual support."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1727
+#: includes/class.cooked-recipe-meta.php:1731
 msgid "Specify a recipe ID. If not provided, uses the current recipe."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1744
+#: includes/class.cooked-recipe-meta.php:1748
 msgid "Set the heading text for the related recipes section."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1771
+#: includes/class.cooked-recipe-meta.php:1775
 msgid "Hide recipe card images."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1778
+#: includes/class.cooked-recipe-meta.php:1782
 msgid "Hide recipe card excerpts."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1788
+#: includes/class.cooked-recipe-meta.php:1792
 msgid "Hide recipe card authors."
 msgstr ""
 
 #: includes/class.cooked-recipe-meta.php:398
-#: includes/class.cooked-recipe-meta.php:1810
+#: includes/class.cooked-recipe-meta.php:1814
 msgid "Recipe ID"
 msgstr ""
 
 #: includes/class.cooked-admin-enqueues.php:180
-#: includes/class.cooked-recipe-meta.php:1812
+#: includes/class.cooked-recipe-meta.php:1816
 msgid "Section heading"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1813
+#: includes/class.cooked-recipe-meta.php:1817
 msgid "Number of recipes"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1814
+#: includes/class.cooked-recipe-meta.php:1818
 msgid "Grid columns"
 msgstr ""
 
@@ -2327,67 +2327,67 @@ msgstr ""
 #: includes/class.cooked-recipe-meta.php:402
 #: includes/class.cooked-recipe-meta.php:403
 #: includes/class.cooked-recipe-meta.php:404
-#: includes/class.cooked-recipe-meta.php:1815
-#: includes/class.cooked-recipe-meta.php:1816
-#: includes/class.cooked-recipe-meta.php:1817
-#: includes/class.cooked-recipe-meta.php:1818
+#: includes/class.cooked-recipe-meta.php:1819
+#: includes/class.cooked-recipe-meta.php:1820
+#: includes/class.cooked-recipe-meta.php:1821
+#: includes/class.cooked-recipe-meta.php:1822
 msgid "true/false"
 msgstr ""
 
 #: includes/class.cooked-recipe-meta.php:406
-#: includes/class.cooked-recipe-meta.php:1820
+#: includes/class.cooked-recipe-meta.php:1824
 msgid "Example"
 msgstr ""
 
-#: includes/class.cooked-shortcodes.php:1208
+#: includes/class.cooked-shortcodes.php:1282
 msgid "Invalid recipe ID specified. Please provide a valid numeric recipe ID."
 msgstr ""
 
-#: includes/class.cooked-shortcodes.php:1217
+#: includes/class.cooked-shortcodes.php:1291
 msgid "No recipe found. Please specify a recipe ID using the id attribute, or use this shortcode on a recipe page."
 msgstr ""
 
 #. translators: %d: post ID
-#: includes/class.cooked-shortcodes.php:1229
+#: includes/class.cooked-shortcodes.php:1303
 #, php-format
 msgid "The specified ID (%d) is not a recipe."
 msgstr ""
 
 #. translators: %d: post ID
-#: includes/class.cooked-shortcodes.php:1232
+#: includes/class.cooked-shortcodes.php:1306
 #, php-format
 msgid "No post found with ID %d."
 msgstr ""
 
-#: includes/class.cooked-shortcodes.php:1244
+#: includes/class.cooked-shortcodes.php:1318
 msgid "This may be because there are no other recipes in the current language with matching attributes."
 msgstr ""
 
-#: includes/class.cooked-shortcodes.php:1246
+#: includes/class.cooked-shortcodes.php:1320
 msgid "Try adjusting the matching criteria or ensure you have other published recipes with shared categories, tags, or ingredients."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1719
+#: includes/class.cooked-recipe-meta.php:1723
 msgid "Displays a grid of related recipes based on shared terms in any of the recipe taxonomies (categories, cuisines, cooking methods, tags, diets), shown in random order. No cache or pre-calculation."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1751
+#: includes/class.cooked-recipe-meta.php:1755
 msgid "Number of recipes to display (default: 4)."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1761
+#: includes/class.cooked-recipe-meta.php:1765
 msgid "Number of columns in the grid (default: 2)."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1795
+#: includes/class.cooked-recipe-meta.php:1799
 msgid "Toggle which taxonomies are used: match_categories, match_cuisines, match_cooking_methods, match_tags, match_diets (default: true)."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1802
+#: includes/class.cooked-recipe-meta.php:1806
 msgid "Matching options:"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1803
+#: includes/class.cooked-recipe-meta.php:1807
 msgid "Set to false to exclude a taxonomy from related recipes, e.g. match_cuisines=\"false\" to ignore cuisines."
 msgstr ""
 
@@ -2799,7 +2799,7 @@ msgid "This recipe is set up to include itself in the Recipe Template (containin
 msgstr ""
 
 #. translators: %s: recipe embed shortcode
-#: includes/class.cooked-shortcodes.php:365
+#: includes/class.cooked-shortcodes.php:372
 #, php-format
 msgid "This recipe could not be displayed because it is set up to include itself (containing shortcode %s). Remove the duplicate recipe embed from the Recipe Template."
 msgstr ""
@@ -2897,39 +2897,24 @@ msgstr ""
 msgid "Large (10 recipes)"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:1068
-#: includes/class.cooked-recipes.php:1078
-msgid "Default"
-msgstr ""
-
-#: includes/class.cooked-recipes.php:1069
-#: includes/class.cooked-recipes.php:1079
+#: includes/class.cooked-recipes.php:1158
 msgid "Metric"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:1070
-#: includes/class.cooked-recipes.php:1080
-msgid "Imperial"
-msgstr ""
-
-#: includes/class.cooked-recipes.php:1074
+#: includes/class.cooked-recipes.php:1163
 msgid "Units"
 msgstr ""
 
-#: includes/class.cooked-recipes.php:1076
+#: includes/class.cooked-recipes.php:1165
 msgid "Measurement System"
 msgstr ""
 
-#: includes/class.cooked-settings.php:465
+#: includes/class.cooked-settings.php:476
 msgid "Enable \"Measurement System Switcher\""
 msgstr ""
 
-#: includes/class.cooked-settings.php:465
-msgid "Shows the Metric/Imperial toggle on recipes."
-msgstr ""
-
 #. translators: %s: recipe archive URL, e.g. https://example.com/recipe-archive
-#: includes/class.cooked-settings.php:469
+#: includes/class.cooked-settings.php:480
 #, php-format
 msgid "Prevents the recipe archive from being displayed at %s."
 msgstr ""
@@ -2974,27 +2959,27 @@ msgstr ""
 msgid "Show Website Logo"
 msgstr ""
 
-#: includes/class.cooked-settings.php:486
+#: includes/class.cooked-settings.php:497
 msgid "Use <strong>Auto</strong> if your theme has a visitor dark mode toggle. Cooked will then match that choice. Otherwise leave this Off."
 msgstr ""
 
-#: includes/class.cooked-settings.php:493
+#: includes/class.cooked-settings.php:504
 msgid "Off"
 msgstr ""
 
-#: includes/class.cooked-settings.php:494
+#: includes/class.cooked-settings.php:505
 msgid "On"
 msgstr ""
 
-#: includes/class.cooked-settings.php:495
+#: includes/class.cooked-settings.php:506
 msgid "Auto (match theme dark mode)"
 msgstr ""
 
-#: includes/class.cooked-settings.php:513
+#: includes/class.cooked-settings.php:524
 msgid "Default Recipe Image"
 msgstr ""
 
-#: includes/class.cooked-settings.php:514
+#: includes/class.cooked-settings.php:525
 msgid "Used as the featured image for recipes that do not have one set."
 msgstr ""
 
@@ -3012,11 +2997,11 @@ msgctxt "post type singular name"
 msgid "Recipe"
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1734
+#: includes/class.cooked-recipe-meta.php:1738
 msgid "Comma-separated recipe IDs to pin at the start of the grid. Remaining slots are filled with related recipes."
 msgstr ""
 
-#: includes/class.cooked-recipe-meta.php:1811
+#: includes/class.cooked-recipe-meta.php:1815
 msgid "Pinned recipe IDs"
 msgstr ""
 
@@ -3028,11 +3013,11 @@ msgstr ""
 msgid "Please paste fewer lines at a time."
 msgstr ""
 
-#: includes/class.cooked-settings.php:472
+#: includes/class.cooked-settings.php:483
 msgid "Delete Cooked Data on Uninstall"
 msgstr ""
 
-#: includes/class.cooked-settings.php:472
+#: includes/class.cooked-settings.php:483
 msgid "Removes recipes, settings, user profiles, and uploaded files when Cooked is deleted."
 msgstr ""
 
@@ -3045,7 +3030,35 @@ msgid "Removes fields copied from the user session into cooked_user_meta."
 msgstr ""
 
 #. translators: %s: gallery or slider plugin name
-#: includes/class.cooked-recipe-meta.php:1285
+#: includes/class.cooked-recipe-meta.php:1289
 #, php-format
 msgid "Nothing to choose yet. Create one in %s, then return here and select it."
+msgstr ""
+
+#: includes/class.cooked-recipes.php:1159
+msgid "US Customary"
+msgstr ""
+
+#: includes/class.cooked-settings.php:451
+msgid "Unit Conversion"
+msgstr ""
+
+#: includes/class.cooked-settings.php:452
+msgid "Used when the measurement system switcher is turned on."
+msgstr ""
+
+#: includes/class.cooked-settings.php:456
+msgid "Keep teaspoons and tablespoons unchanged when switching systems."
+msgstr ""
+
+#: includes/class.cooked-settings.php:457
+msgid "Round converted amounts to kitchen-friendly numbers."
+msgstr ""
+
+#: includes/class.cooked-settings.php:458
+msgid "Convert cups of dry ingredients to grams using the ingredient table."
+msgstr ""
+
+#: includes/class.cooked-settings.php:476
+msgid "Shows the Metric/US Customary toggle on recipes."
 msgstr ""

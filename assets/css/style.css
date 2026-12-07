@@ -87,10 +87,22 @@ button.cooked-button {
 }
 
 /* Measurement System Switcher */
-.cooked-recipe-info span.cooked-measurement-system {
+span.cooked-measurement-system {
+    position: relative;
+    display: inline-block;
+    box-sizing: border-box;
+    vertical-align: top;
+    line-height: 1.25rem;
     padding-left: 3rem;
 }
-.cooked-recipe-info span.cooked-measurement-system select.cooked-measurement-system-changer {
+span.cooked-measurement-system strong {
+    font-size: 0.75rem;
+    letter-spacing: 0.03rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    display: block;
+}
+span.cooked-measurement-system select.cooked-measurement-system-changer {
     opacity: 0;
     position: absolute;
     bottom: 0;
@@ -105,7 +117,7 @@ button.cooked-button {
     padding: 0;
     margin: 0;
 }
-.cooked-recipe-info span.cooked-measurement-system-icon {
+span.cooked-measurement-system-icon {
     opacity: 0.5;
     width: 1rem;
     height: 1rem;
@@ -117,7 +129,7 @@ button.cooked-button {
     left: 0;
     margin: -1.1rem 0 0 0;
 }
-.cooked-recipe-info span.cooked-measurement-system-icon i.cooked-icon {
+span.cooked-measurement-system-icon i.cooked-icon {
     display: block;
 }
 
@@ -337,18 +349,25 @@ body .cooked-post-featured-image img {
 }
 
 /* Print Button */
-.cooked-recipe-info span.cooked-print,
-.cooked-recipe-info span.cooked-print > a {
+span.cooked-print,
+span.cooked-print > a,
+span.cooked-print > button {
     height: 2rem;
     display: inline-block;
 }
-.cooked-recipe-info span.cooked-print > a {
+span.cooked-print > a,
+span.cooked-print > button {
     color: rgba(0, 0, 0, 0.4);
+    border: 0;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
 }
-.cooked-recipe-info span.cooked-print > a:hover {
+span.cooked-print > a:hover,
+span.cooked-print > button:hover {
     color: rgba(0, 0, 0, 0.6);
 }
-.cooked-recipe-info span.cooked-print .cooked-icon {
+span.cooked-print .cooked-icon {
     font-size: 2.25rem;
     line-height: 2.5rem;
 }
@@ -1050,6 +1069,7 @@ body .cooked-nutrition-label .cooked-nutrition-facts-powered-by-edamam img {
     width: 85%;
     max-width: 85%;
     margin: 0;
+    border-radius: 3px 0 0 3px;
 }
 .cooked-recipe-search.cooked-search-no-sorting.cooked-search-no-browse
     .cooked-fields-wrap
@@ -1067,6 +1087,7 @@ body .cooked-nutrition-label .cooked-nutrition-facts-powered-by-edamam img {
     color: #fff;
     line-height: 3rem;
     height: 3rem;
+    border-radius: 0 3px 3px 0;
 }
 .cooked-recipe-search .cooked-browse-search-button:hover {
     color: #fff;
@@ -1244,6 +1265,7 @@ body .cooked-nutrition-label .cooked-nutrition-facts-powered-by-edamam img {
     width: 100%;
     max-width: 100%;
     border-right: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 3px;
     margin: 3% 0;
 }
 .cooked-recipe-search.cooked-search-compact
@@ -1279,6 +1301,7 @@ body .cooked-nutrition-label .cooked-nutrition-facts-powered-by-edamam img {
     position: relative;
     display: block;
     float: right;
+    border-radius: 3px;
 }
 .cooked-recipe-search.cooked-search-compact .cooked-browse-select-block {
     top: 3rem;
@@ -1352,11 +1375,13 @@ body .cooked-nutrition-label .cooked-nutrition-facts-powered-by-edamam img {
     > .cooked-browse-search {
     width: 80%;
     margin: 3% 0;
+    border-radius: 3px 0 0 3px;
 }
 .cooked-recipe-search.cooked-search-compact.cooked-search-no-sorting
     .cooked-browse-search-button {
     width: 20%;
     margin: 3% 0;
+    border-radius: 0 3px 3px 0;
 }
 
 .cooked-recipe-search.cooked-search-compact.cooked-search-no-browse
@@ -1918,7 +1943,8 @@ body.cooked-fsm-active #wpadminbar {
 #cooked-timers-wrap,
 #cooked-timers-wrap .cooked-timer-block,
 #cooked-timers-wrap .cooked-timer-block .cooked-timer-obj,
-.cooked-recipe-info span.cooked-print > a,
+span.cooked-print > a,
+span.cooked-print > button,
 .cooked-recipe-info span.cooked-fsm-button,
 .cooked-recipe-search .cooked-browse-select,
 .cooked-recipe-search .cooked-browse-search-button,

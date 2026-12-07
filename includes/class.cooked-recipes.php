@@ -319,7 +319,10 @@ class Cooked_Recipes {
     public static function card( $rid, $width = false, $hide_image = false, $hide_title = false, $hide_excerpt = false, $hide_author = false, $style = false ) {
         global $_cooked_settings;
 
-        $recipe = self::get( $rid, true );
+        $recipe = self::card_settings( $rid );
+        if ( is_array( $rid ) && isset( $recipe['id'] ) ) {
+            $rid = $recipe['id'];
+        }
         $style_class = $style ? ' cooked-recipe-card-' . esc_attr($style) : '';
 
         $width = !$width ? '100%' : $width;
@@ -582,6 +585,48 @@ class Cooked_Recipes {
         endforeach;
     }
 
+    /**
+     * Term IDs for a browse filter value. Unknown terms are dropped.
+     *
+     * @param string     $taxonomy Taxonomy name.
+     * @param string|int $raw      Comma-separated term IDs or slugs.
+     * @return int[]
+     */
+    public static function existing_term_ids( $taxonomy, $raw ) {
+        if ( ! taxonomy_exists( $taxonomy ) ) {
+            return [];
+        }
+
+        $ids = [];
+        foreach ( array_map( 'trim', explode( ',', (string) $raw ) ) as $piece ) {
+            if ( $piece === '' ) {
+                continue;
+            }
+
+            if ( ctype_digit( $piece ) ) {
+                $term_id = absint( $piece );
+                if ( $term_id && term_exists( $term_id, $taxonomy ) ) {
+                    $ids[] = $term_id;
+                    continue;
+                }
+            }
+
+            $slug = sanitize_title( $piece );
+            if ( $slug === '' ) {
+                continue;
+            }
+
+            $found = term_exists( $slug, $taxonomy );
+            if ( ! $found ) {
+                continue;
+            }
+
+            $ids[] = (int) ( is_array( $found ) ? $found['term_id'] : $found );
+        }
+
+        return $ids;
+    }
+
     public static function list_view( $list_atts = false ) {
         global $wp_query, $recipe_query, $atts, $_cooked_settings, $recipes, $recipe_args, $current_recipe_page;
 
@@ -608,13 +653,15 @@ class Cooked_Recipes {
         if ( isset($_cooked_settings['recipe_taxonomies']) && !empty($_cooked_settings['recipe_taxonomies']) ):
             foreach ( $_cooked_settings['recipe_taxonomies'] as $taxonomy ):
                 if ( isset($recipe_query[$taxonomy]) && $recipe_query[$taxonomy] ):
-                    $field_type = is_numeric($recipe_query[$taxonomy]) ? 'id' : 'slug';
-                    $tax_query['relation'] = 'AND';
-                    $tax_query[] = [
-                        'taxonomy' => $taxonomy,
-                        'field' => $field_type,
-                        'terms' => array_map('trim', explode(',', esc_html($recipe_query[$taxonomy])))
-                    ];
+                    $term_ids = self::existing_term_ids( $taxonomy, $recipe_query[$taxonomy] );
+                    if ( $term_ids ):
+                        $tax_query['relation'] = 'AND';
+                        $tax_query[] = [
+                            'taxonomy' => $taxonomy,
+                            'field' => 'term_id',
+                            'terms' => $term_ids,
+                        ];
+                    endif;
                 endif;
             endforeach;
 
@@ -730,17 +777,46 @@ class Cooked_Recipes {
             $recipe_args = apply_filters( 'cooked_recipe_public_query_filters', $recipe_args );
         endif;
 
-        wp_suspend_cache_addition(true);
+        $per_page = isset( $recipe_args['posts_per_page'] ) ? (int) $recipe_args['posts_per_page'] : 0;
+        $suspend_cache = ( -1 === $per_page || $per_page > 200 );
+        $suspend_cache = (bool) apply_filters( 'cooked_suspend_cache_during_list', $suspend_cache, $recipe_args );
 
-        ob_start();
-        $recipes = Cooked_Recipes::get( $recipe_args );
-        ( $theme_template_override = locate_template( 'recipe-list.php')) ? load_template( $theme_template_override, false ) : load_template( COOKED_DIR . 'templates/front/recipe-list.php', false );
-        wp_reset_postdata();
-        Cooked_Settings::reset();
+        if ( $suspend_cache ) {
+            wp_suspend_cache_addition( true );
+        }
 
-        wp_suspend_cache_addition(false);
+        try {
+            ob_start();
+            $recipes = Cooked_Recipes::get( $recipe_args );
+            ( $theme_template_override = locate_template( 'recipe-list.php')) ? load_template( $theme_template_override, false ) : load_template( COOKED_DIR . 'templates/front/recipe-list.php', false );
+            wp_reset_postdata();
+            Cooked_Settings::reset();
 
-        return ob_get_clean();
+            return ob_get_clean();
+        } finally {
+            if ( $suspend_cache ) {
+                wp_suspend_cache_addition( false );
+            }
+        }
+    }
+
+    /**
+     * Recipe data for a card.
+     *
+     * List rows from get() already include get_settings() output. A partial
+     * array or an ID is loaded again.
+     *
+     * @param array|int $recipe Recipe row or ID.
+     * @return array|null
+     */
+    public static function card_settings( $recipe ) {
+        if ( is_array( $recipe ) && isset( $recipe['id'], $recipe['author'] ) ) {
+            return $recipe;
+        }
+
+        $id = is_array( $recipe ) && isset( $recipe['id'] ) ? $recipe['id'] : $recipe;
+
+        return self::get( $id, true );
     }
 
     public static function list_style_grid($atts = []) {
@@ -1057,30 +1133,121 @@ class Cooked_Recipes {
         return $gallery_types;
     }
 
+    public static function recipe_measurement_system( $recipe = null ) {
+        if ( ! is_array( $recipe ) ) {
+            global $recipe_settings;
+            $recipe = is_array( $recipe_settings ) ? $recipe_settings : [];
+        }
+
+        $counts = [
+            'metric' => 0,
+            'imperial' => 0,
+        ];
+        $spoons = $counts;
+        $measurements = Cooked_Measurements::get();
+        $ingredients = ( isset( $recipe['ingredients'] ) && is_array( $recipe['ingredients'] ) ) ? $recipe['ingredients'] : [];
+
+        foreach ( $ingredients as $ingredient ) {
+            if ( ! is_array( $ingredient ) ) {
+                continue;
+            }
+            foreach ( [ 'measurement', 'sub_measurement' ] as $field ) {
+                if ( empty( $ingredient[ $field ] ) || ! isset( $measurements[ $ingredient[ $field ] ]['system'] ) ) {
+                    continue;
+                }
+                $system = $measurements[ $ingredient[ $field ] ]['system'];
+                if ( ! isset( $counts[ $system ] ) ) {
+                    continue;
+                }
+                if ( in_array( $ingredient[ $field ], [ 'tsp', 'tbsp' ], true ) ) {
+                    $spoons[ $system ]++;
+                } else {
+                    $counts[ $system ]++;
+                }
+            }
+        }
+
+        // Both systems measure with spoons, so spoons decide only when no other unit does.
+        if ( ! $counts['metric'] && ! $counts['imperial'] ) {
+            $counts = $spoons;
+        }
+
+        if ( $counts['imperial'] > $counts['metric'] ) {
+            $system = 'imperial';
+        } else {
+            $system = 'metric';
+        }
+
+        $system = apply_filters( 'cooked_recipe_measurement_system', $system, $recipe );
+        if ( $system !== 'metric' && $system !== 'imperial' ) {
+            $system = 'metric';
+        }
+
+        return $system;
+    }
+
     public static function measurement_system_switcher() {
-        global $_cooked_settings, $post;
+        global $_cooked_settings, $recipe_settings;
         $switcher_enabled = ( isset( $_cooked_settings['advanced'] ) && in_array( 'enable_measurement_switcher', $_cooked_settings['advanced'] ) ? true : false );
         $printing = self::is_print_request();
 
         if ( !$printing && $switcher_enabled ):
-            $current = esc_html( get_query_var( 'measurement_system', '' ) );
+            $recipe = is_array( $recipe_settings ) ? $recipe_settings : [];
+            $authored = self::recipe_measurement_system( $recipe );
+            $requested = get_query_var( 'measurement_system', '' );
+            $requested = ( $requested === 'metric' || $requested === 'imperial' ) ? $requested : '';
+            $active = $requested !== '' ? $requested : $authored;
             $labels = [
-                '' => __( 'Default', 'cooked' ),
                 'metric' => __( 'Metric', 'cooked' ),
-                'imperial' => __( 'Imperial', 'cooked' ),
+                'imperial' => __( 'US Customary', 'cooked' ),
             ];
-            $current_label = isset( $labels[ $current ] ) ? $labels[ $current ] : $labels[''];
-            echo '<span class="cooked-measurement-system"><span class="cooked-measurement-system-icon"><i class="cooked-icon cooked-icon-gear"></i></span>';
-                echo '<strong class="cooked-meta-title">' . esc_html__( 'Units', 'cooked' ) . '</strong>';
-                echo '<a aria-label="' . esc_attr( $current_label ) . '" href="#">' . esc_html( $current_label ) . '</a>';
-                echo '<label for="cooked-measurement-system-changer" class="screen-reader-text">' . esc_html__( 'Measurement System', 'cooked' ) . '</label>';
-                echo '<select id="cooked-measurement-system-changer" name="measurement_system" class="cooked-measurement-system-changer">';
-                    echo '<option value=""' . selected( $current, '', false ) . '>' . esc_html__( 'Default', 'cooked' ) . '</option>';
-                    echo '<option value="metric"' . selected( $current, 'metric', false ) . '>' . esc_html__( 'Metric', 'cooked' ) . '</option>';
-                    echo '<option value="imperial"' . selected( $current, 'imperial', false ) . '>' . esc_html__( 'Imperial', 'cooked' ) . '</option>';
-                echo '</select>';
-            echo '</span>';
+            $current_label = $labels[ $active ];
+            $options = [];
+            foreach ( $labels as $system => $label ) {
+                $options[] = [
+                    'value'    => ( $system === $authored ) ? '' : $system,
+                    'label'    => $label,
+                    'selected' => $active === $system,
+                ];
+            }
+            self::measurement_system_control( [
+                'label'   => $current_label,
+                'options' => $options,
+                'id'      => 'cooked-measurement-system-changer',
+                'name'    => 'measurement_system',
+            ] );
         endif;
+    }
+
+    /**
+     * Measurement switcher markup shared by a recipe and the shopping list.
+     *
+     * Leave local unset on a recipe. The recipe script reloads the page from that select.
+     * A local control sets data-cooked-units="local" and stays on the page.
+     *
+     * @since 1.17.0
+     * @param array $args label, options (value, label, selected), id, name, local.
+     */
+    public static function measurement_system_control( $args ) {
+        $current = isset( $args['label'] ) ? $args['label'] : '';
+        $options = ( isset( $args['options'] ) && is_array( $args['options'] ) ) ? $args['options'] : [];
+        $id      = isset( $args['id'] ) ? $args['id'] : '';
+        $name    = isset( $args['name'] ) ? $args['name'] : 'measurement_system';
+        $local   = ! empty( $args['local'] );
+
+        echo '<span class="cooked-measurement-system"' . ( $local ? ' data-cooked-units="local"' : '' ) . '><span class="cooked-measurement-system-icon"><i class="cooked-icon cooked-icon-measuring-cup"></i></span>';
+        echo '<strong class="cooked-meta-title">' . esc_html__( 'Units', 'cooked' ) . '</strong>';
+        echo '<a aria-label="' . esc_attr( $current ) . '" href="#">' . esc_html( $current ) . '</a>';
+        echo '<label' . ( $id ? ' for="' . esc_attr( $id ) . '"' : '' ) . ' class="screen-reader-text">' . esc_html__( 'Measurement System', 'cooked' ) . '</label>';
+        echo '<select' . ( $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . ' name="' . esc_attr( $name ) . '" class="cooked-measurement-system-changer">';
+        foreach ( $options as $option ) {
+            $value    = isset( $option['value'] ) ? $option['value'] : '';
+            $label    = isset( $option['label'] ) ? $option['label'] : '';
+            $selected = ! empty( $option['selected'] );
+            echo '<option value="' . esc_attr( $value ) . '"' . ( $selected ? ' selected="selected"' : '' ) . '>' . esc_html( $label ) . '</option>';
+        }
+        echo '</select>';
+        echo '</span>';
     }
 
     public static function serving_size_switcher( $servings ) {
@@ -1204,20 +1371,11 @@ class Cooked_Recipes {
             $measurement_key = ( isset($ing['measurement']) && $ing['measurement'] ? esc_html( $ing['measurement'] ) : false );
 
             $measurement_system = get_query_var( 'measurement_system', '' );
-            if ( $measurement_system && $measurement_key && $float_amount && isset( $measurements[ $measurement_key ]['system'] ) ) {
-                $source_system = $measurements[ $measurement_key ]['system'];
-                if ( $source_system && $source_system !== $measurement_system ) {
-                    $target = Cooked_Unit_Converter::get_target_unit( $measurement_key );
-                    $result = $target ? Cooked_Unit_Converter::convert( $float_amount, $measurement_key, $target ) : null;
-                    if ( $result ) {
-                        $float_amount = $result['amount'];
-                        $measurement_key = $result['unit'];
-                        if ( $float_amount > 10 ) {
-                            $format = 'decimal';
-                        }
-                        $amount = $Cooked_Measurements->format_amount( $float_amount, $format );
-                    }
-                }
+            $converted = self::maybe_convert_ingredient_amount( $float_amount, $measurement_key, isset( $ing['name'] ) ? $ing['name'] : '', $measurement_system, $measurements );
+            if ( $converted ) {
+                $float_amount = $converted['amount'];
+                $measurement_key = $converted['unit'];
+                $amount = $converted['formatted'];
             }
 
             $measurement = ( $measurement_key && $float_amount && isset( $measurements[ $measurement_key ] ) ? $Cooked_Measurements->singular_plural( $measurements[ $measurement_key ]['singular_abbr'], $measurements[ $measurement_key ]['plural_abbr'], $float_amount ) : false );
@@ -1251,20 +1409,11 @@ class Cooked_Recipes {
 
                 $sub_measurement_key = ( isset($ing['sub_measurement']) && $ing['sub_measurement'] ? esc_html( $ing['sub_measurement'] ) : false );
 
-                if ( $measurement_system && $sub_measurement_key && $sub_float_amount && isset( $measurements[ $sub_measurement_key ]['system'] ) ) {
-                    $sub_source_system = $measurements[ $sub_measurement_key ]['system'];
-                    if ( $sub_source_system && $sub_source_system !== $measurement_system ) {
-                        $sub_target = Cooked_Unit_Converter::get_target_unit( $sub_measurement_key );
-                        $sub_result = $sub_target ? Cooked_Unit_Converter::convert( $sub_float_amount, $sub_measurement_key, $sub_target ) : null;
-                        if ( $sub_result ) {
-                            $sub_float_amount = $sub_result['amount'];
-                            $sub_measurement_key = $sub_result['unit'];
-                            if ( $sub_float_amount > 10 ) {
-                                $sub_format = 'decimal';
-                            }
-                            $sub_amount = $Cooked_Measurements->format_amount( $sub_float_amount, $sub_format );
-                        }
-                    }
+                $sub_converted = self::maybe_convert_ingredient_amount( $sub_float_amount, $sub_measurement_key, isset( $ing['sub_name'] ) ? $ing['sub_name'] : '', $measurement_system, $measurements );
+                if ( $sub_converted ) {
+                    $sub_float_amount = $sub_converted['amount'];
+                    $sub_measurement_key = $sub_converted['unit'];
+                    $sub_amount = $sub_converted['formatted'];
                 }
 
                 $sub_measurement = ( $sub_measurement_key && $sub_float_amount && isset($measurements[$sub_measurement_key]) ? $Cooked_Measurements->singular_plural( $measurements[ $sub_measurement_key ]['singular_abbr'], $measurements[ $sub_measurement_key ]['plural_abbr'], $sub_float_amount ) : false );
@@ -1298,6 +1447,68 @@ class Cooked_Recipes {
 
         $ing_html = ob_get_clean();
         echo wp_kses_post( apply_filters( 'cooked_single_ingredient_html', $ing_html, $ing, $checkboxes, $plain_text ) );
+    }
+
+    /**
+     * Convert one ingredient amount after the servings multiplier.
+     *
+     * Returns null when the author-typed amount should stay as already formatted.
+     * A missing unit_conversion setting leaves spoon-keeping, rounding, and density on.
+     *
+     * @param float        $float_amount       Amount after the servings multiplier.
+     * @param string|false $measurement_key    Unit key.
+     * @param string       $ingredient_name    Ingredient name.
+     * @param string       $measurement_system Requested system.
+     * @param array        $measurements       Measurement definitions.
+     * @return array|null
+     */
+    private static function maybe_convert_ingredient_amount( $float_amount, $measurement_key, $ingredient_name, $measurement_system, $measurements ) {
+        if ( ! $measurement_system || ! $measurement_key || ! $float_amount || ! isset( $measurements[ $measurement_key ]['system'] ) ) {
+            return null;
+        }
+
+        $source_system = $measurements[ $measurement_key ]['system'];
+        if ( ! $source_system || $source_system === $measurement_system ) {
+            return null;
+        }
+
+        $options = self::unit_conversion_options();
+        $result = Cooked_Unit_Converter::convert_for_ingredient( $float_amount, $measurement_key, $ingredient_name, $measurement_system, $options );
+        if ( ! $result || empty( $result['unit'] ) || ! isset( $measurements[ $result['unit'] ] ) ) {
+            return null;
+        }
+
+        return [
+            'amount'    => $result['amount'],
+            'unit'      => $result['unit'],
+            'formatted' => Cooked_Unit_Converter::format_converted_amount( $result['amount'], $result['unit'], ! empty( $options['round_converted'] ) ),
+        ];
+    }
+
+    /**
+     * Unit conversion flags from the settings, for Cooked_Unit_Converter.
+     *
+     * @since 1.18.0
+     * @return array keep_spoons, round_converted, density_cups.
+     */
+    public static function unit_conversion_options() {
+        global $_cooked_settings;
+
+        if ( ! isset( $_cooked_settings['unit_conversion'] ) || ! is_array( $_cooked_settings['unit_conversion'] ) ) {
+            return [
+                'keep_spoons'     => true,
+                'round_converted' => true,
+                'density_cups'    => true,
+            ];
+        }
+
+        $enabled = $_cooked_settings['unit_conversion'];
+
+        return [
+            'keep_spoons'     => in_array( 'keep_spoons', $enabled, true ),
+            'round_converted' => in_array( 'round_converted', $enabled, true ),
+            'density_cups'    => in_array( 'density_cups', $enabled, true ),
+        ];
     }
 
     public static function single_direction($dir, $number = false, $plain_text = false, $step = false, $atts = false) {
@@ -1410,7 +1621,8 @@ class Cooked_Recipes {
             endif;
 
             if ( in_array( 'cp_recipe_category', $_cooked_settings['recipe_taxonomies']) ):
-                $terms_array = Cooked_Settings::terms_array( 'cp_recipe_category', false, __('No categories','cooked'), true, true, false );
+                $grouped_terms = Cooked_Settings::terms_by_parent( 'cp_recipe_category', true, __('No categories','cooked') );
+                $terms_array = $grouped_terms['parents'];
                 if ( !empty($terms_array) ):
                     echo '<span class="cooked-tax-column">';
                         echo '<span class="cooked-tax-column-title">' . esc_html__('Categories','cooked') . '</span>';
@@ -1418,18 +1630,18 @@ class Cooked_Recipes {
                             echo ( $view_all_recipes_url ? '<a href="' . esc_url( $view_all_recipes_url ) . '">' . esc_html__( 'All Categories','cooked' ) . '</a>' : '' );
                             foreach ( $terms_array as $key => $val ):
                                 if ( $key ):
-                                    $term = get_term( $key );
+                                    $term = Cooked_Settings::browse_term( $grouped_terms, $key );
                                     $term_link = ( !empty($term) ? get_term_link( $term ) : false );
-                                    $term_name = apply_filters( 'cooked_term_name', $term->name, $term->ID, $term->taxonomy );
+                                    $term_name = ( !empty($term) ? apply_filters( 'cooked_term_name', $term->name, $term->term_id, $term->taxonomy ) : '' );
                                     echo ( $term_link ? ( isset($active_taxonomy) && $active_taxonomy == $val ? '<strong><i class="cooked-icon cooked-icon-angle-right"></i>&nbsp;&nbsp;' : '' ) . '<a href="' . esc_url($term_link) . '">' . wp_kses_post($term_name) . '</a>' . ( isset($active_taxonomy) && $active_taxonomy == $val ? '</strong>' : '' ) : '' );
                                     $total_taxonomies++;
-                                    $sub_terms_array = Cooked_Settings::terms_array( 'cp_recipe_category', false, false, true, false, $key );
+                                    $sub_terms_array = isset( $grouped_terms['children'][ (int) $key ] ) ? $grouped_terms['children'][ (int) $key ] : [];
                                     if ( !empty($sub_terms_array) ):
                                         foreach ( $sub_terms_array as $sub_key => $sub_val ):
                                             if ( $sub_key ):
-                                                $sub_term = get_term( $sub_key );
+                                                $sub_term = Cooked_Settings::browse_term( $grouped_terms, $sub_key );
                                                 $sub_term_link = ( !empty($sub_term) ? get_term_link( $sub_term ) : false );
-                                                $sub_term_name = apply_filters( 'cooked_term_name', $sub_term->name, $sub_term->ID, $sub_term->taxonomy );
+                                                $sub_term_name = ( !empty($sub_term) ? apply_filters( 'cooked_term_name', $sub_term->name, $sub_term->term_id, $sub_term->taxonomy ) : '' );
                                                 echo ( $sub_term_link ? '<span class="cooked-tax-sub-item">' . ( isset($active_taxonomy) && $active_taxonomy == $sub_val ? '<strong><i class="cooked-icon cooked-icon-angle-right"></i>&nbsp;&nbsp;' : '' ) . '<a href="' . esc_url($sub_term_link) . '">' . wp_kses_post($sub_term_name) . '</a>' . ( isset($active_taxonomy) && $active_taxonomy == $sub_val ? '</strong>' : '' ) . '</span>' : '' );
                                                 $total_taxonomies++;
                                             endif;

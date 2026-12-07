@@ -19,17 +19,80 @@ if ( !defined( 'ABSPATH' ) ) exit;
  */
 class Cooked_Settings {
 
+    /**
+     * Merged settings per blog, without the cooked_get_settings filter.
+     *
+     * @var array
+     */
+    private static $cache = [];
+
+    /**
+     * Whether get() may reuse a built settings array.
+     *
+     * Opened at the end of init so fields registered during init are included.
+     *
+     * @var bool
+     */
+    private static $ready = false;
+
+    /**
+     * Page rows per blog for the settings screen. Labels are applied per call.
+     *
+     * @var array
+     */
+    private static $pages = [];
+
+    /**
+     * Whether the current tabs_fields() call should build page and term option lists.
+     *
+     * @var bool
+     */
+    private static $include_setting_options = true;
+
     public function __construct() {
-        add_filter( 'admin_init', [&$this, 'init'] );
-        add_filter( 'init', [&$this, 'init'] );
+        add_action( 'admin_init', [&$this, 'init'] );
+        add_action( 'init', [&$this, 'init'] );
+        add_action( 'init', static function () {
+            self::$ready = true;
+            self::$cache = [];
+        }, 999 );
+        add_action( 'add_option_cooked_settings', [ __CLASS__, 'flush_cache' ] );
+        add_action( 'update_option_cooked_settings', [ __CLASS__, 'flush_cache' ] );
+        add_action( 'delete_option_cooked_settings', [ __CLASS__, 'flush_cache' ] );
         add_action( 'save_post', [&$this, 'browse_page_saved'], 10, 1 );
         add_action( 'admin_notices', [ &$this, 'cooked_settings_saved_admin_notice' ] );
         add_action( 'admin_notices', [ &$this, 'browse_page_missing_notice' ] );
+        add_filter( 'wp_redirect', [ __CLASS__, 'redirect_to_active_tab' ] );
+    }
+
+    /**
+     * Drop the per-request settings cache.
+     *
+     * Does not rebuild. The next get() reads the option again.
+     *
+     * @return void
+     */
+    public static function flush_cache() {
+        self::$cache = [];
+        self::$pages = [];
+    }
+
+    /**
+     * Whether tabs_fields() is building select options for the settings screen.
+     *
+     * @return bool
+     */
+    public static function includes_setting_options() {
+        return self::$include_setting_options;
     }
 
     public function browse_page_saved( $post_id ) {
         // Just a revision, don't do anything
         if ( wp_is_post_revision( $post_id ) ) return;
+
+        if ( 'page' !== get_post_type( $post_id ) ) {
+            return;
+        }
 
         $_cooked_settings = Cooked_Settings::get();
         $main_browse_page_id = isset($_cooked_settings['browse_page']) ? $_cooked_settings['browse_page'] : false;
@@ -65,7 +128,7 @@ class Cooked_Settings {
 
     // Add this new method to handle settings sanitization.
     public static function sanitize_settings($settings) {
-        $cooked_tabs_fields = self::tabs_fields();
+        $cooked_tabs_fields = self::tabs_fields( false );
 
         // Process each field
         foreach ($cooked_tabs_fields as $tab) {
@@ -104,6 +167,38 @@ class Cooked_Settings {
         }
 
         return $settings;
+    }
+
+    /**
+     * Keep the settings screen on the tab that was open when the form was saved.
+     *
+     * options.php redirects to the referer, which does not include the URL hash.
+     *
+     * @param string $location Redirect target.
+     * @return string
+     */
+    public static function redirect_to_active_tab( $location ) {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- options.php verified the settings nonce before this redirect.
+        $option_page = isset( $_POST['option_page'] ) ? sanitize_key( wp_unslash( $_POST['option_page'] ) ) : '';
+        $tab         = isset( $_POST['cooked_settings_tab'] ) ? sanitize_key( wp_unslash( $_POST['cooked_settings_tab'] ) ) : '';
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
+
+        if ( 'cooked_settings_group' !== $option_page || '' === $tab ) {
+            return $location;
+        }
+
+        if ( false === strpos( (string) $location, 'page=cooked_settings' ) ) {
+            return $location;
+        }
+
+        $tabs = self::tabs_fields( false );
+        if ( ! isset( $tabs[ $tab ] ) ) {
+            return $location;
+        }
+
+        $location = preg_replace( '/#.*$/', '', (string) $location );
+
+        return $location . '#' . $tab;
     }
 
     function cooked_settings_saved_admin_notice() {
@@ -152,10 +247,35 @@ class Cooked_Settings {
     }
 
     public static function get() {
+        if ( ! self::$ready ) {
+            return apply_filters( 'cooked_get_settings', self::build_settings() );
+        }
+
+        $blog_id = get_current_blog_id();
+
+        if ( ! isset( self::$cache[ $blog_id ] ) ) {
+            self::$cache[ $blog_id ] = self::build_settings();
+        }
+
+        return apply_filters( 'cooked_get_settings', self::$cache[ $blog_id ] );
+    }
+
+    /**
+     * Merge saved settings with field defaults.
+     *
+     * Does not apply the cooked_get_settings filter.
+     *
+     * @return array
+     */
+    public static function build_settings() {
         $_cooked_settings = get_option( 'cooked_settings', [] );
 
+        if ( ! is_array( $_cooked_settings ) ) {
+            $_cooked_settings = [];
+        }
+
         // Get defaults for fields that are not set yet.
-        $cooked_tabs_fields = self::tabs_fields();
+        $cooked_tabs_fields = self::tabs_fields( false );
 
         if ( isset($cooked_tabs_fields) && !empty($cooked_tabs_fields) ) {
             foreach ( $cooked_tabs_fields as $tab ) {
@@ -177,7 +297,7 @@ class Cooked_Settings {
             $_cooked_settings['dark_mode'] = self::normalize_dark_mode( $_cooked_settings['dark_mode'] );
         }
 
-        return apply_filters( 'cooked_get_settings', $_cooked_settings );
+        return $_cooked_settings;
     }
 
     /**
@@ -233,11 +353,14 @@ class Cooked_Settings {
     /**
      * Prefix a comma-separated CSS selector list with the dark mode scope.
      *
-     * @param string $selectors Comma-separated CSS selectors.
+     * @param string            $selectors Comma-separated CSS selectors.
+     * @param string|false|null $scope     Dark mode scope. Null reads the current setting.
      * @return string|false Prefixed selectors, or false when dark mode is off.
      */
-    public static function prefix_dark_mode_css( $selectors ) {
-        $scope = self::get_dark_mode_scope();
+    public static function prefix_dark_mode_css( $selectors, $scope = null ) {
+        if ( null === $scope ) {
+            $scope = self::get_dark_mode_scope();
+        }
 
         if ( false === $scope ) {
             return false;
@@ -258,9 +381,17 @@ class Cooked_Settings {
         return wp_kses( implode( ', ', $parts ), [] );
     }
 
-    public static function tabs_fields() {
-        $pages_array = self::pages_array( __('Choose a page...','cooked'), __('No pages','cooked') );
-        $categories_array = self::terms_array( 'cp_recipe_category', __('No default', 'cooked'), __('No categories', 'cooked') );
+    public static function tabs_fields( $include_options = true ) {
+        $previous = self::$include_setting_options;
+        self::$include_setting_options = (bool) $include_options;
+
+        if ( $include_options ) {
+            $pages_array = self::pages_array( __('Choose a page...','cooked'), __('No pages','cooked') );
+            $categories_array = self::terms_array( 'cp_recipe_category', __('No default', 'cooked'), __('No categories', 'cooked') );
+        } else {
+            $pages_array = [];
+            $categories_array = [];
+        }
         $recipes_per_page_array = self::per_page_array();
         $recipe_archive_slug = sanitize_title_with_dashes( __( 'Recipe Archive', 'cooked' ) );
         $recipe_archive_url = home_url( '/' . $recipe_archive_slug . '/' );
@@ -280,7 +411,7 @@ class Cooked_Settings {
             }
         }
 
-        return apply_filters('cooked_settings_tabs_fields', [
+        $tabs = apply_filters('cooked_settings_tabs_fields', [
             'recipe_settings' => [
                 'name' => __('General', 'cooked'),
                 'icon' => 'gear',
@@ -447,6 +578,17 @@ class Cooked_Settings {
                         'default' => apply_filters('cooked_recipe_wp_editor_roles_defaults', ['administrator', 'editor', 'cooked_recipe_editor']),
                         'options' => $role_options
                     ],
+                    'unit_conversion' => [
+                        'title' => __('Unit Conversion', 'cooked'),
+                        'desc' => __('Used when the measurement system switcher is turned on.', 'cooked'),
+                        'type' => 'checkboxes',
+                        'default' => [ 'keep_spoons', 'round_converted', 'density_cups' ],
+                        'options' => [
+                            'keep_spoons' => __('Keep teaspoons and tablespoons unchanged when switching systems.', 'cooked'),
+                            'round_converted' => __('Round converted amounts to kitchen-friendly numbers.', 'cooked'),
+                            'density_cups' => __('Convert cups of dry ingredients to grams using the ingredient table.', 'cooked'),
+                        ],
+                    ],
                     'advanced' => [
                         'title' => __('Advanced Settings', 'cooked'),
                         'desc' => '',
@@ -462,7 +604,7 @@ class Cooked_Settings {
                                 /* translators: an option to disable "meta" tags. */
                                 'disable_meta_tags' => '<strong>' . sprintf(__('Disable %s Tags', 'cooked'), 'Cooked <code>&lt;meta&gt;</code>') . '</strong> &mdash; ' . __('Prevents duplicates when tags already exist.', 'cooked'),
                                 'disable_servings_switcher' => '<strong>' . __('Disable "Servings Switcher"', 'cooked') . '</strong> &mdash; ' . __('Removes the servings dropdown on recipes.', 'cooked'),
-                                'enable_measurement_switcher' => '<strong>' . __('Enable "Measurement System Switcher"', 'cooked') . '</strong> &mdash; ' . __('Shows the Metric/Imperial toggle on recipes.', 'cooked'),
+                                'enable_measurement_switcher' => '<strong>' . __('Enable "Measurement System Switcher"', 'cooked') . '</strong> &mdash; ' . __('Shows the Metric/US Customary toggle on recipes.', 'cooked'),
                                 'disable_schema_output' => '<strong>' . __('Disable Recipe Schema Output', 'cooked') . '</strong> &mdash; ' . __('You should only do this if you\'re using something else to output schema information.', 'cooked'),
                                 'disable_cp_recipe_archive' => '<strong>' . __( 'Disable Recipe Archive Page', 'cooked' ) . '</strong> &mdash; ' . sprintf(
                                     /* translators: %s: recipe archive URL, e.g. https://example.com/recipe-archive/ */
@@ -579,7 +721,13 @@ class Cooked_Settings {
                     ]
                 ]
             ]
-        ], $pages_array, $categories_array);
+        ], $pages_array, $categories_array );
+
+        try {
+            return $tabs;
+        } finally {
+            self::$include_setting_options = $previous;
+        }
     }
 
     public static function per_page_array() {
@@ -596,11 +744,20 @@ class Cooked_Settings {
     }
 
     public static function pages_array( $choose_text, $none_text = false ) {
+        $blog_id = get_current_blog_id();
+
+        if ( ! isset( self::$pages[ $blog_id ] ) ) {
+            self::$pages[ $blog_id ] = get_posts([
+                'post_type'              => 'page',
+                'posts_per_page'         => -1,
+                'no_found_rows'          => true,
+                'update_post_meta_cache' => false,
+                'update_post_term_cache' => false,
+            ]);
+        }
+
+        $pages = self::$pages[ $blog_id ];
         $page_array = [];
-        $pages = get_posts([
-            'post_type' => 'page',
-            'posts_per_page' => -1
-        ]);
 
         if( !empty($pages) ) {
             $page_array[0] = $choose_text;
@@ -647,6 +804,110 @@ class Cooked_Settings {
         }
 
         return apply_filters( 'cooked_settings_' . $term . '_array', $terms_array );
+    }
+
+    /**
+     * Load one taxonomy and group it the way the browse columns do.
+     *
+     * Parents are top-level terms. Children are included only when their parent
+     * is in that parent list. Both lists pass through cooked_settings_{taxonomy}_array.
+     *
+     * @param string     $taxonomy   Taxonomy name.
+     * @param bool       $hide_empty Whether to hide empty terms.
+     * @param string|false $none_text Label used when there are no parent terms.
+     * @return array
+     */
+    public static function terms_by_parent( $taxonomy, $hide_empty = true, $none_text = false ) {
+        $terms = get_terms( [
+            'taxonomy'   => $taxonomy,
+            'hide_empty' => $hide_empty,
+            'pad_counts' => (bool) $hide_empty,
+        ] );
+
+        if ( is_wp_error( $terms ) || ! is_array( $terms ) ) {
+            $terms = [];
+        }
+
+        $objects = [];
+        $parent_objects = [];
+        $child_objects = [];
+
+        foreach ( $terms as $term ) {
+            if ( ! is_object( $term ) || empty( $term->term_id ) ) {
+                continue;
+            }
+
+            $term_id = (int) $term->term_id;
+            $parent_id = isset( $term->parent ) ? (int) $term->parent : 0;
+            $objects[ $term_id ] = $term;
+
+            if ( 0 === $parent_id ) {
+                $parent_objects[ $term_id ] = $term;
+            } else {
+                if ( ! isset( $child_objects[ $parent_id ] ) ) {
+                    $child_objects[ $parent_id ] = [];
+                }
+                $child_objects[ $parent_id ][ $term_id ] = $term;
+            }
+        }
+
+        if ( empty( $parent_objects ) && $none_text ) {
+            $parents = apply_filters( 'cooked_settings_' . $taxonomy . '_array', [ 0 => $none_text ] );
+        } else {
+            $parents = self::filter_term_name_list( $taxonomy, $parent_objects );
+        }
+        $children = [];
+
+        foreach ( $child_objects as $parent_id => $group ) {
+            if ( ! isset( $parents[ $parent_id ] ) ) {
+                continue;
+            }
+            $children[ $parent_id ] = self::filter_term_name_list( $taxonomy, $group );
+        }
+
+        return [
+            'parents'  => $parents,
+            'children' => $children,
+            'objects'  => $objects,
+        ];
+    }
+
+    /**
+     * @param string $taxonomy Taxonomy name.
+     * @param array  $terms    Term objects keyed by term ID.
+     * @return array
+     */
+    private static function filter_term_name_list( $taxonomy, $terms ) {
+        $list = [];
+
+        foreach ( $terms as $term_id => $term ) {
+            $list[ $term_id ] = $term->name;
+        }
+
+        return apply_filters( 'cooked_settings_' . $taxonomy . '_array', $list );
+    }
+
+    /**
+     * Term object for a browse column, including IDs a filter added to the name list.
+     *
+     * @param array $grouped Result from terms_by_parent().
+     * @param int   $term_id Term ID.
+     * @return object|null
+     */
+    public static function browse_term( $grouped, $term_id ) {
+        $term_id = (int) $term_id;
+
+        if ( isset( $grouped['objects'][ $term_id ] ) && is_object( $grouped['objects'][ $term_id ] ) ) {
+            return $grouped['objects'][ $term_id ];
+        }
+
+        $term = get_term( $term_id );
+
+        if ( ! $term || is_wp_error( $term ) ) {
+            return null;
+        }
+
+        return $term;
     }
 
     public static function field_radio( $field_name, $options ) {

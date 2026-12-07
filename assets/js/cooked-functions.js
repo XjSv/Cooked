@@ -80,6 +80,10 @@ var cooked_loading = false;
         if ( $('.cooked-measurement-system').length ) {
             var msSelectField = $('.cooked-measurement-system').find('select');
             msSelectField.on('change', function(e) {
+                // Cooked Pro's shopping list converts units in place; reloading here would discard its state.
+                if ( $(this).closest('[data-cooked-units="local"]').length ) {
+                    return;
+                }
                 e.preventDefault();
                 var ms = $(this).children("option:selected").val();
                 const url = new URL(window.location.href);

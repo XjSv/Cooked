@@ -59,6 +59,21 @@ class SettingsTest extends TestCase {
         $this->assertSame('full', $fields['author_name_format']['default']);
     }
 
+    public function test_unit_conversion_defaults_on() {
+        $tabs = Cooked_Settings::tabs_fields();
+        $field = $tabs['recipe_settings']['fields']['unit_conversion'];
+
+        $this->assertSame('checkboxes', $field['type']);
+        $this->assertSame(
+            [ 'keep_spoons', 'round_converted', 'density_cups' ],
+            $field['default']
+        );
+        $this->assertArrayHasKey('keep_spoons', $field['options']);
+        $this->assertArrayHasKey('round_converted', $field['options']);
+        $this->assertArrayHasKey('density_cups', $field['options']);
+        $this->assertArrayHasKey('enable_measurement_switcher', $tabs['recipe_settings']['fields']['advanced']['options']);
+    }
+
     public function test_get_returns_array() {
         $settings = Cooked_Settings::get();
         $this->assertIsArray($settings);
@@ -122,6 +137,46 @@ class SettingsTest extends TestCase {
             '[data-theme="dark"] .cooked-fsm, [data-theme="dark"] .cooked-recipe-card',
             $prefixed
         );
+    }
+
+    public function test_redirect_keeps_the_saved_settings_tab() {
+        $_POST['option_page']         = 'cooked_settings_group';
+        $_POST['cooked_settings_tab'] = 'design';
+
+        $location = Cooked_Settings::redirect_to_active_tab(
+            'http://example.com/wp-admin/admin.php?page=cooked_settings&settings-updated=true'
+        );
+
+        unset( $_POST['option_page'], $_POST['cooked_settings_tab'] );
+
+        $this->assertSame(
+            'http://example.com/wp-admin/admin.php?page=cooked_settings&settings-updated=true#design',
+            $location
+        );
+    }
+
+    public function test_redirect_ignores_an_unknown_settings_tab() {
+        $_POST['option_page']         = 'cooked_settings_group';
+        $_POST['cooked_settings_tab'] = 'not-a-tab';
+
+        $location = 'http://example.com/wp-admin/admin.php?page=cooked_settings&settings-updated=true';
+        $result   = Cooked_Settings::redirect_to_active_tab( $location );
+
+        unset( $_POST['option_page'], $_POST['cooked_settings_tab'] );
+
+        $this->assertSame( $location, $result );
+    }
+
+    public function test_redirect_ignores_other_option_pages() {
+        $_POST['option_page']         = 'general';
+        $_POST['cooked_settings_tab'] = 'design';
+
+        $location = 'http://example.com/wp-admin/options-general.php?settings-updated=true';
+        $result   = Cooked_Settings::redirect_to_active_tab( $location );
+
+        unset( $_POST['option_page'], $_POST['cooked_settings_tab'] );
+
+        $this->assertSame( $location, $result );
     }
 
     public function test_prefix_dark_mode_css_respects_auto_scope_filter() {

@@ -68,7 +68,7 @@
     "@wordpress/env": "^11.17.0",
     "backstopjs": "^6.3.25",
     "bestzip": "^4.0.5",
-    "dotenv": "^17.4.2",
+    "dotenv": "^18.0.10",
     "gulp": "^5.0.1",
     "gulp-clean-css": "^4.3.0",
     "gulp-rename": "^2.1.0",

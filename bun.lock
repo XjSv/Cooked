@@ -8,7 +8,7 @@
         "@axe-core/playwright": "^4.14.1",
         "@playwright/test": "^1.65.2",
         "@types/node": "^26.6.11",
-        "@wordpress/e2e-test-utils-playwright": "^2.1.0",
+        "@wordpress/e2e-test-utils-playwright": "^3.4.0",
         "@wordpress/env": "^11.17.0",
         "backstopjs": "^6.3.25",
         "bestzip": "^4.0.5",
@@ -234,7 +234,7 @@
 
     "@types/yauzl": ["@types/yauzl@2.10.3", "", { "dependencies": { "@types/node": "*" } }, "sha512-oJoftv0LSuaDZE3Le4DbKX+KS9G36NzOeSap90UIK0yMA/NhKJhqlSGtNDORNRaIbQfzjXDrQa0ytJ6mNRGz/Q=="],
 
-    "@wordpress/e2e-test-utils-playwright": ["@wordpress/e2e-test-utils-playwright@2.1.0", "", { "dependencies": { "change-case": "^4.1.2", "get-port": "^5.1.1", "lighthouse": "^13.4.1", "mime": "^3.0.0", "web-vitals": "^4.2.4" }, "peerDependencies": { "@playwright/test": ">=1", "@types/node": ">=20" } }, "sha512-yfMzXmaVTAKJfaXz7H8HIdr6J2wUELNeBTAp7SPW6YK3h36Tx7YUayCfAiFOBgi8p5CBK9c6VbfthXkWRLAenw=="],
+    "@wordpress/e2e-test-utils-playwright": ["@wordpress/e2e-test-utils-playwright@3.4.0", "", { "dependencies": { "change-case": "^4.1.2", "get-port": "^5.1.1", "lighthouse": "^13.4.1", "mime": "^3.0.0", "web-vitals": "^4.2.4" }, "peerDependencies": { "@playwright/test": ">=1", "@types/node": ">=20" }, "optionalPeers": ["@types/node"] }, "sha512-b0djfxUsXQnPxZJ05TQ7Yxicg8GN7gDX952oXZddzoUdGDGpTrioJtBqD+7DPnXB/elxsFh3l1ujjVnga/e9MQ=="],
 
     "@wordpress/env": ["@wordpress/env@11.17.0", "", { "dependencies": { "@inquirer/prompts": "^7.2.0", "@wp-playground/cli": "^3.1.56", "adm-zip": "^0.6.1", "chalk": "^4.1.1", "copy-dir": "^1.3.0", "cross-spawn": "^7.0.6", "docker-compose": "^0.24.3", "got": "^11.8.5", "js-yaml": "^3.15.2", "ora": "^4.0.2", "rimraf": "^5.0.10", "simple-git": "^3.32.3", "yargs": "^17.3.0" }, "bin": { "wp-env": "bin/wp-env" } }, "sha512-2KQd7DMsDGIF3x2t8J9Se4A39O0m+8tAIaDYtB7A5kht4qAgr+8gpdPC7frNMEacH6YNPFJbQVtPOm+pmuIEIQ=="],
 
@@ -584,7 +584,7 @@
 
     "fresh": ["fresh@0.5.2", "", {}, "sha512-zJ2mQYM18rEFOudeV4GShTGIQ7RbzA7ozbU9I/XBpm7kqgMywgmylMwXHxZJmkVoYkna9d2pVXVXPdYTP9ej8Q=="],
 
-    "fs-ext-extra-prebuilt": ["fs-ext-extra-prebuilt@2.2.17", "", { "dependencies": { "nan": "^2.27.0" }, "hasInstallScript": true }, "sha512-NtOTXTNJcpuVd4qGydGrVrxjv1vnijleIwb7rjaj7k/8tsTzm/1BvOkjTdH0ZbaGxnqTSPAiJ0fTkk5nTYrz3A=="],
+    "fs-ext-extra-prebuilt": ["fs-ext-extra-prebuilt@2.2.17", "", { "dependencies": { "nan": "^2.27.0" } }, "sha512-NtOTXTNJcpuVd4qGydGrVrxjv1vnijleIwb7rjaj7k/8tsTzm/1BvOkjTdH0ZbaGxnqTSPAiJ0fTkk5nTYrz3A=="],
 
     "fs-extra": ["fs-extra@11.4.1", "", { "dependencies": { "graceful-fs": "^4.2.0", "jsonfile": "^6.0.1", "universalify": "^2.0.0" } }, "sha512-KYAb4c9BJQI6QqGKthV68OHe0badztdXJWKo0WtBA9IuCFPTKvE5ZdUBglP833aMjhaSPNO4A5j/EkzZtGlKjA=="],
 

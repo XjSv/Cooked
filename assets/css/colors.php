@@ -44,10 +44,12 @@ $dm = function ( $selectors ) use ( $_cooked_dark_css_scope ) {
 <?php echo wp_kses( $dm( '.cooked-pagination-numbered' ), []  ); ?> > span { color:rgba(255,255,255,0.5); }
 <?php echo wp_kses( $dm( 'span.cooked-print' ), []  ); ?> > a,
 <?php echo wp_kses( $dm( 'span.cooked-print' ), []  ); ?> > button,
-<?php echo wp_kses( $dm( '.cooked-recipe-info span.cooked-fsm-button' ), []  ); ?> { color:rgba(255,255,255,0.5); }
+<?php echo wp_kses( $dm( '.cooked-recipe-info span.cooked-fsm-button' ), []  ); ?>,
+<?php echo wp_kses( $dm( '.cooked-shopping-icon, .cooked-plan-add' ), []  ); ?> { color:rgba(255,255,255,0.5); }
 <?php echo wp_kses( $dm( 'span.cooked-print' ), []  ); ?> > a:hover,
 <?php echo wp_kses( $dm( 'span.cooked-print' ), []  ); ?> > button:hover,
-<?php echo wp_kses( $dm( '.cooked-recipe-info span.cooked-fsm-button:hover' ), []  ); ?> { color:#fff; }
+<?php echo wp_kses( $dm( '.cooked-recipe-info span.cooked-fsm-button:hover' ), []  ); ?>,
+<?php echo wp_kses( $dm( '.cooked-shopping-icon:hover, .cooked-plan-add:hover' ), []  ); ?> { color:#fff; }
 <?php echo wp_kses( $dm( '.cooked-recipe-info span.cooked-time-icon, .cooked-recipe-info span.cooked-servings-icon' ), []  ); ?> { color:#fff; opacity:0.5; }
 <?php echo wp_kses( $dm( '.single-cp_recipe .cooked-recipe-ingredients' ), []  ); ?> { border-color:rgba(255,255,255,0.25); }
 <?php echo wp_kses( $dm( '.single-cp_recipe .cooked-recipe-directions' ), []  ); ?> { border-color:rgba(255,255,255,0.25); }

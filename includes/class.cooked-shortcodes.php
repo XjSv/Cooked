@@ -601,7 +601,7 @@ class Cooked_Shortcodes {
 
         $default_info_array = apply_filters( 'cooked_default_info_array', [
             'author' => __('Author', 'cooked'),
-            'difficulty_level' => __('Difficulty', 'cooked'),
+            'difficulty' => __('Difficulty', 'cooked'),
             'servings' => __('Yields', 'cooked'),
             'prep_time' => __('Prep Time', 'cooked'),
             'cook_time' => __('Cook Time', 'cooked'),

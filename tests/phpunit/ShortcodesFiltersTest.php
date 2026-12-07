@@ -507,6 +507,22 @@ class ShortcodesFiltersTest extends FilterTestCase {
         $this->assertStringContainsString( '20 mins', $html );
     }
 
+    public function test_cooked_info_default_set_renders_difficulty() {
+        $GLOBALS['recipe_settings']['difficulty_level'] = 2;
+
+        $html = $this->shortcodes->cooked_info_shortcode( [] );
+
+        $this->assertStringContainsString( 'cooked-difficulty-level', $html );
+    }
+
+    public function test_cooked_info_exclude_difficulty_removes_default_difficulty() {
+        $GLOBALS['recipe_settings']['difficulty_level'] = 2;
+
+        $html = $this->shortcodes->cooked_info_shortcode( [ 'exclude' => 'difficulty' ] );
+
+        $this->assertStringNotContainsString( 'cooked-difficulty-level', $html );
+    }
+
     public function test_revslider_alias_is_not_cast_to_int() {
         $GLOBALS['_cooked_test_shortcodes']['rev_slider'] = true;
         $GLOBALS['recipe_settings']['gallery'] = [

@@ -24,6 +24,32 @@ class IngredientDensityTest extends FilterTestCase {
 		$this->assertNull( Cooked_Ingredient_Density::match( 'cauliflower' ) );
 	}
 
+	public function test_match_ignores_a_generic_word_inside_another_food() {
+		$names = [ 'rice flour', 'coconut flour', 'coconut sugar', 'sugar snap peas', 'butter beans', 'apple butter', 'peanut butter chips', 'water chestnuts', 'milk chocolate' ];
+
+		foreach ( $names as $name ) {
+			$this->assertNull( Cooked_Ingredient_Density::match( $name ), $name );
+		}
+	}
+
+	public function test_match_accepts_descriptors_before_a_generic_word() {
+		$this->assertSame( 227, Cooked_Ingredient_Density::match( 'unsalted butter' )['g_per_cup'] );
+		$this->assertSame( 227, Cooked_Ingredient_Density::match( 'melted butter, cooled' )['g_per_cup'] );
+		$this->assertSame( 200, Cooked_Ingredient_Density::match( 'white sugar' )['g_per_cup'] );
+		$this->assertSame( 125, Cooked_Ingredient_Density::match( 'unbleached flour' )['g_per_cup'] );
+		$this->assertSame( 125, Cooked_Ingredient_Density::match( 'all purpose flour' )['g_per_cup'] );
+		$this->assertSame( 86, Cooked_Ingredient_Density::match( 'unsweetened cocoa' )['g_per_cup'] );
+		$this->assertSame( 220, Cooked_Ingredient_Density::match( 'light brown sugar' )['g_per_cup'] );
+		$this->assertTrue( Cooked_Ingredient_Density::match( 'whole milk' )['liquid'] );
+	}
+
+	public function test_cup_of_rice_flour_stays_a_volume() {
+		$result = Cooked_Unit_Converter::convert_for_ingredient( 1, 'cup', 'rice flour', 'metric' );
+
+		$this->assertSame( 'ml', $result['unit'] );
+		$this->assertEqualsWithDelta( 235, $result['amount'], 0.001 );
+	}
+
 	public function test_match_returns_null_for_unknown_and_non_english_names() {
 		$this->assertNull( Cooked_Ingredient_Density::match( 'Mehl' ) );
 		$this->assertNull( Cooked_Ingredient_Density::match( 'dragonfruit, diced' ) );

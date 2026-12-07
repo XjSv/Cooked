@@ -147,6 +147,10 @@ class UnitConverterTest extends TestCase {
 			'sixty ml is fluid ounces' => [ 'ml', 60, null, 'imperial', 'floz' ],
 			'two hundred forty ml is a cup' => [ 'ml', 240, null, 'imperial', 'cup' ],
 			'plain grams are ounces' => [ 'g', 100, null, 'imperial', 'oz' ],
+			'just under a litre rounds up to litres' => [ 'cup', 4.22, null, 'metric', 'l' ],
+			'just under a kilogram of flour rounds up to kilograms' => [ 'cup', 7.99, 'all-purpose flour', 'metric', 'kg' ],
+			'just under eight fluid ounces rounds up to a cup' => [ 'ml', 230, null, 'imperial', 'cup' ],
+			'just under a tablespoon rounds up to tablespoons' => [ 'ml', 14.5, null, 'imperial', 'tbsp' ],
 			'unknown unit'           => [ 'nonexistent', 1, null, 'metric', null ],
 		];
 	}
@@ -174,6 +178,31 @@ class UnitConverterTest extends TestCase {
 			'cup fraction stays'     => [ 1.25, 'cup', 1.25 ],
 			'seven ounces'           => [ 7.05, 'oz', 7 ],
 			'three and a half ounces' => [ 3.527, 'oz', 3.5 ],
+			'eighth teaspoon'        => [ 0.101, 'tsp', 0.125 ],
 		];
+	}
+
+	public function test_step_up_compares_the_unrounded_amount_when_rounding_is_off() {
+		$this->assertSame( 'ml', Cooked_Unit_Converter::resolve_target_unit( 'cup', 4.22, null, 'metric', [ 'round_converted' => false ] ) );
+	}
+
+	public function test_just_under_a_kilogram_converts_to_one_kilogram() {
+		$result = Cooked_Unit_Converter::convert_for_ingredient( 7.99, 'cup', 'all-purpose flour', 'metric' );
+
+		$this->assertSame( 'kg', $result['unit'] );
+		$this->assertEqualsWithDelta( 1.0, $result['amount'], 0.0001 );
+	}
+
+	public function test_half_a_millilitre_is_an_eighth_teaspoon() {
+		$result = Cooked_Unit_Converter::convert_for_ingredient( 0.5, 'ml', null, 'imperial' );
+
+		$this->assertSame( 'tsp', $result['unit'] );
+		$this->assertEqualsWithDelta( 0.125, $result['amount'], 0.0001 );
+	}
+
+	public function test_an_amount_that_rounds_to_zero_stays_as_written() {
+		$this->assertNull( Cooked_Unit_Converter::convert_for_ingredient( 0.25, 'ml', null, 'imperial' ) );
+		$this->assertNull( Cooked_Unit_Converter::convert_for_ingredient( 5, 'g', null, 'imperial' ) );
+		$this->assertNull( Cooked_Unit_Converter::convert_for_ingredient( 100, 'mg', null, 'imperial' ) );
 	}
 }

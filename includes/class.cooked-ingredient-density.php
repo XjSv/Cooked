@@ -20,6 +20,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * converter keeps the volume path. Brown sugar uses the packed cup (USDA
  * 220 g). A "loose" note does not select the unpacked 145 g cup.
  *
+ * A key matches only at the end of the name or of the part before a comma.
+ * A generic key such as "flour" also needs every earlier word to be a
+ * descriptor, so "rice flour" and "butter beans" return null.
+ *
  *     add_filter( 'cooked_ingredient_density_table', function( $table ) {
  *         $table['rye flour'] = [
  *             'g_per_cup' => 102,
@@ -88,7 +92,7 @@ class Cooked_Ingredient_Density {
 
 		foreach ( $needles as $needle ) {
 			foreach ( $keys as $key ) {
-				if ( ! self::contains_phrase( $needle, $key ) ) {
+				if ( ! self::names_ingredient( $needle, $key ) ) {
 					continue;
 				}
 
@@ -100,7 +104,7 @@ class Cooked_Ingredient_Density {
 		}
 
 		foreach ( $needles as $needle ) {
-			if ( self::contains_phrase( $needle, 'oil' ) || self::contains_phrase( $needle, 'juice' ) ) {
+			if ( self::names_ingredient( $needle, 'oil' ) || self::names_ingredient( $needle, 'juice' ) ) {
 				return [
 					'target' => 'ml',
 					'liquid' => true,
@@ -294,10 +298,13 @@ class Cooked_Ingredient_Density {
 	private static function aliases() {
 		return [
 			'plain flour'            => 'all-purpose flour',
+			'all purpose flour'      => 'all-purpose flour',
 			'flour'                  => 'all-purpose flour',
 			'self-rising flour'      => 'self-raising flour',
 			'self raising flour'     => 'self-raising flour',
+			'self rising flour'      => 'self-raising flour',
 			'wholemeal flour'        => 'whole wheat flour',
+			'whole-wheat flour'      => 'whole wheat flour',
 			'icing sugar'            => 'powdered sugar',
 			'confectioners\' sugar'  => 'powdered sugar',
 			'confectioners sugar'    => 'powdered sugar',
@@ -305,6 +312,45 @@ class Cooked_Ingredient_Density {
 			'cocoa'                  => 'cocoa powder',
 			'double cream'           => 'heavy cream',
 			'broth'                  => 'stock',
+		];
+	}
+
+	/**
+	 * One-word keys that name a whole family of ingredients.
+	 *
+	 * @since 1.18.0
+	 * @return array
+	 */
+	private static function generic_keys() {
+		return [ 'flour', 'sugar', 'butter', 'cocoa' ];
+	}
+
+	/**
+	 * Words that may come before a generic key without changing the ingredient.
+	 *
+	 * @since 1.18.0
+	 * @return array
+	 */
+	private static function descriptors() {
+		return [
+			'plain',
+			'white',
+			'unbleached',
+			'bleached',
+			'sifted',
+			'cane',
+			'salted',
+			'unsalted',
+			'softened',
+			'melted',
+			'cold',
+			'chilled',
+			'cubed',
+			'unsweetened',
+			'natural',
+			'dutch',
+			'dutch-process',
+			'dutch-processed',
 		];
 	}
 
@@ -325,9 +371,18 @@ class Cooked_Ingredient_Density {
 	 * @param string $phrase   Table key or alias.
 	 * @return bool
 	 */
-	private static function contains_phrase( $haystack, $phrase ) {
-		$pattern = '/(?<![a-z0-9])' . preg_quote( $phrase, '/' ) . '(?![a-z0-9])/';
+	private static function names_ingredient( $haystack, $phrase ) {
+		$pattern = '/^(.*?)(?<![a-z0-9])' . preg_quote( $phrase, '/' ) . '[^a-z0-9]*$/';
+		if ( 1 !== preg_match( $pattern, $haystack, $parts ) ) {
+			return false;
+		}
 
-		return 1 === preg_match( $pattern, $haystack );
+		if ( ! in_array( $phrase, self::generic_keys(), true ) ) {
+			return true;
+		}
+
+		$words = preg_split( '/[\s,]+/', $parts[1], -1, PREG_SPLIT_NO_EMPTY );
+
+		return ! array_diff( $words, self::descriptors() );
 	}
 }

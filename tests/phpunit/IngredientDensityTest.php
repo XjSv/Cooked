@@ -43,6 +43,19 @@ class IngredientDensityTest extends FilterTestCase {
 		$this->assertTrue( Cooked_Ingredient_Density::match( 'whole milk' )['liquid'] );
 	}
 
+	public function test_match_accepts_spaced_dutch_process_cocoa() {
+		$this->assertSame( 86, Cooked_Ingredient_Density::match( 'dutch processed cocoa' )['g_per_cup'] );
+		$this->assertSame( 86, Cooked_Ingredient_Density::match( 'dutch process cocoa' )['g_per_cup'] );
+	}
+
+	public function test_match_accepts_confectioners_sugar_spellings() {
+		$expected = Cooked_Ingredient_Density::match( 'powdered sugar' )['g_per_cup'];
+
+		foreach ( [ "confectioner's sugar", "confectioner\u{2019}s sugar", "confectioners\u{2019} sugar" ] as $name ) {
+			$this->assertSame( $expected, Cooked_Ingredient_Density::match( $name )['g_per_cup'], $name );
+		}
+	}
+
 	public function test_cup_of_rice_flour_stays_a_volume() {
 		$result = Cooked_Unit_Converter::convert_for_ingredient( 1, 'cup', 'rice flour', 'metric' );
 

@@ -6,6 +6,11 @@ on:
         description: 'Tag name to deploy to WordPress.org (e.g., v1.14.0)'
         required: true
         type: string
+      dry_run:
+        description: 'Dry run: run every step but do not commit to WordPress.org SVN'
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -71,6 +76,8 @@ jobs:
 
       - name: WordPress Plugin Deploy
         uses: 10up/action-wordpress-plugin-deploy@stable
+        with:
+          dry-run: ${{ inputs.dry_run }}
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}

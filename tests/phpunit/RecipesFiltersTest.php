@@ -203,7 +203,7 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertSame( 10, (int) $GLOBALS['post']->ID );
     }
 
-    public function test_cooked_servings_switcher_options_appear_in_html() {
+    public function test_deprecated_servings_switcher_options_filter_adds_nothing() {
         $html = $this->with_filter(
             'cooked_servings_switcher_options',
             function ( $value ) {
@@ -219,8 +219,49 @@ class RecipesFiltersTest extends FilterTestCase {
             }
         );
 
-        $this->assertStringContainsString( 'Dozen Servings', $html );
-        $this->assertStringContainsString( 'value="12"', $html );
+        $this->assertStringNotContainsString( 'Dozen Servings', $html );
+        $this->assertStringNotContainsString( '<select', $html );
+    }
+
+    public function test_servings_stepper_uses_servings_query_var() {
+        $GLOBALS['_cooked_test_query_vars']['servings'] = '7';
+
+        $html = $this->capture_output(
+            function () {
+                Cooked_Recipes::serving_size_switcher( 4 );
+            }
+        );
+
+        $this->assertStringContainsString( 'class="cooked-servings-stepper"', $html );
+        $this->assertMatchesRegularExpression( '/<input type="number" id="cooked-servings-changer" name="servings" class="cooked-servings-changer" value="7" min="1" step="1"/', $html );
+        $this->assertStringContainsString( 'data-step="-1"', $html );
+        $this->assertStringContainsString( 'data-step="1"', $html );
+        $this->assertStringContainsString( 'Servings', $html );
+        $this->assertStringNotContainsString( ' disabled', $html );
+    }
+
+    public function test_servings_stepper_disables_decrease_at_one() {
+        $html = $this->capture_output(
+            function () {
+                Cooked_Recipes::serving_size_switcher( 1 );
+            }
+        );
+
+        $this->assertMatchesRegularExpression( '/data-step="-1"[^>]* disabled>/', $html );
+        $this->assertStringContainsString( 'value="1"', $html );
+    }
+
+    public function test_servings_stepper_hidden_when_switcher_disabled() {
+        $GLOBALS['_cooked_settings']['advanced'] = [ 'disable_servings_switcher' ];
+
+        $html = $this->capture_output(
+            function () {
+                Cooked_Recipes::serving_size_switcher( 4 );
+            }
+        );
+
+        $this->assertStringNotContainsString( 'cooked-servings-stepper', $html );
+        $this->assertStringContainsString( '<span>4 Servings</span>', $html );
     }
 
     public function test_cooked_ingredient_name_appears_in_html() {

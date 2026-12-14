@@ -64,16 +64,77 @@ var cooked_loading = false;
 
         /****   4. Servings Switcher   ****/
 
-    	if ( $('.cooked-servings').length ) {
-    		var servingsSelectField = $('.cooked-servings').find('select');
-    		servingsSelectField.on('change', function(e) {
-    			e.preventDefault();
-    			var servings = $(this).children("option:selected").val();
-    			const url = new URL(window.location.href);
-                url.searchParams.set('servings', servings);
-                window.location.href = url.toString();
-    		});
-    	}
+        var servingsRestoreKey = 'cooked_servings_restore';
+        var servingsRestore = null;
+
+        try {
+            servingsRestore = JSON.parse(window.sessionStorage.getItem(servingsRestoreKey));
+            window.sessionStorage.removeItem(servingsRestoreKey);
+        } catch (err) {}
+
+        $('.cooked-servings-stepper').each(function() {
+            var $stepper = $(this);
+            var $input = $stepper.find('.cooked-servings-changer');
+            var $minus = $stepper.find('.cooked-servings-step[data-step="-1"]');
+            var $plus = $stepper.find('.cooked-servings-step[data-step="1"]');
+            var original = parseFloat($input.val()) || 1;
+            var timer = null;
+
+            function setServings(value, focusTarget) {
+                $input.val(value);
+                $minus.prop('disabled', value <= 1);
+                clearTimeout(timer);
+                if (value === original) {
+                    return;
+                }
+                timer = setTimeout(function() {
+                    try {
+                        window.sessionStorage.setItem(servingsRestoreKey, JSON.stringify({ y: window.scrollY, focus: focusTarget }));
+                    } catch (err) {}
+                    var url = new URL(window.location.href);
+                    url.searchParams.set('servings', value);
+                    window.location.href = url.toString();
+                }, 500);
+            }
+
+            function step(direction, focusTarget) {
+                var current = parseFloat($input.val()) || original;
+                var next = direction > 0 ? Math.floor(current) + 1 : Math.ceil(current) - 1;
+                setServings(Math.max(1, next), focusTarget);
+            }
+
+            function commitTyped() {
+                var typed = parseFloat($input.val());
+                setServings(isNaN(typed) ? original : Math.max(1, Math.round(typed)), '');
+            }
+
+            $stepper.on('click', '.cooked-servings-step', function(e) {
+                e.preventDefault();
+                var direction = parseInt($(this).attr('data-step'), 10);
+                step(direction, direction > 0 ? 'plus' : 'minus');
+            });
+
+            $input.on('keydown', function(e) {
+                if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    step(e.key === 'ArrowUp' ? 1 : -1, '');
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    commitTyped();
+                }
+            });
+
+            $input.on('change', commitTyped);
+
+            if (servingsRestore) {
+                window.scrollTo(0, servingsRestore.y || 0);
+                var $focus = servingsRestore.focus === 'plus' ? $plus : (servingsRestore.focus === 'minus' ? $minus : $());
+                if ($focus.length && !$focus.prop('disabled')) {
+                    $focus[0].focus({ preventScroll: true });
+                }
+                servingsRestore = null;
+            }
+        });
 
         /****   4b. Measurement System Switcher   ****/
 

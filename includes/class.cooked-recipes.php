@@ -1259,53 +1259,24 @@ class Cooked_Recipes {
             $default = $servings;
             $servings = (float)esc_html( get_query_var( 'servings', $servings ) );
             $servings = ( !$servings ? $default : $servings );
-            $counter = 1;
 
-            $quarter = $default / 4;
-            $half = $default / 2;
-            $double = $default * 2;
-            $triple = $default * 3;
-
-            /* translators: singular and plural quarter "serving" size */
-            $quarter_string = sprintf( esc_html( _n('Quarter (%s Serving)','Quarter (%s Servings)',$quarter,'cooked')),$quarter );
-
-            /* translators: singular and plural quarter "serving" size */
-            $half_string = sprintf( esc_html( _n('Half (%s Serving)','Half (%s Servings)',$half,'cooked')),$half );
-
-            /* translators: singular and plural quarter "serving" size */
-            $default_string = sprintf( esc_html( _n('Default (%s Serving)','Default (%s Servings)',$default,'cooked')),$default );
-
-            /* translators: singular and plural quarter "serving" size */
-            $double_string = sprintf( __( 'Double (%s Servings)','cooked'),$double );
-
-            /* translators: singular and plural quarter "serving" size */
-            $triple_string = sprintf( __( 'Triple (%s Servings)','cooked'),$triple );
-
-            $servings_array = apply_filters( 'cooked_servings_switcher_options', [
-                'quarter' => ['name' => $quarter_string, 'value' => $quarter],
-                'half' => ['name' => $half_string, 'value' => $half],
-                'default' => ['name' => $default_string, 'value' => $default],
-                'double' => ['name' => $double_string, 'value' => $double],
-                'triple' => ['name' => $triple_string, 'value' => $triple],
-            ], $quarter, $half, $default, $double, $triple );
-        else:
-            $servings_array = [];
+            apply_filters_deprecated( 'cooked_servings_switcher_options', [ [], $default / 4, $default / 2, $default, $default * 2, $default * 3 ], '1.19.0' );
         endif;
 
         echo '<span class="cooked-servings"><span class="cooked-servings-icon"><i class="cooked-icon cooked-icon-recipe-icon"></i></span>';
         echo '<strong class="cooked-meta-title">' . esc_html__('Yields','cooked') . '</strong>';
             if ( !$printing && !$switcher_disabled ):
 
-                /* translators: singular and plural "serving" sizes */
-                $servings_string = sprintf( esc_html( _n( '%s Serving', '%s Servings', $servings, 'cooked' ) ), $servings );
+                $input = '<input type="number" id="cooked-servings-changer" name="servings" class="cooked-servings-changer" value="' . esc_attr( $servings ) . '" min="1" step="1" inputmode="numeric" aria-label="' . esc_attr__( 'Servings', 'cooked' ) . '">';
 
-                echo '<a aria-label="' . esc_attr( $servings_string ) . '" href="#">' . esc_html( $servings_string ) . '</a>';
-                echo '<label for="cooked-servings-changer" class="screen-reader-text">' . esc_html__('Servings', 'cooked') . '</label>';
-                echo '<select id="cooked-servings-changer" name="servings" class="cooked-servings-changer">';
-                    foreach ( $servings_array as $stype ):
-                        echo '<option value="' . esc_attr( $stype['value'] ) . '"' . ( $stype['value'] == $servings ? ' selected' : '' ) . '>' . esc_html( $stype['name'] ) . '</option>';
-                    endforeach;
-                echo '</select>';
+                echo '<span class="cooked-servings-stepper">';
+                    echo '<button type="button" class="cooked-servings-step" data-step="-1" aria-label="' . esc_attr__( 'Decrease servings', 'cooked' ) . '"' . ( $servings <= 1 ? ' disabled' : '' ) . '>&minus;</button>';
+                    echo '<span class="cooked-servings-value">';
+                    /* translators: singular and plural "serving" sizes */
+                    echo sprintf( esc_html( _n( '%s Serving', '%s Servings', $servings, 'cooked' ) ), $input ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $input is built from escaped parts.
+                    echo '</span>';
+                    echo '<button type="button" class="cooked-servings-step" data-step="1" aria-label="' . esc_attr__( 'Increase servings', 'cooked' ) . '">+</button>';
+                echo '</span>';
             else:
                 /* translators: singular and plural "serving" sizes */
                 echo '<span>' . esc_html( sprintf( _n( '%s Serving', '%s Servings', $servings, 'cooked' ), $servings ) ) . '</span>';

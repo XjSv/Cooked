@@ -63,7 +63,7 @@ class Cooked_Recipe_Meta {
                     } elseif ( $key === 'seo_description' ) {
                         $decoded_val = self::decode_html_entities( $val );
                         $_recipe_settings[ $key ] = wp_strip_all_tags( $decoded_val );
-                    } elseif ( in_array( $key, [ 'prep_time', 'cook_time', 'total_time' ], true ) ) {
+                    } elseif ( in_array( $key, [ 'prep_time', 'rest_time', 'cook_time', 'total_time' ], true ) ) {
                         $minutes = Cooked_Measurements::normalize_minutes( $val );
                         $_recipe_settings[ $key ] = $minutes ? $minutes : '';
                     } else {
@@ -612,7 +612,7 @@ function cooked_render_recipe_fields( $post_id ) {
 
                         <?php $difficulty_levels = Cooked_Recipes::difficulty_levels(); ?>
 
-                        <div class="cooked-setting-column-14">
+                        <div class="cooked-setting-column-15">
                             <h3 class="cooked-settings-title"><?php esc_html_e( 'Difficulty Level', 'cooked' ); ?></h3>
                             <select name="_recipe_settings[difficulty_level]">
                                 <option value="0">--</option>
@@ -621,17 +621,22 @@ function cooked_render_recipe_fields( $post_id ) {
                                 endforeach; ?>
                             </select>
                         </div>
-                        <div class="cooked-setting-column-14">
+                        <div class="cooked-setting-column-15">
                             <h3 class="cooked-settings-title"><?php esc_html_e( 'Prep Time', 'cooked' ); ?></h3>
                             <input id="cooked-prep-time" class="cooked-time-picker" type="number" step="any" name="_recipe_settings[prep_time]" value="<?php echo ( isset($recipe_settings['prep_time']) && $recipe_settings['prep_time'] ? esc_attr( $recipe_settings['prep_time'] ) : '' ); ?>" placeholder="--">
                             <span class="cooked-time-picker-text"><?php esc_html_e('minutes','cooked'); ?></span>
                         </div>
-                        <div class="cooked-setting-column-14">
+                        <div class="cooked-setting-column-15">
+                            <h3 class="cooked-settings-title"><?php esc_html_e( 'Resting Time', 'cooked' ); ?></h3>
+                            <input id="cooked-rest-time" class="cooked-time-picker" type="number" step="any" name="_recipe_settings[rest_time]" value="<?php echo ( isset($recipe_settings['rest_time']) && $recipe_settings['rest_time'] ? esc_attr( $recipe_settings['rest_time'] ) : '' ); ?>" placeholder="--">
+                            <span class="cooked-time-picker-text"><?php esc_html_e('minutes','cooked'); ?></span>
+                        </div>
+                        <div class="cooked-setting-column-15">
                             <h3 class="cooked-settings-title"><?php esc_html_e( 'Cook Time', 'cooked' ); ?></h3>
                             <input id="cooked-cook-time" class="cooked-time-picker" type="number" step="any" name="_recipe_settings[cook_time]" value="<?php echo ( isset($recipe_settings['cook_time']) && $recipe_settings['cook_time'] ? esc_attr( $recipe_settings['cook_time'] ) : '' ); ?>" placeholder="--">
                             <span class="cooked-time-picker-text"><?php esc_html_e('minutes','cooked'); ?></span>
                         </div>
-                        <div class="cooked-setting-column-14">
+                        <div class="cooked-setting-column-15">
                             <h3 class="cooked-settings-title"><?php esc_html_e( 'Total Time', 'cooked' ); ?></h3>
                             <input id="cooked-total-time" class="cooked-time-picker" type="number" step="any" name="_recipe_settings[total_time]" value="<?php echo ( isset($recipe_settings['total_time']) && $recipe_settings['total_time'] ? esc_attr( $recipe_settings['total_time'] ) : '' ); ?>" placeholder="--">
                             <span class="cooked-time-picker-text"><?php esc_html_e('minutes','cooked'); ?></span>
@@ -1376,6 +1381,7 @@ function cooked_render_recipe_fields( $post_id ) {
                             <?php $available_cooked_info_vars = apply_filters( 'cooked_available_info_vars', [
                                 'author' => __('Author', 'cooked'),
                                 'prep_time' => __('Prep Time', 'cooked'),
+                                'rest_time' => __('Resting Time', 'cooked'),
                                 'cook_time' => __('Cook Time', 'cooked'),
                                 'total_time' => __('Total Time', 'cooked'),
                                 'difficulty' => __('Difficulty', 'cooked'),

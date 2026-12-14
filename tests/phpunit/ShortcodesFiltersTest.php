@@ -507,6 +507,62 @@ class ShortcodesFiltersTest extends FilterTestCase {
         $this->assertStringContainsString( '20 mins', $html );
     }
 
+    public function test_cooked_info_rest_time_renders_when_set() {
+        $GLOBALS['_cooked_settings']['recipe_info_display_options'] = [ 'timing_rest' ];
+
+        $html = $this->capture_output(
+            function () {
+                Cooked_Shortcodes::cooked_info_rest_time( [ 'rest_time' => '30' ] );
+            }
+        );
+
+        $this->assertStringContainsString( 'cooked-rest-time', $html );
+        $this->assertStringContainsString( 'Resting Time', $html );
+        $this->assertStringContainsString( '30 mins', $html );
+    }
+
+    public function test_cooked_info_rest_time_hidden_when_empty() {
+        $GLOBALS['_cooked_settings']['recipe_info_display_options'] = [ 'timing_rest' ];
+
+        $html = $this->capture_output(
+            function () {
+                Cooked_Shortcodes::cooked_info_rest_time( [ 'rest_time' => '' ] );
+                Cooked_Shortcodes::cooked_info_rest_time( [] );
+            }
+        );
+
+        $this->assertSame( '', $html );
+    }
+
+    public function test_cooked_info_rest_time_hidden_when_display_option_off() {
+        $GLOBALS['_cooked_settings']['recipe_info_display_options'] = [ 'timing_prep', 'timing_cook' ];
+
+        $html = $this->capture_output(
+            function () {
+                Cooked_Shortcodes::cooked_info_rest_time( [ 'rest_time' => 30 ] );
+            }
+        );
+
+        $this->assertSame( '', $html );
+    }
+
+    public function test_cooked_info_total_time_fallback_includes_rest_time() {
+        $GLOBALS['_cooked_settings']['recipe_info_display_options'] = [ 'timing_total' ];
+
+        $html = $this->capture_output(
+            function () {
+                Cooked_Shortcodes::cooked_info_total_time( [
+                    'prep_time' => 15,
+                    'rest_time' => 30,
+                    'cook_time' => 5,
+                ] );
+            }
+        );
+
+        $this->assertStringContainsString( 'cooked-total-time', $html );
+        $this->assertStringContainsString( '50 mins', $html );
+    }
+
     public function test_cooked_info_default_set_renders_difficulty() {
         $GLOBALS['recipe_settings']['difficulty_level'] = 2;
 

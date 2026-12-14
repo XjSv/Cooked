@@ -456,6 +456,7 @@ class Cooked_Settings {
                                 'difficulty_level',
                                 'excerpt',
                                 'timing_prep',
+                                'timing_rest',
                                 'timing_cook',
                                 'timing_total',
                                 'servings'
@@ -470,6 +471,7 @@ class Cooked_Settings {
                                 'excerpt' => __('Excerpt', 'cooked'),
                                 'notes' => __('Notes', 'cooked'),
                                 'timing_prep' => __('Prep Time', 'cooked'),
+                                'timing_rest' => __('Resting Time', 'cooked'),
                                 'timing_cook' => __('Cook Time', 'cooked'),
                                 'timing_total' => __('Total Time', 'cooked'),
                                 'servings' => __('Servings', 'cooked')

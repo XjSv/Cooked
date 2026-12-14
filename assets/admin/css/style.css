@@ -656,6 +656,11 @@ body .button.button-cooked-reset:hover { color:#555; }
 
 /* Settings Columns */
 #cooked_recipe_settings .cooked-setting-column-14 { position:relative; width:25%; float:left; padding-right:20px; box-sizing:border-box; }
+#cooked_recipe_settings .cooked-clearfix:has(> .cooked-setting-column-15) { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px 20px; align-items:end; }
+#cooked_recipe_settings .cooked-clearfix:has(> .cooked-setting-column-15):after { display:none; }
+#cooked_recipe_settings .cooked-setting-column-15 { position:relative; box-sizing:border-box; }
+#cooked_recipe_settings .cooked-setting-column-15 input.cooked-time-picker { padding-right:80px; }
+#cooked_recipe_settings .cooked-setting-column-15 .cooked-time-picker-text { right:20px; }
 #cooked_recipe_settings .cooked-setting-column-13 { position:relative; width:33%; float:left; padding-right:20px; box-sizing:border-box; }
 #cooked_recipe_settings .cooked-setting-column-23 { position:relative; width:66%; float:left; padding-right:20px; box-sizing:border-box; }
 #cooked_recipe_settings .cooked-setting-column-12 { position:relative; width:50%; float:left; padding-right:20px; box-sizing:border-box; }
@@ -665,10 +670,12 @@ body .button.button-cooked-reset:hover { color:#555; }
 #cooked_recipe_settings .cooked-setting-column-12 input[type="text"],
 #cooked_recipe_settings .recipe-setting-block input[type="text"].cooked-shortcode-field { width:95%; }
 #cooked_recipe_settings .cooked-setting-column-14 select,
+#cooked_recipe_settings .cooked-setting-column-15 select,
 #cooked_recipe_settings .cooked-setting-column-13 select,
 #cooked_recipe_settings .cooked-setting-column-23 select,
 #cooked_recipe_settings .cooked-setting-column-12 select,
 #cooked_recipe_settings .cooked-setting-column-14 .cooked-select-wrapper,
+#cooked_recipe_settings .cooked-setting-column-15 .cooked-select-wrapper,
 #cooked_recipe_settings .cooked-setting-column-13 .cooked-select-wrapper,
 #cooked_recipe_settings .cooked-setting-column-12 .cooked-select-wrapper { width:100%; }
 #cooked_recipe_settings .cooked-setting-column-14.cooked-tb-col { padding:0; }
@@ -815,12 +822,14 @@ body .button.button-cooked-reset:hover { color:#555; }
 }
 
 @media screen and ( max-width: 768px ) {
-  #cooked_recipe_settings .cooked-clearfix:has(> .cooked-setting-column-14) {
+  #cooked_recipe_settings .cooked-clearfix:has(> .cooked-setting-column-14),
+  #cooked_recipe_settings .cooked-clearfix:has(> .cooked-setting-column-15) {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
-  #cooked_recipe_settings .cooked-setting-column-14 {
+  #cooked_recipe_settings .cooked-setting-column-14,
+  #cooked_recipe_settings .cooked-setting-column-15 {
     width: 100%;
     float: none;
     padding-right: 0;
@@ -958,7 +967,8 @@ body .button.button-cooked-reset:hover { color:#555; }
 }
 
 @media screen and ( max-width: 500px ) {
-    #cooked_recipe_settings .cooked-clearfix:has(> .cooked-setting-column-14) {
+    #cooked_recipe_settings .cooked-clearfix:has(> .cooked-setting-column-14),
+    #cooked_recipe_settings .cooked-clearfix:has(> .cooked-setting-column-15) {
         grid-template-columns: 1fr;
     }
 }

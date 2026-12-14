@@ -1138,10 +1138,11 @@ var cookedSortableTouchHandler = function(event) {
 
         /****   Time Pickers   ****/
         if ( $('#cooked-prep-time').length ) {
-            $( '#cooked-prep-time,#cooked-cook-time' ).on('change', function() {
+            $( '#cooked-prep-time,#cooked-rest-time,#cooked-cook-time' ).on('change', function() {
                 var prepTimeValue = parseFloat( $( '#cooked-prep-time' ).val() ) || 0,
-                    cookTimeValue = parseFloat( $( '#cooked-cook-time' ).val() ) || 0;
-                cooked_updateTotalTimeValue( prepTimeValue, cookTimeValue );
+                    cookTimeValue = parseFloat( $( '#cooked-cook-time' ).val() ) || 0,
+                    restTimeValue = parseFloat( $( '#cooked-rest-time' ).val() ) || 0;
+                cooked_updateTotalTimeValue( prepTimeValue, cookTimeValue, restTimeValue );
             });
         }
 
@@ -1282,10 +1283,10 @@ function cooked_set_default_template(page, total_recipes, content, nonce) {
     );
 }
 
-/** Sets the total time field to prep time plus cook time. */
-function cooked_updateTotalTimeValue( prepTime, cookTime ) {
+/** Sets the total time field to prep time plus cook time plus resting time. */
+function cooked_updateTotalTimeValue( prepTime, cookTime, restTime ) {
     var totalTimeInput = jQuery( '#cooked-total-time' ),
-        totalTime = Math.round( ( prepTime + cookTime ) * 1000 ) / 1000;
+        totalTime = Math.round( ( prepTime + cookTime + ( restTime || 0 ) ) * 1000 ) / 1000;
 
     totalTimeInput.val( totalTime );
 }

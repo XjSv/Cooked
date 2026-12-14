@@ -604,6 +604,7 @@ class Cooked_Shortcodes {
             'difficulty' => __('Difficulty', 'cooked'),
             'servings' => __('Yields', 'cooked'),
             'prep_time' => __('Prep Time', 'cooked'),
+            'rest_time' => __('Resting Time', 'cooked'),
             'cook_time' => __('Cook Time', 'cooked'),
             'total_time' => __('Total Time', 'cooked'),
             'taxonomies' => !empty($_cooked_settings['recipe_taxonomies']) ? $_cooked_settings['recipe_taxonomies'] : []
@@ -651,6 +652,7 @@ class Cooked_Shortcodes {
                 'cooked_info_print' => 'Cooked_Recipes',
                 'cooked_info_fullscreen' => 'Cooked_Recipes',
                 'cooked_info_prep_time' => 'Cooked_Recipes',
+                'cooked_info_rest_time' => 'Cooked_Recipes',
                 'cooked_info_cook_time' => 'Cooked_Recipes',
                 'cooked_info_total_time' => 'Cooked_Recipes',
                 'cooked_info_taxonomies' => 'Cooked_Recipes'
@@ -840,6 +842,15 @@ class Cooked_Shortcodes {
         }
     }
 
+    public static function cooked_info_rest_time( $recipe ) {
+        global $_cooked_settings;
+
+        if (!empty($_cooked_settings['recipe_info_display_options']) && in_array('timing_rest', $_cooked_settings['recipe_info_display_options'])) {
+            $rest_time = isset($recipe['rest_time']) ? Cooked_Measurements::normalize_minutes( $recipe['rest_time'] ) : 0;
+            echo $rest_time ? '<span class="cooked-rest-time cooked-time"><span class="cooked-time-icon"><i class="cooked-icon cooked-icon-clock"></i></span><strong class="cooked-meta-title">' . esc_html__('Resting Time','cooked') . '</strong>' . wp_kses_post( Cooked_Measurements::time_format( $rest_time ) ) . '</span>' : '';
+        }
+    }
+
     public static function cooked_info_cook_time( $recipe ) {
         global $_cooked_settings;
 
@@ -860,9 +871,10 @@ class Cooked_Shortcodes {
             } else {
                 $prep_time = isset($recipe['prep_time']) ? Cooked_Measurements::normalize_minutes( $recipe['prep_time'] ) : 0;
                 $cook_time = isset($recipe['cook_time']) ? Cooked_Measurements::normalize_minutes( $recipe['cook_time'] ) : 0;
+                $rest_time = isset($recipe['rest_time']) ? Cooked_Measurements::normalize_minutes( $recipe['rest_time'] ) : 0;
 
                 if ( $prep_time && $cook_time ) {
-                    $total_time = $prep_time + $cook_time;
+                    $total_time = $prep_time + $rest_time + $cook_time;
                     echo $total_time ? '<span class="cooked-total-time cooked-time"><span class="cooked-time-icon"><i class="cooked-icon cooked-icon-clock"></i></span><strong class="cooked-meta-title">' . esc_html__('Total Time','cooked') . '</strong>' . wp_kses_post( Cooked_Measurements::time_format( $total_time ) ) . '</span>' : '';
                 }
             }

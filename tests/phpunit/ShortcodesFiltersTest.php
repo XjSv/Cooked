@@ -251,7 +251,7 @@ class ShortcodesFiltersTest extends FilterTestCase {
     public function test_cooked_info_shortcode_removes_kses_allowlist_filter() {
         $html = $this->shortcodes->cooked_info_shortcode( [ 'include' => 'servings' ] );
 
-        $this->assertStringContainsString( '<select', $html );
+        $this->assertStringContainsString( '<input type="number"', $html );
 
         $callbacks = [];
         if ( ! empty( $GLOBALS['_cooked_test_filters']['wp_kses_allowed_html'] ) ) {
@@ -517,7 +517,7 @@ class ShortcodesFiltersTest extends FilterTestCase {
         );
 
         $this->assertStringContainsString( 'cooked-rest-time', $html );
-        $this->assertStringContainsString( 'Resting Time', $html );
+        $this->assertStringContainsString( 'Rest Time', $html );
         $this->assertStringContainsString( '30 mins', $html );
     }
 

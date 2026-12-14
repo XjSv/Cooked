@@ -1283,7 +1283,7 @@ function cooked_set_default_template(page, total_recipes, content, nonce) {
     );
 }
 
-/** Sets the total time field to prep time plus cook time plus resting time. */
+/** Sets the total time field to prep time plus cook time plus rest time. */
 function cooked_updateTotalTimeValue( prepTime, cookTime, restTime ) {
     var totalTimeInput = jQuery( '#cooked-total-time' ),
         totalTime = Math.round( ( prepTime + cookTime + ( restTime || 0 ) ) * 1000 ) / 1000;

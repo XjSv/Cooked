@@ -4,7 +4,7 @@ Donate link: https://github.com/sponsors/XjSv
 Tags: recipe, food blog, cooking, nutrition, recipe schema
 Requires at least: 6.8
 Tested up to: 7.2
-Stable tag: 1.18.0
+Stable tag: 1.18.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -153,6 +153,10 @@ Please report security bugs found in the source code of the Cooked plugin throug
 Version 1.18.0 makes switching between Metric and US Customary smarter: amounts round to easy kitchen numbers, spoon amounts stay as written, and dry cups switch to grams. It also closes two security gaps and speeds up recipe pages. If your site already shows converted amounts, some numbers will change.
 
 == Changelog ==
+
+= 1.18.1 =
+* **NEW:** Added a Rest Time field next to Prep Time and Cook Time for time a dish spends cooling, chilling, or resting. It shows with the other recipe times, including the rest_time variable in the [cooked-info] shortcode, hides when empty, and counts toward the calculated Total Time and the totalTime in recipe structured data. Turn it on under Global Recipe Toggles.
+* **NEW:** Readers can now set any number of servings on a recipe. The servings dropdown is replaced by − and + buttons and a number field, so a recipe can be made for 3 or 7 servings, not only a quarter, half, double, or triple. Ingredient amounts, the nutrition label, and the print link update to match. The cooked_servings_switcher_options filter no longer has any effect and is deprecated.
 
 = 1.18.0 =
 * **NEW:** Unit Conversion settings let you choose whether teaspoons and tablespoons stay as written, whether converted amounts are rounded to easy kitchen numbers, and whether cups of dry ingredients are shown in grams. All three are on by default.

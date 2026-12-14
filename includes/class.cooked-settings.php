@@ -471,7 +471,7 @@ class Cooked_Settings {
                                 'excerpt' => __('Excerpt', 'cooked'),
                                 'notes' => __('Notes', 'cooked'),
                                 'timing_prep' => __('Prep Time', 'cooked'),
-                                'timing_rest' => __('Resting Time', 'cooked'),
+                                'timing_rest' => __('Rest Time', 'cooked'),
                                 'timing_cook' => __('Cook Time', 'cooked'),
                                 'timing_total' => __('Total Time', 'cooked'),
                                 'servings' => __('Servings', 'cooked')
@@ -605,7 +605,7 @@ class Cooked_Settings {
                                 'disable_public_recipes' => '<strong>' . __('Disable Public Recipes', 'cooked') . '</strong> &mdash; ' . sprintf(__('Only show recipes using the %s shortcode.', 'cooked'), '<code>[cooked-recipe]</code>'),
                                 /* translators: an option to disable "meta" tags. */
                                 'disable_meta_tags' => '<strong>' . sprintf(__('Disable %s Tags', 'cooked'), 'Cooked <code>&lt;meta&gt;</code>') . '</strong> &mdash; ' . __('Prevents duplicates when tags already exist.', 'cooked'),
-                                'disable_servings_switcher' => '<strong>' . __('Disable "Servings Switcher"', 'cooked') . '</strong> &mdash; ' . __('Removes the servings dropdown on recipes.', 'cooked'),
+                                'disable_servings_switcher' => '<strong>' . __('Disable "Servings Switcher"', 'cooked') . '</strong> &mdash; ' . __('Removes the servings adjuster on recipes.', 'cooked'),
                                 'enable_measurement_switcher' => '<strong>' . __('Enable "Measurement System Switcher"', 'cooked') . '</strong> &mdash; ' . __('Shows the Metric/US Customary toggle on recipes.', 'cooked'),
                                 'disable_schema_output' => '<strong>' . __('Disable Recipe Schema Output', 'cooked') . '</strong> &mdash; ' . __('You should only do this if you\'re using something else to output schema information.', 'cooked'),
                                 'disable_cp_recipe_archive' => '<strong>' . __( 'Disable Recipe Archive Page', 'cooked' ) . '</strong> &mdash; ' . sprintf(

@@ -650,19 +650,70 @@ body .cooked-timer a:hover {
 .cooked-recipe-info span.cooked-servings {
     padding-left: 3rem;
 }
-.cooked-recipe-info span.cooked-servings select.cooked-servings-changer {
-    opacity: 0;
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    cursor: pointer;
-    border: none;
-    background: none;
-    width: 100%;
+.cooked-servings-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+    padding: 0.125rem;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 999px;
+}
+.cooked-servings-stepper:has(.cooked-servings-changer:focus) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+.cooked-servings-stepper .cooked-servings-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: 0;
     padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.cooked-servings-stepper .cooked-servings-step:hover {
+    background: rgba(0, 0, 0, 0.06);
+}
+.cooked-servings-stepper .cooked-servings-step:disabled {
+    opacity: 0.35;
+    cursor: default;
+    background: transparent;
+}
+.cooked-servings-stepper .cooked-servings-value {
+    white-space: nowrap;
+}
+.cooked-servings-stepper input.cooked-servings-changer {
+    width: 3ch;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    line-height: inherit;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+.cooked-servings-stepper input.cooked-servings-changer:focus {
+    outline: none;
+}
+.cooked-servings-stepper input.cooked-servings-changer::-webkit-outer-spin-button,
+.cooked-servings-stepper input.cooked-servings-changer::-webkit-inner-spin-button {
+    -webkit-appearance: none;
     margin: 0;
 }
 .cooked-recipe-info span.cooked-servings-icon {

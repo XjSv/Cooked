@@ -604,7 +604,7 @@ class Cooked_Shortcodes {
             'difficulty' => __('Difficulty', 'cooked'),
             'servings' => __('Yields', 'cooked'),
             'prep_time' => __('Prep Time', 'cooked'),
-            'rest_time' => __('Resting Time', 'cooked'),
+            'rest_time' => __('Rest Time', 'cooked'),
             'cook_time' => __('Cook Time', 'cooked'),
             'total_time' => __('Total Time', 'cooked'),
             'taxonomies' => !empty($_cooked_settings['recipe_taxonomies']) ? $_cooked_settings['recipe_taxonomies'] : []
@@ -736,6 +736,17 @@ class Cooked_Shortcodes {
             'value' => true,
             'selected' => true
         ];
+        $tags['input'] = [
+            'type' => true,
+            'id' => true,
+            'name' => true,
+            'class' => true,
+            'value' => true,
+            'min' => true,
+            'step' => true,
+            'inputmode' => true,
+            'aria-label' => true,
+        ];
         return $tags;
     }
 
@@ -847,7 +858,7 @@ class Cooked_Shortcodes {
 
         if (!empty($_cooked_settings['recipe_info_display_options']) && in_array('timing_rest', $_cooked_settings['recipe_info_display_options'])) {
             $rest_time = isset($recipe['rest_time']) ? Cooked_Measurements::normalize_minutes( $recipe['rest_time'] ) : 0;
-            echo $rest_time ? '<span class="cooked-rest-time cooked-time"><span class="cooked-time-icon"><i class="cooked-icon cooked-icon-clock"></i></span><strong class="cooked-meta-title">' . esc_html__('Resting Time','cooked') . '</strong>' . wp_kses_post( Cooked_Measurements::time_format( $rest_time ) ) . '</span>' : '';
+            echo $rest_time ? '<span class="cooked-rest-time cooked-time"><span class="cooked-time-icon"><i class="cooked-icon cooked-icon-clock"></i></span><strong class="cooked-meta-title">' . esc_html__('Rest Time','cooked') . '</strong>' . wp_kses_post( Cooked_Measurements::time_format( $rest_time ) ) . '</span>' : '';
         }
     }
 

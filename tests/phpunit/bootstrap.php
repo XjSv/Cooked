@@ -52,6 +52,10 @@ function apply_filters( $tag, $value, ...$args ) {
     return $value;
 }
 
+function apply_filters_deprecated( $tag, $args, $version, $replacement = '', $message = '' ) {
+    return apply_filters( $tag, ...$args );
+}
+
 function add_filter( $tag, $callback, $priority = 10, $accepted_args = 1 ) {
     $GLOBALS['_cooked_test_filters'][ $tag ][ $priority ][] = $callback;
     return true;

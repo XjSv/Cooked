@@ -375,7 +375,7 @@ endif;
 
 				echo '<div class="cooked-srl-single' . esc_attr( $has_image_class ) . '" style="width:100%; max-width:' . esc_attr( $width ) . '">';
 
-					echo has_post_thumbnail( (int) $rid ) && ! $hide_image ? '<div class="cooked-srl-image"><a href="' . esc_url( (string) get_permalink( (int) $rid ) ) . '">' . wp_kses_post( get_the_post_thumbnail( $rid, 'thumbnail' ) ) . '</a></div>' : '';
+					echo has_post_thumbnail( (int) $rid ) && ! $hide_image ? '<div class="cooked-srl-image"><a href="' . esc_url( (string) get_permalink( (int) $rid ) ) . '" tabindex="-1" aria-hidden="true">' . wp_kses_post( get_the_post_thumbnail( $rid, 'thumbnail' ) ) . '</a></div>' : '';
 
 					echo '<div class="cooked-srl-content">';
 
@@ -1197,8 +1197,8 @@ endif;
 				'current'   => $current_recipe_page,
 				'total'     => $total_recipe_pages,
 				'prev_next' => true,
-				'prev_text' => '<i class="cooked-icon cooked-icon-angle-left"></i>',
-				'next_text' => '<i class="cooked-icon cooked-icon-angle-right"></i>',
+				'prev_text' => '<i class="cooked-icon cooked-icon-angle-left" aria-hidden="true"></i><span class="sr-only">' . esc_html__( 'Previous page', 'cooked' ) . '</span>',
+				'next_text' => '<i class="cooked-icon cooked-icon-angle-right" aria-hidden="true"></i><span class="sr-only">' . esc_html__( 'Next page', 'cooked' ) . '</span>',
 			]
         );
         $links             = paginate_links( $recipe_pagination );

@@ -34,6 +34,22 @@ $cooked_nut_pdv = function ( $row ) {
 $cooked_nut_unit = function ( $row ) {
     return '' !== $row['unit'] ? '<strong class="cooked-nut-label cooked-nut-measurement">' . esc_html( $row['unit'] ) . '</strong>' : '';
 };
+
+// Kept on one line: the print view runs the label through wpautop(), which turns line breaks into <br>.
+$cooked_nut_amount = function ( $row ) use ( $cooked_nut_unit ) {
+    return '<strong class="cooked-nut-label" data-labeltype="' . esc_attr( $row['slug'] ) . '">' . esc_html( $row['amount'] ) . '</strong>' . $cooked_nut_unit( $row );
+};
+
+$cooked_nut_row_content = function ( $row, $level ) use ( $cooked_nut_amount, $cooked_nut_pdv ) {
+    $name = wp_kses( $row['name'], [ 'i' => [] ] );
+    if ( 0 === $level ) {
+        return '<strong>' . $name . '</strong> ' . $cooked_nut_amount( $row ) . ' ' . $cooked_nut_pdv( $row );
+    }
+    if ( 1 === $level ) {
+        return $name . ' ' . $cooked_nut_amount( $row ) . ' ' . $cooked_nut_pdv( $row );
+    }
+    return '<span data-labeltype="' . esc_attr( $row['slug'] ) . '">' . $name . '</span> ' . $cooked_nut_pdv( $row );
+};
 ?>
 <div class="<?php echo esc_attr( $cooked_nut_classes ); ?>">
     <div class="cooked-nutrition-title"><?php esc_html_e( 'Nutrition Facts', 'cooked' ); ?></div>
@@ -55,71 +71,45 @@ $cooked_nut_unit = function ( $row ) {
 
     <?php if ( $nutrition_label['headline'] || $cooked_nut_main ) : ?>
         <hr class="cooked-nut-hr" />
-        <dl>
-            <dt><strong class="cooked-nut-heading"><?php esc_html_e( 'Amount per serving', 'cooked' ); ?></strong></dt>
+        <div class="cooked-nut-row cooked-nut-no-border"><strong class="cooked-nut-heading"><?php esc_html_e( 'Amount per serving', 'cooked' ); ?></strong></div>
 
-            <?php if ( $nutrition_label['headline'] ) : ?>
-                <section class="cooked-clearfix">
-                    <?php foreach ( $nutrition_label['headline'] as $cooked_nut_item ) : ?>
-                        <dt class="cooked-calories no-after">
-                            <strong><?php echo esc_html( $cooked_nut_item['name'] ); ?></strong>
-                            <strong class="cooked-nut-label" data-labeltype="<?php echo esc_attr( $cooked_nut_item['slug'] ); ?>"><?php echo esc_html( $cooked_nut_item['value'] ); ?></strong>
-                        </dt>
-                    <?php endforeach; ?>
-                </section>
-            <?php endif; ?>
+        <?php foreach ( $nutrition_label['headline'] as $cooked_nut_item ) : ?>
+            <div class="cooked-calories"><strong><?php echo esc_html( $cooked_nut_item['name'] ); ?></strong> <strong class="cooked-nut-label" data-labeltype="<?php echo esc_attr( $cooked_nut_item['slug'] ); ?>"><?php echo esc_html( $cooked_nut_item['value'] ); ?></strong></div>
+        <?php endforeach; ?>
 
-            <?php if ( $cooked_nut_main ) : ?>
-                <dt class="cooked-nut-spacer"></dt>
-                <dt class="cooked-nut-no-border"><strong class="cooked-nut-heading cooked-nut-right"><?php esc_html_e( '% Daily Value *', 'cooked' ); ?></strong></dt>
-                <section class="cooked-clearfix">
-                    <?php
-                    $cooked_nut_open = false;
-                    foreach ( $cooked_nut_main as $cooked_nut_row ) :
-                        if ( 0 === $cooked_nut_row['level'] ) :
-                            echo $cooked_nut_open ? '</dt>' : '';
-                            $cooked_nut_open = true;
-                            ?>
-                            <dt>
-                                <strong><?php echo wp_kses( $cooked_nut_row['name'], [ 'i' => [] ] ); ?></strong>
-                                <strong class="cooked-nut-label" data-labeltype="<?php echo esc_attr( $cooked_nut_row['slug'] ); ?>"><?php echo esc_html( $cooked_nut_row['amount'] ); ?></strong><?php echo $cooked_nut_unit( $cooked_nut_row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                                <?php echo $cooked_nut_pdv( $cooked_nut_row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                            <?php
-                        elseif ( 1 === $cooked_nut_row['level'] ) :
-                            ?>
-                            <dl><dt>
-                                <?php echo wp_kses( $cooked_nut_row['name'], [ 'i' => [] ] ); ?>
-                                <strong class="cooked-nut-label" data-labeltype="<?php echo esc_attr( $cooked_nut_row['slug'] ); ?>"><?php echo esc_html( $cooked_nut_row['amount'] ); ?></strong><?php echo $cooked_nut_unit( $cooked_nut_row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                                <?php echo $cooked_nut_pdv( $cooked_nut_row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                            </dt></dl>
-                            <?php
-                        else :
-                            ?>
-                            <dl><dl><dt>
-                                <span data-labeltype="<?php echo esc_attr( $cooked_nut_row['slug'] ); ?>"><?php echo wp_kses( $cooked_nut_row['name'], [ 'i' => [] ] ); ?></span>
-                                <?php echo $cooked_nut_pdv( $cooked_nut_row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                            </dt></dl></dl>
-                            <?php
-                        endif;
-                    endforeach;
-                    echo $cooked_nut_open ? '</dt>' : '';
-                    ?>
-                </section>
-            <?php endif; ?>
-        </dl>
+        <?php if ( $cooked_nut_main ) : ?>
+            <div class="cooked-nut-spacer"></div>
+            <div class="cooked-nut-row cooked-nut-no-border"><strong class="cooked-nut-heading cooked-nut-right"><?php esc_html_e( '% Daily Value *', 'cooked' ); ?></strong></div>
+            <div class="cooked-nut-list" role="list">
+                <?php
+                // A nutrient's parts are a list nested in its row; $cooked_nut_depth is the level of the open row.
+                $cooked_nut_depth = -1;
+                foreach ( $cooked_nut_main as $cooked_nut_row ) {
+                    $cooked_nut_level = min( (int) $cooked_nut_row['level'], $cooked_nut_depth + 1 );
+                    if ( $cooked_nut_level > $cooked_nut_depth ) {
+                        echo $cooked_nut_depth >= 0 ? '<div class="cooked-nut-list" role="list">' : '';
+                    } else {
+                        echo '</div>';
+                        for ( ; $cooked_nut_depth > $cooked_nut_level; $cooked_nut_depth-- ) {
+                            echo '</div></div>';
+                        }
+                    }
+                    echo '<div class="cooked-nut-row" role="listitem">' . $cooked_nut_row_content( $cooked_nut_row, $cooked_nut_level ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                    $cooked_nut_depth = $cooked_nut_level;
+                }
+                echo '</div>' . str_repeat( '</div></div>', max( 0, $cooked_nut_depth ) );
+                ?>
+            </div>
+        <?php endif; ?>
         <hr class="cooked-nut-hr" />
     <?php endif; ?>
 
     <?php if ( $cooked_nut_lower ) : ?>
-        <dl class="cooked-nut-bottom cooked-clearfix">
+        <div class="cooked-nut-list cooked-nut-bottom cooked-clearfix" role="list">
             <?php foreach ( $cooked_nut_lower as $cooked_nut_row ) : ?>
-                <dt>
-                    <strong><?php echo wp_kses( $cooked_nut_row['name'], [ 'i' => [] ] ); ?></strong>
-                    <span class="cooked-nut-label" data-labeltype="<?php echo esc_attr( $cooked_nut_row['slug'] ); ?>"><?php echo esc_html( $cooked_nut_row['amount'] ); ?></span><?php echo '' !== $cooked_nut_row['unit'] ? '<span class="cooked-nut-label">' . esc_html( $cooked_nut_row['unit'] ) . '</span>' : ''; ?>
-                    <?php echo $cooked_nut_pdv( $cooked_nut_row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-                </dt>
+                <div class="cooked-nut-row" role="listitem"><strong><?php echo wp_kses( $cooked_nut_row['name'], [ 'i' => [] ] ); ?></strong> <span class="cooked-nut-label" data-labeltype="<?php echo esc_attr( $cooked_nut_row['slug'] ); ?>"><?php echo esc_html( $cooked_nut_row['amount'] ); ?></span><?php echo '' !== $cooked_nut_row['unit'] ? '<span class="cooked-nut-label">' . esc_html( $cooked_nut_row['unit'] ) . '</span>' : ''; ?> <?php echo $cooked_nut_pdv( $cooked_nut_row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
             <?php endforeach; ?>
-        </dl>
+        </div>
     <?php endif; ?>
 
     <?php if ( $cooked_nut_main || $cooked_nut_lower ) : ?>

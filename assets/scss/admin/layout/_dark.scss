@@ -493,7 +493,8 @@
         }
 
         // The classic layout's label shows the entered values in blue (the new one keeps them black).
-        #cooked_recipe_settings .recipe-setting-block #cooked-nutrition-label .cooked-nut-label {
+        #cooked_recipe_settings .recipe-setting-block #cooked-nutrition-label .cooked-nut-label,
+        #cooked_recipe_settings .cooked-nutrition-stage #cooked-nutrition-label.cooked-nut-label-classic .cooked-nut-label {
             color: #0173aa;
         }
 

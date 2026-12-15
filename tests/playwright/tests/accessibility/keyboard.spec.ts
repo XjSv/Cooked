@@ -78,7 +78,7 @@ test.describe('Keyboard: recipe editor', () => {
     await expect(page.locator('#cooked-recipe-tabs')).toHaveAttribute('role', 'tablist');
 
     // Only the active tab is in the Tab order.
-    await tabTo(page, '#cooked-recipe-tabs [role="tab"]', 80);
+    await tabTo(page, '#cooked-recipe-tabs [role="tab"]');
     await expect(page.locator('#cooked-recipe-tab-content')).toBeFocused();
 
     await page.keyboard.press('ArrowRight');

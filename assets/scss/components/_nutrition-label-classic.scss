@@ -97,12 +97,7 @@ $label: '.cooked-nutrition-label.cooked-nutrition-label-classic';
     }
 }
 
-#{$label} dl {
-    margin: 0;
-    padding: 0;
-}
-
-#{$label} dt {
+#{$label} .cooked-nut-row {
     position: relative;
     margin: 0;
     padding: 2px 0;
@@ -114,26 +109,21 @@ $label: '.cooked-nutrition-label.cooked-nutrition-label-classic';
         clear: both;
     }
 
-    &.no-after::after {
-        content: none;
-    }
-
-    dt {
+    .cooked-nut-row {
         margin: 2px 0 0;
         padding: 2px 0 0;
     }
 
-    dl {
+    .cooked-nut-list {
         margin: 0 0 0 1.5rem;
     }
 }
 
-#{$label} dt.cooked-calories {
+#{$label} div.cooked-calories {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    padding-bottom: 10px;
-    border-top: none;
+    padding: 2px 0 10px;
 
     strong {
         font-size: 2rem;
@@ -145,7 +135,6 @@ $label: '.cooked-nutrition-label.cooked-nutrition-label-classic';
     }
 }
 
-#{$label} dt.cooked-nut-spacer,
 #{$label} div.cooked-nut-spacer {
     height: 0.5rem;
     margin-top: 0.3rem;
@@ -154,8 +143,7 @@ $label: '.cooked-nutrition-label.cooked-nutrition-label-classic';
     background: #333;
 }
 
-#{$label} > dl > dt:first-child,
-#{$label} dl dt.cooked-nut-no-border {
+#{$label} .cooked-nut-row.cooked-nut-no-border {
     border: none;
 }
 
@@ -178,7 +166,7 @@ $label: '.cooked-nutrition-label.cooked-nutrition-label-classic';
     font-weight: 400;
 }
 
-#{$label} dl dl strong.cooked-nut-right {
+#{$label} .cooked-nut-list .cooked-nut-list strong.cooked-nut-right {
     font-weight: 800;
 }
 
@@ -186,7 +174,7 @@ $label: '.cooked-nutrition-label.cooked-nutrition-label-classic';
     float: right;
 }
 
-#{$label} dl.cooked-nut-bottom dt {
+#{$label} .cooked-nut-bottom .cooked-nut-row {
     float: left;
     box-sizing: border-box;
     width: 100%;

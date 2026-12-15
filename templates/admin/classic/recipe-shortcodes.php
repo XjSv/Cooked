@@ -63,15 +63,16 @@
                             $available_cooked_info_vars = apply_filters(
                                 'cooked_available_info_vars',
                                 [
-                                    'author'           => __( 'Author', 'cooked' ),
-                                    'prep_time'        => __( 'Prep Time', 'cooked' ),
-                                    'cook_time'        => __( 'Cook Time', 'cooked' ),
-                                    'total_time'       => __( 'Total Time', 'cooked' ),
-                                    'difficulty_level' => __( 'Difficulty', 'cooked' ),
-                                    'servings'         => __( 'Servings Switcher', 'cooked' ),
-                                    'taxonomies'       => __( 'Category', 'cooked' ),
-                                    'print'            => esc_html__( 'Print Mode', 'cooked' ),
-                                    'fullscreen'       => __( 'Full-Screen Mode', 'cooked' ),
+                                    'author'     => __( 'Author', 'cooked' ),
+                                    'prep_time'  => __( 'Prep Time', 'cooked' ),
+                                    'rest_time'  => __( 'Rest Time', 'cooked' ),
+                                    'cook_time'  => __( 'Cook Time', 'cooked' ),
+                                    'total_time' => __( 'Total Time', 'cooked' ),
+                                    'difficulty' => __( 'Difficulty', 'cooked' ),
+                                    'servings'   => __( 'Servings Switcher', 'cooked' ),
+                                    'taxonomies' => __( 'Category', 'cooked' ),
+                                    'print'      => esc_html__( 'Print Mode', 'cooked' ),
+                                    'fullscreen' => __( 'Full-Screen Mode', 'cooked' ),
                                 ]
                             );
 

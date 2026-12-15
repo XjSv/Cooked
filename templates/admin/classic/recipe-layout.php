@@ -112,7 +112,7 @@ global $_cooked_settings;
 
             <?php $difficulty_levels = Cooked_Recipes::difficulty_levels(); ?>
 
-            <div class="cooked-setting-column-14">
+            <div class="cooked-setting-column-15">
                 <h3 class="cooked-settings-title"><?php esc_html_e( 'Difficulty Level', 'cooked' ); ?></h3>
                 <select name="_recipe_settings[difficulty_level]">
                     <option value="0">--</option>
@@ -123,17 +123,22 @@ global $_cooked_settings;
                     ?>
                 </select>
             </div>
-            <div class="cooked-setting-column-14">
+            <div class="cooked-setting-column-15">
                 <h3 class="cooked-settings-title"><?php esc_html_e( 'Prep Time', 'cooked' ); ?></h3>
                 <input id="cooked-prep-time" class="cooked-time-picker" type="number" step="any" name="_recipe_settings[prep_time]" value="<?php echo ( isset( $recipe_settings['prep_time'] ) && $recipe_settings['prep_time'] ? esc_attr( $recipe_settings['prep_time'] ) : '' ); ?>" placeholder="--">
                 <span class="cooked-time-picker-text"><?php esc_html_e( 'minutes', 'cooked' ); ?></span>
             </div>
-            <div class="cooked-setting-column-14">
+            <div class="cooked-setting-column-15">
+                <h3 class="cooked-settings-title"><?php esc_html_e( 'Rest Time', 'cooked' ); ?></h3>
+                <input id="cooked-rest-time" class="cooked-time-picker" type="number" step="any" name="_recipe_settings[rest_time]" value="<?php echo ( isset( $recipe_settings['rest_time'] ) && $recipe_settings['rest_time'] ? esc_attr( $recipe_settings['rest_time'] ) : '' ); ?>" placeholder="--">
+                <span class="cooked-time-picker-text"><?php esc_html_e( 'minutes', 'cooked' ); ?></span>
+            </div>
+            <div class="cooked-setting-column-15">
                 <h3 class="cooked-settings-title"><?php esc_html_e( 'Cook Time', 'cooked' ); ?></h3>
                 <input id="cooked-cook-time" class="cooked-time-picker" type="number" step="any" name="_recipe_settings[cook_time]" value="<?php echo ( isset( $recipe_settings['cook_time'] ) && $recipe_settings['cook_time'] ? esc_attr( $recipe_settings['cook_time'] ) : '' ); ?>" placeholder="--">
                 <span class="cooked-time-picker-text"><?php esc_html_e( 'minutes', 'cooked' ); ?></span>
             </div>
-            <div class="cooked-setting-column-14">
+            <div class="cooked-setting-column-15">
                 <h3 class="cooked-settings-title"><?php esc_html_e( 'Total Time', 'cooked' ); ?></h3>
                 <input id="cooked-total-time" class="cooked-time-picker" type="number" step="any" name="_recipe_settings[total_time]" value="<?php echo ( isset( $recipe_settings['total_time'] ) && $recipe_settings['total_time'] ? esc_attr( $recipe_settings['total_time'] ) : '' ); ?>" placeholder="--">
                 <span class="cooked-time-picker-text"><?php esc_html_e( 'minutes', 'cooked' ); ?></span>

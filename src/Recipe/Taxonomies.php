@@ -137,22 +137,27 @@ endif;
         $term = get_term( (int) $term_id );
         if ( $term && ! is_wp_error( $term ) ) :
 
-            $args = [
-                'post_type'      => 'cp_recipe',
-                'posts_per_page' => -1,
-                'tax_query'      => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Counts recipes in a term.
-                    [
-                        'taxonomy' => $term->taxonomy,
-                        'field'    => 'term_id',
-                        'terms'    => [ $term_id ],
+            $query = new \WP_Query(
+                [
+                    'post_type'      => 'cp_recipe',
+                    'posts_per_page' => 1,
+                    'fields'         => 'ids',
+                    'orderby'        => 'date',
+                    'order'          => 'DESC',
+                    'tax_query'      => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Counts recipes in a term.
+                        [
+                            'taxonomy' => $term->taxonomy,
+                            'field'    => 'term_id',
+                            'terms'    => [ $term_id ],
+                        ],
                     ],
-                ],
-            ];
+                ]
+            );
 
-            $recipes       = (array) \Cooked_Recipes::get( $args );
-            $recent_recipe = isset( $recipes[0] ) ? $recipes[0] : null;
-            $total_recipes = count( $recipes ) - 1; // Total items in array minus the single ['raw'] item.
-            $thumbnail     = $recent_recipe ? get_the_post_thumbnail_url( $recent_recipe['id'], [ 450, 450 ] ) : false;
+            $total_recipes = (int) apply_filters( 'cooked_taxonomy_card_count', (int) $query->found_posts, $term );
+            $recent_post   = ! empty( $query->posts ) ? $query->posts[0] : 0;
+            $recent_id     = $recent_post instanceof \WP_Post ? $recent_post->ID : (int) $recent_post;
+            $thumbnail     = $recent_id ? get_the_post_thumbnail_url( $recent_id, [ 450, 450 ] ) : '';
             $term_link     = get_term_link( $term );
             $term_link     = is_wp_error( $term_link ) ? '' : $term_link;
             $style_class   = ( $style ? ' cooked-recipe-card-' . esc_attr( $style ) : '' );
@@ -199,14 +204,19 @@ endif;
      * @return string
      */
     public static function term_link_filter( $url, $term, $taxonomy ) {
+        $cooked_taxonomies = [ 'cp_recipe_category' ];
+
+        if ( ! in_array( $taxonomy, $cooked_taxonomies, true ) ) {
+            return $url;
+        }
+
         $_cooked_settings = \Cooked_Settings::get();
 
         // Get the translated browse page for the current language.
         $parent_page_browse_page = \Cooked_Multilingual::get_browse_page_id();
         $front_page              = get_option( 'page_on_front' );
-        $cooked_taxonomies       = [ 'cp_recipe_category' ];
 
-        if ( $parent_page_browse_page && in_array( $taxonomy, $cooked_taxonomies, true ) ) {
+        if ( $parent_page_browse_page ) {
             $custom_cooked_tax_setting = 'recipe_category_permalink';
 
             if ( (int) $parent_page_browse_page !== (int) $front_page && get_option( 'permalink_structure' ) ) {

@@ -26,10 +26,13 @@
 
     <?php
     foreach ( $cooked_gallery_types as $slug => $gtype ) :
-        if ( isset( $gtype['posts'] ) && ! empty( $gtype['posts'] ) ) :
-            ?>
-            <div class="recipe-setting-block cooked-conditional-hidden" data-condition="cooked_gallery_type" data-value="<?php echo esc_attr( $slug ); ?>">
-                <h3 class="cooked-settings-title"><?php echo esc_html( $gtype['title'] ); ?></h3>
+        if ( 'cooked' === $slug ) :
+            continue;
+        endif;
+        ?>
+        <div class="recipe-setting-block cooked-conditional-hidden" data-condition="cooked_gallery_type" data-value="<?php echo esc_attr( $slug ); ?>">
+            <h3 class="cooked-settings-title"><?php echo esc_html( $gtype['title'] ); ?></h3>
+            <?php if ( ! empty( $gtype['posts'] ) ) : ?>
                 <select id="cooked_gallery_type" name="_recipe_settings[gallery][<?php echo esc_attr( $slug ); ?>]">
                     <option value=""><?php esc_html_e( 'Choose one...', 'cooked' ); ?></option>
                     <?php
@@ -38,9 +41,27 @@
                     endforeach;
                     ?>
                 </select>
-            </div>
-            <?php
-        endif;
+                <?php
+            else :
+                $stored_gallery_id = isset( $recipe_settings['gallery'][ $slug ] ) ? $recipe_settings['gallery'][ $slug ] : '';
+                if ( is_scalar( $stored_gallery_id ) && '' !== $stored_gallery_id ) :
+                    ?>
+                    <input type="hidden" name="_recipe_settings[gallery][<?php echo esc_attr( $slug ); ?>]" value="<?php echo esc_attr( $stored_gallery_id ); ?>" />
+                <?php endif; ?>
+                <p>
+                <?php
+                echo esc_html(
+                    sprintf(
+                        /* translators: %s: gallery or slider plugin name */
+                        __( 'Nothing to choose yet. Create one in %s, then return here and select it.', 'cooked' ),
+                        $gtype['title']
+                    )
+                );
+                ?>
+                </p>
+            <?php endif; ?>
+        </div>
+        <?php
     endforeach;
     ?>
 

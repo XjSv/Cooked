@@ -64,18 +64,39 @@ $cooked_gallery_controls = [
             <?php
             // Galleries from other plugins (Envira, Soliloquy, Slider Revolution): pick one of theirs.
             foreach ( $cooked_gallery_types as $cooked_slug => $cooked_gtype ) :
-                if ( empty( $cooked_gtype['posts'] ) ) {
+                if ( 'cooked' === $cooked_slug ) {
                     continue;
                 }
                 ?>
                 <div class="cooked-gallery-source cooked-conditional-hidden" data-condition="cooked_gallery_type" data-value="<?php echo esc_attr( $cooked_slug ); ?>">
-                    <label for="cooked_gallery_<?php echo esc_attr( $cooked_slug ); ?>"><?php echo esc_html( $cooked_gtype['title'] ); ?></label>
-                    <select id="cooked_gallery_<?php echo esc_attr( $cooked_slug ); ?>" name="_recipe_settings[gallery][<?php echo esc_attr( $cooked_slug ); ?>]">
-                        <option value=""><?php esc_html_e( 'Choose one...', 'cooked' ); ?></option>
-                        <?php foreach ( $cooked_gtype['posts'] as $cooked_gid => $cooked_gtitle ) : ?>
-                            <option value="<?php echo esc_attr( $cooked_gid ); ?>"<?php selected( isset( $recipe_settings['gallery'][ $cooked_slug ] ) ? (string) $recipe_settings['gallery'][ $cooked_slug ] : '', (string) $cooked_gid ); ?>><?php echo esc_html( $cooked_gtitle ); ?></option>
-                        <?php endforeach; ?>
-                    </select>
+                    <?php if ( ! empty( $cooked_gtype['posts'] ) ) : ?>
+                        <label for="cooked_gallery_<?php echo esc_attr( $cooked_slug ); ?>"><?php echo esc_html( $cooked_gtype['title'] ); ?></label>
+                        <select id="cooked_gallery_<?php echo esc_attr( $cooked_slug ); ?>" name="_recipe_settings[gallery][<?php echo esc_attr( $cooked_slug ); ?>]">
+                            <option value=""><?php esc_html_e( 'Choose one...', 'cooked' ); ?></option>
+                            <?php foreach ( $cooked_gtype['posts'] as $cooked_gid => $cooked_gtitle ) : ?>
+                                <option value="<?php echo esc_attr( $cooked_gid ); ?>"<?php selected( isset( $recipe_settings['gallery'][ $cooked_slug ] ) ? (string) $recipe_settings['gallery'][ $cooked_slug ] : '', (string) $cooked_gid ); ?>><?php echo esc_html( $cooked_gtitle ); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <?php
+                    else :
+                        $cooked_stored_gallery_id = isset( $recipe_settings['gallery'][ $cooked_slug ] ) ? $recipe_settings['gallery'][ $cooked_slug ] : '';
+                        if ( is_scalar( $cooked_stored_gallery_id ) && '' !== $cooked_stored_gallery_id ) :
+                            ?>
+                            <input type="hidden" name="_recipe_settings[gallery][<?php echo esc_attr( $cooked_slug ); ?>]" value="<?php echo esc_attr( $cooked_stored_gallery_id ); ?>" />
+                        <?php endif; ?>
+                        <span class="cooked-gallery-source-label"><?php echo esc_html( $cooked_gtype['title'] ); ?></span>
+                        <p class="cooked-gallery-hint">
+                        <?php
+                        echo esc_html(
+                            sprintf(
+                                /* translators: %s: gallery or slider plugin name */
+                                __( 'Nothing to choose yet. Create one in %s, then return here and select it.', 'cooked' ),
+                                $cooked_gtype['title']
+                            )
+                        );
+                        ?>
+                        </p>
+                    <?php endif; ?>
                 </div>
             <?php endforeach; ?>
         <?php else : ?>

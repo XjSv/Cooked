@@ -31,12 +31,12 @@ namespace {
     }
 
     if ( ! class_exists( 'RevSlider', false ) ) {
-        class RevSlider {
-            /** @return array<int, RevSliderSlide> */
-            public function getArrSliders(): array {
-                return [];
-            }
-        }
+        /**
+         * Slider Revolution 7 no longer has getArrSliders().
+         *
+         * @method array<int, RevSliderSlide> getArrSliders()
+         */
+        class RevSlider {}
 
         class RevSliderSlide {
             public function getAlias(): string {

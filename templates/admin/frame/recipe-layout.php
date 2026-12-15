@@ -36,6 +36,10 @@ $cooked_times = [
         'id'    => 'cooked-prep-time',
         'label' => __( 'Prep Time', 'cooked' ),
     ],
+    'rest_time'  => [
+        'id'    => 'cooked-rest-time',
+        'label' => __( 'Rest Time', 'cooked' ),
+    ],
     'cook_time'  => [
         'id'    => 'cooked-cook-time',
         'label' => __( 'Cook Time', 'cooked' ),
@@ -125,7 +129,7 @@ $cooked_times = [
     <section class="cooked-recipe-section">
         <div class="cooked-recipe-section-head">
             <h3 class="cooked-recipe-section-title"><?php esc_html_e( 'Difficulty & Timing', 'cooked' ); ?></h3>
-            <p class="cooked-recipe-section-desc"><?php esc_html_e( 'Total time fills in from the prep and cook times; you can change it.', 'cooked' ); ?></p>
+            <p class="cooked-recipe-section-desc"><?php esc_html_e( 'Total time fills in from the prep, rest and cook times; you can change it.', 'cooked' ); ?></p>
         </div>
         <div class="cooked-recipe-details-grid">
             <div class="cooked-recipe-field">

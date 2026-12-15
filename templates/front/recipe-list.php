@@ -65,7 +65,7 @@ else :
             'cp_recipe_tags'           => 'cooked-tags',
             'cp_recipe_diet'           => 'cooked-diets',
         ];
-        $taxonomy = $recipe_args['tax_query'][0]['taxonomy'];
+        $taxonomy            = $recipe_args['tax_query'][0]['taxonomy'];
         if ( isset( $taxonomy_shortcodes[ $taxonomy ] ) ) :
             $term_ids      = Cooked_Recipes::existing_term_ids( $taxonomy, $recipe_args['tax_query'][0]['terms'][0] );
             $shortcode_tag = $taxonomy_shortcodes[ $taxonomy ];

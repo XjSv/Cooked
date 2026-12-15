@@ -86,6 +86,12 @@ class Shortcodes {
             'cooked-recipe',
             'cooked-recipe-list',
             'cooked-recipe-card',
+            'cooked-related-recipes',
+            'cooked-categories',
+            'cooked-cuisines',
+            'cooked-cooking-methods',
+            'cooked-diets',
+            'cooked-tags',
         ];
 
         // Only process for Cooked shortcodes.
@@ -404,6 +410,13 @@ class Shortcodes {
             return $output;
         }
 
+        $password_form = self::published_recipe_password_form( $recipe_id );
+        if ( $password_form ) {
+            $output = '<div id="cooked-recipe-embed-' . intval( $recipe_id ) . '" class="cooked-recipe-embed">' . $password_form . '</div>';
+
+            return apply_filters( 'cooked_recipe_shortcode_output', $output, $recipe_id );
+        }
+
         $recipe_settings = \Cooked_Recipes::get( $recipe_id, true );
         if ( empty( $recipe_settings ) ) {
             $output = wpautop( '<strong>[cooked-recipe id="' . intval( $recipe_id ) . '"]</strong><br><em>' . __( '(recipe not found or in draft status)', 'cooked' ) . '</em>' );
@@ -460,6 +473,30 @@ class Shortcodes {
     }
 
     /**
+     * The password form for a published, password-protected recipe, or an empty string.
+     *
+     * @param int $recipe_id Recipe ID.
+     * @return string
+     */
+    private static function published_recipe_password_form( $recipe_id ) {
+        $recipe_id = absint( $recipe_id );
+        if ( ! $recipe_id ) {
+            return '';
+        }
+
+        $recipe = get_post( $recipe_id );
+        if ( ! $recipe instanceof \WP_Post || 'cp_recipe' !== $recipe->post_type || 'publish' !== $recipe->post_status ) {
+            return '';
+        }
+
+        if ( ! post_password_required( $recipe ) ) {
+            return '';
+        }
+
+        return get_the_password_form( $recipe );
+    }
+
+    /**
      * [cooked-gallery]: the recipe's gallery (Cooked or a gallery plugin).
      *
      * @param array<int|string, mixed>|string $atts    Shortcode attributes.
@@ -485,13 +522,30 @@ class Shortcodes {
                     break;
 
                 case 'envira':
-                    return ( $recipe_settings['gallery']['envira'] ? '<div class="cooked-recipe-gallery-envira">' . do_shortcode( '[envira-gallery id="' . intval( $recipe_settings['gallery']['envira'] ) . '"]' ) . '</div>' : '' );
+                    if ( empty( $recipe_settings['gallery']['envira'] ) || ! shortcode_exists( 'envira-gallery' ) ) :
+                        return '';
+                    endif;
+                    return '<div class="cooked-recipe-gallery-envira">' . do_shortcode( '[envira-gallery id="' . intval( $recipe_settings['gallery']['envira'] ) . '"]' ) . '</div>';
 
                 case 'soliloquy':
-                    return ( $recipe_settings['gallery']['soliloquy'] ? '<div class="cooked-recipe-gallery-soliloquy">' . do_shortcode( '[soliloquy id="' . intval( $recipe_settings['gallery']['soliloquy'] ) . '"]' ) . '</div>' : '' );
+                    if ( empty( $recipe_settings['gallery']['soliloquy'] ) || ! shortcode_exists( 'soliloquy' ) ) :
+                        return '';
+                    endif;
+                    return '<div class="cooked-recipe-gallery-soliloquy">' . do_shortcode( '[soliloquy id="' . intval( $recipe_settings['gallery']['soliloquy'] ) . '"]' ) . '</div>';
 
                 case 'revslider':
-                    return ( $recipe_settings['gallery']['revslider'] ? '<div class="cooked-recipe-gallery-revslider">' . do_shortcode( '[rev_slider alias="' . intval( $recipe_settings['gallery']['revslider'] ) . '"]' ) . '</div>' : '' );
+                    if ( empty( $recipe_settings['gallery']['revslider'] ) ) :
+                        return '';
+                    endif;
+                    $revslider_alias = esc_attr( $recipe_settings['gallery']['revslider'] );
+                    if ( shortcode_exists( 'sr7' ) ) :
+                        $revslider_shortcode = '[sr7 alias="' . $revslider_alias . '"]';
+                    elseif ( shortcode_exists( 'rev_slider' ) ) :
+                        $revslider_shortcode = '[rev_slider alias="' . $revslider_alias . '"]';
+                    else :
+                        return '';
+                    endif;
+                    return '<div class="cooked-recipe-gallery-revslider">' . do_shortcode( $revslider_shortcode ) . '</div>';
 
             endswitch;
 
@@ -866,13 +920,14 @@ class Shortcodes {
         $default_info_array = apply_filters(
             'cooked_default_info_array',
             [
-				'author'           => __( 'Author', 'cooked' ),
-				'difficulty_level' => __( 'Difficulty', 'cooked' ),
-				'servings'         => __( 'Yields', 'cooked' ),
-				'prep_time'        => __( 'Prep Time', 'cooked' ),
-				'cook_time'        => __( 'Cook Time', 'cooked' ),
-				'total_time'       => __( 'Total Time', 'cooked' ),
-				'taxonomies'       => ! empty( $_cooked_settings['recipe_taxonomies'] ) ? $_cooked_settings['recipe_taxonomies'] : [],
+				'author'     => __( 'Author', 'cooked' ),
+				'difficulty' => __( 'Difficulty', 'cooked' ),
+				'servings'   => __( 'Yields', 'cooked' ),
+				'prep_time'  => __( 'Prep Time', 'cooked' ),
+				'rest_time'  => __( 'Rest Time', 'cooked' ),
+				'cook_time'  => __( 'Cook Time', 'cooked' ),
+				'total_time' => __( 'Total Time', 'cooked' ),
+				'taxonomies' => ! empty( $_cooked_settings['recipe_taxonomies'] ) ? $_cooked_settings['recipe_taxonomies'] : [],
 			]
         );
 
@@ -920,6 +975,7 @@ class Shortcodes {
 					'cooked_info_print'      => 'Cooked_Recipes',
 					'cooked_info_fullscreen' => 'Cooked_Recipes',
 					'cooked_info_prep_time'  => 'Cooked_Recipes',
+					'cooked_info_rest_time'  => 'Cooked_Recipes',
 					'cooked_info_cook_time'  => 'Cooked_Recipes',
 					'cooked_info_total_time' => 'Cooked_Recipes',
 					'cooked_info_taxonomies' => 'Cooked_Recipes',
@@ -1014,6 +1070,17 @@ class Shortcodes {
         $tags['option'] = [
             'value'    => true,
             'selected' => true,
+        ];
+        $tags['input']  = [
+            'type'       => true,
+            'id'         => true,
+            'name'       => true,
+            'class'      => true,
+            'value'      => true,
+            'min'        => true,
+            'step'       => true,
+            'inputmode'  => true,
+            'aria-label' => true,
         ];
         return $tags;
     }
@@ -1156,6 +1223,21 @@ class Shortcodes {
     }
 
     /**
+     * Outputs the rest time for [cooked-info].
+     *
+     * @param array<string, mixed> $recipe Recipe settings.
+     * @return void
+     */
+    public static function cooked_info_rest_time( $recipe ) {
+        global $_cooked_settings;
+
+        if ( ! empty( $_cooked_settings['recipe_info_display_options'] ) && in_array( 'timing_rest', $_cooked_settings['recipe_info_display_options'], true ) ) {
+            $rest_time = isset( $recipe['rest_time'] ) ? \Cooked_Measurements::normalize_minutes( $recipe['rest_time'] ) : 0;
+            echo $rest_time ? '<span class="cooked-rest-time cooked-time"><span class="cooked-time-icon"><i class="cooked-icon cooked-icon-clock"></i></span><strong class="cooked-meta-title">' . esc_html__( 'Rest Time', 'cooked' ) . '</strong>' . wp_kses_post( (string) \Cooked_Measurements::time_format( $rest_time ) ) . '</span>' : '';
+        }
+    }
+
+    /**
      * Outputs the cook time for [cooked-info].
      *
      * @param array<string, mixed> $recipe Recipe settings.
@@ -1187,9 +1269,10 @@ class Shortcodes {
             } else {
                 $prep_time = isset( $recipe['prep_time'] ) ? \Cooked_Measurements::normalize_minutes( $recipe['prep_time'] ) : 0;
                 $cook_time = isset( $recipe['cook_time'] ) ? \Cooked_Measurements::normalize_minutes( $recipe['cook_time'] ) : 0;
+                $rest_time = isset( $recipe['rest_time'] ) ? \Cooked_Measurements::normalize_minutes( $recipe['rest_time'] ) : 0;
 
                 if ( $prep_time && $cook_time ) {
-                    $total_time = $prep_time + $cook_time;
+                    $total_time = $prep_time + $rest_time + $cook_time;
                     echo $total_time ? '<span class="cooked-total-time cooked-time"><span class="cooked-time-icon"><i class="cooked-icon cooked-icon-clock"></i></span><strong class="cooked-meta-title">' . esc_html__( 'Total Time', 'cooked' ) . '</strong>' . wp_kses_post( (string) \Cooked_Measurements::time_format( $total_time ) ) . '</span>' : '';
                 }
             }
@@ -1444,7 +1527,12 @@ class Shortcodes {
         );
 
         if ( isset( $atts['id'] ) && $atts['id'] ) :
-            $recipe_settings = \Cooked_Recipes::get( intval( $atts['id'] ), true );
+            $nutrition_id  = intval( $atts['id'] );
+            $password_form = self::published_recipe_password_form( $nutrition_id );
+            if ( $password_form ) {
+                return $password_form;
+            }
+            $recipe_settings = \Cooked_Recipes::get( $nutrition_id, true );
         else :
             $recipe_settings = ! empty( $recipe_settings ) ? $recipe_settings : false;
         endif;
@@ -1590,12 +1678,12 @@ class Shortcodes {
 			return '';
         }
 
-        global $post, $_cooked_settings;
+        global $post, $recipe_settings, $_cooked_settings;
 
         // Shortcode Attributes.
         $atts = shortcode_atts( \Cooked_Related_Recipes::get_default_atts(), (array) $atts );
 
-        // Get recipe ID - validate if provided, otherwise try current post.
+        // Get recipe ID - explicit id, otherwise the recipe currently being rendered.
         $recipe_id = false;
 
         if ( ! empty( $atts['id'] ) ) {
@@ -1606,9 +1694,10 @@ class Shortcodes {
                 // Invalid ID provided (e.g., "asdas", "", "0", "-5").
                 return '<p class="cooked-related-recipes-error">' . __( 'Invalid recipe ID specified. Please provide a valid numeric recipe ID.', 'cooked' ) . '</p>';
             }
+        } elseif ( isset( $recipe_settings['id'] ) && $recipe_settings['id'] ) {
+            $recipe_id = absint( $recipe_settings['id'] );
         } elseif ( isset( $post->ID ) && get_post_type( $post->ID ) === 'cp_recipe' ) {
-            // No ID provided, use the current post.
-            $recipe_id = $post->ID;
+            $recipe_id = (int) $post->ID;
         }
 
         if ( ! $recipe_id ) {

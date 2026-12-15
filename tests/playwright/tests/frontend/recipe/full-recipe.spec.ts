@@ -36,7 +36,8 @@ test.describe('Full recipe (anonymous user)', () => {
     await test.step('excerpt, image, servings and times', async () => {
       await expect(recipe.locator('.cooked-recipe-excerpt').first()).toContainText(FULL_RECIPE.excerpt);
       await expect(recipe.locator('.cooked-post-featured-image img').first()).toBeVisible();
-      await expect(recipe.locator('.cooked-servings').first()).toContainText(`${FULL_RECIPE.servings} Servings`);
+      await expect(recipe.locator('.cooked-servings').first()).toContainText('Servings');
+      await expect(recipe.locator('.cooked-servings .cooked-servings-changer').first()).toHaveValue(String(FULL_RECIPE.servings));
       for (const time of ['.cooked-prep-time', '.cooked-cook-time', '.cooked-total-time']) {
         await expect(recipe.locator(time).first()).toBeVisible();
       }
@@ -75,9 +76,9 @@ test.describe('Full recipe (anonymous user)', () => {
     const flour = page.locator('.cooked-recipe-ingredients .cooked-ing-amount').first();
     await expect(flour).toHaveAttribute('data-decimal', '2');
 
-    // Tom Select on desktop: open the menu and pick double.
-    await page.locator('.cooked-recipe-info .cooked-servings .ts-control').first().click();
-    await page.locator(`.cooked-servings-dropdown .option[data-value="${FULL_RECIPE.servings * 2}"]`).click();
+    const servings = page.locator('.cooked-recipe-info .cooked-servings-stepper .cooked-servings-changer').first();
+    await servings.fill(String(FULL_RECIPE.servings * 2));
+    await servings.press('Enter');
     await page.waitForURL(/servings=8/);
     await expect(page.locator('.cooked-recipe-ingredients .cooked-ing-amount').first()).toHaveAttribute('data-decimal', '4');
   });

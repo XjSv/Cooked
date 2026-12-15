@@ -408,7 +408,7 @@ class Enqueues {
                 $screen    = get_current_screen();
                 $post_type = $screen ? $screen->post_type : '';
 
-                if ( ( 'post-new.php' !== $hook && 'post.php' !== $hook && 'index.php' !== $hook && 'edit.php' !== $hook ) || ( 'post-new.php' === $hook && 'cp_recipe' === $post_type ) || ( 'post.php' === $hook && 'cp_recipe' === $post_type ) || ( 'edit.php' === $hook && 'cp_recipe' === $post_type ) || 'index.php' === $hook ) : // widgets.php is covered by the first clause.
+                if ( ( 'post-new.php' !== $hook && 'post.php' !== $hook && 'index.php' !== $hook && 'edit.php' !== $hook ) || ( 'post-new.php' === $hook && 'cp_recipe' === $post_type ) || ( 'post.php' === $hook && 'cp_recipe' === $post_type ) || ( 'edit.php' === $hook && 'cp_recipe' === $post_type ) ) : // widgets.php is covered by the first clause.
                     $enqueue = true;
                     add_thickbox();
                 else :

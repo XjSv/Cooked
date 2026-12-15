@@ -53,13 +53,6 @@ class Updates {
     private static $previous_pro_version;
 
     /**
-     * Cooked Settings Saved.
-     *
-     * @var mixed
-     */
-    private static $cooked_settings_saved;
-
-    /**
      * Whether rewrite rules were already flushed this request.
      *
      * @var bool
@@ -71,8 +64,8 @@ class Updates {
      */
     public function __construct() {
         // Hooks use the pre-2.0 class name so remove_action() calls keep matching.
-        // Add action to check version and update settings at the end of page load.
         add_action( 'shutdown', [ 'Cooked_Updates', 'init' ] );
+        add_action( 'admin_init', [ 'Cooked_Updates', 'maybe_backfill_settings' ] );
         add_action( 'init', [ 'Cooked_Updates', 'maybe_heal_rewrite_rules' ], 99 );
     }
 
@@ -82,21 +75,10 @@ class Updates {
      * @return void
      */
     public static function init() {
-        self::$cooked_settings_saved = get_option( 'cooked_settings_saved', false );
-        self::$current_version       = COOKED_VERSION;
-        self::$previous_version      = get_option( 'cooked_settings_version', '1.0.0' );
-        self::$current_pro_version   = defined( 'COOKED_PRO_VERSION' ) ? COOKED_PRO_VERSION : null;
-        self::$previous_pro_version  = get_option( 'cooked_pro_settings_version', '1.0.0' );
-
-        // First run: store the settings with their defaults filled in, once. Read them now:
-        // the copy loaded at the start of the request ($_cooked_settings) is stale if the option
-        // changed since (WP-CLI, an import, a seed), and writing it back here at shutdown undid
-        // that change on every request until the Settings form was first saved.
-        if ( ! self::$cooked_settings_saved ) {
-            update_option( 'cooked_settings', \Cooked_Settings::get() );
-            update_option( 'cooked_settings_saved', true );
-            self::$cooked_settings_saved = true;
-        }
+        self::$current_version      = COOKED_VERSION;
+        self::$previous_version     = get_option( 'cooked_settings_version', '1.0.0' );
+        self::$current_pro_version  = defined( 'COOKED_PRO_VERSION' ) ? COOKED_PRO_VERSION : null;
+        self::$previous_pro_version = get_option( 'cooked_pro_settings_version', '1.0.0' );
 
         // Only run updates if version has changed.
         if ( self::needs_update() ) {
@@ -104,6 +86,25 @@ class Updates {
         }
 
         self::maybe_flush_queued_rewrite_rules();
+    }
+
+    /**
+     * Save default settings once, from the admin, without the cooked_get_settings filter.
+     *
+     * @return void
+     */
+    public static function maybe_backfill_settings() {
+        if ( get_option( 'cooked_settings_saved', false ) ) {
+            return;
+        }
+
+        $stored_settings = get_option( 'cooked_settings', false );
+
+        if ( ! is_array( $stored_settings ) ) {
+            update_option( 'cooked_settings', \Cooked_Settings::build_settings() );
+        }
+
+        update_option( 'cooked_settings_saved', true );
     }
 
     /**

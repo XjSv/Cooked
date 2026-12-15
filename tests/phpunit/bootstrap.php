@@ -590,6 +590,7 @@ function update_user_meta( $user_id, $meta_key, $meta_value, $prev_value = '' ) 
 }
 function get_posts( $args = [] ) {
     $GLOBALS['_cooked_test_get_posts_calls'] = isset( $GLOBALS['_cooked_test_get_posts_calls'] ) ? $GLOBALS['_cooked_test_get_posts_calls'] + 1 : 1;
+    $GLOBALS['_cooked_test_get_posts_args'] = $args;
     return isset( $GLOBALS['_cooked_test_get_posts'] ) ? $GLOBALS['_cooked_test_get_posts'] : [];
 }
 function wp_delete_post( $postid = 0, $force_delete = false ) {
@@ -795,6 +796,11 @@ class Cooked_Test_wpdb {
 
     public function esc_like( $text ) {
         return addcslashes( $text, '_%\\' );
+    }
+
+    public function get_results( $query, $output = 'OBJECT' ) {
+        $this->queries[] = $query;
+        return isset( $GLOBALS['_cooked_test_wpdb_results'] ) ? $GLOBALS['_cooked_test_wpdb_results'] : [];
     }
 }
 $GLOBALS['wpdb'] = new Cooked_Test_wpdb();

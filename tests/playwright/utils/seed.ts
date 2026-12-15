@@ -5,8 +5,9 @@ import { getCookedSettings, setCookedSettings, wpCli, wpCliArgs } from './wp-cli
 // Each step checks first, so an existing site keeps its own content.
 
 export const BROWSE_SLUG = 'browse-recipes';
-export const SEED_CATEGORY = { name: 'Bread', slug: 'bread' };
-export const SEED_BREAKFAST_CATEGORY = { name: 'Breakfast', slug: 'breakfast' };
+// Test-only categories, so a category filter lists only seed recipes on a site with its own recipes.
+export const SEED_CATEGORY = { name: 'E2E Bread', slug: 'e2e-bread' };
+export const SEED_BREAKFAST_CATEGORY = { name: 'E2E Breakfast', slug: 'e2e-breakfast' };
 
 interface SeedRecipe {
   title: string;

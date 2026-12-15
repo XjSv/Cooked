@@ -2,6 +2,8 @@ import { execFileSync, execSync } from 'child_process';
 import path from 'path';
 
 const PLUGIN_ROOT = path.resolve(__dirname, '../../..');
+// wp-env runs WP-CLI from the WordPress root; DDEV does the same so relative file paths match.
+const WP_ROOT = path.resolve(PLUGIN_ROOT, '../../..');
 
 export function isDdev(): boolean {
   return Boolean(process.env.DDEV_HOSTNAME || process.env.IS_DDEV_PROJECT);
@@ -16,7 +18,7 @@ export function wpCli(cmd: string): string {
   return execSync(command, {
     encoding: 'utf8',
     stdio: 'pipe',
-    cwd: isDdev() ? undefined : PLUGIN_ROOT,
+    cwd: isDdev() ? WP_ROOT : PLUGIN_ROOT,
   }).trim();
 }
 
@@ -29,6 +31,7 @@ export function wpCliArgs(args: string[]): string {
     return execFileSync('wp', args, {
       encoding: 'utf8',
       stdio: 'pipe',
+      cwd: WP_ROOT,
     }).trim();
   }
 

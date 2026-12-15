@@ -18,7 +18,7 @@ test.describe('Sort Browse Recipes (anonymous user)', () => {
     await page.waitForLoadState('networkidle');
 
     // The oldest seed recipe comes first.
-    const firstRecipe = page.locator('.cooked-recipe .cooked-recipe-card-title').first();
+    const firstRecipe = page.locator('.cooked-recipe').first().getByRole('link').first();
     await expect(firstRecipe).toHaveText(SEED_RECIPES.bread.title);
 
     await page.selectOption('.cooked-sortby-select', 'date_desc');
@@ -30,7 +30,7 @@ test.describe('Sort Browse Recipes (anonymous user)', () => {
     await page.waitForLoadState('networkidle');
 
     // Newest first: the oldest seed recipe is no longer at the top.
-    const newestRecipe = page.locator('.cooked-recipe .cooked-recipe-card-title').first();
+    const newestRecipe = page.locator('.cooked-recipe').first().getByRole('link').first();
     await expect(newestRecipe).toBeVisible();
     await expect(newestRecipe).not.toHaveText(SEED_RECIPES.bread.title);
   });

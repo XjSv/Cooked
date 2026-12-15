@@ -566,17 +566,18 @@ var cooked_loading = false;
             });
 
             $('body').on('click', '[data-cooked-filter-chip]', function(e) {
-                var form  = cookedBrowseForm();
                 var field = this.getAttribute('data-field') || this.getAttribute('data-taxonomy');
                 var term  = this.getAttribute('data-term');
 
-                if (!form || !field || !term || !cookedBrowseResults()) {
+                if (!field || !term || !cookedBrowseResults()) {
                     return;
                 }
 
-                var input = form.querySelector('input[name="' + field + '[]"][value="' + term + '"]');
+                // A compact search (e.g. in the theme header) can come before the browse form.
+                var input = document.querySelector('.cooked-recipe-search form input[name="' + field + '[]"][value="' + term + '"]');
+                var form  = input ? cookedBrowseForm(input) : null;
 
-                if (!input) {
+                if (!form) {
                     return;
                 }
 

@@ -205,4 +205,79 @@ class PerformanceTest extends TestCase {
         $this->assertSame( 'kept', $result );
         $this->assertSame( $before, isset( $GLOBALS['_cooked_test_query_count'] ) ? $GLOBALS['_cooked_test_query_count'] : 0 );
     }
+
+    public function test_ids_only_query_with_args_fetches_ids_only() {
+        $GLOBALS['_cooked_test_query_posts'] = [
+            (object) [ 'ID' => 8, 'post_title' => 'A' ],
+            (object) [ 'ID' => 9, 'post_title' => 'B' ],
+        ];
+
+        $ids = Cooked_Recipes::get( [ 'post_type' => 'cp_recipe', 'posts_per_page' => -1 ], false, true );
+
+        $this->assertSame( [ 8, 9 ], $ids );
+        $this->assertSame( 'ids', $GLOBALS['_cooked_test_last_query']['fields'] );
+        $this->assertTrue( $GLOBALS['_cooked_test_last_query']['no_found_rows'] );
+    }
+
+    public function test_ids_and_titles_query_with_args_skips_meta_and_term_caches() {
+        $GLOBALS['_cooked_test_query_posts'] = [
+            (object) [ 'ID' => 8, 'post_title' => 'A' ],
+        ];
+
+        $recipes = Cooked_Recipes::get( [ 'post_type' => 'cp_recipe', 'posts_per_page' => -1 ], false, false, false, true );
+
+        $this->assertSame( 'A', $recipes[0]['title'] );
+        $this->assertFalse( $GLOBALS['_cooked_test_last_query']['update_post_meta_cache'] );
+        $this->assertFalse( $GLOBALS['_cooked_test_last_query']['update_post_term_cache'] );
+        $this->assertTrue( $GLOBALS['_cooked_test_last_query']['no_found_rows'] );
+    }
+
+    public function test_user_data_does_not_query_recipes() {
+        $before = isset( $GLOBALS['_cooked_test_query_count'] ) ? $GLOBALS['_cooked_test_query_count'] : 0;
+
+        $user = Cooked_Users::get( 1 );
+
+        $this->assertSame( $before, isset( $GLOBALS['_cooked_test_query_count'] ) ? $GLOBALS['_cooked_test_query_count'] : 0 );
+        $this->assertArrayNotHasKey( 'recipes', $user );
+        $this->assertArrayHasKey( 'raw', $user );
+    }
+
+    public function test_line_endings_fix_loads_ids_and_restores_cache_addition() {
+        $GLOBALS['_cooked_test_get_posts'] = [ 31 ];
+        $GLOBALS['_cooked_test_post_meta'][31]['_recipe_settings'] = [ 'content' => "One\r\nTwo" ];
+        wp_suspend_cache_addition( false );
+
+        $result = Cooked_Updates::run_tool( 'fix_recipe_line_endings' );
+
+        $this->assertTrue( $result );
+        $this->assertSame( 'ids', $GLOBALS['_cooked_test_get_posts_args']['fields'] );
+        $this->assertSame( "One\nTwo", $GLOBALS['_cooked_test_post_meta'][31]['_recipe_settings']['content'] );
+        $this->assertContains( true, $GLOBALS['_cooked_test_suspend_cache_calls'] );
+        $this->assertFalse( wp_suspend_cache_addition() );
+
+        unset( $GLOBALS['_cooked_test_get_posts'] );
+    }
+
+    public function test_recipe_card_form_lists_recipes_without_wp_query() {
+        $GLOBALS['_cooked_test_transients'] = [];
+        $GLOBALS['_cooked_test_wpdb_results'] = [
+            (object) [ 'ID' => '12', 'post_title' => 'Soup' ],
+            (object) [ 'ID' => '7', 'post_title' => 'Bread' ],
+        ];
+        $before = isset( $GLOBALS['_cooked_test_query_count'] ) ? $GLOBALS['_cooked_test_query_count'] : 0;
+
+        $widget = ( new ReflectionClass( 'Cooked_Widget_Recipe_Card' ) )->newInstanceWithoutConstructor();
+        $widget->id_base = 'cooked_recipe_card';
+        ob_start();
+        $widget->form( [ 'recipe_id' => 7 ] );
+        $html = ob_get_clean();
+
+        $this->assertSame( $before, isset( $GLOBALS['_cooked_test_query_count'] ) ? $GLOBALS['_cooked_test_query_count'] : 0 );
+        $this->assertStringContainsString( '<option value="12">Soup</option>', $html );
+        $this->assertStringContainsString( '<option value="7" selected>Bread</option>', $html );
+        $this->assertSame( [ 12 => 'Soup', 7 => 'Bread' ], $GLOBALS['_cooked_test_transients']['cooked_widget_recipes_list'] );
+
+        unset( $GLOBALS['_cooked_test_wpdb_results'] );
+        $GLOBALS['_cooked_test_transients'] = null;
+    }
 }

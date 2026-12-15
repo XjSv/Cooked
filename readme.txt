@@ -153,9 +153,6 @@ Please report security bugs found in the source code of the Cooked plugin throug
 = 2.0.0 =
 Cooked 2.0 is a major update with redesigned admin screens and recipe editor (the 1.x layout stays available under Settings > General > Admin Screens). It still requires PHP 7.4 or newer. Update Cooked Pro to 2.0 as well: older Pro versions are paused until they are updated. Custom code should use the Cooked_* class names, which keep working, rather than loading Cooked's PHP files directly.
 
-= 1.18.0 =
-Version 1.18.0 makes switching between Metric and US Customary smarter: amounts round to easy kitchen numbers, spoon amounts stay as written, and dry cups switch to grams. It also closes two security gaps and speeds up recipe pages. If your site already shows converted amounts, some numbers will change.
-
 == Changelog ==
 
 = 2.0.0 =

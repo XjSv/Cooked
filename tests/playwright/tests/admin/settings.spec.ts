@@ -88,6 +88,9 @@ test.describe('Cooked settings page', () => {
 
     await setColour(next);
     await saveSettings(adminPage);
+    await expect(adminPage).toHaveURL(/page=cooked_settings.*#design/);
+    await expect(adminPage.locator('#cooked-settings-tab-content-design')).toBeVisible();
+    await expect(adminPage.locator('#cooked-settings-tab-recipe_settings')).not.toHaveClass(/active/);
 
     await gotoSettingsSection(adminPage, 'design');
     await expect(adminPage.locator('input[name="cooked_settings[main_color]"]')).toHaveValue(next);

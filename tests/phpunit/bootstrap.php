@@ -53,6 +53,10 @@ function apply_filters( $tag, $value, ...$args ) {
     return $value;
 }
 
+function apply_filters_deprecated( $tag, $args, $version, $replacement = '', $message = '' ) {
+    return apply_filters( $tag, ...$args );
+}
+
 function add_filter( $tag, $callback, $priority = 10, $accepted_args = 1 ) {
     $GLOBALS['_cooked_test_filters'][ $tag ][ $priority ][] = $callback;
     return true;
@@ -111,13 +115,32 @@ function get_option( $option, $default = false ) {
         : $default;
 }
 
+function get_current_blog_id() {
+    return isset( $GLOBALS['_cooked_test_blog_id'] ) ? (int) $GLOBALS['_cooked_test_blog_id'] : 1;
+}
+
 function update_option( $option, $value, $autoload = null ) {
+    $old = isset( $GLOBALS['_cooked_test_options'][ $option ] )
+        ? $GLOBALS['_cooked_test_options'][ $option ]
+        : false;
     $GLOBALS['_cooked_test_options'][ $option ] = $value;
+    do_action( "update_option_{$option}", $old, $value, $option );
+    return true;
+}
+
+function add_option( $option, $value = '', $deprecated = '', $autoload = 'yes' ) {
+    if ( array_key_exists( $option, $GLOBALS['_cooked_test_options'] ) ) {
+        return false;
+    }
+
+    $GLOBALS['_cooked_test_options'][ $option ] = $value;
+    do_action( "add_option_{$option}", $option, $value );
     return true;
 }
 
 function delete_option( $option ) {
     unset( $GLOBALS['_cooked_test_options'][ $option ] );
+    do_action( "delete_option_{$option}", $option );
     return true;
 }
 
@@ -220,7 +243,7 @@ function shortcode_unautop( $content ) {
     return $content;
 }
 function shortcode_exists( $tag ) {
-    return false;
+    return isset( $GLOBALS['_cooked_test_shortcodes'][ $tag ] ) && $GLOBALS['_cooked_test_shortcodes'][ $tag ];
 }
 function add_shortcode( $tag, $callback ) {
     return true;
@@ -320,13 +343,53 @@ function paginate_links( $args = '' ) {
 /**
  * User stubs
  */
-function set_transient( $transient, $value, $expiration = 0 ) { return true; }
-function get_transient( $transient ) { return false; }
+function set_transient( $transient, $value, $expiration = 0 ) {
+    if ( isset( $GLOBALS['_cooked_test_transients'] ) && is_array( $GLOBALS['_cooked_test_transients'] ) ) {
+        $GLOBALS['_cooked_test_transients'][ $transient ] = $value;
+        $GLOBALS['_cooked_test_transient_sets'][] = $transient;
+    }
+    return true;
+}
+function get_transient( $transient ) {
+    if ( isset( $GLOBALS['_cooked_test_transients'] ) && is_array( $GLOBALS['_cooked_test_transients'] ) && array_key_exists( $transient, $GLOBALS['_cooked_test_transients'] ) ) {
+        return $GLOBALS['_cooked_test_transients'][ $transient ];
+    }
+    return false;
+}
 function delete_transient( $transient ) { return true; }
 
 /**
  * Taxonomy stubs
  */
+function term_exists( $term, $taxonomy = '', $parent = null ) {
+    foreach ( isset( $GLOBALS['_cooked_test_terms'] ) ? $GLOBALS['_cooked_test_terms'] : [] as $stored ) {
+        if ( $taxonomy && isset( $stored->taxonomy ) && $stored->taxonomy !== $taxonomy ) {
+            continue;
+        }
+
+        $matches = false;
+        if ( is_int( $term ) ) {
+            $matches = isset( $stored->term_id ) && (int) $stored->term_id === $term;
+        } elseif ( isset( $stored->slug ) && (string) $stored->slug === (string) $term ) {
+            $matches = true;
+        }
+
+        if ( ! $matches ) {
+            continue;
+        }
+
+        if ( $taxonomy ) {
+            return [
+                'term_id'          => (string) $stored->term_id,
+                'term_taxonomy_id' => (string) $stored->term_id,
+            ];
+        }
+
+        return (string) $stored->term_id;
+    }
+
+    return null;
+}
 function get_term_by( $field, $value, $taxonomy = '', $output = OBJECT, $filter = 'raw' ) {
     foreach ( isset( $GLOBALS['_cooked_test_terms'] ) ? $GLOBALS['_cooked_test_terms'] : [] as $term ) {
         if ( $taxonomy && $term->taxonomy !== $taxonomy ) {
@@ -356,6 +419,7 @@ function get_term_link( $term, $taxonomy = '' ) {
     return 'http://example.com/term/' . $slug . '/';
 }
 function get_terms( $args = [], $deprecated = '' ) {
+    $GLOBALS['_cooked_test_get_terms_calls'] = isset( $GLOBALS['_cooked_test_get_terms_calls'] ) ? $GLOBALS['_cooked_test_get_terms_calls'] + 1 : 1;
     $taxonomy = is_array( $args ) && isset( $args['taxonomy'] ) ? $args['taxonomy'] : $deprecated;
     $terms = [];
     foreach ( isset( $GLOBALS['_cooked_test_terms'] ) ? $GLOBALS['_cooked_test_terms'] : [] as $term ) {
@@ -401,6 +465,7 @@ class WP_Query {
     public $query = [];
 
     public function __construct( $query = '' ) {
+        $GLOBALS['_cooked_test_query_count'] = isset( $GLOBALS['_cooked_test_query_count'] ) ? $GLOBALS['_cooked_test_query_count'] + 1 : 1;
         $this->query_vars = is_array( $query ) ? $query : [];
         $this->query = $this->query_vars;
         $GLOBALS['_cooked_test_last_query'] = $this->query_vars;
@@ -523,7 +588,10 @@ function update_user_meta( $user_id, $meta_key, $meta_value, $prev_value = '' ) 
     $GLOBALS['_cooked_test_user_meta'][ $user_id ][ $meta_key ] = $meta_value;
     return true;
 }
-function get_posts( $args = [] ) { return isset( $GLOBALS['_cooked_test_get_posts'] ) ? $GLOBALS['_cooked_test_get_posts'] : []; }
+function get_posts( $args = [] ) {
+    $GLOBALS['_cooked_test_get_posts_calls'] = isset( $GLOBALS['_cooked_test_get_posts_calls'] ) ? $GLOBALS['_cooked_test_get_posts_calls'] + 1 : 1;
+    return isset( $GLOBALS['_cooked_test_get_posts'] ) ? $GLOBALS['_cooked_test_get_posts'] : [];
+}
 function wp_delete_post( $postid = 0, $force_delete = false ) {
     $GLOBALS['_cooked_test_deleted_posts'][] = (int) $postid;
     return true;
@@ -577,6 +645,7 @@ function wp_nonce_field( $action = -1, $name = '_wpnonce', $referer = true, $ech
 function wp_doing_ajax() { return false; }
 function wp_doing_cron() { return false; }
 function is_admin() { return ! empty( $GLOBALS['_cooked_test_is_admin'] ); }
+function is_front_page() { return ! empty( $GLOBALS['_cooked_test_is_front_page'] ); }
 function is_page( $page = '' ) { return ! empty( $GLOBALS['_cooked_test_is_page'] ); }
 function is_singular( $post_types = '' ) { return ! empty( $GLOBALS['_cooked_test_is_singular'] ); }
 function is_feed() { return ! empty( $GLOBALS['_cooked_test_is_feed'] ); }
@@ -587,6 +656,16 @@ if ( ! function_exists( 'get_the_password_form' ) ) {
 function post_password_required( $post = null ) { return ! empty( $GLOBALS['_cooked_test_password_required'] ); }
 if ( ! function_exists( 'get_queried_object_id' ) ) {
     function get_queried_object_id() { return isset( $GLOBALS['_cooked_test_queried_object_id'] ) ? (int) $GLOBALS['_cooked_test_queried_object_id'] : 0; }
+}
+if ( ! function_exists( 'get_queried_object' ) ) {
+    function get_queried_object() {
+        if ( empty( $GLOBALS['_cooked_test_queried_object_id'] ) ) {
+            return null;
+        }
+        $post     = new WP_Post();
+        $post->ID = (int) $GLOBALS['_cooked_test_queried_object_id'];
+        return $post;
+    }
 }
 function wp_reset_postdata() {
     if ( ! isset( $GLOBALS['wp_query'] ) || ! is_object( $GLOBALS['wp_query'] ) ) {
@@ -673,6 +752,7 @@ $GLOBALS['_cooked_settings'] = [];
 $GLOBALS['_cooked_test_filters'] = [];
 $GLOBALS['_cooked_test_actions'] = [];
 $GLOBALS['_cooked_test_options'] = [];
+$GLOBALS['_cooked_test_shortcodes'] = [];
 $GLOBALS['_cooked_test_post_meta'] = [];
 $GLOBALS['_cooked_test_posts'] = [];
 $GLOBALS['_cooked_test_titles'] = [];
@@ -762,8 +842,15 @@ function locate_template( $template_names, $load = false, $require_once = true, 
     return '';
 }
 
-function wp_suspend_cache_addition( $suspend = true ) {
-    return true;
+function wp_suspend_cache_addition( $suspend = null ) {
+    if ( ! isset( $GLOBALS['_cooked_test_suspend_cache'] ) ) {
+        $GLOBALS['_cooked_test_suspend_cache'] = false;
+    }
+    $GLOBALS['_cooked_test_suspend_cache_calls'][] = $suspend;
+    if ( is_bool( $suspend ) ) {
+        $GLOBALS['_cooked_test_suspend_cache'] = $suspend;
+    }
+    return $GLOBALS['_cooked_test_suspend_cache'];
 }
 
 function wp_reset_query() {}

@@ -35,19 +35,41 @@
 * **FIX:** Recipe settings are saved only for recipe posts the user can edit and only for known fields (add-ons can register theirs with the `cooked_recipe_settings_keys` filter), and double-encoded HTML is stripped for users outside the HTML editor roles.
 * **FIX:** Settings are sanitized by field type, inline script data is escaped JSON, and loading the default template checks a nonce.
 
+= 1.18.1 =
+* **NEW:** Added a Rest Time field next to Prep Time and Cook Time for time a dish spends cooling, chilling, or resting. It shows with the other recipe times, including the rest_time variable in the [cooked-info] shortcode, hides when empty, and counts toward the calculated Total Time and the totalTime in recipe structured data. Turn it on under Global Recipe Toggles.
+* **NEW:** Readers can now set any number of servings on a recipe. The servings dropdown is replaced by − and + buttons and a number field, so a recipe can be made for 3 or 7 servings, not only a quarter, half, double, or triple. Ingredient amounts, the nutrition label, and the print link update to match. The cooked_servings_switcher_options filter no longer has any effect and is deprecated.
+
+= 1.18.0 =
+* **NEW:** Unit Conversion settings let you choose whether teaspoons and tablespoons stay as written, whether converted amounts are rounded to easy kitchen numbers, and whether cups of dry ingredients are shown in grams. All three are on by default.
+* **NEW:** Developers can fine-tune unit conversion with four new filters: cooked_unit_conversion_target, cooked_converted_ingredient_amount, cooked_ingredient_density_table, and cooked_unit_conversion_rounding.
+* **TWEAK:** The measurement system switcher now uses a measuring cup icon.
+* **TWEAK:** The measurement system switcher now shows Metric or US Customary, matching the units the recipe is written in.
+* **TWEAK:** When readers switch measurement systems, teaspoons and tablespoons stay as written, and other amounts are rounded to easy kitchen numbers, such as 235 ml instead of 236.59 ml, or 115 g instead of 113.40 g. Large amounts move up to litres or kilograms. Cups and fluid ounces of common dry ingredients switch to grams. Ingredients Cooked doesn't recognize, including names in other languages, convert by volume as before. If your site already shows converted amounts, some numbers will change.
+* **TWEAK:** Teaspoons and tablespoons only decide whether a recipe opens in Metric or US Customary when the recipe uses no other units.
+* **TWEAK:** Added new basket, calendar, copy, and trash icons.
+* **TWEAK:** The recipe search box and search button now have softly rounded corners.
+* **TWEAK:** Recipe lists, browse pages, and the settings screen load faster.
+* **FIX:** The Cooked settings screen now fits smaller screens, and its tabs scroll sideways instead of running off the edge.
+* **FIX:** Closed a security gap in the recipe gallery where a specially crafted gallery setting could run unwanted code when someone viewed the recipe.
+* **FIX:** Closed a security gap on the recipe browse page that let visitors add their own content to the page.
+
+= 1.17.1 =
+* **FIX:** Fixed bug where Envira Gallery, Soliloquy Slider, and Slider Revolution were missing from the recipe gallery. Lite versions are detected, Slider Revolution aliases stay as text, and the option stays available before a gallery or slider exists.
+* **FIX:** Fixed bug where password-protected recipes could be printed before the password was entered, including recipes embedded on a public page. Description meta uses the title instead of the excerpt while a password is required.
+* **FIX:** Fixed bug where [cooked-recipe] and [cooked-nutrition] showed a password-protected recipe before the password was entered.
+* **FIX:** Fixed bug where [cooked-related-recipes] inside an embedded recipe did not use that recipe when no id was set.
+
 = 1.17.0 =
 * **NEW:** Added uninstall option "Delete Cooked Data on Uninstall" under Advanced Settings. Recipes, settings, and uploads stay unless it is enabled.
-* **FIX:** Favoriting a recipe updates only the favorites list. Upgrade removes session fields previously stored in user meta.
 * **TWEAK:** Replaced Tooltipster with Floating UI tooltip library.
-* **FIX:** Fixed the Nutrition Facts bar stopping short under the serving size.
-* **FIX:** Fixed the [cooked-info] shortcode styles so both columns stay on one line when the content area is narrow.
-* **FIX:** Fixed the [cooked-info] shortcode so its items center below the mobile breakpoint.
-* **FIX:** Escaped the attachment titles when building the photo gallery HTML.
+* **FIX:** Favoriting a recipe updates only the favorites list. Upgrade removes session fields previously stored in user meta.
+* **FIX:** Fixed the [cooked-info] shortcode so both columns stay on one line when the content area is narrow, and its items center below the mobile breakpoint.
 * **FIX:** Stop the [cooked-info] shortcode from allowing script tags in later recipe fields, preventing stored XSS in excerpts, notes, and directions.
+* **FIX:** Fixed the Nutrition Facts bar stopping short under the serving size.
+* **FIX:** Escaped the attachment titles when building the photo gallery HTML.
 * **FIX:** Fixed printing when Disable Public Recipes is enabled.
 * **FIX:** Fixed ingredient and direction lists when upgrading recipes from Cooked 2.
-* **FIX:** Fixed CSV import so it only processes the file from the current upload.
-* **FIX:** Fixed CSV import so the uploaded file stays private.
+* **FIX:** Fixed CSV import so it only processes the file from the current upload, and the uploaded file stays private.
 * **FIX:** Fixed bulk ingredient parsing so large pastes stay limited.
 * **FIX:** Fixed the settings and import screens so page titles stay as written.
 * **FIX:** Fixed recipe saving so it only updates recipe posts.
@@ -78,7 +100,7 @@
 * **NEW:** Added a "Show Website Logo" option to the Print View settings. When enabled, the site logo (or site name) appears at the top of the recipe print screen.
 
 = 1.15.0 =
-* **NEW:** Metric/Imperial measurement system switcher. Convert ingredient units between systems with a new toggle alongside the servings switcher. Option available in settings to enable/disable the switcher.
+* **NEW:** Metric/US Customary measurement system switcher. Convert ingredient units between systems with a new toggle alongside the servings switcher. Option available in settings to enable/disable the switcher.
 * **NEW:** Added allergen support. Mark up to 14 major allergens (FDA + EU) on a recipe via a new sidebar meta box. Allergen icons are shown on recipe cards (option available in settings to enable/disable) and can be added to single recipes via `[cooked-info include="allergens"]`.
 * **TWEAK:** Added `[cooked-recipe-card]` documentation in the recipe "Shortcodes" tab.
 * **FIX:** Fix to prevent website from crashing if `[cooked-recipe id="3587"]` shortcode is used in recipe template with the same ID as the recipe.
@@ -209,7 +231,7 @@
 * **FIX:** Fixed bug with the recipe print view not displaying the Notes section.
 
 = 1.8.7 =
-* **FIX:** Fixed bug bad recipe data validation causing HTML characters to be sanatized.
+* **FIX:** Fixed bug bad recipe data validation causing HTML characters to be sanitized.
 
 = 1.8.6 =
 * **FIX:** Fixed bug with recipe pagination. It now works with Plain and Custom Permalink structures.
@@ -246,7 +268,7 @@
 = 1.8.1 =
 * **FIX:** Persistent Cross-Site Scripting Vulnerability via the Cooked Timer.
 * **FIX:** Fixed text formatting being removed from recipe excerpt.
-* **NEW:** Added TinyMCE WYWIWYG editor to the recipe excerpt and directions fields.
+* **NEW:** Added TinyMCE WYSIWYG editor to the recipe excerpt and directions fields.
 * **FIX:** Enabled REST API for recipe categories.
 * **FIX:** Fixed permission bug with saving the recipe default template.
 * **FIX:** Fixed bug where in the recipe creation page the author field was previously showing all users.
@@ -368,7 +390,7 @@
 * **FIX:** Added support for custom permalinks with slashes (i.e. `our-food/recipes`).
 
 = 1.6.1 =
-* **FIX:** Fixed a bug with the search form when multiple searh forms are on one page.
+* **FIX:** Fixed a bug with the search form when multiple search forms are on one page.
 
 = 1.6 =
 * **NEW:** WordPress 5.0 support.

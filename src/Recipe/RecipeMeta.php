@@ -88,6 +88,7 @@ class RecipeMeta {
                 'post_title',
                 'difficulty_level',
                 'prep_time',
+                'rest_time',
                 'cook_time',
                 'total_time',
                 'ingredients',
@@ -160,7 +161,7 @@ class RecipeMeta {
                     } elseif ( 'seo_description' === $key ) {
                         $decoded_val              = self::decode_html_entities( $val );
                         $_recipe_settings[ $key ] = wp_strip_all_tags( $decoded_val );
-                    } elseif ( in_array( $key, [ 'prep_time', 'cook_time', 'total_time' ], true ) ) {
+                    } elseif ( in_array( $key, [ 'prep_time', 'rest_time', 'cook_time', 'total_time' ], true ) ) {
                         $minutes                  = \Cooked_Measurements::normalize_minutes( $val );
                         $_recipe_settings[ $key ] = $minutes ? $minutes : '';
                     } elseif ( 'post_title' === $key ) {

@@ -13,7 +13,7 @@ updates:
       interval: "weekly"
     allow:
       - dependency-type: production
-  - package-ecosystem: "npm"
+  - package-ecosystem: "bun"
     target-branch: develop
     directory: "/"
     schedule:

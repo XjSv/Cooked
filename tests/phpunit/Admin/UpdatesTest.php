@@ -32,12 +32,13 @@ class UpdatesTest extends FilterTestCase {
 
     public function test_first_run_keeps_changes_made_during_the_request() {
         // The option changed during this request (e.g. WP-CLI or an import); the copy loaded at
-        // the start of the request is stale and must not be written back at shutdown.
+        // the start of the request is stale and must not be written back.
         $GLOBALS['_cooked_test_options']['cooked_settings_version'] = COOKED_VERSION;
         $GLOBALS['_cooked_test_options']['cooked_settings']         = [ 'browse_page' => '8' ];
         $GLOBALS['_cooked_settings']                                 = [ 'browse_page' => '0' ];
 
         Cooked_Updates::init();
+        Cooked_Updates::maybe_backfill_settings();
 
         $this->assertSame( '8', get_option( 'cooked_settings' )['browse_page'] );
         $this->assertTrue( (bool) get_option( 'cooked_settings_saved' ) );
@@ -172,6 +173,36 @@ class UpdatesTest extends FilterTestCase {
         Cooked_Post_Types::deactivation();
 
         $this->assertFalse( get_option( 'rewrite_rules' ) );
+    }
+
+    public function test_missing_saved_flag_does_not_rewrite_existing_settings() {
+        $stored = [ 'browse_page' => 42 ];
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = $stored;
+        $GLOBALS['_cooked_test_options']['cooked_settings_saved'] = false;
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = COOKED_VERSION;
+
+        Cooked_Updates::maybe_backfill_settings();
+
+        $this->assertSame( $stored, get_option( 'cooked_settings' ) );
+        $this->assertTrue( get_option( 'cooked_settings_saved' ) );
+    }
+
+    public function test_missing_settings_are_backfilled_without_filter_values() {
+        $GLOBALS['_cooked_test_options']['cooked_settings_saved'] = false;
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = COOKED_VERSION;
+
+        add_filter( 'cooked_get_settings', function ( $settings ) {
+            $settings['injected'] = 'nope';
+            return $settings;
+        } );
+
+        Cooked_Updates::maybe_backfill_settings();
+
+        $stored = get_option( 'cooked_settings' );
+        $this->assertIsArray( $stored );
+        $this->assertArrayHasKey( 'browse_page', $stored );
+        $this->assertArrayNotHasKey( 'injected', $stored );
+        $this->assertTrue( get_option( 'cooked_settings_saved' ) );
     }
 
     public function test_core_registers_activation_and_deactivation_hooks() {

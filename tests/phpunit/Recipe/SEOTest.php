@@ -135,4 +135,24 @@ class SEOTest extends TestCase {
         $this->assertSame( 'PT0H15M', $result['prepTime'] );
         $this->assertSame( 'PT0H20M', $result['totalTime'] );
     }
+
+    public function test_schema_values_adds_rest_time_to_total_time_only() {
+        $GLOBALS['_cooked_settings']['advanced'] = [];
+        $GLOBALS['_cooked_settings']['recipe_taxonomies'] = [ 'cp_recipe_category' ];
+        $recipe = [
+            'id' => 1,
+            'title' => 'Test Recipe',
+            'prep_time' => 15,
+            'rest_time' => '60 minutes',
+            'cook_time' => 30,
+            'ingredients' => [],
+            'directions' => [],
+            'nutrition' => [ 'servings' => 4 ],
+        ];
+        $result = Cooked_SEO::schema_values( $recipe );
+        $this->assertSame( 'PT0H15M', $result['prepTime'] );
+        $this->assertSame( 'PT0H30M', $result['cookTime'] );
+        $this->assertSame( 'PT1H45M', $result['totalTime'] );
+        $this->assertArrayNotHasKey( 'restTime', $result );
+    }
 }

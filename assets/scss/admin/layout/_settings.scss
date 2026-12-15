@@ -14,11 +14,27 @@
 }
 
 #cooked_recipe_settings .cooked-setting-column-14,
+#cooked_recipe_settings .cooked-setting-column-15,
 #cooked_recipe_settings .cooked-setting-column-13,
 #cooked_recipe_settings .cooked-setting-column-23,
 #cooked_recipe_settings .cooked-setting-column-12 {
     position: relative;
     min-width: 0;
+}
+
+// Five to a row (the recipe timing fields).
+#cooked_recipe_settings .cooked-clearfix:has(> .cooked-setting-column-15) {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px 20px;
+    align-items: end;
+}
+
+#cooked_recipe_settings .cooked-setting-column-15 input.cooked-time-picker {
+    padding-right: 80px;
+}
+
+#cooked_recipe_settings .cooked-setting-column-15 .cooked-time-picker-text {
+    right: 20px;
 }
 
 #cooked_recipe_settings .cooked-setting-column-14 {
@@ -47,14 +63,17 @@
 }
 
 #cooked_recipe_settings .cooked-setting-column-14 select,
+#cooked_recipe_settings .cooked-setting-column-15 select,
 #cooked_recipe_settings .cooked-setting-column-13 select,
 #cooked_recipe_settings .cooked-setting-column-23 select,
 #cooked_recipe_settings .cooked-setting-column-12 select,
 #cooked_recipe_settings .cooked-setting-column-14 .cooked-select-wrapper,
+#cooked_recipe_settings .cooked-setting-column-15 .cooked-select-wrapper,
 #cooked_recipe_settings .cooked-setting-column-13 .cooked-select-wrapper,
 #cooked_recipe_settings .cooked-setting-column-23 .cooked-select-wrapper,
 #cooked_recipe_settings .cooked-setting-column-12 .cooked-select-wrapper,
 #cooked_recipe_settings .cooked-setting-column-14 .ts-wrapper,
+#cooked_recipe_settings .cooked-setting-column-15 .ts-wrapper,
 #cooked_recipe_settings .cooked-setting-column-13 .ts-wrapper,
 #cooked_recipe_settings .cooked-setting-column-23 .ts-wrapper,
 #cooked_recipe_settings .cooked-setting-column-12 .ts-wrapper {
@@ -63,7 +82,7 @@
     box-sizing: border-box;
 }
 
-// Tablet: the four time fields keep two per row; wider columns stack.
+// Tablet: the time fields keep two per row; wider columns stack.
 @media screen and (max-width: 782px) {
     #cooked_recipe_settings .cooked-setting-column-13,
     #cooked_recipe_settings .cooked-setting-column-23,
@@ -74,11 +93,19 @@
     #cooked_recipe_settings .cooked-setting-column-14 {
         grid-column: span 6;
     }
+
+    #cooked_recipe_settings .cooked-clearfix:has(> .cooked-setting-column-15) {
+        grid-template-columns: 1fr 1fr;
+    }
 }
 
 @media screen and (max-width: 500px) {
     #cooked_recipe_settings .cooked-setting-column-14 {
         grid-column: 1 / -1;
+    }
+
+    #cooked_recipe_settings .cooked-clearfix:has(> .cooked-setting-column-15) {
+        grid-template-columns: 1fr;
     }
 }
 

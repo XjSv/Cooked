@@ -3059,7 +3059,9 @@ msgstr "Recette"
 
 #: templates/admin/classic/recipe-shortcodes.php:434
 msgid "Comma-separated recipe IDs to pin at the start of the grid. Remaining slots are filled with related recipes."
-msgstr "ID de recettes séparés par des virgules, à épingler au début de la grille. Les emplacements restants sont remplis avec des recettes similaires."
+msgstr "ID de recettes séparés par des virgules à épingler au début de la gril"
+"le. Les emplacements restants sont remplis avec des recettes associées"
+"."
 
 #: templates/admin/classic/recipe-shortcodes.php:511
 msgid "Pinned recipe IDs"
@@ -4094,11 +4096,12 @@ msgstr "Plein écran"
 
 #: src/Admin/Settings.php:685
 msgid "Delete Cooked Data on Uninstall"
-msgstr "Supprimer les données de Cooked à la désinstallation"
+msgstr "Supprimer les données Cooked à la désinstallation"
 
 #: src/Admin/Settings.php:685
 msgid "Removes recipes, settings, user profiles, and uploaded files when Cooked is deleted."
-msgstr "Supprime les recettes, les réglages, les profils utilisateurs et les fichiers téléversés lorsque Cooked est supprimé."
+msgstr "Supprime les recettes, les réglages, les profils utilisateur et les fi"
+"chiers téléversés lorsque Cooked est supprimé."
 
 #: src/Admin/Updates.php:204
 msgid "Remove session data from user meta"
@@ -4110,8 +4113,112 @@ msgstr "Supprime les champs copiés depuis la session utilisateur dans cooked_us
 
 #: src/Recipe/PostTypes.php:290
 msgid "Sorry, you are not allowed to view recipes."
-msgstr "Désolé, vous n’avez pas l’autorisation de voir les recettes."
+msgstr "Désolé, vous n'êtes pas autorisé à consulter les recettes."
 
 #: src/System/Ajax.php:829
 msgid "Please paste fewer lines at a time."
 msgstr "Veuillez coller moins de lignes à la fois."
+
+#: includes/class.cooked-recipe-meta.php:717
+#: includes/class.cooked-recipe-meta.php:809
+#: includes/class.cooked-recipe-meta.php:876
+msgid "Substitution:"
+msgstr "Substitution :"
+
+#: includes/class.cooked-settings.php:544
+msgid "First Responsive Breakpoint"
+msgstr "Premier Point de rupture Responsive"
+
+#: includes/class.cooked-settings.php:545
+msgid "Set the first responsive breakpoint. Best for large tablets."
+msgstr "Définissez le premier point de rupture responsive. Utilisé pour les grandes tablettes."
+
+#: includes/class.cooked-settings.php:551
+msgid "Second Responsive Breakpoint"
+msgstr "Second Point de rupture Responsive"
+
+#: includes/class.cooked-settings.php:552
+msgid "Set the second responsive breakpoint. Best for small tablets."
+msgstr "Définissez le deuxième point de rupture responsive. Utilisé pour les petites tablettes."
+
+#: includes/class.cooked-settings.php:558
+msgid "Third Responsive Breakpoint"
+msgstr "Troisième Point de rupture Responsive"
+
+#: includes/class.cooked-settings.php:559
+msgid "Set the third responsive breakpoint. Best for phones and other small devices."
+msgstr "Définissez le troisième point de rupture responsive. Utilisé pour les smartphones."
+
+#: includes/class.cooked-shortcodes.php:825
+msgid "Fullscreen"
+msgstr "Plein écran"
+
+#. translators: for displaying singular or plural versions depending on the number of recipes.
+#: includes/class.cooked-migration.php:90
+#, php-format
+msgid "There is %1$s recipe that is from an older version of Cooked. Please %2$s to migrate this recipe."
+msgid_plural "There are %1$s recipes that are from an older version of Cooked. Please %2$s to migrate these recipes."
+msgstr[0] "Il y a %1$s recette issue d'une ancienne version de Cooked. Veuillez %2$s pour migrer cette recette."
+msgstr[1] "Il y a %1$s recettes issues d'une ancienne version de Cooked. Veuillez %2$s pour migrer ces recettes."
+
+#. translators: for displaying singular or plural versions depending on the number of recipes.
+#: includes/class.cooked-migration.php:90
+msgid "click here"
+msgstr "cliquez ici"
+
+#: includes/class.cooked-import.php:163
+msgid "Ingredients, separated by pipe <code>(|)</code>. <br>Format: <code>\"amount|measurement|name\"</code> or <code>\"name\"</code> for simple ingredients.<br>Add substitutions with double pipe <code>(||)</code>: <code>\"amount|measurement|name||sub_amount|sub_measurement|sub_name\"</code>"
+msgstr "Ingrédients séparés par une barre verticale <code>(|)</code>. <br>Format : <code>\"quantité|mesure|nom\"</code> ou <code>\"nom\"</code> pour les ingrédients simples.<br>Ajoutez les substitutions avec une double barre <code>(||)</code> : <code>\"quantité|mesure|nom||sub_quantité|sub_mesure|sub_nom\"</code>"
+
+#. translators: 1: plugin name, 2: Settings link, 3: documentation link, 4: Discord link
+#: templates/admin/welcome.php:29
+#, php-format
+msgid "If this is your first time using %1$s, head over to the %2$s page for some initial configuration. You can also check out the %3$s if you get stuck or contact me on %4$s. If you just recently updated, you can find out what's new below."
+msgstr "Si c'est votre première utilisation de %1$s, rendez-vous sur la page %2$s pour la configuration initiale. Consultez aussi la %3$s en cas de blocage ou contactez-moi sur %4$s. Si vous venez de mettre à jour, découvrez les nouveautés ci-dessous."
+
+#. translators: referring to "Cooked"
+#: templates/admin/welcome.php:21
+#, php-format
+msgid "Thanks for using %s!"
+msgstr "Merci d'utiliser %s !"
+
+#: includes/class.cooked-settings.php:497
+msgid "Use <strong>Auto</strong> if your theme has a visitor dark mode toggle. Cooked will then match that choice. Otherwise leave this Off."
+msgstr "Utilisez <strong>Auto</strong> si votre thème propose une bascule de mode sombre pour les visiteurs. Cooked suivra alors ce choix. Sinon, laissez cette option sur Désactivé."
+
+#. translators: %s: gallery or slider plugin name
+#: includes/class.cooked-recipe-meta.php:1289
+#, php-format
+msgid "Nothing to choose yet. Create one in %s, then return here and select it."
+msgstr "Rien à choisir pour l'instant. Créez-en un dans %s, puis revenez ici p"
+"our le sélectionner."
+
+#: includes/class.cooked-recipes.php:1159
+msgid "US Customary"
+msgstr "Mesures américaines"
+
+#: includes/class.cooked-settings.php:451
+msgid "Unit Conversion"
+msgstr "Conversion d'unités"
+
+#: includes/class.cooked-settings.php:452
+msgid "Used when the measurement system switcher is turned on."
+msgstr "Utilisé lorsque le sélecteur de système de mesure est activé."
+
+#: includes/class.cooked-settings.php:456
+msgid "Keep teaspoons and tablespoons unchanged when switching systems."
+msgstr "Conserver les cuillères à café et à soupe telles quelles lors du chang"
+"ement de système."
+
+#: includes/class.cooked-settings.php:457
+msgid "Round converted amounts to kitchen-friendly numbers."
+msgstr "Arrondir les quantités converties à des valeurs pratiques en cuisine."
+
+#: includes/class.cooked-settings.php:458
+msgid "Convert cups of dry ingredients to grams using the ingredient table."
+msgstr "Convertir les tasses d'ingrédients secs en grammes à l'aide de la tabl"
+"e des ingrédients."
+
+#: includes/class.cooked-settings.php:476
+msgid "Shows the Metric/US Customary toggle on recipes."
+msgstr "Affiche le sélecteur Métrique/Mesures américaines sur les recettes."

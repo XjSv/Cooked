@@ -103,6 +103,20 @@ class RecipeMetaTest extends TestCase {
         $this->assertSame( '', $result['total_time'] );
     }
 
+    public function test_meta_cleanup_normalizes_rest_time() {
+        $result = Cooked_Recipe_Meta::meta_cleanup( [
+            'rest_time' => '120 minutes',
+        ] );
+
+        $this->assertSame( 120, $result['rest_time'] );
+
+        $empty = Cooked_Recipe_Meta::meta_cleanup( [
+            'rest_time' => '',
+        ] );
+
+        $this->assertSame( '', $empty['rest_time'] );
+    }
+
     public function test_meta_cleanup_strips_excerpt_html_without_editor_role() {
         $result = Cooked_Recipe_Meta::meta_cleanup( [
             'excerpt' => '<b>Yum</b> & more',

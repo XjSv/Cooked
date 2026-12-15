@@ -158,7 +158,7 @@ $stats-gap-x: 2.5rem;
 // The servings and units values read as the number, in the link colour with their menu arrow.
 #{$bar} span.cooked-servings > a,
 #{$bar} span.cooked-measurement-system > a,
-#{$bar} span.cooked-servings .ts-wrapper {
+#{$bar} span.cooked-servings .cooked-servings-stepper {
     grid-column: 2;
     color: var(--cooked-main-color, #128666);
     font-size: inherit;
@@ -189,6 +189,7 @@ $stats-gap-x: 2.5rem;
     }
 
     #{$bar} span.cooked-print > a,
+    #{$bar} span.cooked-print > button,
     #{$bar} span.cooked-fsm-button {
         flex-direction: column;
         gap: 0.25rem;

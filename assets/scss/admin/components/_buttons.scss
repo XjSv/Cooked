@@ -51,10 +51,12 @@
 
 #cooked-settings-tabs {
     display: flex;
-    width: auto;
+    width: 100%;
+    box-sizing: border-box;
     padding: 0 20px 0 0;
     margin: 0;
     list-style: none;
+    overflow-x: auto;
 }
 
 #cooked-settings-tabs li {
@@ -62,6 +64,7 @@
     line-height: 1;
     font-weight: 400;
     display: block;
+    flex: 0 0 auto;
     padding: 0;
     margin: 0;
     color: #fff;
@@ -123,6 +126,45 @@
 #cooked-settings-panel .cooked-settings-tab-content {
     padding: 25px 35px;
     margin-right: 0;
+}
+
+@media screen and (max-width: 960px) {
+    #cooked-settings-panel.stuck #cooked-settings-tabs {
+        margin-left: 36px;
+        width: calc(100% - 36px);
+    }
+}
+
+@media screen and (max-width: 782px) {
+    #cooked-settings-wrap {
+        margin: 16px 20px;
+    }
+
+    .cooked-settings-header {
+        height: auto;
+        line-height: 1.2;
+        font-size: 22px;
+        padding: 20px 170px 20px 16px;
+    }
+
+    #cooked-settings-wrap .cooked-settings-update-button {
+        top: 16px;
+        right: 12px;
+    }
+
+    #cooked-settings-wrap.is-stuck .cooked-settings-update-button {
+        top: 54px;
+    }
+
+    #cooked-settings-panel .cooked-settings-tab-content {
+        padding: 16px;
+    }
+
+    #cooked-settings-panel.stuck #cooked-settings-tabs {
+        top: 46px;
+        margin-left: 0;
+        width: 100%;
+    }
 }
 
 #cooked-settings-panel #cooked_recipe_settings .recipe-setting-block h3.cooked-settings-title {

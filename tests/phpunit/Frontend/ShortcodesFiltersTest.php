@@ -115,6 +115,66 @@ class ShortcodesFiltersTest extends FilterTestCase {
         $this->assertStringContainsString( '--cooked-gallery-fit:contain', $html );
     }
 
+    public function test_gallery_shortcode_drops_attribute_breakout() {
+        $GLOBALS['recipe_settings']['gallery'] = [
+            'type'      => 'cooked',
+            'video_url' => 'https://www.youtube.com/watch?v=abc123',
+        ];
+
+        $html = $this->shortcodes->cooked_gallery_shortcode( [
+            'fit' => 'cover" data-data="&#91;{&quot;html&quot;:&quot;&lt;img src=x onerror=alert(document.domain)&gt;&quot;}&#93;" data-ck="g1',
+        ] );
+
+        $this->assertStringContainsString( '--cooked-gallery-fit:cover', $html );
+        $this->assertStringNotContainsString( 'data-data', $html );
+        $this->assertStringNotContainsString( 'onerror', $html );
+    }
+
+    public function test_gallery_shortcode_keeps_documented_overrides() {
+        $GLOBALS['recipe_settings']['gallery'] = [
+            'type'      => 'cooked',
+            'video_url' => 'https://www.youtube.com/watch?v=abc123',
+        ];
+
+        $html = $this->shortcodes->cooked_gallery_shortcode( [
+            'nav'             => 'thumbs',
+            'width'           => '350px',
+            'ratio'           => '500/500',
+            'allowfullscreen' => 'false',
+        ] );
+
+        $this->assertStringContainsString( 'data-nav="thumbs"', $html );
+        $this->assertStringContainsString( 'max-width:350px', $html );
+        $this->assertStringContainsString( '--cooked-gallery-ratio:500 / 500', $html );
+        $this->assertStringContainsString( 'data-allowfullscreen="false"', $html );
+
+        $percent = $this->shortcodes->cooked_gallery_shortcode( [
+            'width' => '80%',
+        ] );
+        $this->assertStringContainsString( 'max-width:80%', $percent );
+    }
+
+    public function test_gallery_option_quotes_are_escaped() {
+        $GLOBALS['recipe_settings']['gallery'] = [
+            'type'      => 'cooked',
+            'video_url' => 'https://www.youtube.com/watch?v=abc123',
+        ];
+
+        $html = $this->with_filter(
+            'cooked_recipe_gallery_options',
+            function ( $options ) {
+                $options['data-fit'] = 'cover" onclick="alert(1)';
+                return $options;
+            },
+            function () {
+                return $this->shortcodes->cooked_gallery_shortcode( [] );
+            }
+        );
+
+        $this->assertStringContainsString( '--cooked-gallery-fit:cover', $html );
+        $this->assertStringNotContainsString( 'onclick', $html );
+    }
+
     public function test_cooked_gallery_video_last_option_moves_video() {
         $GLOBALS['recipe_settings']['gallery'] = [
             'type'      => 'cooked',
@@ -201,7 +261,7 @@ class ShortcodesFiltersTest extends FilterTestCase {
     public function test_cooked_info_shortcode_removes_kses_allowlist_filter() {
         $html = $this->shortcodes->cooked_info_shortcode( [ 'include' => 'servings' ] );
 
-        $this->assertStringContainsString( '<select', $html );
+        $this->assertStringContainsString( '<input type="number"', $html );
 
         $callbacks = [];
         if ( ! empty( $GLOBALS['_cooked_test_filters']['wp_kses_allowed_html'] ) ) {
@@ -386,6 +446,48 @@ class ShortcodesFiltersTest extends FilterTestCase {
         $this->assertSame( [ 99 ], $seen_ids );
     }
 
+    public function test_related_recipes_uses_recipe_settings_when_embedded() {
+        $this->seed_related_recipe( 1 );
+        $this->seed_related_recipe( 8 );
+        $this->seed_related_recipe( 3587 );
+
+        $GLOBALS['post'] = (object) [
+            'ID'        => 1,
+            'post_type' => 'cp_recipe',
+        ];
+        $GLOBALS['recipe_settings']['id'] = 3587;
+
+        $seen_id = null;
+        $this->with_filter(
+            'cooked_related_recipes_result',
+            function ( $result, $source_recipe ) use ( &$seen_id ) {
+                $seen_id = (int) $source_recipe['id'];
+                return $result;
+            },
+            function () {
+                return $this->shortcodes->cooked_related_recipes_shortcode(
+                    [ 'include_ids' => '8' ]
+                );
+            },
+            3
+        );
+
+        $this->assertSame( 3587, $seen_id );
+    }
+
+    public function test_related_recipes_errors_without_recipe_context() {
+        $GLOBALS['post'] = (object) [
+            'ID'        => 50,
+            'post_type' => 'page',
+        ];
+        $GLOBALS['_cooked_test_posts'][50] = $GLOBALS['post'];
+        $GLOBALS['recipe_settings'] = [];
+
+        $output = $this->shortcodes->cooked_related_recipes_shortcode( [] );
+
+        $this->assertStringContainsString( 'cooked-related-recipes-error', $output );
+    }
+
     public function test_cooked_info_cook_time_accepts_string_minutes() {
         $GLOBALS['_cooked_settings']['recipe_info_display_options'] = [ 'timing_cook' ];
 
@@ -413,5 +515,123 @@ class ShortcodesFiltersTest extends FilterTestCase {
 
         $this->assertStringContainsString( 'cooked-total-time', $html );
         $this->assertStringContainsString( '20 mins', $html );
+    }
+
+    public function test_cooked_info_rest_time_renders_when_set() {
+        $GLOBALS['_cooked_settings']['recipe_info_display_options'] = [ 'timing_rest' ];
+
+        $html = $this->capture_output(
+            function () {
+                Cooked_Shortcodes::cooked_info_rest_time( [ 'rest_time' => '30' ] );
+            }
+        );
+
+        $this->assertStringContainsString( 'cooked-rest-time', $html );
+        $this->assertStringContainsString( 'Rest Time', $html );
+        $this->assertStringContainsString( '30 mins', $html );
+    }
+
+    public function test_cooked_info_rest_time_hidden_when_empty() {
+        $GLOBALS['_cooked_settings']['recipe_info_display_options'] = [ 'timing_rest' ];
+
+        $html = $this->capture_output(
+            function () {
+                Cooked_Shortcodes::cooked_info_rest_time( [ 'rest_time' => '' ] );
+                Cooked_Shortcodes::cooked_info_rest_time( [] );
+            }
+        );
+
+        $this->assertSame( '', $html );
+    }
+
+    public function test_cooked_info_rest_time_hidden_when_display_option_off() {
+        $GLOBALS['_cooked_settings']['recipe_info_display_options'] = [ 'timing_prep', 'timing_cook' ];
+
+        $html = $this->capture_output(
+            function () {
+                Cooked_Shortcodes::cooked_info_rest_time( [ 'rest_time' => 30 ] );
+            }
+        );
+
+        $this->assertSame( '', $html );
+    }
+
+    public function test_cooked_info_total_time_fallback_includes_rest_time() {
+        $GLOBALS['_cooked_settings']['recipe_info_display_options'] = [ 'timing_total' ];
+
+        $html = $this->capture_output(
+            function () {
+                Cooked_Shortcodes::cooked_info_total_time( [
+                    'prep_time' => 15,
+                    'rest_time' => 30,
+                    'cook_time' => 5,
+                ] );
+            }
+        );
+
+        $this->assertStringContainsString( 'cooked-total-time', $html );
+        $this->assertStringContainsString( '50 mins', $html );
+    }
+
+    public function test_cooked_info_default_set_renders_difficulty() {
+        $GLOBALS['recipe_settings']['difficulty_level'] = 2;
+
+        $html = $this->shortcodes->cooked_info_shortcode( [] );
+
+        $this->assertStringContainsString( 'cooked-difficulty-level', $html );
+    }
+
+    public function test_cooked_info_exclude_difficulty_removes_default_difficulty() {
+        $GLOBALS['recipe_settings']['difficulty_level'] = 2;
+
+        $html = $this->shortcodes->cooked_info_shortcode( [ 'exclude' => 'difficulty' ] );
+
+        $this->assertStringNotContainsString( 'cooked-difficulty-level', $html );
+    }
+
+    public function test_revslider_alias_is_not_cast_to_int() {
+        $GLOBALS['_cooked_test_shortcodes']['rev_slider'] = true;
+        $GLOBALS['recipe_settings']['gallery'] = [
+            'type'      => 'revslider',
+            'revslider' => 'test-slider',
+        ];
+
+        $output = $this->shortcodes->cooked_gallery_shortcode( [] );
+
+        $this->assertStringContainsString( '[rev_slider alias="test-slider"]', $output );
+        $this->assertStringNotContainsString( 'alias="0"', $output );
+    }
+
+    public function test_revslider_uses_sr7_shortcode_when_registered() {
+        $GLOBALS['_cooked_test_shortcodes']['sr7'] = true;
+        $GLOBALS['recipe_settings']['gallery'] = [
+            'type'      => 'revslider',
+            'revslider' => 'test-slider',
+        ];
+
+        $output = $this->shortcodes->cooked_gallery_shortcode( [] );
+
+        $this->assertStringContainsString( '[sr7 alias="test-slider"]', $output );
+        $this->assertStringNotContainsString( '[rev_slider', $output );
+    }
+
+    public function test_third_party_gallery_renders_empty_without_shortcode() {
+        $GLOBALS['recipe_settings']['gallery'] = [
+            'type'   => 'envira',
+            'envira' => 12,
+        ];
+        $this->assertSame( '', $this->shortcodes->cooked_gallery_shortcode( [] ) );
+
+        $GLOBALS['recipe_settings']['gallery'] = [
+            'type'      => 'soliloquy',
+            'soliloquy' => 13,
+        ];
+        $this->assertSame( '', $this->shortcodes->cooked_gallery_shortcode( [] ) );
+
+        $GLOBALS['recipe_settings']['gallery'] = [
+            'type'      => 'revslider',
+            'revslider' => 'test-slider',
+        ];
+        $this->assertSame( '', $this->shortcodes->cooked_gallery_shortcode( [] ) );
     }
 }

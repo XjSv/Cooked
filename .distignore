@@ -34,3 +34,14 @@ notes
 .env.example
 /.agents
 *.map
+/build
+/scripts
+/gulpfile.js
+/readme.md
+/CONTRIBUTING.md
+/SECURITY.md
+/composer.json
+/composer.lock
+/.npmrc
+.gitattributes
+phpstan-baseline.neon

@@ -1,11 +1,12 @@
 /* Action buttons in the recipe info bar: print and full screen (Cooked Pro adds its favorite and
    nutrition buttons in the same style). An outlined button with an icon and a label; on phones the
    label goes under the icon (components/_recipe-info.scss). */
-.cooked-recipe-info span.cooked-print {
+span.cooked-print {
     display: inline-flex;
 }
 
-.cooked-recipe-info span.cooked-print > a,
+span.cooked-print > a,
+span.cooked-print > button,
 .cooked-recipe-info span.cooked-fsm-button {
     display: inline-flex;
     align-items: center;
@@ -18,6 +19,7 @@
     border-radius: var(--cooked-radius-sm);
     background: transparent;
     color: var(--cooked-color-text);
+    font-family: inherit;
     font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.2;
@@ -27,20 +29,22 @@
     transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
 }
 
-.cooked-recipe-info span.cooked-print > a:hover,
+span.cooked-print > a:hover,
+span.cooked-print > button:hover,
 .cooked-recipe-info span.cooked-fsm-button:hover {
     border-color: var(--cooked-main-color, #128666);
     background: color-mix(in srgb, var(--cooked-main-color, #128666) 8%, transparent);
     color: var(--cooked-main-color, #128666);
 }
 
-.cooked-recipe-info span.cooked-print > a:focus-visible,
+span.cooked-print > a:focus-visible,
+span.cooked-print > button:focus-visible,
 .cooked-recipe-info span.cooked-fsm-button:focus-visible {
     outline: 2px solid var(--cooked-main-color, #128666);
     outline-offset: 2px;
 }
 
-.cooked-recipe-info span.cooked-print .cooked-icon,
+span.cooked-print .cooked-icon,
 .cooked-recipe-info span.cooked-fsm-button .cooked-icon {
     font-size: 1.15rem;
     line-height: 1;

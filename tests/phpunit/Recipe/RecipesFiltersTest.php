@@ -5,6 +5,7 @@ class RecipesFiltersTest extends FilterTestCase {
     protected function setUp(): void {
         parent::setUp();
         $GLOBALS['wp_query'] = (object) [ 'query' => [] ];
+        unset( $GLOBALS['shortcode_tags'] );
         $GLOBALS['recipe_settings'] = [
             'id'        => 1,
             'title'     => 'Test Recipe',
@@ -134,6 +135,51 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertSame( 'filtered_gallery', $GLOBALS['_cooked_test_last_query']['meta_key'] );
     }
 
+    public function test_cooked_gallery_types_accepts_a_class_list() {
+        $GLOBALS['_cooked_test_query_posts'] = [
+            (object) [
+                'ID'         => 51,
+                'post_title' => 'Lite Gallery Post',
+            ],
+        ];
+        $GLOBALS['_cooked_test_titles'][51] = 'Lite Gallery Post';
+
+        $types = $this->with_filter(
+            'cooked_gallery_types',
+            function ( $value ) {
+                $value['lite_gallery'] = [
+                    'title'          => 'Lite Gallery',
+                    'required_class' => [ 'Cooked_Test_Missing_Gallery', 'Cooked_Test_Lite_Gallery' ],
+                ];
+                $value['missing_gallery'] = [
+                    'title'          => 'Missing Gallery',
+                    'required_class' => 'Cooked_Test_Missing_Gallery',
+                ];
+                return $value;
+            },
+            function () {
+                return Cooked_Recipes::gallery_types();
+            }
+        );
+
+        $this->assertArrayHasKey( 'lite_gallery', $types );
+        $this->assertSame( 'Lite Gallery Post', $types['lite_gallery']['posts'][51] );
+        $this->assertArrayNotHasKey( 'missing_gallery', $types );
+    }
+
+    public function test_gallery_types_keeps_a_detected_plugin_with_no_items() {
+        $types = Cooked_Recipes::gallery_types();
+
+        $this->assertArrayHasKey( 'envira', $types );
+        $this->assertArrayNotHasKey( 'posts', $types['envira'] );
+    }
+
+    public function test_gallery_types_skips_revslider_without_legacy_api() {
+        $types = Cooked_Recipes::gallery_types();
+
+        $this->assertArrayNotHasKey( 'revslider', $types );
+    }
+
     public function test_gallery_types_restores_global_post_after_inner_query() {
         $main_post = (object) [
             'ID'         => 10,
@@ -157,7 +203,7 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertSame( 10, (int) $GLOBALS['post']->ID );
     }
 
-    public function test_cooked_servings_switcher_options_appear_in_html() {
+    public function test_deprecated_servings_switcher_options_filter_adds_nothing() {
         $html = $this->with_filter(
             'cooked_servings_switcher_options',
             function ( $value ) {
@@ -173,8 +219,49 @@ class RecipesFiltersTest extends FilterTestCase {
             }
         );
 
-        $this->assertStringContainsString( 'Dozen Servings', $html );
-        $this->assertStringContainsString( 'value="12"', $html );
+        $this->assertStringNotContainsString( 'Dozen Servings', $html );
+        $this->assertStringNotContainsString( '<select', $html );
+    }
+
+    public function test_servings_stepper_uses_servings_query_var() {
+        $GLOBALS['_cooked_test_query_vars']['servings'] = '7';
+
+        $html = $this->capture_output(
+            function () {
+                Cooked_Recipes::serving_size_switcher( 4 );
+            }
+        );
+
+        $this->assertStringContainsString( 'class="cooked-servings-stepper"', $html );
+        $this->assertMatchesRegularExpression( '/<input type="number" id="cooked-servings-changer" name="servings" class="cooked-servings-changer" value="7" min="1" step="1"/', $html );
+        $this->assertStringContainsString( 'data-step="-1"', $html );
+        $this->assertStringContainsString( 'data-step="1"', $html );
+        $this->assertStringContainsString( 'Servings', $html );
+        $this->assertStringNotContainsString( ' disabled', $html );
+    }
+
+    public function test_servings_stepper_disables_decrease_at_one() {
+        $html = $this->capture_output(
+            function () {
+                Cooked_Recipes::serving_size_switcher( 1 );
+            }
+        );
+
+        $this->assertMatchesRegularExpression( '/data-step="-1"[^>]* disabled>/', $html );
+        $this->assertStringContainsString( 'value="1"', $html );
+    }
+
+    public function test_servings_stepper_hidden_when_switcher_disabled() {
+        $GLOBALS['_cooked_settings']['advanced'] = [ 'disable_servings_switcher' ];
+
+        $html = $this->capture_output(
+            function () {
+                Cooked_Recipes::serving_size_switcher( 4 );
+            }
+        );
+
+        $this->assertStringNotContainsString( 'cooked-servings-stepper', $html );
+        $this->assertStringContainsString( '<span>4 Servings</span>', $html );
     }
 
     public function test_cooked_ingredient_name_appears_in_html() {
@@ -591,9 +678,163 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertNull( $result );
         $this->assertSame( '', $output );
     }
+
+    public function test_browse_query_drops_shortcode_injection_term() {
+        $GLOBALS['_cooked_settings']['recipe_taxonomies'] = [ 'cp_recipe_category' ];
+        $GLOBALS['wp_query'] = (object) [
+            'query' => [
+                'cp_recipe_category' => 'x][caption id="1"]text[/caption]',
+            ],
+        ];
+        $GLOBALS['shortcode_tags']['cooked-categories'] = function () {
+            throw new \RuntimeException( 'Shortcode callback should not run for an unknown term.' );
+        };
+
+        $html = Cooked_Recipes::list_view(
+            $this->list_view_atts(
+                [
+                    'search'     => false,
+                    'pagination' => false,
+                ]
+            )
+        );
+
+        $this->assertArrayNotHasKey( 'tax_query', $GLOBALS['_cooked_test_last_query'] );
+        $this->assertStringNotContainsString( '[caption', $html );
+        $this->assertStringNotContainsString( 'child_of', $html );
+    }
+
+    public function test_browse_query_keeps_existing_slug_and_id_as_term_id() {
+        $GLOBALS['_cooked_settings']['recipe_taxonomies'] = [ 'cp_recipe_category' ];
+        $GLOBALS['_cooked_test_terms'][] = (object) [
+            'term_id'  => 5,
+            'name'     => 'Desserts',
+            'slug'     => 'desserts',
+            'taxonomy' => 'cp_recipe_category',
+        ];
+        $GLOBALS['_cooked_test_terms'][] = (object) [
+            'term_id'  => 7,
+            'name'     => 'Soups',
+            'slug'     => 'soups',
+            'taxonomy' => 'cp_recipe_category',
+        ];
+        $GLOBALS['_cooked_test_terms'][] = (object) [
+            'term_id'  => 4,
+            'name'     => 'Year',
+            'slug'     => '2024',
+            'taxonomy' => 'cp_recipe_category',
+        ];
+
+        $GLOBALS['wp_query'] = (object) [
+            'query' => [ 'cp_recipe_category' => 'desserts' ],
+        ];
+        Cooked_Recipes::list_view(
+            $this->list_view_atts(
+                [
+                    'search'     => false,
+                    'pagination' => false,
+                ]
+            )
+        );
+        $this->assertSame( 'term_id', $GLOBALS['_cooked_test_last_query']['tax_query'][0]['field'] );
+        $this->assertSame( [ 5 ], $GLOBALS['_cooked_test_last_query']['tax_query'][0]['terms'] );
+
+        $GLOBALS['wp_query'] = (object) [
+            'query' => [ 'cp_recipe_category' => '7' ],
+        ];
+        Cooked_Recipes::list_view(
+            $this->list_view_atts(
+                [
+                    'search'     => false,
+                    'pagination' => false,
+                ]
+            )
+        );
+        $this->assertSame( 'term_id', $GLOBALS['_cooked_test_last_query']['tax_query'][0]['field'] );
+        $this->assertSame( [ 7 ], $GLOBALS['_cooked_test_last_query']['tax_query'][0]['terms'] );
+
+        $GLOBALS['wp_query'] = (object) [
+            'query' => [ 'cp_recipe_category' => '2024' ],
+        ];
+        Cooked_Recipes::list_view(
+            $this->list_view_atts(
+                [
+                    'search'     => false,
+                    'pagination' => false,
+                ]
+            )
+        );
+        $this->assertSame( [ 4 ], $GLOBALS['_cooked_test_last_query']['tax_query'][0]['terms'] );
+    }
+
+    public function test_browse_query_keeps_only_existing_terms_from_a_list() {
+        $GLOBALS['_cooked_settings']['recipe_taxonomies'] = [ 'cp_recipe_category' ];
+        $GLOBALS['_cooked_test_terms'][] = (object) [
+            'term_id'  => 5,
+            'name'     => 'Desserts',
+            'slug'     => 'desserts',
+            'taxonomy' => 'cp_recipe_category',
+        ];
+        $GLOBALS['_cooked_test_terms'][] = (object) [
+            'term_id'  => 8,
+            'name'     => 'Soups',
+            'slug'     => 'soups',
+            'taxonomy' => 'cp_recipe_category',
+        ];
+        $GLOBALS['wp_query'] = (object) [
+            'query' => [ 'cp_recipe_category' => 'desserts,missing,soups' ],
+        ];
+
+        Cooked_Recipes::list_view(
+            $this->list_view_atts(
+                [
+                    'search'     => false,
+                    'pagination' => false,
+                ]
+            )
+        );
+
+        $this->assertSame( 'term_id', $GLOBALS['_cooked_test_last_query']['tax_query'][0]['field'] );
+        $this->assertSame( [ 5, 8 ], $GLOBALS['_cooked_test_last_query']['tax_query'][0]['terms'] );
+    }
+
+    public function test_browse_child_terms_call_shortcode_callback_with_term_id() {
+        $GLOBALS['_cooked_settings']['recipe_taxonomies'] = [ 'cp_recipe_category' ];
+        $GLOBALS['_cooked_test_terms'][] = (object) [
+            'term_id'  => 5,
+            'name'     => 'Desserts',
+            'slug'     => 'desserts',
+            'taxonomy' => 'cp_recipe_category',
+        ];
+        $received = null;
+        $GLOBALS['shortcode_tags']['cooked-categories'] = function ( $atts ) use ( &$received ) {
+            $received = $atts['child_of'];
+            return 'CHILD_TERMS';
+        };
+        $GLOBALS['wp_query'] = (object) [
+            'query' => [ 'cp_recipe_category' => 'desserts' ],
+        ];
+
+        $html = Cooked_Recipes::list_view(
+            $this->list_view_atts(
+                [
+                    'search'     => false,
+                    'pagination' => false,
+                ]
+            )
+        );
+
+        $this->assertSame( 5, $received );
+        $this->assertStringContainsString( 'CHILD_TERMS', $html );
+        $this->assertStringNotContainsString( 'child_of=', $html );
+    }
 }
 
 class Envira_Gallery {}
+
+class Cooked_Test_Lite_Gallery {}
+
+class RevSlider {}
 
 class Cooked_Filter_Custom_Gallery {}
 

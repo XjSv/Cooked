@@ -797,7 +797,14 @@ var cookedSortableTouchHandler = function(event) {
         if ($_CookedSettingsTabs.length) {
             var CookedSettingsTabHash = window.location.hash;
             var $_CookedSettingsTab = $_CookedSettingsTabs.find('li'),
-                $_CookedSettingsTabOffset = $_CookedSettingsTabs.offset().top - 32; // 32px for the admin bar
+                $_CookedSettingsTabOffset = $_CookedSettingsTabs.offset().top - 32, // 32px for the admin bar
+                $_CookedSettingsTabInput = $('#cooked_settings_tab');
+
+            function cookedRememberSettingsTab( tab ) {
+                if ( $_CookedSettingsTabInput.length && tab ) {
+                    $_CookedSettingsTabInput.val( tab );
+                }
+            }
 
             $(window).on('load scroll',function() {
                 var scroll = $(window).scrollTop();
@@ -832,6 +839,8 @@ var cookedSortableTouchHandler = function(event) {
                 $_CookedSettingsPanel.find('#cooked-settings-tab-content-'+activeTab).show();
             }
 
+            cookedRememberSettingsTab( activeTab );
+
             $_CookedSettingsTab.on('click',function(e) {
                 $('.tab-content').hide();
                 var thisTab = $(this).find('a');
@@ -841,6 +850,7 @@ var cookedSortableTouchHandler = function(event) {
                 var activeTab = thisTab.attr('href');
                 activeTab = activeTab.split('#');
                 activeTab = activeTab[1];
+                cookedRememberSettingsTab( activeTab );
 
                 if ( activeTab == 'migration' ) {
                     $_CookedRecipeSettingsSubmit.hide();
@@ -1447,10 +1457,11 @@ var cookedSortableTouchHandler = function(event) {
 
         /****   Time Pickers   ****/
         if ( $('#cooked-prep-time').length ) {
-            $( '#cooked-prep-time,#cooked-cook-time' ).on('change', function() {
+            $( '#cooked-prep-time,#cooked-rest-time,#cooked-cook-time' ).on('change', function() {
                 var prepTimeValue = parseFloat( $( '#cooked-prep-time' ).val() ) || 0,
-                    cookTimeValue = parseFloat( $( '#cooked-cook-time' ).val() ) || 0;
-                cooked_updateTotalTimeValue( prepTimeValue, cookTimeValue );
+                    cookTimeValue = parseFloat( $( '#cooked-cook-time' ).val() ) || 0,
+                    restTimeValue = parseFloat( $( '#cooked-rest-time' ).val() ) || 0;
+                cooked_updateTotalTimeValue( prepTimeValue, cookTimeValue, restTimeValue );
             });
         }
 
@@ -1591,10 +1602,10 @@ function cooked_set_default_template(page, total_recipes, content, nonce) {
     );
 }
 
-/** Sets the total time field to prep time plus cook time. */
-function cooked_updateTotalTimeValue( prepTime, cookTime ) {
+/** Sets the total time field to prep time plus cook time plus rest time. */
+function cooked_updateTotalTimeValue( prepTime, cookTime, restTime ) {
     var totalTimeInput = jQuery( '#cooked-total-time' ),
-        totalTime = Math.round( ( prepTime + cookTime ) * 1000 ) / 1000;
+        totalTime = Math.round( ( prepTime + cookTime + ( restTime || 0 ) ) * 1000 ) / 1000;
 
     totalTimeInput.val( totalTime );
 }

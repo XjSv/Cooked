@@ -206,14 +206,30 @@
     color: rgba(255, 255, 255, 0.5);
 }
 
-@include cooked-dark('.cooked-recipe-info span.cooked-print > a', '.cooked-recipe-info span.cooked-fsm-button') {
+@include cooked-dark('span.cooked-print > a', 'span.cooked-print > button', '.cooked-recipe-info span.cooked-fsm-button') {
     border-color: rgba(255, 255, 255, 0.18);
     color: rgba(255, 255, 255, 0.85);
 }
 
-@include cooked-dark('.cooked-recipe-info span.cooked-print > a:hover', '.cooked-recipe-info span.cooked-fsm-button:hover') {
+@include cooked-dark('span.cooked-print > a:hover', 'span.cooked-print > button:hover', '.cooked-recipe-info span.cooked-fsm-button:hover') {
     border-color: rgba(255, 255, 255, 0.6);
     color: #fff;
+}
+
+@include cooked-dark('.cooked-shopping-icon', '.cooked-plan-add') {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+@include cooked-dark('.cooked-shopping-icon:hover', '.cooked-plan-add:hover') {
+    color: #fff;
+}
+
+@include cooked-dark('.cooked-servings-stepper') {
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+@include cooked-dark('.cooked-servings-stepper .cooked-servings-step:hover') {
+    background: rgba(255, 255, 255, 0.1);
 }
 
 @include cooked-dark('.cooked-recipe-info span.cooked-time-icon', '.cooked-recipe-info span.cooked-servings-icon', '.cooked-recipe-info span.cooked-measurement-system-icon') {
@@ -357,10 +373,4 @@
 @include cooked-dark('.cooked-recipe-info .cooked-allergen') {
     background: rgba(253, 186, 116, 0.16);
     color: #fdba74;
-}
-
-@include cooked-dark('.ts-dropdown.cooked-servings-dropdown') {
-    border-color: rgba(255, 255, 255, 0.14);
-    background: #1f2328;
-    color: #fff;
 }

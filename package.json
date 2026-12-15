@@ -62,8 +62,8 @@
   "homepage": "https://github.com/XjSv/Cooked#readme",
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2",
-    "@types/node": "^26.6.11",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
     "@wordpress/e2e-test-utils-playwright": "^3.4.0",
     "@wordpress/env": "^12.3.0",
     "bestzip": "^4.0.5",
@@ -74,8 +74,8 @@
     "gulp-rename": "^2.1.0",
     "gulp-sass": "^6.0.1",
     "gulp-uglify": "^3.0.2",
-    "playwright": "^1.65.2",
-    "sass": "^1.108.2",
+    "playwright": "^1.66.0",
+    "sass": "^1.109.0",
     "typescript": "^5.9.3"
   }
 }

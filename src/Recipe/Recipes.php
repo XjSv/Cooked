@@ -167,6 +167,15 @@ class Recipes {
 
         endif;
 
+        if ( $ids_only ) {
+            $args['fields']        = 'ids';
+            $args['no_found_rows'] = true;
+        } elseif ( $ids_and_titles_only ) {
+            $args['update_post_meta_cache'] = false;
+            $args['update_post_term_cache'] = false;
+            $args['no_found_rows']          = true;
+        }
+
         $recipes_results = new \WP_Query( $args );
 
         if ( $recipes_results->have_posts() ) {

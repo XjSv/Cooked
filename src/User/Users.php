@@ -115,15 +115,6 @@ class Users {
 
             if ( ! $basic ) {
                 $_user_data['raw'] = $_user;
-
-                $user_recipe_args = [
-                    'post_type'      => 'cp_recipe',
-                    'post_status'    => [ 'publish', 'pending', 'draft' ],
-                    'posts_per_page' => -1,
-                    'author'         => $user_id,
-                ];
-
-                $_user_data['recipes'] = \Cooked_Recipes::get( $user_recipe_args, false, true );
             }
             return $_user_data;
         } else {

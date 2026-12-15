@@ -316,6 +316,7 @@ class Updates {
 				'post_type'      => 'cp_recipe',
 				'posts_per_page' => -1,
 				'post_status'    => 'any',
+				'fields'         => 'ids',
 			]
         );
 
@@ -323,10 +324,12 @@ class Updates {
             return;
         }
 
-        $updated_count = 0;
+        $updated_count   = 0;
+        $cache_suspended = wp_suspend_cache_addition();
+        wp_suspend_cache_addition( true );
 
-        foreach ( $recipes as $recipe ) {
-            $recipe_settings = get_post_meta( $recipe->ID, '_recipe_settings', true );
+        foreach ( $recipes as $recipe_id ) {
+            $recipe_settings = get_post_meta( $recipe_id, '_recipe_settings', true );
 
             if ( empty( $recipe_settings ) ) {
                 continue;
@@ -376,10 +379,12 @@ class Updates {
 
             // Update the recipe if changes were made.
             if ( $needs_update ) {
-                update_post_meta( $recipe->ID, '_recipe_settings', $recipe_settings );
+                update_post_meta( $recipe_id, '_recipe_settings', $recipe_settings );
                 ++$updated_count;
             }
         }
+
+        wp_suspend_cache_addition( $cache_suspended );
 
         // Log the update if any recipes were modified.
         if ( $updated_count > 0 && defined( 'WP_DEBUG' ) && WP_DEBUG ) {
@@ -410,7 +415,7 @@ class Updates {
 
     /**
      * Remove legacy 'recipes' key from cooked_user_meta for all users.
-     * Recipes are computed on demand in Cooked_Users::get(); they must not be stored in user meta.
+     * Recipes must not be stored in user meta.
      *
      * @since 1.13.0
      * @return void

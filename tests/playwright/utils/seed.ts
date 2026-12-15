@@ -52,6 +52,14 @@ function firstId(output: string): number {
   return id > 0 ? id : 0;
 }
 
+/**
+ * Save the default settings, as the first wp-admin visit does. Otherwise the first partial
+ * write saves every missing checkbox field as empty.
+ */
+function ensureSettings(): void {
+  wpCliArgs(['eval', 'Cooked_Updates::maybe_backfill_settings();']);
+}
+
 /** A published page with [cooked-browse], set as the Cooked browse page. */
 function ensureBrowsePage(): void {
   let pageId = firstId(wpCli(`wp post list --post_type=page --post_status=publish --name=${BROWSE_SLUG} --field=ID`));
@@ -216,6 +224,7 @@ export function fullRecipeId(): string {
 }
 
 export function seedSite(): void {
+  ensureSettings();
   ensureBrowsePage();
   ensureMedia();
   ensureRecipes();

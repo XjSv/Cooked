@@ -1,0 +1,211 @@
+/* Classic Nutrition Facts label (templates/front/nutrition-label-classic.php), the Cooked 1.x design.
+   Settings > Design > Nutrition Facts Label. Scoped to the classic class so it overrides the
+   modern rules in _nutrition-label.scss. */
+
+$label: '.cooked-nutrition-label.cooked-nutrition-label-classic';
+
+#{$label} {
+    max-width: none;
+    margin: 0 0 2rem;
+    padding: 10px;
+    border: 1px solid #aaa;
+    border-radius: 3px;
+    background: #fff;
+    color: inherit;
+    font-family: 'Helvetica', 'Arial', sans-serif;
+    font-size: 0.9rem;
+    line-height: inherit;
+    container-name: nutrition-label;
+    container-type: inline-size;
+
+    &.cooked-float-right {
+        width: auto;
+        max-width: 45%;
+        margin: 0 0 3rem 3rem;
+    }
+
+    &.cooked-float-left {
+        width: auto;
+        max-width: 45%;
+        margin: 0 3rem 3rem 0;
+    }
+}
+
+.widget #{$label} {
+    margin: 0;
+}
+
+#{$label} .cooked-nutrition-title {
+    margin: 0;
+    padding: 0 0 0.5rem;
+    border-bottom: 1px solid #aaa;
+    color: #333;
+    font-size: 2.3rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1;
+}
+
+@container nutrition-label (max-width: 303px) {
+    #{$label} .cooked-nutrition-title {
+        font-size: 2rem;
+    }
+}
+
+@container nutrition-label (max-width: 263px) {
+    #{$label} .cooked-nutrition-title {
+        font-size: 1.8rem;
+    }
+}
+
+#{$label} p {
+    margin: 0;
+    padding: 0;
+}
+
+#{$label} .cooked-nut-servings {
+    padding: 0;
+    border: 0;
+    color: inherit;
+
+    p {
+        font-size: 1.2rem;
+    }
+}
+
+#{$label} div.cooked-serving-size {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+
+    strong,
+    strong.cooked-nut-label {
+        font-size: 1.3rem;
+        font-weight: 800;
+    }
+}
+
+#{$label} p.cooked-daily-value-text {
+    padding: 0.75rem 0 0.15rem;
+    border: 0;
+    color: inherit;
+    font-size: 0.9rem;
+    line-height: 1.3rem;
+
+    strong {
+        font-weight: 400;
+    }
+}
+
+#{$label} dl {
+    margin: 0;
+    padding: 0;
+}
+
+#{$label} dt {
+    position: relative;
+    margin: 0;
+    padding: 2px 0;
+    border-top: 1px solid #aaa;
+
+    &::after {
+        content: "";
+        display: table;
+        clear: both;
+    }
+
+    &.no-after::after {
+        content: none;
+    }
+
+    dt {
+        margin: 2px 0 0;
+        padding: 2px 0 0;
+    }
+
+    dl {
+        margin: 0 0 0 1.5rem;
+    }
+}
+
+#{$label} dt.cooked-calories {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 10px;
+    border-top: none;
+
+    strong {
+        font-size: 2rem;
+        font-weight: 800;
+    }
+
+    strong.cooked-nut-label {
+        font-size: 2.5rem;
+    }
+}
+
+#{$label} dt.cooked-nut-spacer,
+#{$label} div.cooked-nut-spacer {
+    height: 0.5rem;
+    margin-top: 0.3rem;
+    padding: 0;
+    border: none;
+    background: #333;
+}
+
+#{$label} > dl > dt:first-child,
+#{$label} dl dt.cooked-nut-no-border {
+    border: none;
+}
+
+#{$label} .cooked-nut-hr {
+    margin: 0.1rem 0 0;
+    padding: 0;
+    border: none;
+    border-top: 1rem solid #333;
+}
+
+#{$label} strong {
+    font-weight: 800;
+}
+
+#{$label} strong.cooked-nut-heading {
+    font-size: 1rem;
+}
+
+#{$label} strong.cooked-nut-label {
+    font-weight: 400;
+}
+
+#{$label} dl dl strong.cooked-nut-right {
+    font-weight: 800;
+}
+
+#{$label} .cooked-nut-right {
+    float: right;
+}
+
+#{$label} dl.cooked-nut-bottom dt {
+    float: left;
+    box-sizing: border-box;
+    width: 100%;
+    border-top: none;
+    border-bottom: 1px solid #aaa;
+
+    strong {
+        font-weight: 400;
+    }
+
+    &:last-child {
+        border: none;
+    }
+}
+
+@media screen and (max-width: 750px) {
+    #{$label}.cooked-float-right,
+    #{$label}.cooked-float-left {
+        max-width: none;
+        margin: 0 0 2rem;
+    }
+}

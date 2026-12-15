@@ -485,6 +485,146 @@ button.cooked-button:hover {
     font-size: 0.75rem;
 }
 
+/* Classic Nutrition Facts (templates/front/nutrition-label-classic.php), the Cooked 1.x print design. */
+$classic: '.cooked-nutrition-label.cooked-nutrition-label-classic';
+
+#{$classic} {
+    box-sizing: content-box;
+    margin: 0 auto 2rem;
+    padding: 15px;
+    border: 1px solid #aaa;
+    border-radius: 3px;
+    background: #fff;
+    color: inherit;
+    font-size: 0.9rem;
+    line-height: inherit;
+
+    &.cooked-float-right {
+        max-width: 45%;
+        margin: 0 0 3rem 3rem;
+        float: right;
+    }
+
+    &.cooked-float-left {
+        max-width: 45%;
+        margin: 0 3rem 3rem 0;
+        float: left;
+    }
+}
+
+#{$classic} .cooked-nutrition-title {
+    margin: 0 0 0.4rem;
+    padding: 0;
+    border: 0;
+    color: #333;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1;
+}
+
+#{$classic} .cooked-nut-servings {
+    padding: 0;
+    border: 0;
+}
+
+#{$classic} p.cooked-daily-value-text {
+    padding: 0.5rem 0 0;
+    border: 0;
+    font-size: 0.9rem;
+}
+
+#{$classic} dl {
+    margin: 0;
+    padding: 0;
+}
+
+#{$classic} dt {
+    position: relative;
+    margin: 0;
+    padding: 2px 0;
+    border-top: 1px solid #aaa;
+
+    &::after {
+        content: "";
+        display: table;
+        clear: both;
+    }
+
+    dt {
+        margin: 2px 0 0;
+        padding: 2px 0 0;
+    }
+
+    dl {
+        padding: 0;
+        margin: 0 0 0 1.5rem;
+    }
+}
+
+#{$classic} div.cooked-serving-size {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+#{$classic} dt.cooked-nut-spacer,
+#{$classic} div.cooked-nut-spacer {
+    height: 0.5rem;
+    padding: 0;
+    border: none;
+    background: #333;
+}
+
+#{$classic} > dl > dt:first-child,
+#{$classic} dl dt.cooked-nut-no-border {
+    border: none;
+}
+
+#{$classic} .cooked-nut-hr {
+    margin: 1rem 0 0;
+    padding: 0;
+    border: none;
+    border-top: 1rem solid #333;
+}
+
+#{$classic} strong {
+    font-weight: 800;
+}
+
+#{$classic} strong.cooked-nut-heading {
+    font-size: 0.75rem;
+}
+
+#{$classic} strong.cooked-nut-label {
+    font-weight: 400;
+}
+
+#{$classic} .cooked-nut-right {
+    float: right;
+}
+
+#{$classic} dl.cooked-nut-bottom dt {
+    float: left;
+    box-sizing: border-box;
+    width: 50%;
+    border-top: none;
+    border-bottom: 1px solid #aaa;
+
+    strong {
+        font-weight: 400;
+    }
+
+    &:last-child,
+    &:nth-last-child(2) {
+        border: none;
+    }
+
+    &:nth-last-child(2):nth-child(even) {
+        border-bottom: 1px solid #aaa;
+    }
+}
+
 #cooked-print-options {
     margin: 0 0 2rem;
     background: transparent;

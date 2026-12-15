@@ -286,6 +286,20 @@
     border-top-color: rgba(255, 255, 255, 0.6);
 }
 
+// The classic label stays black on white, like a printed label.
+@include cooked-dark('.cooked-nutrition-label.cooked-nutrition-label-classic') {
+    border-color: #aaa;
+    background: #fff;
+    color: #333;
+}
+
+@include cooked-dark(
+    '.cooked-nutrition-label.cooked-nutrition-label-classic .cooked-nut-servings',
+    '.cooked-nutrition-label.cooked-nutrition-label-classic .cooked-daily-value-text'
+) {
+    color: inherit;
+}
+
 @include cooked-dark('.cooked-recipe-card-modern .cooked-recipe-card-sep', '.cooked-recipe-card-modern-centered .cooked-recipe-card-sep') {
     background: rgba(255, 255, 255, 0.25);
 }

@@ -1552,8 +1552,10 @@ class Shortcodes {
 
         $nutrition_label['powered_by'] = ! empty( $_cooked_settings['enable_nutrition_api'] );
 
+        $template = isset( $_cooked_settings['nutrition_style'] ) && 'classic' === $_cooked_settings['nutrition_style'] ? 'nutrition-label-classic.php' : 'nutrition-label.php';
+
         ob_start();
-        include COOKED_DIR . 'templates/front/nutrition-label.php';
+        include COOKED_DIR . 'templates/front/' . $template;
         return (string) ob_get_clean();
     }
 

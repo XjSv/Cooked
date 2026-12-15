@@ -66,7 +66,15 @@ body.cooked-recipe-editor #cooked_recipe_settings .cooked-nutrition-fields {
     // or grey frames; thin dividers in the admin's colours, small captions, the calories as the
     // headline and each % Daily Value as a pill. Through .cooked-nutrition-stage so these
     // outrank the classic label rules and its dark-mode colours (_nutrition-label.scss, _dark.scss).
-    .cooked-nutrition-stage #cooked-nutrition-label {
+    // Not when Settings > Design > Nutrition Facts Label is Classic: then the classic rules apply.
+    .cooked-nutrition-stage #cooked-nutrition-label.cooked-nut-label-classic {
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0;
+        background: #fff;
+    }
+
+    .cooked-nutrition-stage #cooked-nutrition-label:not(.cooked-nut-label-classic) {
         box-sizing: border-box;
         width: 100%;
         max-width: 360px;

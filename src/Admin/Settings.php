@@ -899,6 +899,16 @@ class Settings {
 							'type'    => 'image_field',
 							'default' => 0,
 						],
+						'nutrition_style'      => [
+							'title'   => __( 'Nutrition Facts Label', 'cooked' ),
+							'desc'    => __( 'Use the modern design, or the classic black-and-white label from Cooked 1.x.', 'cooked' ),
+							'type'    => 'select',
+							'default' => 'modern',
+							'options' => [
+								'modern'  => __( 'Modern', 'cooked' ),
+								'classic' => __( 'Classic', 'cooked' ),
+							],
+						],
 						'main_color'           => [
 							'title'   => __( 'Main Color', 'cooked' ),
 							'desc'    => __( 'Used on buttons, cooking timer, etc.', 'cooked' ),

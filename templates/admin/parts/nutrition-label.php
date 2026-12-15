@@ -10,8 +10,11 @@
  * @since       2.0.0
  */
 
+global $_cooked_settings;
+
+$cooked_nut_classic = isset( $_cooked_settings['nutrition_style'] ) && 'classic' === $_cooked_settings['nutrition_style'];
 ?>
-<section id="cooked-nutrition-label" class="cooked-nut-label-1">
+<section id="cooked-nutrition-label" class="cooked-nut-label-1<?php echo $cooked_nut_classic ? ' cooked-nut-label-classic' : ''; ?>">
 
     <h2><?php esc_html_e( 'Nutrition Facts', 'cooked' ); ?></h2>
 

@@ -1879,7 +1879,7 @@ function cooked_direction_editor_settings(textareaName) {
         mediaButtons: false
     };
     // New layout: the same look inside the editor as the Layout tab's (font, scrollbar, dark mode).
-    if ( typeof cooked_admin_functions_js_vars !== 'undefined' && cooked_admin_functions_js_vars.editor_content_style ) {
+    if ( cooked_admin_functions_js_vars.editor_content_style ) {
         settings.tinymce.content_style = cooked_admin_functions_js_vars.editor_content_style;
     }
     return settings;
@@ -2337,7 +2337,7 @@ document.addEventListener('DOMContentLoaded', function() {
 document.addEventListener('DOMContentLoaded', function() {
     var dialog = document.getElementById('cooked-gallery-preview-dialog'),
         live = document.querySelector('.cooked-gallery-live-frame');
-    if (!dialog || typeof dialog.showModal !== 'function' || typeof cooked_admin_functions_js_vars === 'undefined') {
+    if (!dialog || typeof dialog.showModal !== 'function') {
         return;
     }
 

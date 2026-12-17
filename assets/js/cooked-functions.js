@@ -259,7 +259,6 @@ var cooked_loading = false;
             }
 
             function cookedAnnounceResults(results) {
-                var i18n  = cooked_functions_i18n_js_vars || {};
                 var count = parseInt(results.getAttribute('data-cooked-recipe-count'), 10);
 
                 if (isNaN(count)) {
@@ -267,16 +266,16 @@ var cooked_loading = false;
                 }
 
                 if (count < 1) {
-                    cookedBrowseStatus(i18n.i18n_browse_no_results || 'No recipes found.');
+                    cookedBrowseStatus(cooked_functions_i18n_js_vars.i18n_browse_no_results);
                     return;
                 }
 
                 if (1 === count) {
-                    cookedBrowseStatus(i18n.i18n_browse_results_one || '1 recipe found.');
+                    cookedBrowseStatus(cooked_functions_i18n_js_vars.i18n_browse_results_one);
                     return;
                 }
 
-                cookedBrowseStatus((i18n.i18n_browse_results_many || '%s recipes found.').replace('%s', count));
+                cookedBrowseStatus(cooked_functions_i18n_js_vars.i18n_browse_results_many.replace('%s', count));
             }
 
             function cookedSyncBrowseControls(doc) {
@@ -388,10 +387,9 @@ var cooked_loading = false;
 
                 var requestId = ++browseRequestId;
                 var signal    = browseRequest.signal;
-                var i18n      = cooked_functions_i18n_js_vars || {};
 
                 cookedSetBrowseLoading(true);
-                cookedBrowseStatus(i18n.i18n_browse_loading || 'Loading recipes…');
+                cookedBrowseStatus(cooked_functions_i18n_js_vars.i18n_browse_loading);
 
                 fetch(url, {
                     credentials: 'same-origin',

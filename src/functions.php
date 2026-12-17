@@ -675,7 +675,7 @@ endif;
                                     );
                                 ?>
                             <?php else : ?>
-                                <textarea id="direction-<?php echo esc_attr( $random_key ); ?>-content" data-direction-part="content" aria-label="<?php esc_attr_e( 'Step', 'cooked' ); ?>" name="" data-id="<?php echo esc_attr( $random_key ); ?>"></textarea>
+                                <textarea id="direction-<?php echo esc_attr( $random_key ); ?>-content" data-direction-part="content" aria-label="<?php esc_attr_e( 'Step', 'cooked' ); ?>" name="_recipe_settings[directions][<?php echo esc_attr( $random_key ); ?>][content]" data-id="<?php echo esc_attr( $random_key ); ?>"></textarea>
                             <?php endif; ?>
                         </div>
                         <div class="cooked-direction-video">

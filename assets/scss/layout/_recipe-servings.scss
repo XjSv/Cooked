@@ -93,3 +93,58 @@
 .cooked-recipe-info span.cooked-servings-icon i.cooked-icon {
     display: block;
 }
+
+/* Servings Toggle ([cooked-info] servings_toggle) */
+span.cooked-servings-toggle-options {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.1875rem;
+    border-radius: 0.5rem;
+    background: rgba(0, 0, 0, 0.06);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+label.cooked-servings-toggle-option:has(input:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+label.cooked-servings-toggle-option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.3125rem 0.625rem;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 0.3125rem;
+    background: #fff;
+    color: #111;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+label.cooked-servings-toggle-option:hover {
+    border-color: rgba(0, 0, 0, 0.3);
+}
+
+label.cooked-servings-toggle-option:has(input:checked) {
+    border-color: var(--cooked-main-color, #128666);
+    background: var(--cooked-main-color, #128666);
+    color: #fff;
+}
+
+label.cooked-servings-toggle-option input.cooked-servings-toggle-changer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}

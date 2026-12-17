@@ -48,3 +48,52 @@ span.cooked-measurement-system-icon {
 span.cooked-measurement-system-icon i.cooked-icon {
     display: block;
 }
+
+/* Measurement System Toggle ([cooked-info] units) */
+span.cooked-measurement-system.cooked-measurement-system-toggle {
+    padding-left: 0;
+}
+
+span.cooked-measurement-system-options {
+    display: inline-flex;
+    gap: 0.125rem;
+    padding: 0.1875rem;
+    border-radius: 0.5rem;
+    background: rgba(0, 0, 0, 0.06);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+span.cooked-measurement-system-options:has(input:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+label.cooked-measurement-system-option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.3125rem;
+    color: rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+label.cooked-measurement-system-option:has(input:checked) {
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
+    color: #111;
+}
+
+label.cooked-measurement-system-option input.cooked-measurement-system-changer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}

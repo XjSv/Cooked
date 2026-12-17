@@ -55,6 +55,29 @@ var cooked_loading = false;
             window.sessionStorage.removeItem(servingsRestoreKey);
         } catch (err) {}
 
+        $('.cooked-servings-toggle').on('change', '.cooked-servings-toggle-changer', function() {
+            try {
+                window.sessionStorage.setItem(servingsRestoreKey, JSON.stringify({ y: window.scrollY, focus: 'toggle' }));
+            } catch (err) {}
+            var value = $(this).val();
+            var url = new URL(window.location.href);
+            if (value) {
+                url.searchParams.set('servings', value);
+            } else {
+                url.searchParams.delete('servings');
+            }
+            window.location.href = url.toString();
+        });
+
+        if (servingsRestore && servingsRestore.focus === 'toggle') {
+            window.scrollTo(0, servingsRestore.y || 0);
+            var $toggleChecked = $('.cooked-servings-toggle-changer:checked').first();
+            if ($toggleChecked.length) {
+                $toggleChecked[0].focus({ preventScroll: true });
+            }
+            servingsRestore = null;
+        }
+
         $('.cooked-servings-stepper').each(function() {
             var $stepper = $(this);
             var $input = $stepper.find('.cooked-servings-changer');
@@ -122,14 +145,14 @@ var cooked_loading = false;
         /****   4b. Measurement System Switcher   ****/
 
         if ( $('.cooked-measurement-system').length ) {
-            var msSelectField = $('.cooked-measurement-system').find('select');
+            var msSelectField = $('.cooked-measurement-system').find('.cooked-measurement-system-changer');
             msSelectField.on('change', function(e) {
                 // Cooked Pro's shopping list converts units in place; reloading here would discard its state.
                 if ( $(this).closest('[data-cooked-units="local"]').length ) {
                     return;
                 }
                 e.preventDefault();
-                var ms = $(this).children("option:selected").val();
+                var ms = $(this).val();
                 const url = new URL(window.location.href);
                 if ( ms ) {
                     url.searchParams.set('measurement_system', ms);

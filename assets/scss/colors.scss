@@ -232,6 +232,39 @@
     background: rgba(255, 255, 255, 0.1);
 }
 
+@include cooked-dark('span.cooked-servings-toggle-options') {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+@include cooked-dark('label.cooked-servings-toggle-option') {
+    border-color: rgba(255, 255, 255, 0.25);
+    background: transparent;
+    color: #fff;
+}
+
+@include cooked-dark('label.cooked-servings-toggle-option:hover') {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+@include cooked-dark('label.cooked-servings-toggle-option:has(input:checked)') {
+    border-color: var(--cooked-main-color, #128666);
+    background: var(--cooked-main-color, #128666);
+}
+
+@include cooked-dark('span.cooked-measurement-system-options') {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+@include cooked-dark('label.cooked-measurement-system-option') {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+@include cooked-dark('label.cooked-measurement-system-option:has(input:checked)') {
+    background: rgba(255, 255, 255, 0.2);
+    box-shadow: none;
+    color: #fff;
+}
+
 @include cooked-dark('.cooked-recipe-info span.cooked-time-icon', '.cooked-recipe-info span.cooked-servings-icon', '.cooked-recipe-info span.cooked-measurement-system-icon') {
     color: #00e0a9;
     opacity: 1;

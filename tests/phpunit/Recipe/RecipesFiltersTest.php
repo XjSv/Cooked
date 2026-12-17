@@ -264,6 +264,57 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertStringContainsString( '<span>4 Servings</span>', $html );
     }
 
+    public function test_servings_switcher_uses_people_icon() {
+        $html = $this->capture_output(
+            function () {
+                Cooked_Recipes::serving_size_switcher( 4 );
+            }
+        );
+
+        $this->assertStringContainsString( 'cooked-icon-people', $html );
+    }
+
+    public function test_servings_toggle_offers_multipliers_and_checks_default() {
+        $html = $this->capture_output(
+            function () {
+                Cooked_Recipes::servings_toggle( 4 );
+            }
+        );
+
+        $this->assertStringContainsString( 'class="cooked-servings-toggle"', $html );
+        $this->assertStringContainsString( '½×', $html );
+        $this->assertStringContainsString( '3×', $html );
+        $this->assertStringContainsString( 'value="2"', $html );
+        $this->assertStringContainsString( 'value="12"', $html );
+        $this->assertMatchesRegularExpression( '/value="" aria-label="4 Servings" checked="checked"/', $html );
+        $this->assertSame( 1, substr_count( $html, 'checked="checked"' ) );
+    }
+
+    public function test_servings_toggle_checks_query_var_match() {
+        $GLOBALS['_cooked_test_query_vars']['servings'] = '8';
+
+        $html = $this->capture_output(
+            function () {
+                Cooked_Recipes::servings_toggle( 4 );
+            }
+        );
+
+        $this->assertMatchesRegularExpression( '/value="8" aria-label="8 Servings" checked="checked"/', $html );
+        $this->assertSame( 1, substr_count( $html, 'checked="checked"' ) );
+    }
+
+    public function test_servings_toggle_hidden_when_switcher_disabled() {
+        $GLOBALS['_cooked_settings']['advanced'] = [ 'disable_servings_switcher' ];
+
+        $html = $this->capture_output(
+            function () {
+                Cooked_Recipes::servings_toggle( 4 );
+            }
+        );
+
+        $this->assertSame( '', $html );
+    }
+
     public function test_cooked_ingredient_name_appears_in_html() {
         $html = $this->with_filter(
             'cooked_ingredient_name',

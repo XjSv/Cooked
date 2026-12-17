@@ -1592,9 +1592,10 @@ endif;
     /**
      * Outputs the Metric/US Customary switcher, if enabled.
      *
+     * @param string $style dropdown or toggle.
      * @return void
      */
-    public static function measurement_system_switcher() {
+    public static function measurement_system_switcher( $style = 'dropdown' ) {
         global $_cooked_settings, $recipe_settings;
         $switcher_enabled = ( isset( $_cooked_settings['advanced'] ) && in_array( 'enable_measurement_switcher', $_cooked_settings['advanced'], true ) ? true : false );
         $printing         = self::is_print_request();
@@ -1609,12 +1610,17 @@ endif;
                 'metric'   => __( 'Metric', 'cooked' ),
                 'imperial' => __( 'US Customary', 'cooked' ),
             ];
+            $short_labels  = [
+                'metric'   => _x( 'Metric', 'measurement system toggle', 'cooked' ),
+                'imperial' => _x( 'US', 'measurement system toggle, short for US Customary', 'cooked' ),
+            ];
             $current_label = $labels[ $active ];
             $options       = [];
             foreach ( $labels as $system => $label ) {
                 $options[] = [
                     'value'    => ( $system === $authored ) ? '' : $system,
                     'label'    => $label,
+                    'short'    => $short_labels[ $system ],
                     'selected' => $active === $system,
                 ];
             }
@@ -1624,6 +1630,7 @@ endif;
                     'options' => $options,
                     'id'      => 'cooked-measurement-system-changer',
                     'name'    => 'measurement_system',
+                    'style'   => $style,
                 ]
             );
         endif;
@@ -1636,7 +1643,7 @@ endif;
      * A local control sets data-cooked-units="local" and stays on the page.
      *
      * @since 1.17.0
-     * @param array<string, mixed> $args label, options (value, label, selected), id, name, local.
+     * @param array<string, mixed> $args label, options (value, label, short, selected), id, name, local, style.
      * @return void
      */
     public static function measurement_system_control( $args ) {
@@ -1645,6 +1652,12 @@ endif;
         $id      = isset( $args['id'] ) ? $args['id'] : '';
         $name    = isset( $args['name'] ) ? $args['name'] : 'measurement_system';
         $local   = ! empty( $args['local'] );
+        $style   = isset( $args['style'] ) ? $args['style'] : 'dropdown';
+
+        if ( 'toggle' === $style ) {
+            self::measurement_system_toggle( $options, $id, $name, $local );
+            return;
+        }
 
         echo '<span class="cooked-measurement-system"' . ( $local ? ' data-cooked-units="local"' : '' ) . '><span class="cooked-measurement-system-icon"><i class="cooked-icon cooked-icon-measuring-cup"></i></span>';
         echo '<strong class="cooked-meta-title">' . esc_html__( 'Units', 'cooked' ) . '</strong>';
@@ -1658,6 +1671,37 @@ endif;
             echo '<option value="' . esc_attr( $value ) . '"' . ( $selected ? ' selected="selected"' : '' ) . '>' . esc_html( $label ) . '</option>';
         }
         echo '</select>';
+        echo '</span>';
+    }
+
+    /**
+     * Toggle markup for the measurement switcher. Options are shown in reverse, US Customary first.
+     *
+     * @since 2.0.0
+     * @param array<int, array<string, mixed>> $options Options (value, label, short, selected).
+     * @param string                           $id      Group ID.
+     * @param string                           $name    Radio name.
+     * @param bool                             $local   Whether the control stays on the page.
+     * @return void
+     */
+    private static function measurement_system_toggle( $options, $id, $name, $local ) {
+        static $instance = 0;
+        ++$instance;
+        $group_name = $name . '-' . $instance;
+
+        echo '<span class="cooked-measurement-system cooked-measurement-system-toggle"' . ( $local ? ' data-cooked-units="local"' : '' ) . '>';
+        echo '<span class="cooked-measurement-system-options" role="radiogroup" aria-label="' . esc_attr__( 'Measurement System', 'cooked' ) . '"' . ( $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . '>';
+        foreach ( array_reverse( $options ) as $option ) {
+            $value    = isset( $option['value'] ) ? $option['value'] : '';
+            $label    = isset( $option['label'] ) ? $option['label'] : '';
+            $short    = isset( $option['short'] ) ? $option['short'] : $label;
+            $selected = ! empty( $option['selected'] );
+            echo '<label class="cooked-measurement-system-option">';
+            echo '<input type="radio" class="cooked-measurement-system-changer" name="' . esc_attr( $group_name ) . '" value="' . esc_attr( $value ) . '" aria-label="' . esc_attr( $label ) . '"' . ( $selected ? ' checked="checked"' : '' ) . '>';
+            echo '<span aria-hidden="true">' . esc_html( $short ) . '</span>';
+            echo '</label>';
+        }
+        echo '</span>';
         echo '</span>';
     }
 
@@ -1680,7 +1724,7 @@ endif;
             apply_filters_deprecated( 'cooked_servings_switcher_options', [ [], $default / 4, $default / 2, $default, $default * 2, $default * 3 ], '1.19.0' );
         endif;
 
-        echo '<span class="cooked-servings"><span class="cooked-servings-icon"><i class="cooked-icon cooked-icon-recipe-icon"></i></span>';
+        echo '<span class="cooked-servings"><span class="cooked-servings-icon"><i class="cooked-icon cooked-icon-people"></i></span>';
         echo '<strong class="cooked-meta-title">' . esc_html__( 'Yields', 'cooked' ) . '</strong>';
         if ( ! $printing && ! $switcher_disabled ) :
 
@@ -1699,6 +1743,68 @@ endif;
             /* translators: singular and plural "serving" sizes */
             echo '<span>' . esc_html( sprintf( _n( '%s Serving', '%s Servings', (int) ceil( (float) $servings ), 'cooked' ), $servings ) ) . '</span>';
         endif;
+        echo '</span>';
+    }
+
+    /**
+     * Outputs the servings multiplier toggle (½×, 1×, 2×, 3×).
+     *
+     * @since 2.0.0
+     * @param float|int|string $servings Default servings.
+     * @return void
+     */
+    public static function servings_toggle( $servings ) {
+        global $_cooked_settings;
+        static $instance = 0;
+
+        $switcher_disabled = ( isset( $_cooked_settings['advanced'] ) && in_array( 'disable_servings_switcher', $_cooked_settings['advanced'], true ) );
+        if ( self::is_print_request() || $switcher_disabled ) {
+            return;
+        }
+
+        $default = (float) $servings > 0 ? (float) $servings : 1;
+        $current = (float) get_query_var( 'servings', 0 );
+        $current = $current > 0 ? $current : $default;
+
+        /**
+         * Filters the multipliers offered by the [cooked-info] servings toggle.
+         *
+         * @since 2.0.0
+         * @param array<int, float|int> $multipliers Multipliers of the default servings.
+         * @param float                 $default     Default servings.
+         */
+        $multipliers = apply_filters( 'cooked_servings_toggle_multipliers', [ 0.5, 1, 2, 3 ], $default );
+        $fractions   = [
+            '0.25' => '¼',
+            '0.5'  => '½',
+            '0.75' => '¾',
+        ];
+
+        ++$instance;
+        $group_name = 'servings-' . $instance;
+
+        echo '<span class="cooked-servings-toggle">';
+        echo '<span class="cooked-servings-toggle-options" role="radiogroup" aria-label="' . esc_attr__( 'Servings', 'cooked' ) . '">';
+        foreach ( (array) $multipliers as $multiplier ) {
+            $multiplier = (float) $multiplier;
+            if ( $multiplier <= 0 ) {
+                continue;
+            }
+            $value    = $default * $multiplier;
+            $selected = abs( $current - $value ) < 0.001;
+            $key      = (string) $multiplier;
+            $number   = isset( $fractions[ $key ] ) ? $fractions[ $key ] : $key;
+            /* translators: %s: servings multiplier, e.g. 2 or ½ */
+            $label = sprintf( _x( '%s×', 'servings multiplier', 'cooked' ), $number );
+            /* translators: singular and plural "serving" sizes */
+            $aria = sprintf( _n( '%s Serving', '%s Servings', (int) ceil( $value ), 'cooked' ), (string) $value );
+
+            echo '<label class="cooked-servings-toggle-option">';
+            echo '<input type="radio" class="cooked-servings-toggle-changer" name="' . esc_attr( $group_name ) . '" value="' . esc_attr( 1.0 === $multiplier ? '' : (string) $value ) . '" aria-label="' . esc_attr( $aria ) . '"' . ( $selected ? ' checked="checked"' : '' ) . '>';
+            echo '<span aria-hidden="true">' . esc_html( $label ) . '</span>';
+            echo '</label>';
+        }
+        echo '</span>';
         echo '</span>';
     }
 

@@ -70,6 +70,7 @@
                                     'total_time' => __( 'Total Time', 'cooked' ),
                                     'difficulty' => __( 'Difficulty', 'cooked' ),
                                     'servings'   => __( 'Servings Switcher', 'cooked' ),
+                                    'units'      => __( 'Measurement System Toggle', 'cooked' ),
                                     'taxonomies' => __( 'Category', 'cooked' ),
                                     'print'      => esc_html__( 'Print Mode', 'cooked' ),
                                     'cook_mode'  => __( 'Cook Mode', 'cooked' ),

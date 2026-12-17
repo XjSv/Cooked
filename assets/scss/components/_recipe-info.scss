@@ -90,7 +90,7 @@ $stats-gap-x: 2.5rem;
 // Times and servings: large numbers with their icons, between two rules, split by thin lines.
 // Clipped sideways only, so the line before the first number of each row is hidden and the
 // servings menu still opens downwards.
-#{$bar}:has(.cooked-time, .cooked-servings, .cooked-measurement-system) {
+#{$bar}:has(.cooked-time, .cooked-servings, .cooked-servings-toggle, .cooked-measurement-system) {
     padding: 1rem 0;
     border-top: 1px solid var(--cooked-color-border);
     border-bottom: 1px solid var(--cooked-color-border);
@@ -133,7 +133,8 @@ $stats-gap-x: 2.5rem;
 #{$bar} .cooked-prep-time { order: 21; }
 #{$bar} .cooked-cook-time { order: 22; }
 #{$bar} .cooked-total-time { order: 23; }
-#{$bar} .cooked-servings { order: 24; }
+#{$bar} .cooked-servings,
+#{$bar} .cooked-servings-toggle { order: 24; }
 #{$bar} .cooked-measurement-system { order: 25; }
 
 #{$bar} span.cooked-time-icon,
@@ -162,6 +163,36 @@ $stats-gap-x: 2.5rem;
     grid-column: 2;
     color: var(--cooked-main-color, #128666);
     font-size: inherit;
+}
+
+// The stepper's number in the link colour; its "Servings" label smaller and muted. The input's
+// 1.6em undoes the label's 0.625em.
+#{$bar} span.cooked-servings .cooked-servings-stepper {
+    color: var(--cooked-color-text-muted);
+}
+
+#{$bar} .cooked-servings-stepper .cooked-servings-step {
+    color: var(--cooked-main-color, #128666);
+}
+
+#{$bar} .cooked-servings-stepper .cooked-servings-value {
+    font-size: 0.625em;
+    font-weight: 600;
+}
+
+#{$bar} .cooked-servings-stepper input.cooked-servings-changer {
+    margin-right: 0.15em;
+    color: var(--cooked-main-color, #128666);
+    font-size: 1.6em;
+}
+
+#{$bar} .cooked-measurement-system.cooked-measurement-system-toggle {
+    display: flex;
+    align-items: center;
+}
+
+#{$bar} label.cooked-measurement-system-option:has(input:checked) {
+    color: var(--cooked-main-color, #128666);
 }
 
 // Allergens last.
@@ -207,7 +238,7 @@ $stats-gap-x: 2.5rem;
     }
 
     // Two numbers to a row.
-    #{$bar}:has(.cooked-time, .cooked-servings, .cooked-measurement-system) {
+    #{$bar}:has(.cooked-time, .cooked-servings, .cooked-servings-toggle, .cooked-measurement-system) {
         column-gap: 2rem;
     }
 

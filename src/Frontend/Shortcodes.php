@@ -972,6 +972,8 @@ class Shortcodes {
 					'cooked_info_author'     => 'Cooked_Recipes',
 					'cooked_info_difficulty' => 'Cooked_Recipes',
 					'cooked_info_servings'   => 'Cooked_Recipes',
+					'cooked_info_servings_toggle' => 'Cooked_Recipes',
+					'cooked_info_units'      => 'Cooked_Recipes',
 					'cooked_info_print'      => 'Cooked_Recipes',
 					'cooked_info_cook_mode'  => 'Cooked_Recipes',
 					'cooked_info_fullscreen' => 'Cooked_Recipes',
@@ -1081,6 +1083,7 @@ class Shortcodes {
             'min'        => true,
             'step'       => true,
             'inputmode'  => true,
+            'checked'    => true,
             'aria-label' => true,
         ];
         return $tags;
@@ -1160,6 +1163,32 @@ class Shortcodes {
             \Cooked_Recipes::serving_size_switcher( $servings );
             \Cooked_Recipes::measurement_system_switcher();
         }
+    }
+
+    /**
+     * Outputs the servings multiplier toggle for [cooked-info].
+     *
+     * @since 2.0.0
+     * @param array<string, mixed> $recipe Recipe settings.
+     * @return void
+     */
+    public static function cooked_info_servings_toggle( $recipe ) {
+        global $_cooked_settings;
+
+        if ( in_array( 'servings', $_cooked_settings['recipe_info_display_options'], true ) ) {
+            $servings = isset( $recipe['nutrition']['servings'] ) && $recipe['nutrition']['servings'] ? $recipe['nutrition']['servings'] : 1;
+            \Cooked_Recipes::servings_toggle( $servings );
+        }
+    }
+
+    /**
+     * Outputs the measurement system toggle for [cooked-info].
+     *
+     * @since 2.0.0
+     * @return void
+     */
+    public static function cooked_info_units() {
+        \Cooked_Recipes::measurement_system_switcher( 'toggle' );
     }
 
     /**

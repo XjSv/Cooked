@@ -4049,109 +4049,109 @@ msgstr "Επικολλήστε λιγότερες γραμμές κάθε φορ
 #: templates/admin/frame/recipe-layout.php:41
 #: templates/admin/frame/recipe-shortcodes.php:24
 msgid "Rest Time"
-msgstr ""
+msgstr "Χρόνος αναμονής"
 
 #: src/Admin/Settings.php:789
 msgid "Unit Conversion"
-msgstr ""
+msgstr "Μετατροπή μονάδων"
 
 #: src/Admin/Settings.php:790
 msgid "Used when the measurement system switcher is turned on."
-msgstr ""
+msgstr "Χρησιμοποιείται όταν είναι ενεργή η αλλαγή συστήματος μέτρησης."
 
 #: src/Admin/Settings.php:794
 msgid "Keep teaspoons and tablespoons unchanged when switching systems."
-msgstr ""
+msgstr "Τα κουταλάκια του γλυκού και οι κουταλιές της σούπας μένουν ως έχουν κατά την αλλαγή συστήματος."
 
 #: src/Admin/Settings.php:795
 msgid "Round converted amounts to kitchen-friendly numbers."
-msgstr ""
+msgstr "Στρογγυλοποίηση των ποσοτήτων που μετατρέπονται σε πρακτικούς αριθμούς για την κουζίνα."
 
 #: src/Admin/Settings.php:796
 msgid "Convert cups of dry ingredients to grams using the ingredient table."
-msgstr ""
+msgstr "Μετατροπή των φλιτζανιών στερεών υλικών σε γραμμάρια με βάση τον πίνακα υλικών."
 
 #: src/Admin/Settings.php:823
 msgid "Removes the servings adjuster on recipes."
-msgstr ""
+msgstr "Αφαιρεί τη ρύθμιση μερίδων από τις συνταγές."
 
 #: src/Admin/Settings.php:824
 msgid "Shows the Metric/US Customary toggle on recipes."
-msgstr ""
+msgstr "Εμφανίζει τον διακόπτη Μετρικό/Αμερικανικό σύστημα στις συνταγές."
 
 #: src/Admin/Settings.php:903
 msgid "Nutrition Facts Label"
-msgstr ""
+msgstr "Ετικέτα διατροφικής αξίας"
 
 #: src/Admin/Settings.php:904
 msgid "Use the modern design, or the classic black-and-white label from Cooked 1.x."
-msgstr ""
+msgstr "Χρησιμοποιήστε τη σύγχρονη σχεδίαση ή την κλασική ασπρόμαυρη ετικέτα του Cooked 1.x."
 
 #: src/Frontend/Shortcodes.php:1207
 #: templates/admin/classic/recipe-shortcodes.php:75
 #: templates/admin/frame/recipe-shortcodes.php:31
 msgid "Cook Mode"
-msgstr ""
+msgstr "Λειτουργία μαγειρέματος"
 
 #: src/Import/Import.php:185
 msgid "SEO description (defaults to the excerpt)"
-msgstr ""
+msgstr "Περιγραφή SEO (από προεπιλογή η περίληψη)"
 
 #: src/Import/Import.php:187
 msgid "Rest time in minutes"
-msgstr ""
+msgstr "Χρόνος αναμονής σε λεπτά"
 
 #: src/Import/Import.php:189
 msgid "Total time in minutes (defaults to prep + rest + cook time)"
-msgstr ""
+msgstr "Συνολικός χρόνος σε λεπτά (από προεπιλογή προετοιμασία + αναμονή + μαγείρεμα)"
 
 #: src/Import/Import.php:194
 msgid "Number of servings"
-msgstr ""
+msgstr "Αριθμός μερίδων"
 
 #: src/Import/Import.php:195
 msgid "Calories per serving"
-msgstr ""
+msgstr "Θερμίδες ανά μερίδα"
 
 #: src/Import/Import.php:196
 msgid "Categories, separated by comma"
-msgstr ""
+msgstr "Κατηγορίες, χωρισμένες με κόμμα"
 
 #: src/Recipe/Recipes.php:678
 msgid "Sorry, you are not allowed to view this recipe."
-msgstr ""
+msgstr "Λυπούμαστε, δεν σας επιτρέπεται να δείτε αυτή τη συνταγή."
 
 #: src/Recipe/Recipes.php:1200
 msgid "Previous page"
-msgstr ""
+msgstr "Προηγούμενη σελίδα"
 
 #: src/Recipe/Recipes.php:1201
 msgid "Next page"
-msgstr ""
+msgstr "Επόμενη σελίδα"
 
 #: src/Recipe/Recipes.php:1610
 msgid "US Customary"
-msgstr ""
+msgstr "Αμερικανικό σύστημα"
 
 #: src/Recipe/Recipes.php:1690
 msgid "Decrease servings"
-msgstr ""
+msgstr "Μείωση μερίδων"
 
 #: src/Recipe/Recipes.php:1696
 msgid "Increase servings"
-msgstr ""
+msgstr "Αύξηση μερίδων"
 
 #. translators: %s: gallery or slider plugin name
 #: templates/admin/classic/recipe-gallery.php:56
 #: templates/admin/frame/recipe-gallery.php:93
 #, php-format
 msgid "Nothing to choose yet. Create one in %s, then return here and select it."
-msgstr ""
+msgstr "Δεν υπάρχει ακόμη κάτι για επιλογή. Δημιουργήστε ένα στο %s, μετά επιστρέψτε εδώ και επιλέξτε το."
 
 #: templates/admin/frame/recipe-layout.php:132
 msgid "Total time fills in from the prep, rest and cook times; you can change it."
-msgstr ""
+msgstr "Ο συνολικός χρόνος συμπληρώνεται από τους χρόνους προετοιμασίας, αναμονής και μαγειρέματος· μπορείτε να τον αλλάξετε."
 
 #: templates/admin/frame/recipe-shortcodes.php:97
 msgid "A row of details: author, times, difficulty, servings, category, and print and Cook Mode buttons."
-msgstr ""
+msgstr "Μια σειρά λεπτομερειών: συντάκτης, χρόνοι, δυσκολία, μερίδες, κατηγορία και κουμπιά εκτύπωσης και λειτουργίας μαγειρέματος."

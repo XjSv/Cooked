@@ -123,6 +123,28 @@ test.describe('Cooked settings page', () => {
     await saveSettings(adminPage);
   });
 
+  test('shows a rejected value containing HTML as text', async ({ adminContext }) => {
+    const adminPage = await adminContext.newPage();
+    await gotoSettingsSection(adminPage, 'design');
+
+    const input = adminPage.locator('input[name="cooked_settings[main_color]"]');
+    const original = await input.inputValue();
+    const payload = '<img src=x onerror="window.__cookedXss=1">';
+
+    await input.evaluate((el, value) => {
+      (el as HTMLInputElement).value = value;
+    }, payload);
+    await adminPage.getByRole('button', { name: 'Update Settings' }).first().click();
+
+    const notices = adminPage.locator('.cooked-settings-notices');
+    await expect(notices.getByText(`Main Color: "${payload}" is not a valid value`)).toBeVisible();
+    await expect(notices.locator('img')).toHaveCount(0);
+    expect(await adminPage.evaluate(() => (window as unknown as { __cookedXss?: number }).__cookedXss)).toBeUndefined();
+
+    await input.fill(original);
+    await saveSettings(adminPage);
+  });
+
   test('opens the section of an invalid field before reporting it', async ({ adminContext }) => {
     const adminPage = await adminContext.newPage();
     await gotoSettingsSection(adminPage, 'recipe_settings');

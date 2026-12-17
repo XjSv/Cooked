@@ -271,8 +271,8 @@ class Settings {
             sprintf(
                 /* translators: 1: setting title, 2: the value that was entered */
                 __( '%1$s: "%2$s" is not a valid value, so the setting was set back to its default.', 'cooked' ),
-                wp_strip_all_tags( isset( $field['title'] ) ? (string) $field['title'] : $field_name ),
-                is_scalar( $value ) ? (string) $value : ''
+                esc_html( wp_strip_all_tags( isset( $field['title'] ) ? (string) $field['title'] : $field_name ) ),
+                esc_html( is_scalar( $value ) ? (string) $value : '' )
             ),
             'error'
         );

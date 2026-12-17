@@ -153,6 +153,18 @@ class SettingsTest extends TestCase {
         $GLOBALS['_cooked_test_settings_errors'] = [];
     }
 
+    public function test_rejected_value_notice_escapes_the_entered_value() {
+        $GLOBALS['_cooked_test_settings_errors'] = [];
+        Cooked_Settings::sanitize_settings( [ 'main_color_hover' => '<img src=x onerror=alert(1)>' ] );
+
+        $errors = get_settings_errors( 'cooked_settings_group' );
+        $GLOBALS['_cooked_test_settings_errors'] = [];
+
+        $this->assertCount( 1, $errors );
+        $this->assertStringContainsString( '&lt;img src=x onerror=alert(1)&gt;', $errors[0]['message'] );
+        $this->assertStringNotContainsString( '<img', $errors[0]['message'] );
+    }
+
     public function test_redirect_keeps_the_saved_settings_tab() {
         $_POST['option_page']         = 'cooked_settings_group';
         $_POST['cooked_settings_tab'] = 'design';

@@ -7,6 +7,8 @@
  * @since       1.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 global $recipe, $recipe_settings, $recipe_classes, $_cooked_settings;
 
 if ( ! is_array( $recipe ) ) {

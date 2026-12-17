@@ -10,6 +10,8 @@
  * @since       2.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 global $_cooked_settings;
 ?>
 <!-- Allows for backwards compatability features -->

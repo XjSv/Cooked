@@ -11,6 +11,8 @@
  * @since       1.8.2
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $cooked_import             = new Cooked_Import();
 $cooked_import_tabs_fields = $cooked_import->tabs_fields();
 

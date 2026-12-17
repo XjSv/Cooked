@@ -12,6 +12,8 @@
  * @since       2.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $cooked_recipe_id = intval( $post_id );
 $cooked_true      = __( 'true or false', 'cooked' );
 

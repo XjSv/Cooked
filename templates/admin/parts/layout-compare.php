@@ -11,6 +11,8 @@
  * @since       2.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $cooked_compare_pairs = [
     'settings' => [
         'label'   => __( 'Settings', 'cooked' ),

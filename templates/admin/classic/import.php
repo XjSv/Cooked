@@ -7,6 +7,8 @@
  * @since       1.8.2
  */
 
+defined( 'ABSPATH' ) || exit;
+
 ?>
 <div id="cooked-settings-prewrap">
     <div id="cooked-settings-wrap">

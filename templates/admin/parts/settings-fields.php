@@ -12,6 +12,8 @@
  * @since       2.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 global $_cooked_settings;
 
 $stacked_types = [ 'html', 'permalink_field', 'migrate_button', 'misc_button' ];

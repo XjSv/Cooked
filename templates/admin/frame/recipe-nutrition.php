@@ -13,6 +13,8 @@
  * @since       2.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $_nutrition_facts = Cooked_Measurements::nutrition_facts();
 
 // The label's groups, as sections: top and mid together; groups added through the

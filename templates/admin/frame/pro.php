@@ -7,6 +7,8 @@
  * @since       1.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 // Icon (from the Cooked icon font) => feature name.
 $cooked_pro_features = [
     'question'    => __( 'Premium Support', 'cooked' ),

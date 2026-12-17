@@ -7,6 +7,8 @@
  * @since       1.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 ?>
 <div id="cooked-welcome-screen">
     <div class="wrap about-wrap">

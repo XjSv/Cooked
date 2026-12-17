@@ -10,6 +10,8 @@
  * @since       2.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 ?>
     <?php $cooked_gallery_types = Cooked_Recipes::gallery_types(); ?>
 

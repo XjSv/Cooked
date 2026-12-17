@@ -11,6 +11,8 @@
  * @since       2.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $cooked_gallery_values = Cooked_Shortcodes::gallery_style_values( isset( $recipe_settings['gallery'] ) ? $recipe_settings['gallery'] : [] );
 $cooked_gallery_styles = [
     'dots'   => [ __( 'Dots', 'cooked' ), __( 'Dots under the image', 'cooked' ) ],

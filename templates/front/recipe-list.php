@@ -7,6 +7,8 @@
  * @since       1.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 global $recipes, $recipe, $_cooked_settings, $recipe_args, $current_recipe_page, $atts, $list_id_counter, $shortcode_tags;
 
 $atts['layout'] = ( ! isset( $atts['layout'] ) || ( isset( $atts['layout'] ) && ! $atts['layout'] ) ? ( isset( $_cooked_settings['recipe_list_style'] ) ? $_cooked_settings['recipe_list_style'] : [ 'grid' => 'Cooked_Recipes' ] ) : $atts['layout'] );

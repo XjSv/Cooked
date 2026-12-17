@@ -7,6 +7,8 @@
  * @since       1.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $cooked_banner = apply_filters( 'cooked_welcome_banner_img', COOKED_URL . 'assets/images/welcome-banner.png' );
 // Cooked Pro 1.x still returns the pre-2.0 images path.
 $cooked_banner = str_replace( [ COOKED_URL . '/assets/admin/images/', COOKED_URL . 'assets/admin/images/' ], COOKED_URL . 'assets/images/', $cooked_banner );

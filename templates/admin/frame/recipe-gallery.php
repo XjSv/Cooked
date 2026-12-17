@@ -11,6 +11,8 @@
  * @since       2.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $cooked_gallery_types  = Cooked_Recipes::gallery_types();
 $cooked_gallery_type   = isset( $recipe_settings['gallery']['type'] ) && isset( $cooked_gallery_types[ $recipe_settings['gallery']['type'] ] ) ? $recipe_settings['gallery']['type'] : 'cooked';
 $cooked_gallery_items  = ! empty( $recipe_settings['gallery']['items'] ) ? (array) $recipe_settings['gallery']['items'] : [];

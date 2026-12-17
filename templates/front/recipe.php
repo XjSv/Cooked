@@ -7,6 +7,8 @@
  * @since       1.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 global $post, $recipe, $recipe_settings, $cooked_timer_identifier;
 
 if ( empty( $recipe_settings ) ) :

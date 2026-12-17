@@ -8,6 +8,8 @@
  * @since       2.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 ?>
 <dialog id="cooked-gallery-preview-dialog" class="cooked-dialog cooked-gallery-preview-dialog" aria-labelledby="cooked-gallery-preview-title">
     <div class="cooked-dialog-header">

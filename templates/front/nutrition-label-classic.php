@@ -10,6 +10,8 @@
  * @since       2.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $cooked_nut_classes = 'cooked-nutrition-label cooked-nutrition-label-classic' . ( $nutrition_label['float'] ? ' cooked-float-' . $nutrition_label['float'] : '' );
 $cooked_nut_fields  = Cooked_Measurements::nutrition_facts();
 $cooked_nut_bottom  = array_map( 'strval', array_keys( (array) ( $cooked_nut_fields['bottom'] ?? [] ) ) );

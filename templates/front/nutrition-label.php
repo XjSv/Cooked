@@ -19,6 +19,8 @@
  * @since       2.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $cooked_nut_classes = 'cooked-nutrition-label' . ( $nutrition_label['float'] ? ' cooked-float-' . $nutrition_label['float'] : '' );
 $cooked_nut_has_dv  = false;
 

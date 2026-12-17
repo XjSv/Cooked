@@ -11,6 +11,8 @@
  * @since       2.0.0
  */
 
+defined( 'ABSPATH' ) || exit;
+
 $cooked_settings             = new Cooked_Settings();
 $cooked_settings_tabs_fields = $cooked_settings->tabs_fields();
 ?>

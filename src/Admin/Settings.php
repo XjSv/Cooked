@@ -607,17 +607,10 @@ class Settings {
 
         // Dynamically load roles.
         $role_options = [];
-        if ( is_user_logged_in() ) {
-            global $wp_roles;
-            $roles = $wp_roles->roles;
-
-            if ( ! empty( $roles ) ) {
-                foreach ( $roles as $role => $data ) {
-                    $role_options[ $role ] = [
-                        'label' => $data['name'],
-                    ];
-                }
-            }
+        foreach ( wp_roles()->get_names() as $role => $name ) {
+            $role_options[ $role ] = [
+                'label' => $name,
+            ];
         }
 
         $tabs = apply_filters(

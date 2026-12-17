@@ -88,9 +88,7 @@ class Ajax {
             wp_die( esc_html__( 'Security check failed.', 'cooked' ), 403 );
         }
 
-        // Only image attachments, at most 50.
-        $items = isset( $_GET['items'] ) ? array_slice( array_filter( array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_GET['items'] ) ) ) ) ), 0, 50 ) : [];
-        $items = array_values( array_filter( $items, 'wp_attachment_is_image' ) );
+        $items = self::gallery_preview_items( isset( $_GET['items'] ) ? sanitize_text_field( wp_unslash( $_GET['items'] ) ) : '' );
 
         $gallery = [
             'items'     => $items,
@@ -131,6 +129,25 @@ class Ajax {
         echo '</body></html>';
         // phpcs:enable WordPress.WP.EnqueuedResources
         exit;
+    }
+
+    /**
+     * Attachment IDs for the gallery preview: at most 50 images the current user can read.
+     *
+     * @param string $items Comma-separated attachment IDs.
+     * @return int[]
+     */
+    private static function gallery_preview_items( $items ) {
+        $ids = array_slice( array_filter( array_map( 'absint', explode( ',', (string) $items ) ) ), 0, 50 );
+
+        return array_values(
+            array_filter(
+                $ids,
+                function ( $id ) {
+                    return wp_attachment_is_image( $id ) && current_user_can( 'read_post', $id );
+                }
+            )
+        );
     }
 
     /**

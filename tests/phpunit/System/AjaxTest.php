@@ -143,6 +143,19 @@ class AjaxTest extends TestCase {
         $this->assertTrue( self::call_private_method( 'current_user_can_parse_bulk_ingredients' ) );
     }
 
+    public function test_gallery_preview_items_drops_attachments_the_user_cannot_read() {
+        // Attachment 22 is on another user's private post.
+        $GLOBALS['_cooked_test_current_user_can'] = function( $capability, ...$args ) {
+            return ! ( 'read_post' === $capability && 22 === ( $args[0] ?? null ) );
+        };
+
+        $this->assertSame( [ 21, 23 ], self::call_private_method( 'gallery_preview_items', [ '21,22,0,abc,23' ] ) );
+    }
+
+    public function test_gallery_preview_items_caps_at_fifty() {
+        $this->assertCount( 50, self::call_private_method( 'gallery_preview_items', [ implode( ',', range( 1, 60 ) ) ] ) );
+    }
+
     public function test_bulk_ingredient_lines_cap_count_and_length() {
         $long = str_repeat( 'a', 600 );
         $limited = self::call_private_method( 'limit_bulk_ingredient_lines', [ [ $long ] ] );

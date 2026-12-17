@@ -1268,7 +1268,7 @@ endif;
      * @return string
      */
     public static function default_content() {
-        return apply_filters( 'cooked_default_content', '<p>[cooked-info left="author,taxonomies,difficulty" right="print,fullscreen"]</p><p>[cooked-excerpt]</p><p>[cooked-image]</p><p>[cooked-info left="servings" right="prep_time,rest_time,cook_time,total_time"]</p><p>[cooked-info left="allergens"]</p><p>[cooked-ingredients]</p><p>[cooked-directions]</p><p>[cooked-notes show_header=true]</p><p>[cooked-gallery]</p>' );
+        return apply_filters( 'cooked_default_content', '<p>[cooked-info left="author,taxonomies,difficulty" right="print,cook_mode"]</p><p>[cooked-excerpt]</p><p>[cooked-image]</p><p>[cooked-info left="servings" right="prep_time,rest_time,cook_time,total_time"]</p><p>[cooked-info left="allergens"]</p><p>[cooked-ingredients]</p><p>[cooked-directions]</p><p>[cooked-notes show_header=true]</p><p>[cooked-gallery]</p>' );
     }
 
     /**
@@ -1281,7 +1281,7 @@ endif;
     }
 
     /**
-     * The full-screen mode template (filterable).
+     * The Cook Mode template (filterable).
      *
      * @return string
      */
@@ -1305,7 +1305,7 @@ endif;
     }
 
     /**
-     * Returns the fullscreen modal (FSM) markup for a recipe.
+     * Returns the Cook Mode (FSM) markup for a recipe.
      * Used by the recipe template and by the Elementor filter when appending FSM.
      *
      * @param int                  $recipe_id Recipe post ID.
@@ -1331,12 +1331,12 @@ endif;
     }
 
     /**
-     * Checks whether the recipe content includes the fullscreen option in a [cooked-info] shortcode.
+     * Checks whether the recipe content includes the Cook Mode option (cook_mode or fullscreen) in a [cooked-info] shortcode.
      * Looks at left, right, and include attributes.
      *
      * @param int    $recipe_id Recipe post ID.
      * @param string $content   Raw recipe layout content (shortcodes).
-     * @return bool True if fullscreen is present in at least one [cooked-info] shortcode.
+     * @return bool True if Cook Mode is present in at least one [cooked-info] shortcode.
      */
     public static function recipe_has_fullscreen( $recipe_id, $content ) {
         $recipe_id = intval( $recipe_id );
@@ -1363,7 +1363,7 @@ endif;
                     continue;
                 }
                 $parts = array_map( 'trim', explode( ',', $atts[ $key ] ) );
-                if ( in_array( 'fullscreen', $parts, true ) ) {
+                if ( array_intersect( [ 'cook_mode', 'fullscreen' ], $parts ) ) {
                     return true;
                 }
             }

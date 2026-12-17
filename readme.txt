@@ -29,7 +29,7 @@ Cooked automatically adds Google-ready Recipe structured data (JSON-LD, schema.o
 
 = Built for readers, not just authors =
 
-Your readers can scale servings up or down and switch between Metric and US Customary with one click — and the conversion is smart about it: teaspoons and tablespoons stay as written, amounts round to kitchen-friendly numbers (235 ml, not 236.59 ml), and cups of recognized dry ingredients convert to grams. Interactive timers count down right on the recipe page, step photos and video clips walk readers through the tricky parts, and a full-screen cook mode keeps the screen awake while their hands are busy.
+Your readers can scale servings up or down and switch between Metric and US Customary with one click — and the conversion is smart about it: teaspoons and tablespoons stay as written, amounts round to kitchen-friendly numbers (235 ml, not 236.59 ml), and cups of recognized dry ingredients convert to grams. Interactive timers count down right on the recipe page, step photos and video clips walk readers through the tricky parts, and Cook Mode keeps the screen awake while their hands are busy.
 
 ![Switch between Metric and US Customary](https://ps.w.org/cooked/assets/screenshot-12.png)
 
@@ -49,7 +49,7 @@ Most recipe plugins require that you purchase a PRO version for features like nu
 * Interactive cooking timers.
 * FDA-style Nutrition Facts label.
 * Printable recipes with print options and your site logo.
-* Full-Screen cook mode that keeps the screen awake.
+* Cook Mode: a full-screen view that keeps the screen awake.
 * Dark Mode (Off, On or Auto).
 * Powerful recipe search with categories and sorting.
 * Related recipes.

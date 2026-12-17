@@ -1,4 +1,4 @@
-/* Action buttons in the recipe info bar: print and full screen (Cooked Pro adds its favorite and
+/* Action buttons in the recipe info bar: print and Cook Mode (Cooked Pro adds its favorite and
    nutrition buttons in the same style). An outlined button with an icon and a label; on phones the
    label goes under the icon (components/_recipe-info.scss). */
 span.cooked-print {
@@ -35,6 +35,19 @@ span.cooked-print > button:hover,
     border-color: var(--cooked-main-color, #128666);
     background: color-mix(in srgb, var(--cooked-main-color, #128666) 8%, transparent);
     color: var(--cooked-main-color, #128666);
+}
+
+// Cook Mode is the primary action: filled with the main colour.
+.cooked-recipe-info span.cooked-fsm-button {
+    border-color: var(--cooked-main-color, #128666);
+    background: var(--cooked-main-color, #128666);
+    color: #fff;
+}
+
+.cooked-recipe-info span.cooked-fsm-button:hover {
+    border-color: var(--cooked-main-color-hover, #16765a);
+    background: var(--cooked-main-color-hover, #16765a);
+    color: #fff;
 }
 
 span.cooked-print > a:focus-visible,

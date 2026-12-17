@@ -57,6 +57,14 @@ class RecipesTest extends TestCase {
         $this->assertFalse(Cooked_Recipes::recipe_has_fullscreen(0, '[cooked-info left="fullscreen"]'));
     }
 
+    public function test_recipe_has_fullscreen_detects_cook_mode() {
+        $this->assertTrue(Cooked_Recipes::recipe_has_fullscreen(1, '[cooked-info right="print,cook_mode"]'));
+    }
+
+    public function test_recipe_has_fullscreen_detects_legacy_fullscreen() {
+        $this->assertTrue(Cooked_Recipes::recipe_has_fullscreen(1, '[cooked-info left="author" right="print, fullscreen"]'));
+    }
+
     public function test_get_c2_recipe_meta_returns_empty_array_when_no_c2_meta() {
         $result = Cooked_Recipes::get_c2_recipe_meta(1);
         $this->assertSame([], $result);

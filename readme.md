@@ -32,7 +32,7 @@ Most recipe plugins require that you purchase a PRO version for features like nu
 * Interactive cooking timers.
 * FDA-style Nutrition Facts label.
 * Printable recipes with print options and your site logo.
-* Full-Screen cook mode that keeps the screen awake.
+* Cook Mode: a full-screen view that keeps the screen awake.
 * Dark Mode (Off, On or Auto).
 * Powerful recipe search with categories and sorting.
 * Related recipes.

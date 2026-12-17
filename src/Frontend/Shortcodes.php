@@ -973,6 +973,7 @@ class Shortcodes {
 					'cooked_info_difficulty' => 'Cooked_Recipes',
 					'cooked_info_servings'   => 'Cooked_Recipes',
 					'cooked_info_print'      => 'Cooked_Recipes',
+					'cooked_info_cook_mode'  => 'Cooked_Recipes',
 					'cooked_info_fullscreen' => 'Cooked_Recipes',
 					'cooked_info_prep_time'  => 'Cooked_Recipes',
 					'cooked_info_rest_time'  => 'Cooked_Recipes',
@@ -1196,15 +1197,24 @@ class Shortcodes {
     }
 
     /**
-     * Outputs the full-screen button for [cooked-info].
+     * Outputs the Cook Mode button for [cooked-info].
+     *
+     * @return void
+     */
+    public static function cooked_info_cook_mode() {
+        global $recipe_settings;
+
+        echo '<span role="button" tabindex="0" class="cooked-fsm-button" data-recipe-id="' . esc_attr( $recipe_settings['id'] ) . '"><i class="cooked-icon cooked-icon-fullscreen" aria-hidden="true"></i><span class="cooked-action-label">' . esc_html__( 'Cook Mode', 'cooked' ) . '</span></span>';
+        wp_enqueue_script( 'cooked-nosleep' );
+    }
+
+    /**
+     * Legacy [cooked-info] name for the Cook Mode button.
      *
      * @return void
      */
     public static function cooked_info_fullscreen() {
-        global $recipe_settings, $_cooked_settings;
-
-        echo '<span role="button" tabindex="0" class="cooked-fsm-button" data-recipe-id="' . esc_attr( $recipe_settings['id'] ) . '"><i class="cooked-icon cooked-icon-fullscreen" aria-hidden="true"></i><span class="cooked-action-label">' . esc_html__( 'Full screen', 'cooked' ) . '</span></span>';
-        wp_enqueue_script( 'cooked-nosleep' );
+        self::cooked_info_cook_mode();
     }
 
     /**

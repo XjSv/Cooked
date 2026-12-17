@@ -28,7 +28,7 @@ $cooked_info_vars   = apply_filters(
         'servings'   => __( 'Servings Switcher', 'cooked' ),
         'taxonomies' => __( 'Category', 'cooked' ),
         'print'      => esc_html__( 'Print Mode', 'cooked' ),
-        'fullscreen' => __( 'Full-Screen Mode', 'cooked' ),
+        'cook_mode'  => __( 'Cook Mode', 'cooked' ),
     ]
 );
 $cooked_info_values = __( 'detail names, comma-separated', 'cooked' );
@@ -94,7 +94,7 @@ $cooked_template_items = [
     'cooked-info'        => [
         'icon'    => 'clock',
         'title'   => __( 'Recipe information', 'cooked' ),
-        'desc'    => __( 'A row of details: author, times, difficulty, servings, category, and print and full-screen buttons.', 'cooked' ),
+        'desc'    => __( 'A row of details: author, times, difficulty, servings, category, and print and Cook Mode buttons.', 'cooked' ),
         'code'    => '[cooked-info]',
         'options' => [
             'include' => [ __( 'Show only these details.', 'cooked' ), $cooked_info_values ],
@@ -102,7 +102,7 @@ $cooked_template_items = [
             'left'    => [ __( 'Details on the left of the row.', 'cooked' ), $cooked_info_values ],
             'right'   => [ __( 'Details on the right of the row.', 'cooked' ), $cooked_info_values ],
         ],
-        'example' => '[cooked-info left="author,difficulty_level" right="print,fullscreen"]',
+        'example' => '[cooked-info left="author,difficulty_level" right="print,cook_mode"]',
         'names'   => [ __( 'Details', 'cooked' ), (array) $cooked_info_vars ],
     ],
     'cooked-image'       => [

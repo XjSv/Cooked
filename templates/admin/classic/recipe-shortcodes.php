@@ -72,7 +72,7 @@
                                     'servings'   => __( 'Servings Switcher', 'cooked' ),
                                     'taxonomies' => __( 'Category', 'cooked' ),
                                     'print'      => esc_html__( 'Print Mode', 'cooked' ),
-                                    'fullscreen' => __( 'Full-Screen Mode', 'cooked' ),
+                                    'cook_mode'  => __( 'Cook Mode', 'cooked' ),
                                 ]
                             );
 

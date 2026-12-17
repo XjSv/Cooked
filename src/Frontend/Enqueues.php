@@ -187,7 +187,7 @@ class Enqueues {
     }
 
     /**
-     * Prints the full-screen mode markup in the footer when a recipe needs it.
+     * Prints the Cook Mode markup in the footer when a recipe needs it.
      *
      * @return void
      */

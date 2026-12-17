@@ -39,6 +39,8 @@ function formatViolations(violations: Result[]): string {
 }
 
 export async function expectAccessible(page: Page, scope: ScanScope = {}): Promise<void> {
+  // Stops colour transitions, so a scan never reads a half-faded colour.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const results = await scanPage(page, scope).analyze();
   const testInfo = test.info();
 

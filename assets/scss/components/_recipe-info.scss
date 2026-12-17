@@ -12,6 +12,8 @@ $bar: '.cooked-recipe-info:not(.cooked-recipe-wrap .cooked-recipe-info)';
 $info-gap-x: 1.5rem;
 $info-gap-y: 0.75rem;
 $stats-gap-x: 2rem;
+// Slightly darker than the main colour, which only just passes on pure white.
+$stat-text: color-mix(in srgb, var(--cooked-main-color, #128666) 95%, #000);
 
 #{$bar} {
     display: flex;
@@ -161,7 +163,7 @@ $stats-gap-x: 2rem;
 #{$bar} span.cooked-measurement-system > a,
 #{$bar} span.cooked-servings .cooked-servings-stepper {
     grid-column: 2;
-    color: var(--cooked-main-color, #128666);
+    color: $stat-text;
     font-size: inherit;
 }
 
@@ -171,7 +173,7 @@ $stats-gap-x: 2rem;
 }
 
 #{$bar} .cooked-servings-stepper .cooked-servings-step {
-    color: var(--cooked-main-color, #128666) !important;
+    color: $stat-text !important;
 }
 
 #{$bar} .cooked-servings-stepper .cooked-servings-value {
@@ -179,7 +181,7 @@ $stats-gap-x: 2rem;
 }
 
 #{$bar} .cooked-servings-stepper input.cooked-servings-changer {
-    color: var(--cooked-main-color, #128666);
+    color: $stat-text;
 }
 
 #{$bar} .cooked-measurement-system.cooked-measurement-system-toggle {
@@ -188,7 +190,7 @@ $stats-gap-x: 2rem;
 }
 
 #{$bar} label.cooked-measurement-system-option:has(input:checked) {
-    color: var(--cooked-main-color, #128666);
+    color: $stat-text;
 }
 
 // Allergens last.

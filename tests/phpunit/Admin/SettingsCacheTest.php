@@ -163,6 +163,40 @@ class SettingsCacheTest extends FilterTestCase {
         $this->assertSame( 'Fresh (ID:7)', $after_flush[7] );
     }
 
+    public function test_private_or_draft_browse_page_survives_settings_save() {
+        $GLOBALS['_cooked_test_get_posts'] = [
+            (object) [ 'ID' => 5, 'post_title' => 'Browse' ],
+        ];
+
+        $clean = Cooked_Settings::sanitize_settings( [ 'browse_page' => '5' ] );
+
+        $this->assertSame( [ 'publish', 'private', 'draft' ], $GLOBALS['_cooked_test_get_posts_args']['post_status'] );
+        $this->assertSame( '5', $clean['browse_page'] );
+
+        unset( $GLOBALS['_cooked_test_get_posts'] );
+    }
+
+    public function test_saved_browse_page_in_other_status_is_kept() {
+        $GLOBALS['_cooked_test_get_posts']                  = [];
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = [ 'browse_page' => 8 ];
+        $GLOBALS['_cooked_test_posts'][8]                   = (object) [
+            'ID'          => 8,
+            'post_title'  => 'Recipes',
+            'post_type'   => 'page',
+            'post_status' => 'pending',
+        ];
+
+        $clean = Cooked_Settings::sanitize_settings( [ 'browse_page' => '8' ] );
+        $this->assertSame( '8', $clean['browse_page'] );
+
+        $GLOBALS['_cooked_test_posts'][8]->post_status = 'trash';
+        Cooked_Settings::flush_cache();
+        $clean = Cooked_Settings::sanitize_settings( [ 'browse_page' => '8' ] );
+        $this->assertSame( 0, $clean['browse_page'] );
+
+        unset( $GLOBALS['_cooked_test_get_posts'], $GLOBALS['_cooked_test_options']['cooked_settings'], $GLOBALS['_cooked_test_posts'][8] );
+    }
+
     private function reset_settings_cache() {
         $ready = new ReflectionProperty( Cooked_Settings::class, 'ready' );
         $cache = new ReflectionProperty( Cooked_Settings::class, 'cache' );

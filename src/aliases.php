@@ -15,9 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-spl_autoload_register(
-    static function ( string $class_name ): void {
-        static $aliases = [
+(
+    static function (): void {
+        $aliases = [
             'Cooked_Unit_Converter'           => \Cooked\Measurement\UnitConverter::class,
             'Cooked_Ingredient_Density'       => \Cooked\Measurement\IngredientDensity::class,
             'Cooked_Measurements'             => \Cooked\Measurement\Measurements::class,
@@ -60,8 +60,11 @@ spl_autoload_register(
             'Cooked_Plugin'                   => \Cooked\Plugin::class,
         ];
 
-        if ( isset( $aliases[ $class_name ] ) ) {
-            class_alias( $aliases[ $class_name ], $class_name );
+        foreach ( $aliases as $alias => $class_name ) {
+            // Cli is only defined under WP-CLI.
+            if ( class_exists( $class_name ) ) {
+                class_alias( $class_name, $alias );
+            }
         }
     }
-);
+)();

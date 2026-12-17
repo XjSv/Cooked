@@ -1721,7 +1721,7 @@ endif;
             $servings = (float) esc_html( (string) get_query_var( 'servings', $servings ) );
             $servings = ( ! $servings ? $default : $servings );
 
-            apply_filters_deprecated( 'cooked_servings_switcher_options', [ [], $default / 4, $default / 2, $default, $default * 2, $default * 3 ], '1.19.0' );
+            apply_filters_deprecated( 'cooked_servings_switcher_options', [ [], $default / 4, $default / 2, $default, $default * 2, $default * 3 ], '2.0.0' );
         endif;
 
         echo '<span class="cooked-servings"><span class="cooked-servings-icon"><i class="cooked-icon cooked-icon-people"></i></span>';
@@ -1908,13 +1908,13 @@ endif;
             $multiplier           = (float) esc_html( get_query_var( 'servings', $recipe_settings['nutrition']['servings'] ) );
             $multiplier           = ( ! $multiplier ? $default_serving_size : $multiplier );
 
-            if ( ! $multiplier || $multiplier === (float) $default_serving_size ) {
+            if ( ! $multiplier || (float) $multiplier === (float) $default_serving_size ) {
                 $multiplier = 1;
 			} else {
                 $multiplier = $multiplier / (float) $default_serving_size;
 			}
 
-			if ( 1 === $multiplier ) {
+			if ( 1.0 === (float) $multiplier ) {
 				$amount       = ( isset( $ing['amount'] ) && $ing['amount'] ? esc_html( $ing['amount'] ) : false );
 				$amount       = (string) $Cooked_Measurements->cleanup_amount( $amount );
 				$format       = ( strpos( $amount, '/' ) === false ? ( strpos( $amount, '.' ) !== false || strpos( $amount, ',' ) !== false ? 'decimal' : 'fraction' ) : 'fraction' );
@@ -1955,7 +1955,7 @@ endif;
                 $sub_format       = ( strpos( $sub_amount, '/' ) === false ? ( strpos( $sub_amount, '.' ) !== false || strpos( $sub_amount, ',' ) !== false ? 'decimal' : 'fraction' ) : 'fraction' );
                 $sub_float_amount = $Cooked_Measurements->calculate( $sub_amount, 'decimal' );
 
-                if ( 1 === $multiplier ) {
+                if ( 1.0 === (float) $multiplier ) {
                     $sub_amount = $Cooked_Measurements->format_amount( $sub_float_amount, $sub_format );
                 } elseif ( $sub_float_amount ) {
                     $sub_float_amount = (float) $sub_float_amount * $multiplier;
@@ -2371,7 +2371,7 @@ endif;
 					$sorting_type
                 );
 
-		if ( ! $options['hide_sorting'] ) :
+		if ( empty( $options['hide_sorting'] ) ) :
 
 			echo '<span class="cooked-sortby-wrap"><select class="cooked-sortby-select" name="cooked_browse_sort_by" aria-label="' . esc_attr__( 'Sort recipes by', 'cooked' ) . '">';
 			foreach ( $sorting_types as $value => $type ) :

@@ -169,6 +169,8 @@ class Enqueues {
         add_action( 'admin_enqueue_scripts', [ &$this, 'widget_enqueues' ], 11, 1 );
         add_action( 'admin_enqueue_scripts', [ &$this, 'admin_app_enqueues' ], 20, 1 );
         add_action( 'customize_controls_enqueue_scripts', [ &$this, 'enqueue_widgets' ], 10, 1 );
+        add_action( 'admin_enqueue_scripts', [ &$this, 'register_legacy_handles' ] );
+        add_action( 'customize_controls_enqueue_scripts', [ &$this, 'register_legacy_handles' ] );
         add_filter( 'admin_body_class', [ &$this, 'admin_body_class' ] );
     }
 
@@ -329,6 +331,27 @@ class Enqueues {
         $min = COOKED_DEV ? '' : '.min';
         wp_register_style( 'cooked-tom-select', COOKED_URL . 'assets/vendor/tom-select/tom-select.default' . $min . '.css', [], '2.6.2' );
         wp_register_script( 'cooked-tom-select', COOKED_URL . 'assets/vendor/tom-select/tom-select.complete' . $min . '.js', [], '2.6.2', true );
+    }
+
+    /**
+     * Registers the 1.x admin handles as aliases, so assets that list them as a dependency
+     * still load. They do not provide the old libraries' APIs: Selectize maps to Tom Select,
+     * and Switchery, Microplugin and Vue are empty.
+     *
+     * @since 2.0.0
+     * @deprecated 2.0.0 Depend on cooked-essentials or cooked-tom-select instead.
+     * @return void
+     */
+    public function register_legacy_handles() {
+        self::register_tom_select();
+        wp_register_style( 'cooked-icons', false, [ 'cooked-essentials' ], COOKED_VERSION );
+        wp_register_style( 'cooked-selectize', false, [ 'cooked-tom-select' ], COOKED_VERSION );
+        wp_register_style( 'cooked-selectize-custom', false, [ 'cooked-selectize' ], COOKED_VERSION );
+        wp_register_script( 'cooked-selectize', false, [ 'cooked-tom-select' ], COOKED_VERSION, true );
+        wp_register_script( 'cooked-microplugin', false, [], COOKED_VERSION, true );
+        wp_register_style( 'cooked-switchery', false, [], COOKED_VERSION );
+        wp_register_script( 'cooked-switchery', false, [], COOKED_VERSION, true );
+        wp_register_script( 'cooked-vue', false, [], COOKED_VERSION );
     }
 
     /**

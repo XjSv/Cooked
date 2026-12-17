@@ -29,6 +29,7 @@ class Enqueues {
     public function __construct() {
         add_action( 'wp_enqueue_scripts', [ &$this, 'enqueues' ], 10, 1 );
         add_action( 'wp_enqueue_scripts', [ &$this, 'css_colors' ], 11 );
+        add_action( 'wp_enqueue_scripts', [ &$this, 'register_legacy_handles' ] );
         add_action( 'wp_footer', [ &$this, 'footer_enqueues' ] );
 
         // Runs before the template prints <html>, so the static dark-mode CSS can key off it.
@@ -121,6 +122,20 @@ class Enqueues {
     }
 
     /**
+     * Registers the 1.x front-end handles as aliases of their replacements, so assets that
+     * list them as a dependency still load. They do not provide the old libraries' APIs.
+     *
+     * @since 2.0.0
+     * @deprecated 2.0.0 Depend on cooked-essentials, cooked-photoswipe or cooked-gallery instead.
+     * @return void
+     */
+    public function register_legacy_handles() {
+        wp_register_style( 'cooked-icons', false, [ 'cooked-essentials' ], COOKED_VERSION );
+        wp_register_style( 'cooked-fotorama', false, [ 'cooked-photoswipe' ], COOKED_VERSION );
+        wp_register_script( 'cooked-fotorama', false, [ 'cooked-gallery' ], COOKED_VERSION, true );
+    }
+
+    /**
      * Loads the static colour stylesheet and prints the configured colours as CSS variables.
      *
      * @return void
@@ -159,6 +174,59 @@ class Enqueues {
             . '--cooked-main-color-hover:' . esc_html( \Cooked_Functions::accessible_color( $main_color_hover, 5.5 ) ) . ';'
             . '--cooked-main-color-ring:' . esc_html( $main_color ) . ';'
             . '}';
+    }
+
+    /**
+     * Formerly added the responsive inline styles. They are now in the static stylesheet.
+     *
+     * @deprecated 2.0.0
+     * @return void
+     */
+    public function css_responsive() {
+        _deprecated_function( 'Cooked_Enqueues::css_responsive', '2.0.0' );
+    }
+
+    /**
+     * Renders a PHP stylesheet and returns it compressed.
+     *
+     * @deprecated 2.0.0 Cooked's styles are static CSS.
+     * @param string|false $file Path to the PHP stylesheet.
+     * @return string|null
+     */
+    public static function get_dynamic_css( $file = false ) {
+        _deprecated_function( 'Cooked_Enqueues::get_dynamic_css', '2.0.0' );
+
+        if ( ! $file || ! file_exists( $file ) ) {
+            return null;
+        }
+
+        ob_start();
+        include $file;
+
+        return self::strip_css_whitespace( (string) ob_get_clean() );
+    }
+
+    /**
+     * Removes line breaks, tabs and double spaces from CSS.
+     *
+     * @deprecated 2.0.0
+     * @param string $css CSS.
+     * @return string
+     */
+    public static function compress_css( $css ) {
+        _deprecated_function( 'Cooked_Enqueues::compress_css', '2.0.0' );
+
+        return self::strip_css_whitespace( $css );
+    }
+
+    /**
+     * The 1.x CSS compression, shared by the deprecated helpers.
+     *
+     * @param string $css CSS.
+     * @return string
+     */
+    private static function strip_css_whitespace( $css ) {
+        return str_replace( [ "\r\n", "\r", "\n", "\t", '  ' ], '', $css );
     }
 
     /**

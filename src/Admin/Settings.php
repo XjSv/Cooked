@@ -579,6 +579,74 @@ class Settings {
     }
 
     /**
+     * Dark mode CSS scope for dynamic styles.
+     *
+     * @deprecated 2.0.0 Dark mode is static CSS keyed off html[data-cooked-dark-mode].
+     * @return string|false Empty string when dark mode is forced on; theme selector when auto; false when off.
+     */
+    public static function get_dark_mode_scope() {
+        _deprecated_function( 'Cooked_Settings::get_dark_mode_scope', '2.0.0' );
+
+        return self::legacy_dark_mode_scope();
+    }
+
+    /**
+     * Prefix a comma-separated CSS selector list with the dark mode scope.
+     *
+     * @deprecated 2.0.0 Dark mode is static CSS keyed off html[data-cooked-dark-mode].
+     * @param string            $selectors Comma-separated CSS selectors.
+     * @param string|false|null $scope     Dark mode scope. Null reads the current setting.
+     * @return string|false Prefixed selectors, or false when dark mode is off.
+     */
+    public static function prefix_dark_mode_css( $selectors, $scope = null ) {
+        _deprecated_function( 'Cooked_Settings::prefix_dark_mode_css', '2.0.0' );
+
+        if ( null === $scope ) {
+            $scope = self::legacy_dark_mode_scope();
+        }
+
+        if ( false === $scope ) {
+            return false;
+        }
+
+        if ( '' === $scope ) {
+            return wp_kses( $selectors, [] );
+        }
+
+        $parts = array_map( 'trim', explode( ',', $selectors ) );
+        $parts = array_map(
+            function ( $part ) use ( $scope ) {
+                return $scope . ' ' . $part;
+            },
+            $parts
+        );
+
+        return wp_kses( implode( ', ', $parts ), [] );
+    }
+
+    /**
+     * The 1.x dark mode scope, shared by the deprecated helpers.
+     *
+     * @return string|false
+     */
+    private static function legacy_dark_mode_scope() {
+        $settings = self::get();
+        $mode     = self::normalize_dark_mode( isset( $settings['dark_mode'] ) ? $settings['dark_mode'] : 'off' );
+
+        if ( 'auto' === $mode ) {
+            $scope = apply_filters( 'cooked_dark_mode_auto_scope', '[data-theme="dark"]' );
+
+            return $scope ? $scope : false;
+        }
+
+        if ( 'enabled' === $mode ) {
+            return '';
+        }
+
+        return false;
+    }
+
+    /**
      * The settings tabs and their fields (filterable, so Cooked Pro can add its own).
      *
      * @param bool $include_options Whether to build the page and category option lists.

@@ -167,4 +167,65 @@ class Menus {
             echo '</div>';
         }
     }
+
+    /**
+     * Renders the Settings screen.
+     *
+     * @deprecated 2.0.0 Use Cooked_Admin_Menus::cooked_app_page().
+     * @return void
+     */
+    public function cooked_settings_page() {
+        $this->render_legacy_screen( 'cooked_settings', __FUNCTION__ );
+    }
+
+    /**
+     * Renders the Import screen.
+     *
+     * @deprecated 2.0.0 Use Cooked_Admin_Menus::cooked_app_page().
+     * @return void
+     */
+    public function cooked_import_page() {
+        $this->render_legacy_screen( 'cooked_import', __FUNCTION__ );
+    }
+
+    /**
+     * Renders the What's New screen.
+     *
+     * @deprecated 2.0.0 Use Cooked_Admin_Menus::cooked_app_page().
+     * @return void
+     */
+    public function cooked_welcome_content() {
+        $this->render_legacy_screen( 'cooked_welcome', __FUNCTION__ );
+    }
+
+    /**
+     * Renders the Upgrade to Pro screen.
+     *
+     * @deprecated 2.0.0 Use Cooked_Admin_Menus::cooked_app_page().
+     * @return void
+     */
+    public function cooked_pro() {
+        $this->render_legacy_screen( 'cooked_pro', __FUNCTION__ );
+    }
+
+    /**
+     * Renders one screen in the classic layout, as the 1.x page callbacks did.
+     *
+     * @param string $slug   Screen page slug.
+     * @param string $method Deprecated method name.
+     * @return void
+     */
+    private function render_legacy_screen( $slug, $method ) {
+        _deprecated_function( 'Cooked_Admin_Menus::' . $method, '2.0.0', 'Cooked_Admin_Menus::cooked_app_page' );
+
+        if ( ! current_user_can( 'edit_cooked_settings' ) ) {
+            wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'cooked' ) );
+        }
+
+        $screens = Enqueues::app_screens();
+
+        if ( isset( $screens[ $slug ] ) ) {
+            include COOKED_DIR . 'templates/admin/' . $screens[ $slug ]['classic_template'];
+        }
+    }
 }

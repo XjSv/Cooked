@@ -151,7 +151,7 @@ Please report security bugs found in the source code of the Cooked plugin throug
 == Upgrade Notice ==
 
 = 2.0.0 =
-Cooked 2.0 is a major update with redesigned admin screens and recipe editor (the 1.x layout stays available under Settings > General > Admin Screens). It still requires PHP 7.4 or newer. Update Cooked Pro to 2.0 as well: older Pro versions are paused until they are updated. Custom code should use the Cooked_* class names, which keep working, rather than loading Cooked's PHP files directly.
+Cooked 2.0 is a major update with redesigned admin screens and recipe editor (the 1.x layout stays available under Settings > General > Admin Screens). It still requires PHP 7.4 or newer. Update Cooked Pro to 2.0 as well: older Pro versions are paused until they are updated. Custom code should use the Cooked_* class names, which keep working, rather than loading Cooked's PHP files directly. Saving a recipe now keeps only the fields Cooked knows: add-ons or custom code that add their own fields to the recipe editor must register them with the `cooked_recipe_settings_keys` filter, or they are dropped on the next save.
 
 == Changelog ==
 

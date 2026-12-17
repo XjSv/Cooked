@@ -182,13 +182,18 @@ class Import {
         $html_desc     .= '<ul class="cooked-admin-ul">';
         $html_desc     .= '<li><strong>title</strong> - ' . __( 'Recipe title (required)', 'cooked' ) . '</li>';
         $html_desc     .= '<li><strong>excerpt</strong> - ' . __( 'Excerpt/description', 'cooked' ) . '</li>';
+        $html_desc     .= '<li><strong>seo_description</strong> - ' . __( 'SEO description (defaults to the excerpt)', 'cooked' ) . '</li>';
         $html_desc     .= '<li><strong>prep_time</strong> - ' . __( 'Prep time in minutes', 'cooked' ) . '</li>';
+        $html_desc     .= '<li><strong>rest_time</strong> - ' . __( 'Rest time in minutes', 'cooked' ) . '</li>';
         $html_desc     .= '<li><strong>cook_time</strong> - ' . __( 'Cook time in minutes', 'cooked' ) . '</li>';
+        $html_desc     .= '<li><strong>total_time</strong> - ' . __( 'Total time in minutes (defaults to prep + rest + cook time)', 'cooked' ) . '</li>';
         $html_desc     .= '<li><strong>difficulty_level</strong> - ' . __( 'Difficulty level (1=Beginner, 2=Intermediate, 3=Advanced)', 'cooked' ) . '</li>';
         $html_desc     .= '<li style="line-height: 1.6;"><strong>ingredients</strong> - ' . __( 'Ingredients, separated by pipe <code>(|)</code>. <br>Format: <code>"amount|measurement|name"</code> or <code>"name"</code> for simple ingredients.<br>Add substitutions with double pipe <code>(||)</code>: <code>"amount|measurement|name||sub_amount|sub_measurement|sub_name"</code>. Add more with another double pipe.', 'cooked' ) . '</li>';
         $html_desc     .= '<li><strong>directions</strong> - ' . __( 'Directions/instructions, separated by pipe <code>(|)</code>', 'cooked' ) . '</li>';
         $html_desc     .= '<li><strong>notes</strong> - ' . __( 'Notes', 'cooked' ) . '</li>';
-            $html_desc .= '<li><strong>category</strong> - ' . __( 'Category, separated by comma', 'cooked' ) . '</li>';
+        $html_desc     .= '<li><strong>servings</strong> - ' . __( 'Number of servings', 'cooked' ) . '</li>';
+        $html_desc     .= '<li><strong>calories</strong> - ' . __( 'Calories per serving', 'cooked' ) . '</li>';
+            $html_desc .= '<li><strong>categories</strong> - ' . __( 'Categories, separated by comma', 'cooked' ) . '</li>';
 		if ( defined( 'COOKED_PRO_VERSION' ) ) {
 			$html_desc .= '<li><strong>cuisine</strong> - ' . __( 'Cuisine, separated by comma', 'cooked' ) . '</li>';
 			$html_desc .= '<li><strong>cooking_method</strong> - ' . __( 'Cooking method, separated by comma', 'cooked' ) . '</li>';

@@ -225,8 +225,9 @@ class CsvImport {
          * Times
          */
         $recipe_meta['prep_time']  = isset( $data['prep_time'] ) ? intval( $data['prep_time'] ) : 0;
+        $recipe_meta['rest_time']  = isset( $data['rest_time'] ) ? intval( $data['rest_time'] ) : 0;
         $recipe_meta['cook_time']  = isset( $data['cook_time'] ) ? intval( $data['cook_time'] ) : 0;
-        $recipe_meta['total_time'] = $recipe_meta['prep_time'] + $recipe_meta['cook_time'];
+        $recipe_meta['total_time'] = $recipe_meta['prep_time'] + $recipe_meta['rest_time'] + $recipe_meta['cook_time'];
         if ( isset( $data['total_time'] ) && ! empty( $data['total_time'] ) ) {
             $recipe_meta['total_time'] = intval( $data['total_time'] );
         }

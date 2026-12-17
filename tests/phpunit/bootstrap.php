@@ -749,6 +749,22 @@ $GLOBALS['wp_roles'] = (object) [
     ]
 ];
 
+function wp_roles() {
+    $roles = isset( $GLOBALS['wp_roles']->roles ) ? $GLOBALS['wp_roles']->roles : [];
+
+    return new class( $roles ) {
+        private $roles;
+
+        public function __construct( $roles ) {
+            $this->roles = $roles;
+        }
+
+        public function get_names() {
+            return array_map( fn( $role ) => $role['name'], $this->roles );
+        }
+    };
+}
+
 $GLOBALS['_cooked_settings'] = [];
 $GLOBALS['_cooked_test_filters'] = [];
 $GLOBALS['_cooked_test_actions'] = [];

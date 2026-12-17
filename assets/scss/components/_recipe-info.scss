@@ -172,7 +172,7 @@ $stats-gap-x: 2.5rem;
 }
 
 #{$bar} .cooked-servings-stepper .cooked-servings-step {
-    color: var(--cooked-main-color, #128666);
+    color: var(--cooked-main-color, #128666) !important;
 }
 
 #{$bar} .cooked-servings-stepper .cooked-servings-value {
@@ -181,7 +181,6 @@ $stats-gap-x: 2.5rem;
 }
 
 #{$bar} .cooked-servings-stepper input.cooked-servings-changer {
-    margin-right: 0.15em;
     color: var(--cooked-main-color, #128666);
     font-size: 1.6em;
 }
@@ -251,5 +250,20 @@ $stats-gap-x: 2.5rem;
         &::before {
             left: -1rem;
         }
+    }
+}
+
+// Too narrow for the stepper beside the icon: it moves under the icon and title.
+@media screen and (max-width: 480px) {
+    #{$bar} span.cooked-servings:has(.cooked-servings-stepper) {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    #{$bar} span.cooked-servings:has(.cooked-servings-stepper) span.cooked-servings-icon {
+        grid-row: auto;
+    }
+
+    #{$bar} span.cooked-servings .cooked-servings-stepper {
+        grid-column: 1 / -1;
     }
 }

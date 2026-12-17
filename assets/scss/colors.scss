@@ -228,10 +228,6 @@
     border-color: rgba(255, 255, 255, 0.25);
 }
 
-@include cooked-dark('.cooked-servings-stepper .cooked-servings-step:hover') {
-    background: rgba(255, 255, 255, 0.1);
-}
-
 @include cooked-dark('span.cooked-servings-toggle-options') {
     background: rgba(255, 255, 255, 0.1);
 }

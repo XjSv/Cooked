@@ -331,7 +331,9 @@ body.cooked-recipe-editor {
 
         // Cooked Pro's ingredient link button: a third action between the substitute and remove
         // buttons, in a wider actions column, instead of its absolute position over them.
-        .cooked-ingredient-block:has(> .cooked-show-url) {
+        // Its shopping list aisle button goes there too, and both share a wider column.
+        .cooked-ingredient-block:has(> .cooked-show-url),
+        .cooked-ingredient-block:has(> .cooked-show-aisle) {
             grid-template-columns: 20px 72px minmax(96px, 132px) minmax(0, 1fr) 96px;
 
             @media screen and (max-width: 600px) {
@@ -339,7 +341,26 @@ body.cooked-recipe-editor {
             }
         }
 
-        .cooked-ingredient-block > .cooked-show-url {
+        .cooked-ingredient-block:has(> .cooked-show-url):has(> .cooked-show-aisle) {
+            grid-template-columns: 20px 72px minmax(96px, 132px) minmax(0, 1fr) 128px;
+
+            @media screen and (max-width: 600px) {
+                grid-template-columns: 20px 64px minmax(0, 1fr) 128px;
+            }
+
+            > .cooked-show-url {
+                justify-self: start;
+                margin-left: 32px;
+            }
+
+            > .cooked-show-aisle {
+                justify-self: end;
+                margin-right: 32px;
+            }
+        }
+
+        .cooked-ingredient-block > .cooked-show-url,
+        .cooked-ingredient-block > .cooked-show-aisle {
             position: static;
             top: auto;
             right: auto;
@@ -383,14 +404,31 @@ body.cooked-recipe-editor {
         .cooked-ingredient-block:hover > .cooked-show-url,
         .cooked-ingredient-block:focus-within > .cooked-show-url,
         .cooked-ingredient-block.cooked-url-open > .cooked-show-url,
-        .cooked-ingredient-block.cooked-has-url > .cooked-show-url {
+        .cooked-ingredient-block.cooked-has-url > .cooked-show-url,
+        .cooked-ingredient-block:hover > .cooked-show-aisle,
+        .cooked-ingredient-block:focus-within > .cooked-show-aisle,
+        .cooked-ingredient-block.cooked-aisle-open > .cooked-show-aisle,
+        .cooked-ingredient-block.cooked-has-aisle > .cooked-show-aisle {
             opacity: 1;
         }
 
         .cooked-ingredient-block.cooked-url-open > .cooked-show-url .cooked-icon,
         .cooked-ingredient-block.cooked-has-url > .cooked-show-url .cooked-icon,
-        .cooked-ingredient-block > .cooked-show-url:hover .cooked-icon {
+        .cooked-ingredient-block > .cooked-show-url:hover .cooked-icon,
+        .cooked-ingredient-block.cooked-aisle-open > .cooked-show-aisle .cooked-icon,
+        .cooked-ingredient-block.cooked-has-aisle > .cooked-show-aisle .cooked-icon,
+        .cooked-ingredient-block > .cooked-show-aisle:hover .cooked-icon {
             color: var(--cooked-color-accent-strong);
+        }
+
+        // Its aisle field: a line under the row, shown while its panel is open.
+        .cooked-ingredient-block > .cooked-ingredient-aisle {
+            grid-column: 2 / 6;
+            margin: 0 0 4px;
+
+            @media screen and (max-width: 600px) {
+                grid-column: 2 / 5;
+            }
         }
 
         // Its link and description fields: lines under the row, shown while its panel is open

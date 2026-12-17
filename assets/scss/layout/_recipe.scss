@@ -231,7 +231,7 @@ body .cooked-post-featured-image img {
     border-left: 3px solid var(--cooked-main-color, #128666);
     border-radius: 0 var(--cooked-radius) var(--cooked-radius) 0;
     background: var(--cooked-color-surface-muted);
-    background: color-mix(in srgb, var(--cooked-main-color, #128666) 6%, transparent);
+    background: color-mix(in srgb, var(--cooked-main-color, #128666) 8%, transparent);
 }
 
 .cooked-recipe-notes > :last-child {

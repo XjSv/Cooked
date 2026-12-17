@@ -695,6 +695,15 @@ class Settings {
 								]
 							),
 						],
+						'direction_checkboxes'             => [
+							'title'   => __( 'Direction Checkboxes', 'cooked' ),
+							'desc'    => __( 'Visitors can tap a step number to mark it done. A counter above the directions shows how many steps are done.', 'cooked' ),
+							'type'    => 'checkboxes',
+							'default' => [],
+							'options' => [
+								'enabled' => __( 'Enable Direction Checkboxes', 'cooked' ),
+							],
+						],
 						'carb_format'                      => [
 							'title'   => __( 'Carbs Format', 'cooked' ),
 							'desc'    => __( 'You can display carbs as "Total" or "Net".', 'cooked' ),

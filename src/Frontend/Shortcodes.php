@@ -1233,7 +1233,7 @@ class Shortcodes {
     public static function cooked_info_cook_mode() {
         global $recipe_settings;
 
-        echo '<span role="button" tabindex="0" class="cooked-fsm-button" data-recipe-id="' . esc_attr( $recipe_settings['id'] ) . '"><i class="cooked-icon cooked-icon-fullscreen" aria-hidden="true"></i><span class="cooked-action-label">' . esc_html__( 'Cook Mode', 'cooked' ) . '</span></span>';
+        echo '<span role="button" tabindex="0" class="cooked-fsm-button" data-recipe-id="' . esc_attr( $recipe_settings['id'] ) . '"><i class="cooked-icon cooked-icon-cooked-icon" aria-hidden="true"></i><span class="cooked-action-label">' . esc_html__( 'Cook Mode', 'cooked' ) . '</span></span>';
         wp_enqueue_script( 'cooked-nosleep' );
     }
 
@@ -1510,7 +1510,7 @@ class Shortcodes {
      * @return string
      */
     public function cooked_directions_shortcode( $atts ) {
-        global $recipe_settings;
+        global $recipe_settings, $_cooked_settings;
 
         // Shortcode Attributes.
         $atts = shortcode_atts(
@@ -1527,10 +1527,17 @@ class Shortcodes {
         $numbers = \Cooked_Functions::sanitize_text_field( $atts['numbers'] );
         $numbers = ! $numbers || 'false' === $numbers ? false : $numbers;
 
+        $checkable = $numbers
+            && empty( $atts['amp'] )
+            && isset( $_cooked_settings['direction_checkboxes'] ) && is_array( $_cooked_settings['direction_checkboxes'] )
+            && in_array( 'enabled', $_cooked_settings['direction_checkboxes'], true );
+
+        $atts['checkable'] = $checkable;
+
         ob_start();
 
         if ( isset( $recipe_settings['directions'] ) && ! empty( $recipe_settings['directions'] ) ) {
-            echo '<div class="cooked-recipe-directions">';
+            ob_start();
 			foreach ( $recipe_settings['directions'] as $dir ) {
 				if ( ! isset( $dir['section_heading_name'] ) ) {
 					++$step;
@@ -1541,6 +1548,19 @@ class Shortcodes {
 
 				\Cooked_Recipes::single_direction( $dir, $number, false, $step, $atts );
 			}
+            $steps_html = (string) ob_get_clean();
+
+            echo '<div class="cooked-recipe-directions' . ( $checkable ? ' cooked-directions-checkable' : '' ) . '">';
+            if ( $checkable ) {
+                $total = substr_count( $steps_html, 'class="cooked-direction-number"' );
+                echo '<div class="cooked-directions-progress" aria-live="polite">' . sprintf(
+                    /* translators: 1: number of steps done, 2: total number of steps. */
+                    esc_html__( '%1$s of %2$s done', 'cooked' ),
+                    '<span class="cooked-directions-done-count">0</span>',
+                    '<span class="cooked-directions-total-count">' . (int) $total . '</span>'
+                ) . '</div>';
+            }
+            echo $steps_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in single_direction().
             echo '</div>';
         }
 

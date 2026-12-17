@@ -26,6 +26,7 @@ class ShortcodesFiltersTest extends FilterTestCase {
             'servings',
         ];
         $GLOBALS['_cooked_settings']['browse_page'] = 10;
+        unset( $GLOBALS['_cooked_settings']['direction_checkboxes'] );
         $GLOBALS['_cooked_settings']['recipe_author_permalink'] = 'recipe-author';
         $GLOBALS['_cooked_test_options']['permalink_structure'] = '/%postname%/';
         $GLOBALS['_cooked_test_options']['page_on_front'] = 0;
@@ -350,6 +351,57 @@ class ShortcodesFiltersTest extends FilterTestCase {
         );
 
         $this->assertStringContainsString( '<amp-img></amp-img>', $html );
+    }
+
+    public function test_direction_checkboxes_are_off_by_default() {
+        $GLOBALS['recipe_settings']['directions'] = [
+            [ 'content' => 'Mix well' ],
+        ];
+
+        $html = $this->shortcodes->cooked_directions_shortcode( [] );
+
+        $this->assertStringNotContainsString( 'cooked-directions-checkable', $html );
+        $this->assertStringNotContainsString( 'cooked-directions-progress', $html );
+        $this->assertStringNotContainsString( 'role="checkbox"', $html );
+    }
+
+    public function test_direction_checkboxes_render_counter_and_checkable_numbers() {
+        $GLOBALS['_cooked_settings']['direction_checkboxes'] = [ 'enabled' ];
+        $GLOBALS['recipe_settings']['directions'] = [
+            [ 'section_heading_name' => 'Prep' ],
+            [ 'content' => 'Mix well' ],
+            [ 'content' => '' ],
+            [ 'content' => 'Bake' ],
+        ];
+
+        $html = $this->shortcodes->cooked_directions_shortcode( [] );
+
+        $this->assertStringContainsString( 'cooked-recipe-directions cooked-directions-checkable', $html );
+        $this->assertStringContainsString( '<span class="cooked-directions-done-count">0</span>', $html );
+        $this->assertStringContainsString( '<span class="cooked-directions-total-count">2</span>', $html );
+        $this->assertSame( 2, substr_count( $html, 'role="checkbox"' ) );
+    }
+
+    public function test_direction_checkboxes_skip_numberless_and_amp_output() {
+        $GLOBALS['_cooked_settings']['direction_checkboxes'] = [ 'enabled' ];
+        $GLOBALS['recipe_settings']['directions'] = [
+            [ 'content' => 'Mix well' ],
+        ];
+
+        $numberless = $this->shortcodes->cooked_directions_shortcode( [ 'numbers' => 'false' ] );
+        $amp        = $this->with_filter(
+            'cooked_directions_shortcode_atts',
+            function ( $atts ) {
+                $atts['amp'] = false;
+                return $atts;
+            },
+            function () {
+                return $this->shortcodes->cooked_directions_shortcode( [ 'amp' => 'true' ] );
+            }
+        );
+
+        $this->assertStringNotContainsString( 'cooked-directions-progress', $numberless );
+        $this->assertStringNotContainsString( 'cooked-directions-progress', $amp );
     }
 
     protected function seed_related_recipe( $post_id ) {

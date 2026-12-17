@@ -2120,7 +2120,13 @@ endif;
                 $step_string = sprintf( __( 'Step %d', 'cooked' ), $step );
 
                 echo '<div id="cooked-single-direction-step-' . esc_attr( (string) $number ) . '" class="cooked-single-direction cooked-direction' . ( $image ? ' cooked-direction-has-image' : '' ) . ( $number ? ' cooked-direction-has-number' . ( $number > 9 ? '-wide' : '' ) : '' ) . '"' . ( $step ? ' data-step="' . esc_attr( $step_string ) . '"' : '' ) . '>';
-				echo $number ? '<span class="cooked-direction-number">' . esc_html( $number ) . '</span>' : '';
+				if ( $number && ! empty( $atts['checkable'] ) ) {
+					/* translators: %d: step number. */
+					$check_label = sprintf( __( 'Mark step %d as done', 'cooked' ), $number );
+					echo '<span class="cooked-direction-number" role="checkbox" aria-checked="false" tabindex="0" aria-label="' . esc_attr( $check_label ) . '">' . esc_html( $number ) . '</span>';
+				} else {
+					echo $number ? '<span class="cooked-direction-number">' . esc_html( $number ) . '</span>' : '';
+				}
 				echo '<div class="cooked-dir-content">' . do_shortcode( $content ) . ( $image ? wp_kses_post( wpautop( $image ) ) : '' ) . ( $video ? '<video class="cooked-direction-video" src="' . esc_url( $video ) . '" controls preload="metadata" playsinline></video>' : '' ) . '</div>';
                 echo '</div>';
 			}

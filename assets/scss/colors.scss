@@ -279,6 +279,11 @@
     color: #fff;
 }
 
+@include cooked-dark('.cooked-recipe-directions .cooked-directions-progress') {
+    background: rgba(255, 255, 255, 0.08);
+    color: inherit;
+}
+
 @include cooked-dark('.cooked-recipe-ingredients .cooked-ingredient-checkbox:hover') {
     border-color: rgba(255, 255, 255, 0.5);
 }

@@ -172,6 +172,48 @@ body .cooked-post-featured-image img {
     font-size: 1.5rem;
 }
 
+/* Direction checkboxes */
+.cooked-recipe-directions .cooked-directions-progress {
+    width: fit-content;
+    margin: 0 0 1rem auto;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--cooked-radius-sm);
+    background: rgba(0, 0, 0, 0.05);
+    font-size: 0.875rem;
+    color: var(--cooked-color-text-muted);
+}
+
+/* Faded step content forms a stacking context; keep the number above it so it stays clickable. */
+.cooked-directions-checkable .cooked-direction-number {
+    z-index: 1;
+    cursor: pointer;
+    user-select: none;
+}
+
+.cooked-directions-checkable .cooked-direction-number:active {
+    transform: scale(0.9);
+}
+
+.cooked-directions-checkable .cooked-direction-number.cooked-checked {
+    color: transparent;
+}
+
+.cooked-directions-checkable .cooked-direction-number.cooked-checked:after {
+    font-family: "CookedIcons";
+    content: "\f01d";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    color: var(--cooked-main-color, #128666);
+    font-size: 0.75em;
+    text-align: center;
+}
+
+.cooked-directions-checkable .cooked-direction.cooked-checked .cooked-dir-content {
+    opacity: 0.5;
+}
+
 /* Recipe Excerpt */
 .cooked-recipe-excerpt {
     display: block;

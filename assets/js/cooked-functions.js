@@ -45,6 +45,23 @@ var cooked_loading = false;
             });
         }
 
+        $(document).on('click', '.cooked-directions-checkable .cooked-direction-number', function() {
+            var $number = $(this),
+                $directions = $number.closest('.cooked-directions-checkable'),
+                checked = !$number.hasClass('cooked-checked');
+
+            $number.toggleClass('cooked-checked', checked).attr('aria-checked', checked ? 'true' : 'false');
+            $number.closest('.cooked-direction').toggleClass('cooked-checked', checked);
+            $directions.find('.cooked-directions-done-count').text($directions.find('.cooked-direction-number.cooked-checked').length);
+        });
+
+        $(document).on('keydown', '.cooked-directions-checkable .cooked-direction-number', function(e) {
+            if ('Enter' === e.key || ' ' === e.key) {
+                e.preventDefault();
+                $(this).trigger('click');
+            }
+        });
+
         /****   4. Servings Switcher   ****/
 
         var servingsRestoreKey = 'cooked_servings_restore';

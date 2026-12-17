@@ -236,6 +236,10 @@ button.cooked-button:hover {
     font-size: 1.5rem;
 }
 
+.cooked-recipe-directions .cooked-directions-progress {
+    display: none;
+}
+
 .cooked-recipe-notes {
     display: block;
     padding: 0;

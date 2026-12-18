@@ -113,12 +113,15 @@ class SettingsTest extends TestCase {
     public function test_sanitize_settings_preserves_pro_settings_when_their_fields_are_unavailable() {
         $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
         $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;
+        $had_option_page = array_key_exists( 'option_page', $_POST );
+        $previous_option_page = $_POST['option_page'] ?? null;
         $GLOBALS['_cooked_test_options']['cooked_settings'] = [
             'pagination_style'                 => 'modern',
             'recaptcha_site_key'               => 'stored-site-key',
             'browse_default_cp_recipe_cuisine' => 'greek',
             'recipe_info_display_options'      => [ 'author', 'rating', 'favorite' ],
         ];
+        $_POST['option_page'] = 'cooked_settings_group';
 
         try {
             $clean = Cooked_Settings::sanitize_settings(
@@ -138,6 +141,37 @@ class SettingsTest extends TestCase {
                 $GLOBALS['_cooked_test_options']['cooked_settings'] = $previous;
             } else {
                 unset( $GLOBALS['_cooked_test_options']['cooked_settings'] );
+            }
+            if ( $had_option_page ) {
+                $_POST['option_page'] = $previous_option_page;
+            } else {
+                unset( $_POST['option_page'] );
+            }
+        }
+    }
+
+    public function test_sanitize_settings_keeps_default_content_from_direct_updates() {
+        $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
+        $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;
+        $had_option_page = array_key_exists( 'option_page', $_POST );
+        $previous_option_page = $_POST['option_page'] ?? null;
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = [ 'default_content' => 'Old template' ];
+        unset( $_POST['option_page'] );
+
+        try {
+            $clean = Cooked_Settings::sanitize_settings( [ 'default_content' => 'New template' ] );
+
+            $this->assertSame( 'New template', $clean['default_content'] );
+        } finally {
+            if ( $had_previous ) {
+                $GLOBALS['_cooked_test_options']['cooked_settings'] = $previous;
+            } else {
+                unset( $GLOBALS['_cooked_test_options']['cooked_settings'] );
+            }
+            if ( $had_option_page ) {
+                $_POST['option_page'] = $previous_option_page;
+            } else {
+                unset( $_POST['option_page'] );
             }
         }
     }

@@ -362,7 +362,11 @@ class Settings {
             }
         }
 
-        $settings = array_intersect_key( $settings, $known );
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php verifies the settings nonce before sanitization.
+        $from_form = isset( $_POST['option_page'] ) && 'cooked_settings_group' === $_POST['option_page'];
+        if ( $from_form ) {
+            $settings = array_intersect_key( $settings, $known );
+        }
         $settings += array_diff_key( $stored, $known );
 
         if ( isset( $settings['dark_mode'] ) ) {

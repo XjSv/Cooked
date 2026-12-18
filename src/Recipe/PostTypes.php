@@ -38,6 +38,7 @@ class PostTypes {
 
         add_filter( 'enter_title_here', [ &$this, 'change_new_recipe_title' ] );
         add_filter( 'query_vars', [ &$this, 'add_query_vars_filter' ] );
+        add_filter( 'request', [ __CLASS__, 'drop_array_query_vars' ] );
         add_filter( 'rest_pre_dispatch', [ $this, 'restrict_recipe_rest' ], 10, 3 );
         add_filter( 'manage_cp_recipe_posts_columns', [ &$this, 'custom_columns' ] );
         add_filter( 'nav_menu_css_class', [ &$this, 'cooked_nav_classes' ], 10, 2 );
@@ -260,6 +261,25 @@ class PostTypes {
         $vars[] = 'cooked_print';
 
         return $vars;
+    }
+
+    /**
+     * Ignores array values for Cooked's single-value query variables.
+     *
+     * @since 2.0.0
+     * @param array<string, mixed> $query_vars Requested query variables.
+     * @return array<string, mixed>
+     */
+    public static function drop_array_query_vars( $query_vars ) {
+        $single_vars = [ 'cooked_search_s', 'cooked_browse_sort_by', 'cp_recipe_category', 'recipe_author', 'servings', 'measurement_system', 'cooked_print' ];
+
+        foreach ( $single_vars as $var ) {
+            if ( isset( $query_vars[ $var ] ) && is_array( $query_vars[ $var ] ) ) {
+                unset( $query_vars[ $var ] );
+            }
+        }
+
+        return $query_vars;
     }
 
     /**

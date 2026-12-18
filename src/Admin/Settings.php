@@ -516,7 +516,9 @@ class Settings {
                         }
 
                         if ( 'checkboxes' === $field['type'] ) {
-                            $_cooked_settings[ $name ] = isset( $_cooked_settings[ $name ] ) ? $_cooked_settings[ $name ] : ( isset( $field['default'] ) ? $field['default'] : [] );
+                            if ( ! isset( $_cooked_settings[ $name ] ) || ! is_array( $_cooked_settings[ $name ] ) ) {
+                                $_cooked_settings[ $name ] = isset( $field['default'] ) && is_array( $field['default'] ) ? $field['default'] : [];
+                            }
                         } else {
                             $_cooked_settings[ $name ] = isset( $_cooked_settings[ $name ] ) ? $_cooked_settings[ $name ] : ( isset( $field['default'] ) ? $field['default'] : false );
                         }

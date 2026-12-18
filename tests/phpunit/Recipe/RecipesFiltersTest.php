@@ -436,6 +436,18 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertTrue( $settings['filtered'] );
     }
 
+    public function test_sort_value_without_an_order_sorts_descending() {
+        $GLOBALS['_cooked_test_query_vars']['cooked_browse_sort_by'] = 'date';
+
+        try {
+            Cooked_Recipes::list_view( $this->list_view_atts() );
+            $this->assertSame( 'date', $GLOBALS['recipe_args']['orderby'] );
+            $this->assertSame( 'desc', $GLOBALS['recipe_args']['order'] );
+        } finally {
+            unset( $GLOBALS['_cooked_test_query_vars']['cooked_browse_sort_by'] );
+        }
+    }
+
     public function test_cooked_browse_sorting_types_appear_in_search_box() {
         $html = $this->with_filter(
             'cooked_browse_sorting_types',

@@ -252,8 +252,16 @@ class Recipes {
         );
 
         $matches = [];
-        foreach ( (array) $args['meta_query'] as $clause ) {
-            if ( is_array( $clause ) && isset( $clause['key'], $clause['value'] ) && '_recipe_settings' === $clause['key'] && is_string( $clause['value'] ) ) {
+        $clauses = (array) $args['meta_query'];
+        while ( $clauses ) {
+            $clause = array_shift( $clauses );
+            if ( ! is_array( $clause ) ) {
+                continue;
+            }
+            if ( ! isset( $clause['key'] ) ) {
+                // Add-ons can nest the search conditions (Cooked Pro's rating sort does).
+                $clauses = array_merge( $clauses, array_values( $clause ) );
+            } elseif ( '_recipe_settings' === $clause['key'] && isset( $clause['value'] ) && is_string( $clause['value'] ) ) {
                 $matches[] = $wpdb->prepare( 'guest.settings LIKE %s', '%' . $wpdb->esc_like( $clause['value'] ) . '%' );
             }
         }
@@ -1102,7 +1110,7 @@ endif;
 
         $sorting_type  = get_query_var( 'cooked_browse_sort_by', isset( $_cooked_settings['browse_default_sort'] ) && $_cooked_settings['browse_default_sort'] ? $_cooked_settings['browse_default_sort'] : 'date_desc' );
         $sorting_type  = sanitize_key( $sorting_type );
-        $sorting_types = explode( '_', $sorting_type );
+        $sorting_types = array_pad( explode( '_', $sorting_type ), 2, 'desc' );
 
         $text_search         = get_query_var( 'cooked_search_s', '' );
         $text_search         = urldecode( $text_search );

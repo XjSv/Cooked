@@ -22,6 +22,30 @@ class SettingsTest extends TestCase {
         $this->assertSame( [ 'disable_meta_tags' ], $clean['advanced'] );
     }
 
+    public function test_checkbox_settings_stored_as_text_use_the_default() {
+        $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
+        $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = [
+            'advanced'          => '',
+            'unit_conversion'   => '',
+            'recipe_taxonomies' => [],
+        ];
+
+        try {
+            $settings = Cooked_Settings::build_settings();
+
+            $this->assertSame( [], $settings['advanced'] );
+            $this->assertSame( [ 'keep_spoons', 'round_converted', 'density_cups' ], $settings['unit_conversion'] );
+            $this->assertSame( [], $settings['recipe_taxonomies'], 'A saved empty list stays empty.' );
+        } finally {
+            if ( $had_previous ) {
+                $GLOBALS['_cooked_test_options']['cooked_settings'] = $previous;
+            } else {
+                unset( $GLOBALS['_cooked_test_options']['cooked_settings'] );
+            }
+        }
+    }
+
     public function test_sanitize_settings_preserves_saved_pro_taxonomies_when_unavailable() {
         $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
         $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;

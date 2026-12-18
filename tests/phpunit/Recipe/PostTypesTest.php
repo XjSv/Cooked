@@ -21,6 +21,31 @@ class PostTypesTest extends TestCase {
     }
 
     /**
+     * Cooked's single-value query variables ignore array values; the category filter keeps them.
+     */
+    public function test_array_query_vars_are_dropped() {
+        $request = Cooked_Post_Types::drop_array_query_vars(
+            [
+                'cooked_search_s'        => [ 'x' ],
+                'cooked_browse_sort_by'  => 'title_asc',
+                'cp_recipe_category'     => [ 'soup' ],
+                'servings'               => [ '2' ],
+                'cooked_category_filter' => [ '3', '4' ],
+                'post_type'              => [ 'post', 'page' ],
+            ]
+        );
+
+        $this->assertSame(
+            [
+                'cooked_browse_sort_by'  => 'title_asc',
+                'cooked_category_filter' => [ '3', '4' ],
+                'post_type'              => [ 'post', 'page' ],
+            ],
+            $request
+        );
+    }
+
+    /**
      * A print query must not publish recipes that are disabled.
      */
     public function test_print_query_keeps_recipes_non_public() {

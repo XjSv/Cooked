@@ -109,3 +109,34 @@ test('browse search lists only what the visitor can see', async ({ page }) => {
   await page.goto(searchPath(guestEmail.slice(0, -5)), { waitUntil: 'domcontentloaded' });
   await expect(results).not.toContainText('000 E2E Visibility');
 });
+
+test('search results stay the same when an add-on nests the search conditions', () => {
+  const search = (term: string): number[] => {
+    const php = `
+      wp_set_current_user(0);
+      $word = array('key' => '_recipe_settings', 'value' => '${term}', 'compare' => 'LIKE');
+      $ids = Cooked_Recipes::get(array(
+        'post_type' => 'cp_recipe',
+        'posts_per_page' => -1,
+        's' => '${term}',
+        '_cooked_title' => '${term}',
+        'meta_query' => array('relation' => 'AND', array('relation' => 'AND', $word), array('key' => '_recipe_settings', 'compare' => 'EXISTS')),
+      ), false, true);
+      echo wp_json_encode(array_map('intval', (array) $ids));
+    `;
+    return JSON.parse(wpCliArgs(['eval', php])) as number[];
+  };
+
+  expect(search(`ingredient-${guestWord}`)).toEqual([guestId]);
+  expect(search(guestEmail.slice(0, -5))).toEqual([]);
+});
+
+test('browse page ignores array values for single-value parameters', async ({ page }) => {
+  for (const param of ['cooked_search_s', 'cooked_browse_sort_by', 'cp_recipe_category', 'recipe_author']) {
+    const response = await page.goto(`${browsePath}${browsePath.includes('?') ? '&' : '?'}${param}[]=x`, {
+      waitUntil: 'domcontentloaded',
+    });
+    expect(response?.status(), param).toBe(200);
+    await expect(page.locator('[data-cooked-results]'), param).toContainText('000 E2E Visibility');
+  }
+});

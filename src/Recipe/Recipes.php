@@ -36,7 +36,7 @@ class Recipes {
         add_filter( 'rest_cp_recipe_query', [ &$this, 'rest_hide_private_recipes' ], 10, 1 );
         add_filter( 'rest_prepare_cp_recipe', [ &$this, 'rest_hide_private_recipe' ], 10, 1 );
         add_action( 'cooked_check_recipe_query', [ &$this, 'check_recipe_query' ], 10 );
-        add_action( 'pre_get_posts', [ &$this, 'cooked_pre_get_posts' ], 10, 1 );
+        add_filter( 'get_meta_sql', [ &$this, 'search_recipe_titles' ], 10, 6 );
         add_action( 'restrict_manage_posts', [ &$this, 'filter_recipes_by_taxonomy' ], 10 );
 
         add_filter( 'get_canonical_url', [ &$this, 'modify_browse_page_canonical_url' ], 20 );
@@ -115,10 +115,6 @@ class Recipes {
                 'orderby'        => 'name',
                 'order'          => 'ASC',
             ];
-
-            if ( $ids_only || $ids_and_titles_only ) :
-                $args['fields'] = 'ids';
-            endif;
 
             if ( $limit ) :
                 $args['posts_per_page'] = $limit;
@@ -365,35 +361,32 @@ class Recipes {
     }
 
     /**
-     * Adds recipe title search to the _cooked_title query variable.
+     * Makes a recipe search also match titles.
      *
-     * @param \WP_Query $q Query.
-     * @return void
+     * @since 2.0.0
+     * @param array<string, string>    $sql               JOIN and WHERE clauses.
+     * @param array<int|string, mixed> $queries           Meta queries.
+     * @param string                   $type              Type of meta.
+     * @param string                   $primary_table     Primary table.
+     * @param string                   $primary_id_column Primary ID column.
+     * @param object|null              $query             Query the clauses belong to.
+     * @return array<string, string>
      */
-    public static function cooked_pre_get_posts( $q ) {
-        $title = $q->get( '_cooked_title' );
-        if ( $title ) {
-            add_filter(
-                'get_meta_sql',
-                function ( $sql ) use ( $title ) {
-					global $wpdb, $cooked_modified_where;
+    public static function search_recipe_titles( $sql, $queries, $type, $primary_table, $primary_id_column, $query = null ) {
+        global $wpdb;
 
-					if ( $cooked_modified_where ) {
-						return $sql;
-					}
-					$cooked_modified_where = 1;
-
-					// Modified WHERE.
-					$sql['where'] = sprintf(
-                        ' AND ( %s OR %s ) ',
-                        apply_filters( 'cooked_query_where_filter', $wpdb->prepare( "{$wpdb->posts}.post_title LIKE %s", '%' . $wpdb->esc_like( $title ) . '%' ) ),
-                        mb_substr( $sql['where'], 5, mb_strlen( $sql['where'] ) )
-					);
-
-					return $sql;
-				}
-            );
+        // A query without a meta_query can still have meta clauses, for example to sort by a meta key.
+        if ( ! $query instanceof \WP_Query || ! $query->get( '_cooked_title' ) || ! $query->get( 'meta_query' ) ) {
+            return $sql;
         }
+
+        $sql['where'] = sprintf(
+            ' AND ( %s OR %s ) ',
+            apply_filters( 'cooked_query_where_filter', $wpdb->prepare( "{$wpdb->posts}.post_title LIKE %s", '%' . $wpdb->esc_like( $query->get( '_cooked_title' ) ) . '%' ) ),
+            mb_substr( $sql['where'], 5, mb_strlen( $sql['where'] ) )
+        );
+
+        return $sql;
     }
 
     /**
@@ -1196,6 +1189,7 @@ endif;
         $suspend_cache = (bool) apply_filters( 'cooked_suspend_cache_during_list', $suspend_cache, $recipe_args );
 
         if ( $suspend_cache ) {
+            $cache_suspended = wp_suspend_cache_addition();
             wp_suspend_cache_addition( true );
         }
 
@@ -1210,7 +1204,7 @@ endif;
             return ob_get_clean();
         } finally {
             if ( $suspend_cache ) {
-                wp_suspend_cache_addition( false );
+                wp_suspend_cache_addition( $cache_suspended );
             }
         }
     }

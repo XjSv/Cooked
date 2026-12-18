@@ -206,6 +206,23 @@ class PerformanceTest extends TestCase {
         $this->assertSame( $before, isset( $GLOBALS['_cooked_test_query_count'] ) ? $GLOBALS['_cooked_test_query_count'] : 0 );
     }
 
+    public function test_list_view_keeps_an_outer_cache_suspension() {
+        $GLOBALS['wp_query'] = (object) [ 'query' => [] ];
+        $GLOBALS['_cooked_settings'] = [
+            'recipe_taxonomies' => [],
+            'recipes_per_page' => 12,
+            'recipe_info_display_options' => [],
+        ];
+        $GLOBALS['_cooked_test_query_posts'] = [];
+
+        wp_suspend_cache_addition( true );
+        Cooked_Recipes::list_view( $this->list_atts( -1 ) );
+        $suspended = wp_suspend_cache_addition();
+        wp_suspend_cache_addition( false );
+
+        $this->assertTrue( $suspended );
+    }
+
     public function test_ids_only_query_with_args_fetches_ids_only() {
         $GLOBALS['_cooked_test_query_posts'] = [
             (object) [ 'ID' => 8, 'post_title' => 'A' ],
@@ -230,6 +247,21 @@ class PerformanceTest extends TestCase {
         $this->assertFalse( $GLOBALS['_cooked_test_last_query']['update_post_meta_cache'] );
         $this->assertFalse( $GLOBALS['_cooked_test_last_query']['update_post_term_cache'] );
         $this->assertTrue( $GLOBALS['_cooked_test_last_query']['no_found_rows'] );
+    }
+
+    public function test_default_ids_and_titles_query_returns_ids_and_titles() {
+        $GLOBALS['_cooked_test_query_posts'] = [
+            (object) [ 'ID' => 8, 'post_title' => 'A' ],
+            (object) [ 'ID' => 9, 'post_title' => 'B' ],
+        ];
+
+        $default  = Cooked_Recipes::get( false, false, false, false, true );
+        $explicit = Cooked_Recipes::get( [ 'post_type' => 'cp_recipe', 'posts_per_page' => -1 ], false, false, false, true );
+        unset( $default['raw'], $explicit['raw'] );
+
+        $this->assertSame( [ [ 'id' => 8, 'title' => 'A' ], [ 'id' => 9, 'title' => 'B' ] ], $default );
+        $this->assertSame( $explicit, $default );
+        $this->assertSame( [ 8, 9 ], Cooked_Recipes::get( false, false, true ) );
     }
 
     public function test_user_data_does_not_query_recipes() {

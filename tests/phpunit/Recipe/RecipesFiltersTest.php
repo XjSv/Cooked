@@ -633,40 +633,51 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertStringContainsString( 'cooked-pagination-numbered', $html );
     }
 
-    public function test_cooked_query_where_filter_changes_meta_sql() {
-        $q = new WP_Query();
-        $q->set( '_cooked_title', 'pasta' );
+    private function title_search_where( $query ) {
+        new Cooked_Recipes();
 
-        $sql = $this->with_filter(
+        $sql = apply_filters( 'get_meta_sql', [ 'where' => ' AND extra_clause' ], [], 'post', 'wp_posts', 'ID', $query );
+
+        return $sql['where'];
+    }
+
+    public function test_cooked_query_where_filter_changes_meta_sql() {
+        $where = $this->with_filter(
             'cooked_query_where_filter',
             function () {
                 return "wp_posts.post_title like '%FILTERED%'";
             },
-            function () use ( $q ) {
-                Cooked_Recipes::cooked_pre_get_posts( $q );
-                return apply_filters(
-                    'get_meta_sql',
-                    [ 'where' => ' AND extra_clause' ]
-                );
+            function () {
+                return $this->title_search_where( new WP_Query( [ '_cooked_title' => 'pasta', 'meta_query' => [ 'settings' ] ] ) );
             }
         );
 
-        $this->assertStringContainsString( 'FILTERED', $sql['where'] );
+        $this->assertStringContainsString( 'FILTERED', $where );
     }
 
-    public function test_cooked_pre_get_posts_uses_like_placeholder_with_esc_like() {
-        $q = new WP_Query();
-        $q->set( '_cooked_title', 'pasta_bowl%' );
+    public function test_title_search_uses_like_placeholder_with_esc_like() {
+        $where = $this->title_search_where( new WP_Query( [ '_cooked_title' => 'pasta_bowl%', 'meta_query' => [ 'settings' ] ] ) );
 
-        Cooked_Recipes::cooked_pre_get_posts( $q );
-        $sql = apply_filters(
-            'get_meta_sql',
-            [ 'where' => ' AND extra_clause' ]
-        );
+        $this->assertStringNotContainsString( '%%%s%%', $where );
+        $this->assertStringContainsString( "LIKE '%pasta\\_bowl\\%%'", $where );
+        $this->assertStringContainsString( 'extra_clause', $where );
+    }
 
-        $this->assertStringNotContainsString( '%%%s%%', $sql['where'] );
-        $this->assertStringContainsString( "LIKE '%pasta\\_bowl\\%%'", $sql['where'] );
-        $this->assertStringContainsString( 'extra_clause', $sql['where'] );
+    public function test_every_title_search_in_a_request_matches_titles() {
+        $soup  = $this->title_search_where( new WP_Query( [ '_cooked_title' => 'soup', 'meta_query' => [ 'settings' ] ] ) );
+        $pasta = $this->title_search_where( new WP_Query( [ '_cooked_title' => 'pasta', 'meta_query' => [ 'settings' ] ] ) );
+
+        $this->assertStringContainsString( "LIKE '%soup%'", $soup );
+        $this->assertStringContainsString( "LIKE '%pasta%'", $pasta );
+        $this->assertStringNotContainsString( 'soup', $pasta );
+    }
+
+    public function test_title_search_leaves_other_meta_queries_alone() {
+        $this->title_search_where( new WP_Query( [ '_cooked_title' => 'soup', 'meta_query' => [ 'settings' ] ] ) );
+
+        $this->assertSame( ' AND extra_clause', $this->title_search_where( new WP_Query( [ 'meta_query' => [ 'other' ] ] ) ) );
+        $this->assertSame( ' AND extra_clause', $this->title_search_where( new WP_Query( [ '_cooked_title' => 'soup', 'post__in' => [ 1 ], 'meta_key' => '_views' ] ) ) );
+        $this->assertSame( ' AND extra_clause', $this->title_search_where( null ) );
     }
 
     public function test_cooked_recipe_content_filter_changes_singular_content() {

@@ -62,23 +62,14 @@ class Cooked_Widget_Recipe_Card extends WP_Widget {
         $recipe_list = get_transient( 'cooked_widget_recipes_list' );
 
         if ( empty($recipe_list) ):
-            $args = [
-                'post_type' => 'cp_recipe',
-                'posts_per_page' => -1,
-                'post_status' => 'publish',
-                'orderby' => 'date',
-                'order' => 'DESC'
-            ];
-
-            $recipes = Cooked_Recipes::get( $args, false, false, false, true );
-            if ( isset($recipes['raw']) ): unset( $recipes['raw'] ); endif;
+            // Only IDs and titles are needed here, so skip building a WP_Post for every recipe.
+            global $wpdb;
+            $rows = $wpdb->get_results( "SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = 'cp_recipe' AND post_status = 'publish' ORDER BY post_date DESC" );
             $recipe_list = [];
 
-            if ( !empty($recipes) ):
-                foreach ( $recipes as $key => $recipe ):
-                    $recipe_list[$recipe['id']] = $recipe['title'];
-                endforeach;
-            endif;
+            foreach ( (array) $rows as $row ):
+                $recipe_list[ (int) $row->ID ] = $row->post_title;
+            endforeach;
 
             set_transient( 'cooked_widget_recipes_list', $recipe_list, 300 );
 

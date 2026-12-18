@@ -24,6 +24,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Shortcodes {
 
     /**
+     * Shortcodes that show part of the current recipe.
+     *
+     * @var string[]
+     */
+    private const RECIPE_ONLY_TAGS = [
+        'cooked-title',
+        'cooked-gallery',
+        'cooked-image',
+        'cooked-info',
+        'cooked-excerpt',
+        'cooked-notes',
+        'cooked-ingredients',
+        'cooked-directions',
+        'cooked-nutrition',
+    ];
+
+    /**
      * Recipe IDs currently being rendered by [cooked-recipe] in this request.
      *
      * @var int[]
@@ -95,31 +112,77 @@ class Shortcodes {
         ];
 
         // Only process for Cooked shortcodes.
-        if ( is_front_page() || strpos( $tag, 'cooked-' ) === false || in_array( $tag, $skip_tags, true ) ) {
+        if ( strpos( $tag, 'cooked-' ) === false || in_array( $tag, $skip_tags, true ) ) {
+            return $output;
+        }
+
+        // [cooked-nutrition id="..."] loads and checks its own recipe.
+        if ( 'cooked-nutrition' === $tag && ! empty( $attr['id'] ) ) {
             return $output;
         }
 
         global $recipe_settings, $post;
 
+        $post_id        = isset( $post->ID ) ? (int) $post->ID : 0;
+        $is_recipe_post = $post_id && 'cp_recipe' === get_post_type( $post_id );
+
         // If recipe settings are empty, try to get them.
-        if ( empty( $recipe_settings ) ) {
+        if ( empty( $recipe_settings ) && ! is_front_page() ) {
             // Try to get recipe settings from current post.
-            $post_id = isset( $post->ID ) ? $post->ID : false;
-            if ( $post_id && get_post_type( $post_id ) === 'cp_recipe' ) {
+            if ( $is_recipe_post ) {
                 $recipe_settings = \Cooked_Recipes::get( $post_id, true );
-            } else {
-                // We are in the editor but not on a recipe post type. Maybe a single recipe template?
-                // Uses the first recipe found in the database as a sample.
-                $recipe_settings = \Cooked_Recipes::get( false, true, false, 1 );
             }
 
             // If still empty and we have a specific recipe ID in attributes, try to get them.
             if ( empty( $recipe_settings ) && isset( $attr['id'] ) ) {
                 $recipe_settings = \Cooked_Recipes::get( intval( $attr['id'] ), true );
             }
+
+            // In a page builder, outside a recipe, the first recipe found is used as a sample.
+            if ( empty( $recipe_settings ) && ! $is_recipe_post && current_user_can( 'edit_cooked_recipes' ) ) {
+                $recipe_settings = \Cooked_Recipes::get(
+                    [
+                        'post_type'      => 'cp_recipe',
+                        'post_status'    => 'publish',
+                        'posts_per_page' => 1,
+                        'orderby'        => 'name',
+                        'order'          => 'ASC',
+                        'has_password'   => false,
+                    ],
+                    true
+                );
+            }
+
+            if ( empty( $recipe_settings ) && ! $is_recipe_post && in_array( $tag, self::RECIPE_ONLY_TAGS, true ) ) {
+                return '';
+            }
         }
 
-        return $output;
+        // The title stays visible, as WordPress does for protected posts.
+        if ( 'cooked-title' === $tag || ! in_array( $tag, self::RECIPE_ONLY_TAGS, true ) ) {
+            return $output;
+        }
+
+        $recipe_id = ! empty( $recipe_settings['id'] ) ? (int) $recipe_settings['id'] : ( $is_recipe_post ? $post_id : 0 );
+        if ( ! $recipe_id || ( 'cooked-info' === $tag && self::is_recipe_card( $recipe_id ) ) ) {
+            return $output;
+        }
+
+        return \Cooked_Recipes::visitor_can_view( $recipe_id ) ? $output : '';
+    }
+
+    /**
+     * Whether a recipe list is currently rendering this recipe's card.
+     *
+     * @since 2.0.0
+     * @param int $recipe_id Recipe ID.
+     * @return bool
+     */
+    private static function is_recipe_card( $recipe_id ) {
+        global $recipe;
+
+        // Cards use an array, the recipe page uses a post.
+        return is_array( $recipe ) && isset( $recipe['id'] ) && (int) $recipe['id'] === $recipe_id;
     }
 
     /**
@@ -413,6 +476,12 @@ class Shortcodes {
         $password_form = self::published_recipe_password_form( $recipe_id );
         if ( $password_form ) {
             $output = '<div id="cooked-recipe-embed-' . intval( $recipe_id ) . '" class="cooked-recipe-embed">' . $password_form . '</div>';
+
+            return apply_filters( 'cooked_recipe_shortcode_output', $output, $recipe_id );
+        }
+
+        if ( \Cooked_Recipes::membership_restricted( $recipe_id ) ) {
+            $output = '<div id="cooked-recipe-embed-' . intval( $recipe_id ) . '" class="cooked-recipe-embed">' . \Cooked_Recipes::membership_message( $recipe_id ) . '</div>';
 
             return apply_filters( 'cooked_recipe_shortcode_output', $output, $recipe_id );
         }
@@ -1590,6 +1659,9 @@ class Shortcodes {
             $password_form = self::published_recipe_password_form( $nutrition_id );
             if ( $password_form ) {
                 return $password_form;
+            }
+            if ( \Cooked_Recipes::membership_restricted( $nutrition_id ) ) {
+                return \Cooked_Recipes::membership_message( $nutrition_id );
             }
             $recipe_settings = \Cooked_Recipes::get( $nutrition_id, true );
         else :

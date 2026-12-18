@@ -74,6 +74,31 @@ class ShortcodesFiltersTest extends FilterTestCase {
         $this->assertStringContainsString( 'id="cooked-recipe-embed-41"', $output );
     }
 
+    public function test_recipe_shortcodes_follow_the_recipe_password() {
+        $GLOBALS['_cooked_test_password_required'] = true;
+        $GLOBALS['_cooked_test_current_user_can'] = function () {
+            return false;
+        };
+        $GLOBALS['recipe'] = null;
+
+        foreach ( [ 'ingredients', 'directions', 'excerpt', 'notes', 'gallery', 'image', 'info', 'nutrition' ] as $name ) {
+            $this->assertSame( '', $this->shortcodes->preprocess_shortcode( false, 'cooked-' . $name, [] ), $name );
+        }
+
+        $this->assertFalse( $this->shortcodes->preprocess_shortcode( false, 'cooked-title', [] ) );
+
+        $GLOBALS['recipe'] = [ 'id' => 1 ];
+        $this->assertFalse( $this->shortcodes->preprocess_shortcode( false, 'cooked-info', [] ), 'Recipe cards keep their info bar.' );
+        $this->assertSame( '', $this->shortcodes->preprocess_shortcode( false, 'cooked-ingredients', [] ) );
+
+        $GLOBALS['_cooked_test_current_user_can'] = function () {
+            return true;
+        };
+        $this->assertFalse( $this->shortcodes->preprocess_shortcode( false, 'cooked-ingredients', [] ), 'Users who can edit the recipe see it.' );
+
+        unset( $GLOBALS['_cooked_test_current_user_can'], $GLOBALS['recipe'] );
+    }
+
     public function test_cooked_recipe_embed_blocked_message_can_replace_text() {
         $property = new ReflectionProperty( 'Cooked_Shortcodes', 'recipe_embed_stack' );
         if ( PHP_VERSION_ID < 80100 ) {

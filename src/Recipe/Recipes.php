@@ -127,8 +127,13 @@ class Recipes {
 			// Search Query.
         elseif ( isset( $args['s'] ) && isset( $args['meta_query'] ) ) :
 
-            $meta_query = $args['meta_query'];
-            $recipe_ids = [];
+            $meta_query    = $args['meta_query'];
+            $recipe_ids    = [];
+            $public_search = ! current_user_can( 'edit_others_posts' );
+
+            if ( $public_search ) :
+                $args['has_password'] = false;
+            endif;
 
             $pre_search_args                   = $args;
             $pre_search_args['posts_per_page'] = -1;
@@ -147,6 +152,7 @@ class Recipes {
             $recipes_pre_search = new \WP_Query( $pre_search_args );
             if ( $recipes_pre_search->have_posts() ) :
                 $rposts     = (array) $recipes_pre_search->posts;
+                $rposts     = $public_search ? self::without_guest_matches( $rposts, $args ) : $rposts;
                 $recipe_ids = ! empty( $recipe_ids ) ? array_merge( $recipe_ids, $rposts ) : $rposts;
             endif;
 
@@ -225,6 +231,65 @@ class Recipes {
         wp_reset_postdata();
 
         return $recipes;
+    }
+
+    /**
+     * Leaves out search results that only match a guest submitter's name or email.
+     *
+     * @since 2.0.0
+     * @param array<int, int|\WP_Post> $recipe_ids Recipe IDs found by the settings search.
+     * @param array<string, mixed>     $args       Search query arguments.
+     * @return array<int, int>
+     */
+    private static function without_guest_matches( $recipe_ids, $args ) {
+        global $wpdb;
+
+        $recipe_ids = array_map(
+            function ( $id ) {
+                return $id instanceof \WP_Post ? $id->ID : (int) $id;
+            },
+            $recipe_ids
+        );
+
+        $matches = [];
+        foreach ( (array) $args['meta_query'] as $clause ) {
+            if ( is_array( $clause ) && isset( $clause['key'], $clause['value'] ) && '_recipe_settings' === $clause['key'] && is_string( $clause['value'] ) ) {
+                $matches[] = $wpdb->prepare( 'guest.settings LIKE %s', '%' . $wpdb->esc_like( $clause['value'] ) . '%' );
+            }
+        }
+
+        if ( ! $recipe_ids || ! $matches ) {
+            return $recipe_ids;
+        }
+
+        $match = '( ' . implode( ' AND ', $matches ) . ' )';
+        if ( ! empty( $args['_cooked_title'] ) ) {
+            $match .= $wpdb->prepare( ' OR guest.post_title LIKE %s', '%' . $wpdb->esc_like( $args['_cooked_title'] ) . '%' );
+        }
+
+        // Cuts the serialized guest_name and guest_email values out of the settings.
+        $settings = 'meta.meta_value';
+        foreach ( [ 's:10:"guest_name";s:', 's:11:"guest_email";s:' ] as $field ) {
+            $start    = $wpdb->prepare( "LOCATE( %s, {$settings} )", $field ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Built here from a column name.
+            $end      = "LOCATE( '\";', {$settings}, {$start} + " . strlen( $field ) . ' )';
+            $settings = "INSERT( {$settings}, {$start}, {$end} + 2 - {$start}, '' )";
+        }
+
+        $ids = implode( ',', array_map( 'intval', $recipe_ids ) );
+
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL -- Values are prepared or cast above.
+        $guest_matches = $wpdb->get_col(
+            "SELECT guest.ID FROM (
+                SELECT {$wpdb->posts}.ID, {$wpdb->posts}.post_title, {$settings} AS settings
+                FROM {$wpdb->posts}
+                INNER JOIN {$wpdb->postmeta} AS meta ON meta.post_id = {$wpdb->posts}.ID AND meta.meta_key = '_recipe_settings'
+                WHERE {$wpdb->posts}.ID IN ( {$ids} ) AND LOCATE( '\"guest_', meta.meta_value ) > 0
+            ) AS guest
+            WHERE NOT ( {$match} )"
+        );
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL
+
+        return array_values( array_diff( $recipe_ids, array_map( 'intval', $guest_matches ) ) );
     }
 
     /**
@@ -607,7 +672,7 @@ endif;
             return true;
         }
 
-        if ( post_password_required( $post ) ) {
+        if ( post_password_required( $post ) || self::membership_restricted( $post ) ) {
             return true;
         }
 
@@ -723,23 +788,59 @@ endif;
      * @return string
      */
     public static function vendor_checks( $content ) {
-        global $wp_query, $post;
+        global $post;
 
-        // WooCommerce Memberships.
-        if ( function_exists( 'wc_memberships_user_can' ) && function_exists( 'wc_memberships_is_post_content_restricted' ) && function_exists( 'wc_memberships_user_can' ) ) :
+        return self::membership_restricted( $post ) ? self::membership_message( $post ) : $content;
+    }
 
-            if ( ! is_user_logged_in() && wc_memberships_is_post_content_restricted() ) :
-                return \WC_Memberships_User_Messages::get_message_html( 'content_restricted', [ 'post' => $post ] );
-            elseif ( is_user_logged_in() ) :
-                $_user = wp_get_current_user();
-                if ( ! wc_memberships_user_can( $_user->ID, 'view', [ 'cp_recipe' => $post->ID ] ) ) :
-                    return \WC_Memberships_User_Messages::get_message_html( 'content_restricted', [ 'post' => $post ] );
-                endif;
-            endif;
+    /**
+     * Whether WooCommerce Memberships hides a post from the current visitor.
+     *
+     * @since 2.0.0
+     * @param \WP_Post|int|null $post Post or post ID.
+     * @return bool
+     */
+    public static function membership_restricted( $post ) {
+        if ( ! $post || ! function_exists( 'wc_memberships_user_can' ) || ! function_exists( 'wc_memberships_is_post_content_restricted' ) ) {
+            return false;
+        }
 
-        endif;
+        $post = get_post( $post );
+        if ( ! $post ) {
+            return false;
+        }
 
-        return $content;
+        if ( is_user_logged_in() ) {
+            return ! wc_memberships_user_can( get_current_user_id(), 'view', [ $post->post_type => $post->ID ] );
+        }
+
+        return (bool) wc_memberships_is_post_content_restricted( $post->ID );
+    }
+
+    /**
+     * The WooCommerce Memberships message shown in place of a restricted post.
+     *
+     * @since 2.0.0
+     * @param \WP_Post|int $post Post or post ID.
+     * @return string
+     */
+    public static function membership_message( $post ) {
+        return (string) \WC_Memberships_User_Messages::get_message_html( 'content_restricted', [ 'post' => get_post( $post ) ] );
+    }
+
+    /**
+     * Whether the current visitor may see a recipe's content.
+     *
+     * @since 2.0.0
+     * @param int $recipe_id Recipe ID.
+     * @return bool
+     */
+    public static function visitor_can_view( $recipe_id ) {
+        if ( current_user_can( 'edit_post', $recipe_id ) ) {
+            return true;
+        }
+
+        return ! post_password_required( $recipe_id ) && ! self::membership_restricted( $recipe_id );
     }
 
     /**

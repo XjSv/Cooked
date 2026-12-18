@@ -189,10 +189,12 @@ Cooked 2.0 is a major update with redesigned admin screens and recipe editor (th
 * **FIX:** The Recipe Editor role no longer gets the unfiltered_html capability. Sites that need it can add it back with the `cooked_recipe_editor_caps` filter.
 * **FIX:** Recipe settings are saved only for recipe posts the user can edit and only for known fields (add-ons can register theirs with the `cooked_recipe_settings_keys` filter), and double-encoded HTML is stripped for users outside the HTML editor roles.
 * **FIX:** Settings are sanitized by field type, inline script data is escaped JSON, and loading the default template checks a nonce.
-
-= 1.18.1 =
 * **NEW:** Added a Rest Time field next to Prep Time and Cook Time for time a dish spends cooling, chilling, or resting. It shows with the other recipe times, including the rest_time variable in the [cooked-info] shortcode, hides when empty, and counts toward the calculated Total Time and the totalTime in recipe structured data. Turn it on under Global Recipe Toggles.
 * **NEW:** Readers can now set any number of servings on a recipe. The servings dropdown is replaced by − and + buttons and a number field, so a recipe can be made for 3 or 7 servings, not only a quarter, half, double, or triple. Ingredient amounts, the nutrition label, and the print link update to match. The cooked_servings_switcher_options filter no longer has any effect and is deprecated.
+
+= 1.18.1 =
+* **FIX:** Fixed bug where sites with thousands of recipes could run out of memory and show a critical error while a recipe author was logged in, on author recipe pages, or when editing the Recipe Card widget.
+* **FIX:** Fixed bug where the one-time recipe update for sites upgrading from versions older than 1.11.2 could run out of memory on large sites and repeat on every page load.
 
 = 1.18.0 =
 * **NEW:** Unit Conversion settings let you choose whether teaspoons and tablespoons stay as written, whether converted amounts are rounded to easy kitchen numbers, and whether cups of dry ingredients are shown in grams. All three are on by default.

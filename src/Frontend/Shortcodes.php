@@ -203,7 +203,7 @@ class Shortcodes {
             (array) $atts
         );
 
-        return (string) \Cooked_Recipes::recipe_search_box( $options );
+        return (string) \Cooked_Recipes::recipe_search_box( array_map( 'rest_sanitize_boolean', $options ) );
     }
 
     /**
@@ -335,11 +335,11 @@ class Shortcodes {
         $width        = \Cooked_Functions::sanitize_text_field( $atts['width'] );
         $valid_styles = [ 'modern', 'modern-centered' ];
         $style        = in_array( $atts['style'], $valid_styles, true ) ? $atts['style'] : false;
-        $hide_image   = \Cooked_Functions::sanitize_text_field( $atts['hide_image'] );
-        $hide_total   = \Cooked_Functions::sanitize_text_field( $atts['hide_total'] );
-        $hide_title   = \Cooked_Functions::sanitize_text_field( $atts['hide_title'] );
-        $hide_excerpt = \Cooked_Functions::sanitize_text_field( $atts['hide_excerpt'] );
-        $hide_author  = \Cooked_Functions::sanitize_text_field( $atts['hide_author'] );
+        $hide_image   = rest_sanitize_boolean( $atts['hide_image'] );
+        $hide_total   = rest_sanitize_boolean( $atts['hide_total'] );
+        $hide_title   = rest_sanitize_boolean( $atts['hide_title'] );
+        $hide_excerpt = rest_sanitize_boolean( $atts['hide_excerpt'] );
+        $hide_author  = rest_sanitize_boolean( $atts['hide_author'] );
 
         ob_start();
 
@@ -421,8 +421,8 @@ class Shortcodes {
         $orderby     = \Cooked_Functions::sanitize_text_field( $atts['orderby'] );
         $show        = \Cooked_Functions::sanitize_text_field( $atts['show'] );
         $width       = \Cooked_Functions::sanitize_text_field( $atts['width'] );
-        $hide_image  = \Cooked_Functions::sanitize_text_field( $atts['hide_image'] );
-        $hide_author = \Cooked_Functions::sanitize_text_field( $atts['hide_author'] );
+        $hide_image  = rest_sanitize_boolean( $atts['hide_image'] );
+        $hide_author = rest_sanitize_boolean( $atts['hide_author'] );
 
         if ( $recipes ) {
             $recipes = explode( ',', (string) preg_replace( '/\s+/', '', $recipes ) );

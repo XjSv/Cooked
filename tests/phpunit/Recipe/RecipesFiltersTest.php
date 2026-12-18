@@ -912,6 +912,107 @@ class RecipesFiltersTest extends FilterTestCase {
         $GLOBALS['_cooked_test_query_vars']['recipe_author'] = 'jane';
         $this->assertStringContainsString( '<input type="hidden" name="recipe_author" value="jane">', $this->capture_output( $form ) );
     }
+
+    public function test_search_keeps_a_sort_by_a_named_meta_clause() {
+        $GLOBALS['_cooked_test_query_posts'] = [ (object) [ 'ID' => 8, 'post_title' => 'Soup' ] ];
+        $rating                              = [
+            'relation'      => 'OR',
+            'rating_exists' => [ 'key' => '_recipe_rating', 'compare' => 'EXISTS' ],
+            'rating'        => [ 'key' => '_recipe_rating', 'compare' => 'NOT EXISTS' ],
+        ];
+        $search = [
+            'relation' => 'AND',
+            [ 'key' => '_recipe_settings', 'value' => 'soup', 'compare' => 'LIKE' ],
+        ];
+        $args   = [
+            'post_type'     => 'cp_recipe',
+            's'             => 'soup',
+            '_cooked_title' => 'soup',
+            'meta_query'    => [ 'relation' => 'AND', $search, $rating ],
+            'orderby'       => [ 'rating' => 'desc' ],
+        ];
+
+        Cooked_Recipes::get( $args );
+        $query = $GLOBALS['_cooked_test_last_query'];
+        $this->assertSame( [ 8 ], $query['post__in'] );
+        $this->assertSame( $rating, $query['meta_query'] );
+        $this->assertArrayNotHasKey( '_cooked_title', $query );
+
+        // The search conditions are left out when they share a group with the sort clause.
+        $args['meta_query'] = [ 'relation' => 'AND', 'rating' => $rating['rating_exists'], $search[0] ];
+        Cooked_Recipes::get( $args );
+        $this->assertSame( [ 'relation' => 'AND', 'rating' => $rating['rating_exists'] ], $GLOBALS['_cooked_test_last_query']['meta_query'] );
+
+        $args['orderby'] = 'date';
+        Cooked_Recipes::get( $args );
+        $this->assertArrayNotHasKey( 'meta_query', $GLOBALS['_cooked_test_last_query'] );
+    }
+
+    private function filter_markup( $query, $taxonomy = 'cp_recipe_category' ) {
+        $GLOBALS['_cooked_test_terms'] = [ (object) [ 'term_id' => 5, 'name' => 'Desserts', 'slug' => 'desserts', 'taxonomy' => $taxonomy, 'parent' => 0 ] ];
+        $GLOBALS['wp_query']           = (object) [ 'query' => $query ];
+        $GLOBALS['recipe_args']        = [
+            'tax_query' => [
+                'relation' => 'AND',
+                [ 'taxonomy' => $taxonomy, 'field' => 'term_id', 'terms' => [ 5 ] ],
+            ],
+        ];
+
+        $markup = [
+            'chips' => Cooked_Recipes::filter_chips( $GLOBALS['recipe_args'], [ 'search' => 'true' ] ),
+            'form'  => Cooked_Recipes::recipe_search_box( [ 'hide_browse' => true ] ),
+            'boxes' => Cooked_Recipes::recipe_search_box( [] ),
+        ];
+        unset( $GLOBALS['recipe_args'] );
+
+        return $markup;
+    }
+
+    public function test_default_filters_are_not_offered_for_removal() {
+        $GLOBALS['_cooked_settings'] = [
+            'recipe_taxonomies'                 => [ 'cp_recipe_category' ],
+            'browse_page'                       => 1,
+            'browse_default_cp_recipe_category' => 5,
+        ];
+
+        $default = $this->filter_markup( [] );
+        $this->assertSame( '', $default['chips'] );
+        $this->assertStringNotContainsString( 'name="cp_recipe_category"', $default['form'] );
+        $this->assertStringContainsString( 'value="desserts">', $default['boxes'] );
+        $this->assertStringContainsString( 'cooked-filter-all-hidden', $default['boxes'] );
+        $this->assertStringContainsString( '<span class="cooked-field-title">Desserts</span>', $default['boxes'] );
+
+        $chosen = $this->filter_markup( [ 'cooked_category_filter' => [ 'desserts' ] ] );
+        $this->assertStringContainsString( 'data-term="desserts"', $chosen['chips'] );
+        $this->assertStringContainsString( 'name="cp_recipe_category" value="5"', $chosen['form'] );
+        $this->assertStringContainsString( 'value="desserts" checked', $chosen['boxes'] );
+        $this->assertStringNotContainsString( 'cooked-filter-all-hidden', $chosen['boxes'] );
+    }
+
+    public function test_browse_page_shortcode_filters_are_not_offered_for_removal() {
+        $GLOBALS['_cooked_settings'] = [ 'recipe_taxonomies' => [ 'cp_recipe_cuisine' ], 'browse_page' => 1 ];
+
+        $GLOBALS['_cooked_test_queried_object_id'] = 1;
+        $this->assertSame( '', $this->filter_markup( [], 'cp_recipe_cuisine' )['chips'] );
+        $this->assertStringContainsString( 'data-term="desserts"', $this->filter_markup( [ 'cp_recipe_cuisine' => 'desserts' ], 'cp_recipe_cuisine' )['chips'] );
+
+        // On another page, removing the filter opens the browse page without it.
+        $GLOBALS['_cooked_test_queried_object_id'] = 2;
+        $this->assertStringContainsString( 'data-term="desserts"', $this->filter_markup( [], 'cp_recipe_cuisine' )['chips'] );
+    }
+
+    public function test_search_options_set_to_false_are_off() {
+        $shortcodes = ( new ReflectionClass( 'Cooked_Shortcodes' ) )->newInstanceWithoutConstructor();
+        $off        = $shortcodes->cooked_search_shortcode( [ 'compact' => 'false', 'hide_browse' => 'false', 'hide_sorting' => 'false', 'inline_browse' => 'false' ] );
+        $on         = $shortcodes->cooked_search_shortcode( [ 'compact' => 'true', 'hide_browse' => 'true', 'hide_sorting' => 'true' ] );
+        $default    = $shortcodes->cooked_search_shortcode( [] );
+
+        foreach ( [ 'cooked-search-compact', 'cooked-search-no-browse', 'cooked-search-no-sorting' ] as $class ) {
+            $this->assertStringNotContainsString( $class, $off );
+            $this->assertStringNotContainsString( $class, $default );
+            $this->assertStringContainsString( $class, $on );
+        }
+    }
 }
 
 class Envira_Gallery {}

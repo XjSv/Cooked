@@ -588,6 +588,8 @@ function flush_rewrite_rules( $hard = true ) {
  * Additional WP stubs needed by various tests
  */
 function wp_rand( $min = 0, $max = 9999999 ) { return 1234567; }
+function wp_list_pluck( $list, $field ) { return array_map( function ( $item ) use ( $field ) { return is_object( $item ) ? $item->$field : $item[ $field ]; }, $list ); }
+function wp_unique_id( $prefix = '' ) { static $id = 0; return $prefix . (string) ++$id; }
 function wp_strip_all_tags( $string, $remove_breaks = false ) { return strip_tags( $string ); }
 function wp_specialchars_decode( $string, $quote_style = ENT_QUOTES ) { return htmlspecialchars_decode( $string, $quote_style ); }
 function get_site_url() { return 'http://example.com/'; }

@@ -50,10 +50,10 @@ else :
 
 	elseif ( 'true' === $atts['search'] ) :
 
-		$size          = ( $atts['compact'] ? ' compact="true"' : false );
-        $hide_browse   = ( $atts['hide_browse'] ? ' hide_browse="true"' : false );
-        $hide_sorting  = ( $atts['hide_sorting'] ? ' hide_sorting="true"' : false );
-		$inline_browse = ( $atts['inline_browse'] ? ' inline_browse="true"' : false );
+		$size          = ( rest_sanitize_boolean( $atts['compact'] ) ? ' compact="true"' : false );
+        $hide_browse   = ( rest_sanitize_boolean( $atts['hide_browse'] ) ? ' hide_browse="true"' : false );
+        $hide_sorting  = ( rest_sanitize_boolean( $atts['hide_sorting'] ) ? ' hide_sorting="true"' : false );
+		$inline_browse = ( rest_sanitize_boolean( $atts['inline_browse'] ) ? ' inline_browse="true"' : false );
 
         echo do_shortcode( '[cooked-search' . esc_attr( $size . $hide_browse . $hide_sorting . $inline_browse ) . ']' );
 

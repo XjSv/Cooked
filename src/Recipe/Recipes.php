@@ -162,9 +162,13 @@ class Recipes {
             );
 
             if ( ! empty( $recipe_ids ) ) :
-                unset( $args['s'] );
-                unset( $args['meta_query'] );
+                unset( $args['s'], $args['meta_query'], $args['_cooked_title'] );
                 $args['post__in'] = $recipe_ids;
+
+                $sort_query = self::sort_meta_query( $meta_query, $args['orderby'] ?? '' );
+                if ( $sort_query ) :
+                    $args['meta_query'] = $sort_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Sorts by a named meta clause.
+                endif;
             endif;
 
         endif;
@@ -227,6 +231,43 @@ class Recipes {
         wp_reset_postdata();
 
         return $recipes;
+    }
+
+    /**
+     * The part of a search's meta query that its sort order refers to by name.
+     *
+     * @since 2.0.0
+     * @param mixed $meta_query Meta query.
+     * @param mixed $orderby    Query orderby.
+     * @return array<int|string, mixed> Meta query, or an empty array when the sort order does not need one.
+     */
+    private static function sort_meta_query( $meta_query, $orderby ) {
+        $names = is_array( $orderby ) ? array_keys( $orderby ) : explode( ' ', (string) $orderby );
+
+        foreach ( (array) $meta_query as $name => $clause ) {
+            if ( ! is_array( $clause ) ) {
+                continue;
+            }
+
+            if ( isset( $clause['key'] ) && in_array( $name, $names, true ) ) {
+                // The search conditions were already applied when the recipes were found.
+                return array_filter(
+                    (array) $meta_query,
+                    function ( $sibling ) {
+                        return ! is_array( $sibling ) || ( isset( $sibling['key'] ) && '_recipe_settings' !== $sibling['key'] );
+                    }
+                );
+            }
+
+            if ( ! isset( $clause['key'] ) ) {
+                $nested = self::sort_meta_query( $clause, $orderby );
+                if ( $nested ) {
+                    return $nested;
+                }
+            }
+        }
+
+        return [];
     }
 
     /**
@@ -2300,7 +2341,7 @@ endif;
                 $selected_terms[ $query['taxonomy'] ] = $term_objects;
                 $selected_filter_count               += count( $term_objects );
 
-                if ( 'cp_recipe_category' === $query['taxonomy'] ) {
+                if ( 'cp_recipe_category' === $query['taxonomy'] && ! self::is_default_filter( $query['taxonomy'] ) ) {
                     $selected_category_ids = array_merge( $selected_category_ids, wp_list_pluck( $term_objects, 'term_id' ) );
                 }
 
@@ -2424,7 +2465,7 @@ endif;
 
                 $operator = isset( $query['operator'] ) ? $query['operator'] : 'IN';
 
-                if ( 'IN' !== $operator || ( 'cp_recipe_category' === $query['taxonomy'] && $category_checkboxes_rendered ) ) {
+                if ( 'IN' !== $operator || ( 'cp_recipe_category' === $query['taxonomy'] && $category_checkboxes_rendered ) || self::is_default_filter( $query['taxonomy'] ) ) {
                     continue;
                 }
 
@@ -2606,6 +2647,39 @@ endif;
     }
 
     /**
+     * Whether a taxonomy filter comes from the site's defaults or the browse page itself
+     * instead of the visitor. Removing it has no effect, as the browse page applies it again.
+     *
+     * @since 2.0.0
+     * @param string $taxonomy Taxonomy.
+     * @return bool
+     */
+    private static function is_default_filter( $taxonomy ) {
+        global $wp_query, $_cooked_settings;
+
+        $query     = isset( $wp_query->query ) && is_array( $wp_query->query ) ? $wp_query->query : [];
+        $requested = ! empty( $query[ $taxonomy ] ) ? $query[ $taxonomy ] : ( $query[ self::taxonomy_filter_field( $taxonomy ) ] ?? '' );
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only browse taxonomy filter.
+        if ( ! $requested && isset( $_GET[ $taxonomy ] ) && is_scalar( $_GET[ $taxonomy ] ) ) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only browse taxonomy filter.
+            $requested = sanitize_text_field( wp_unslash( (string) $_GET[ $taxonomy ] ) );
+        }
+
+        if ( $requested && self::existing_term_ids( $taxonomy, implode( ',', self::taxonomy_query_terms( $requested ) ) ) ) {
+            return false;
+        }
+
+        if ( ! empty( $_cooked_settings[ 'browse_default_' . $taxonomy ] ) ) {
+            return true;
+        }
+
+        $browse_page_id = (int) \Cooked_Multilingual::get_browse_page_id();
+
+        return $browse_page_id && get_queried_object_id() === $browse_page_id;
+    }
+
+    /**
      * Renders the active taxonomy filters as removable chips.
      *
      * @param array<string, mixed> $recipe_args Recipe query arguments.
@@ -2626,7 +2700,7 @@ endif;
 
             $operator = isset( $query['operator'] ) ? $query['operator'] : 'IN';
 
-            if ( 'IN' !== $operator ) {
+            if ( 'IN' !== $operator || self::is_default_filter( $query['taxonomy'] ) ) {
                 continue;
             }
 

@@ -1448,8 +1448,8 @@ class Settings {
             echo '<p>';
                 echo '<span id="cooked-migration-progress" class="cooked-progress"><span class="cooked-progress-bar"></span></span><span id="cooked-migration-progress-text" class="cooked-progress-text">0 / ' . esc_html( $total ) . '</span>';
             echo '</p>';
-            echo '<p id="cooked-migration-errors" role="alert" style="display:none; color:#d63638;"></p>';
-            echo '<p id="cooked-migration-completed"><strong>Migration Complete!</strong> You can now <a href="' . esc_url( add_query_arg( [ 'page' => 'cooked_settings' ], esc_url( admin_url( 'admin.php' ) ) ) ) . '">' . esc_html__( 'reload', 'cooked' ) . '</a> the settings screen.</p>';
+            echo '<p class="cooked-batch-errors" role="alert" style="display:none; color:#d63638;"></p>';
+            echo '<p id="cooked-migration-completed" class="cooked-batch-completed"><strong>Migration Complete!</strong> You can now <a href="' . esc_url( add_query_arg( [ 'page' => 'cooked_settings' ], esc_url( admin_url( 'admin.php' ) ) ) ) . '">' . esc_html__( 'reload', 'cooked' ) . '</a> the settings screen.</p>';
         }
     }
 

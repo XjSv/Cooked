@@ -3,7 +3,7 @@
     $(document).ready(function() {
 
         var $_CookedMigrationButton 		= $('#cooked-migration-button'),
-            $_CookedImportButton 		    = $('#cooked-import-button'),
+            $_CookedImportButton 		    = $('.cooked-import-button'),
             $_CookedCSVImportButton 		= $('#cooked-csv-import-button'),
             $_CookedCSVImportForm 			= $('#cooked-csv-import-form'),
             $_CookedMigrationProgress 		= $('#cooked-migration-progress'),
@@ -17,12 +17,13 @@
                 e.preventDefault();
 
                 var thisButton = $(this),
+                    block = thisButton.closest('.recipe-setting-block'),
                     confirm_migrate = confirm(cooked_admin_functions_js_vars.i18n_confirm_migrate_recipes);
 
                 if (confirm_migrate && !thisButton.hasClass('disabled')) {
                     thisButton.addClass('disabled').attr('disabled', true);
                     thisButton.hide();
-                    $('#cooked-migration-errors').hide();
+                    block.find('.cooked-batch-errors').hide();
 
                     var ajax__bulk_migrate_recipes = $.post(
                         cooked_admin_functions_js_vars.ajax_url,
@@ -32,14 +33,14 @@
                         },
                         function (recipe_ids) {
                             if (recipe_ids && recipe_ids.length) {
-                                cooked_migrate_recipes(recipe_ids, recipe_ids.length, 0);
+                                cooked_migrate_recipes(block, recipe_ids, recipe_ids.length, 0);
                             } else {
-                                cooked_batch_completed('migration');
+                                cooked_batch_completed(block);
                             }
                         },
                         'json'
                     ).fail(function() {
-                        cooked_batch_stopped('migration', cooked_admin_functions_js_vars.i18n_recipe_list_failed);
+                        cooked_batch_stopped(block, cooked_admin_functions_js_vars.i18n_recipe_list_failed);
                     });
                 }
             });
@@ -51,13 +52,14 @@
                 e.preventDefault();
 
                 var thisButton = $(this),
+                    block = thisButton.closest('.recipe-setting-block'),
                     import_type = thisButton.data('import-type'),
                     confirm_import = confirm(cooked_admin_functions_js_vars.i18n_confirm_import_recipes);
 
                 if (confirm_import && !thisButton.hasClass('disabled')) {
                     thisButton.addClass('disabled').attr('disabled', true);
                     thisButton.hide();
-                    $('#cooked-import-errors').hide();
+                    block.find('.cooked-batch-errors').hide();
 
                     var ajax__bulk_import_recipes = $.post(
                         cooked_admin_functions_js_vars.ajax_url,
@@ -68,14 +70,14 @@
                         },
                         function (recipe_ids) {
                             if (recipe_ids && recipe_ids.length) {
-                                cooked_import_recipes(recipe_ids, recipe_ids.length, import_type, 0);
+                                cooked_import_recipes(block, recipe_ids, recipe_ids.length, import_type, 0);
                             } else {
-                                cooked_batch_stopped('import', cooked_admin_functions_js_vars.i18n_recipe_list_failed);
+                                cooked_batch_stopped(block, cooked_admin_functions_js_vars.i18n_recipe_list_failed);
                             }
                         },
                         'json'
                     ).fail(function() {
-                        cooked_batch_stopped('import', cooked_admin_functions_js_vars.i18n_recipe_list_failed);
+                        cooked_batch_stopped(block, cooked_admin_functions_js_vars.i18n_recipe_list_failed);
                     });
                 }
             });
@@ -244,35 +246,31 @@ var cooked_recipe_migrate_counter = 0;
 var progressIterations = 0;
 
 // Stops a migration or import: shows why, and the button to run it again.
-function cooked_batch_stopped(type, message, count, total_recipes) {
-    jQuery('#cooked-' + type + '-progress, #cooked-' + type + '-progress-text').removeClass('cooked-active');
-    jQuery('#cooked-' + type + '-errors').text(message.replace('%1$s', count).replace('%2$s', total_recipes)).show();
-    jQuery('#cooked-' + type + '-button').removeClass('disabled').attr('disabled', false).show();
+function cooked_batch_stopped(block, message, count, total_recipes) {
+    block.find('.cooked-progress, .cooked-progress-text').removeClass('cooked-active');
+    block.find('.cooked-batch-errors').text(message.replace('%1$s', count).replace('%2$s', total_recipes)).show();
+    block.find('input[type="button"]').removeClass('disabled').attr('disabled', false).show();
 }
 
-function cooked_batch_completed(type) {
-    var block = jQuery(type === 'migration' ? '.recipe-setting-block.migrate_button' : '.recipe-setting-block.import_button');
-
-    jQuery('#cooked-' + type + '-progress, #cooked-' + type + '-progress-text, #cooked-' + type + '-button').hide();
+function cooked_batch_completed(block) {
+    block.find('.cooked-progress, .cooked-progress-text, input[type="button"]').hide();
     block.find('h3, p:nth-child(2), ul.cooked-admin-ul, .cooked-import-note').hide();
-    jQuery('#cooked-' + type + '-completed').addClass('cooked-active');
+    block.find('.cooked-batch-completed').addClass('cooked-active');
 }
 
-function cooked_migrate_recipes(recipe_ids, total_recipes, total_failed) {
+function cooked_migrate_recipes(block, recipe_ids, total_recipes, total_failed) {
     var progress_percent = 0;
 
     if (total_recipes > 0) {
-        var progress = jQuery( '#cooked-migration-progress' );
+        var progress = block.find( '.cooked-progress' );
         var progress_bar = progress.find( '.cooked-progress-bar' );
-        var progress_text = jQuery( '#cooked-migration-progress-text' );
+        var progress_text = block.find( '.cooked-progress-text' );
 
         if ( !progress.hasClass('cooked-active') ) {
             progress.addClass('cooked-active');
             progress_text.addClass('cooked-active');
             progress_bar.css( { "width" : "0%" } );
         }
-
-        cooked_recipe_migrate_counter = total_recipes - recipe_ids.length;
 
         var ajax__bulk_migrate_recipes = jQuery.post(
             cooked_admin_functions_js_vars.ajax_url,
@@ -319,36 +317,34 @@ function cooked_migrate_recipes(recipe_ids, total_recipes, total_failed) {
                         progress_text.text( formattedComplete + " / " + formattedTotal );
                     }
 
-                    cooked_migrate_recipes( result.remaining, total_recipes, total_failed );
+                    cooked_migrate_recipes( block, result.remaining, total_recipes, total_failed );
                 } else if ( total_failed ) {
-                    cooked_batch_stopped( 'migration', cooked_admin_functions_js_vars.i18n_migration_incomplete, total_failed, total_recipes );
+                    cooked_batch_stopped( block, cooked_admin_functions_js_vars.i18n_migration_incomplete, total_failed, total_recipes );
                 } else {
-                    cooked_batch_completed( 'migration' );
+                    cooked_batch_completed( block );
                 }
             },
             'json'
         ).fail( function() {
-            cooked_batch_stopped( 'migration', cooked_admin_functions_js_vars.i18n_migration_stopped, cooked_recipe_migrate_counter, total_recipes );
+            cooked_batch_stopped( block, cooked_admin_functions_js_vars.i18n_migration_stopped, total_recipes - recipe_ids.length, total_recipes );
         } );
     }
 }
 
 
-function cooked_import_recipes(recipe_ids, total_recipes, import_type, total_failed) {
+function cooked_import_recipes(block, recipe_ids, total_recipes, import_type, total_failed) {
     var progress_percent = 0;
 
     if (total_recipes > 0) {
-        var progress = jQuery( '#cooked-import-progress' );
+        var progress = block.find( '.cooked-progress' );
         var progress_bar = progress.find( '.cooked-progress-bar' );
-        var progress_text = jQuery( '#cooked-import-progress-text' );
+        var progress_text = block.find( '.cooked-progress-text' );
 
         if (!progress.hasClass('cooked-active')) {
             progress.addClass('cooked-active');
             progress_text.addClass('cooked-active');
             progress_bar.css( { "width" : "0%" } );
         }
-
-        cooked_recipe_migrate_counter = total_recipes - recipe_ids.length;
 
         var ajax__bulk_migrate_recipes = jQuery.post(
             cooked_admin_functions_js_vars.ajax_url,
@@ -397,16 +393,16 @@ function cooked_import_recipes(recipe_ids, total_recipes, import_type, total_fai
                         progress_text.text( formattedComplete + " / " + formattedTotal );
                     }
 
-                    cooked_import_recipes( result.remaining, total_recipes, import_type, total_failed );
+                    cooked_import_recipes( block, result.remaining, total_recipes, import_type, total_failed );
                 } else if ( total_failed ) {
-                    cooked_batch_stopped( 'import', cooked_admin_functions_js_vars.i18n_import_incomplete, total_failed, total_recipes );
+                    cooked_batch_stopped( block, cooked_admin_functions_js_vars.i18n_import_incomplete, total_failed, total_recipes );
                 } else {
-                    cooked_batch_completed( 'import' );
+                    cooked_batch_completed( block );
                 }
             },
             'json'
         ).fail( function() {
-            cooked_batch_stopped( 'import', cooked_admin_functions_js_vars.i18n_import_stopped, cooked_recipe_migrate_counter, total_recipes );
+            cooked_batch_stopped( block, cooked_admin_functions_js_vars.i18n_import_stopped, total_recipes - recipe_ids.length, total_recipes );
         } );
     }
 }

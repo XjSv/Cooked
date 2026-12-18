@@ -131,7 +131,7 @@
 }
 
 #cooked-migration-progress.cooked-progress,
-#cooked-import-progress.cooked-progress {
+.cooked-import-progress.cooked-progress {
     background: #ccc;
     margin: 25px 0 0 0;
     border-radius: 6px;
@@ -140,25 +140,25 @@
 }
 
 #cooked-migration-progress.cooked-progress .cooked-progress-bar,
-#cooked-import-progress.cooked-progress .cooked-progress-bar {
+.cooked-import-progress.cooked-progress .cooked-progress-bar {
     border-radius: 6px;
     height: 12px;
 }
 
 #cooked-migration-progress-text.cooked-progress-text,
-#cooked-import-progress-text.cooked-progress-text {
+.cooked-import-progress-text.cooked-progress-text {
     font-size: 11px;
     color: #888;
     max-width: 600px;
 }
 
 #cooked-migration-completed,
-#cooked-import-completed {
+.cooked-import-completed {
     display: none;
 }
 
 #cooked-migration-completed.cooked-active,
-#cooked-import-completed.cooked-active {
+.cooked-import-completed.cooked-active {
     display: block;
 }
 
@@ -207,7 +207,7 @@
 }
 
 #cooked-migration-progress.cooked-progress,
-#cooked-import-progress.cooked-progress,
+.cooked-import-progress.cooked-progress,
 #cooked-related-progress.cooked-progress {
     background: #ccc;
     margin: 25px 0 0 0;
@@ -217,14 +217,14 @@
 }
 
 #cooked-migration-progress.cooked-progress .cooked-progress-bar,
-#cooked-import-progress.cooked-progress .cooked-progress-bar,
+.cooked-import-progress.cooked-progress .cooked-progress-bar,
 #cooked-related-progress.cooked-progress .cooked-progress-bar {
     border-radius: 6px;
     height: 12px;
 }
 
 #cooked-migration-progress-text.cooked-progress-text,
-#cooked-import-progress-text.cooked-progress-text,
+.cooked-import-progress-text.cooked-progress-text,
 #cooked-related-progress-text.cooked-progress-text {
     font-size: 11px;
     color: #888;
@@ -232,13 +232,13 @@
 }
 
 #cooked-migration-completed,
-#cooked-import-completed,
+.cooked-import-completed,
 #cooked-related-completed {
     display: none;
 }
 
 #cooked-migration-completed.cooked-active,
-#cooked-import-completed.cooked-active,
+.cooked-import-completed.cooked-active,
 #cooked-related-completed.cooked-active {
     display: block;
 }

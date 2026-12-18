@@ -246,13 +246,13 @@ class Import {
 
         if ( $total > 0 ) {
             echo '<p>';
-                echo '<input id="cooked-import-button" type="button" class="button-secondary" data-import-type="' . esc_attr( $import_type ) . '" name="begin_cooked_migration" value="' . esc_attr__( 'Begin Import', 'cooked' ) . '">';
+                echo '<input type="button" class="button-secondary cooked-import-button" data-import-type="' . esc_attr( $import_type ) . '" name="begin_cooked_migration" value="' . esc_attr__( 'Begin Import', 'cooked' ) . '">';
             echo '</p>';
             echo '<p>';
-                echo '<span id="cooked-import-progress" class="cooked-progress"><span class="cooked-progress-bar"></span></span><span id="cooked-import-progress-text" class="cooked-progress-text">0 / ' . esc_html( $total ) . '</span>';
+                echo '<span class="cooked-progress cooked-import-progress"><span class="cooked-progress-bar"></span></span><span class="cooked-progress-text cooked-import-progress-text">0 / ' . esc_html( $total ) . '</span>';
             echo '</p>';
-            echo '<p id="cooked-import-errors" role="alert" style="display:none; color:#d63638;"></p>';
-            echo '<p id="cooked-import-completed"><strong>Import Complete!</strong> You can now <a href="' . esc_url( add_query_arg( [ 'page' => 'cooked_import' ], esc_url( admin_url( 'admin.php' ) ) ) ) . '">' . esc_html__( 'reload', 'cooked' ) . '</a> the import screen.</p>';
+            echo '<p class="cooked-batch-errors" role="alert" style="display:none; color:#d63638;"></p>';
+            echo '<p class="cooked-batch-completed cooked-import-completed"><strong>Import Complete!</strong> You can now <a href="' . esc_url( add_query_arg( [ 'page' => 'cooked_import' ], esc_url( admin_url( 'admin.php' ) ) ) ) . '">' . esc_html__( 'reload', 'cooked' ) . '</a> the import screen.</p>';
         }
     }
 

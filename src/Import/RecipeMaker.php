@@ -81,7 +81,7 @@ class RecipeMaker {
      * @since 1.11.2
      * @access public
      * @param int $id Recipe ID to import.
-     * @return array{status: bool, message: string}|void An error, or nothing on success.
+     * @return array{status: bool, message: string} Whether the recipe was imported, and the error if not.
      */
     public static function import_recipe( $id ) {
         global $_cooked_settings;
@@ -101,7 +101,7 @@ class RecipeMaker {
         $new_cp_recipe['ping_status']    = isset( $post->ping_status ) ? sanitize_text_field( $post->ping_status ) : '';
         $new_cp_recipe['comment_status'] = isset( $post->comment_status ) ? sanitize_text_field( $post->comment_status ) : '';
 
-        $new_recipe_id = wp_insert_post( $new_cp_recipe );
+        $new_recipe_id = wp_insert_post( $new_cp_recipe, true );
         if ( is_wp_error( $new_recipe_id ) ) {
             return [
                 'status'  => false,
@@ -227,7 +227,12 @@ class RecipeMaker {
         $new_cp_recipe_meta['nutrition']['iron']        = isset( $post_meta['wprm_nutrition_iron'][0] ) ? sanitize_text_field( $post_meta['wprm_nutrition_iron'][0] ) : '';
 
         // Insert new post meta data.
-        update_post_meta( $new_recipe_id, '_recipe_settings', $new_cp_recipe_meta );
+        if ( ! update_post_meta( $new_recipe_id, '_recipe_settings', $new_cp_recipe_meta ) ) {
+            return [
+                'status'  => false,
+                'message' => __( 'Error importing WP Recipe Maker recipe.', 'cooked' ),
+            ];
+        }
 
         // Updte the _thumbnail_id meta.
         $thumbnail_id = get_post_meta( $id, '_thumbnail_id', true );
@@ -316,5 +321,10 @@ class RecipeMaker {
                 }
             }
         }
+
+        return [
+            'status'  => true,
+            'message' => '',
+        ];
     }
 }

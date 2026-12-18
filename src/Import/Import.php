@@ -251,6 +251,7 @@ class Import {
             echo '<p>';
                 echo '<span id="cooked-import-progress" class="cooked-progress"><span class="cooked-progress-bar"></span></span><span id="cooked-import-progress-text" class="cooked-progress-text">0 / ' . esc_html( $total ) . '</span>';
             echo '</p>';
+            echo '<p id="cooked-import-errors" role="alert" style="display:none; color:#d63638;"></p>';
             echo '<p id="cooked-import-completed"><strong>Import Complete!</strong> You can now <a href="' . esc_url( add_query_arg( [ 'page' => 'cooked_import' ], esc_url( admin_url( 'admin.php' ) ) ) ) . '">' . esc_html__( 'reload', 'cooked' ) . '</a> the import screen.</p>';
         }
     }

@@ -233,6 +233,8 @@ class Ajax {
     public function get_migrate_ids() {
         self::require_settings_ajax( 'cooked_migrate_recipes' );
 
+        // The cached list may hold recipes that were migrated or deleted since.
+        delete_transient( 'cooked_classic_recipes' );
         $old_recipes = \Cooked_Migration::pending_classic_recipes();
         echo ! empty( $old_recipes ) ? wp_json_encode( $old_recipes ) : 'false';
 
@@ -324,41 +326,104 @@ class Ajax {
         $leftover_recipe_ids = array_slice( $recipe_ids, $bulk_amount );
         $recipe_ids          = array_slice( $recipe_ids, 0, $bulk_amount );
 
-        if ( ! empty( $recipe_ids ) ) {
-            foreach ( $recipe_ids as $rid ) {
-                if ( ! self::user_can_edit_post_of_type( $rid, 'cp_recipe' ) ) {
-                    continue;
-                }
-
-                $recipe_settings = \Cooked_Recipes::get_settings( $rid );
-
-                if ( ( ! empty( $recipe_settings ) && ! isset( $recipe_settings['cooked_version'] ) ) || ( ! empty( $recipe_settings ) && isset( $recipe_settings['cooked_version'] ) && ! $recipe_settings['cooked_version'] ) ) {
-                    $recipe_settings['cooked_version'] = COOKED_VERSION;
-                    update_post_meta( $rid, '_recipe_settings', $recipe_settings );
-                    $recipe_excerpt = isset( $recipe_settings['excerpt'] ) && $recipe_settings['excerpt'] ? $recipe_settings['excerpt'] : get_the_title( $rid );
-
-                    $seo_content = apply_filters( 'cooked_seo_recipe_content', '[cooked-excerpt]<h2>' . __( 'Ingredients', 'cooked' ) . '</h2>[cooked-ingredients checkboxes=false]<h2>' . __( 'Directions', 'cooked' ) . '</h2>[cooked-directions numbers=false]' );
-                    $seo_content = do_shortcode( $seo_content );
-
-                    wp_update_post(
-                        [
-							'ID'           => $rid,
-							'post_excerpt' => $recipe_excerpt,
-							'post_content' => $seo_content,
-						]
-                    );
-                }
-            }
-
-            if ( ! empty( $leftover_recipe_ids ) ) {
-                echo wp_json_encode( $leftover_recipe_ids );
-                wp_die();
+        $done   = 0;
+        $failed = 0;
+        foreach ( $recipe_ids as $rid ) {
+            if ( self::user_can_edit_post_of_type( $rid, 'cp_recipe' ) && self::migrate_recipe( $rid ) ) {
+                ++$done;
+            } else {
+                ++$failed;
             }
         }
 
-        set_transient( 'cooked_classic_recipes', 'complete', 60 * 60 * 24 * 7 );
-        echo 'false';
-        wp_die();
+        if ( empty( $leftover_recipe_ids ) ) {
+            // Look again for recipes to migrate, so any that were skipped are still offered.
+            delete_transient( 'cooked_classic_recipes' );
+            \Cooked_Migration::get_cooked_classic_recipes();
+        }
+
+        self::send_batch_result( $leftover_recipe_ids, $done, $failed );
+    }
+
+    /**
+     * Migrates one Cooked Classic recipe. Does nothing if it was already migrated.
+     *
+     * @since 2.0.0
+     * @param int $rid Recipe ID.
+     * @return bool Whether the recipe is in the current format.
+     */
+    private static function migrate_recipe( $rid ) {
+        global $recipe_settings;
+
+        $previous_recipe_settings = $recipe_settings;
+
+        try {
+            $new_settings = \Cooked_Recipes::get_settings( $rid );
+            if ( empty( $new_settings ) ) {
+                return false;
+            }
+            if ( ! empty( $new_settings['cooked_version'] ) ) {
+                return true;
+            }
+
+            $new_settings['cooked_version'] = COOKED_VERSION;
+            $recipe_excerpt                 = isset( $new_settings['excerpt'] ) && $new_settings['excerpt'] ? $new_settings['excerpt'] : get_the_title( $rid );
+
+            // The shortcodes read this global and fall back to another recipe when it is empty.
+            $recipe_settings = $new_settings;
+            $seo_content     = apply_filters( 'cooked_seo_recipe_content', '[cooked-excerpt]<h2>' . __( 'Ingredients', 'cooked' ) . '</h2>[cooked-ingredients checkboxes=false]<h2>' . __( 'Directions', 'cooked' ) . '</h2>[cooked-directions numbers=false]' );
+            $seo_content     = do_shortcode( $seo_content );
+
+            $updated = wp_update_post(
+                [
+                    'ID'           => $rid,
+                    'post_excerpt' => $recipe_excerpt,
+                    'post_content' => $seo_content,
+                ]
+            );
+
+            // Saved last: the settings are what marks the recipe as migrated.
+            return $updated && update_post_meta( $rid, '_recipe_settings', $new_settings );
+        } catch ( \Throwable $e ) {
+            self::log_batch_error( $rid, $e );
+            return false;
+        } finally {
+            $recipe_settings = $previous_recipe_settings;
+        }
+    }
+
+    /**
+     * Logs an error that stopped one recipe from being migrated or imported.
+     *
+     * @since 2.0.0
+     * @param int        $rid   Recipe ID.
+     * @param \Throwable $error Error.
+     * @return void
+     */
+    private static function log_batch_error( $rid, $error ) {
+        if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+            error_log( sprintf( 'Cooked: Could not migrate or import recipe %d: %s', $rid, $error->getMessage() ) );
+        }
+    }
+
+    /**
+     * Sends the result of a migration or import batch.
+     *
+     * @since 2.0.0
+     * @param int[] $remaining Recipe IDs still to process.
+     * @param int   $done      Recipes completed in this batch.
+     * @param int   $failed    Recipes skipped or failed in this batch.
+     * @return void
+     */
+    private static function send_batch_result( $remaining, $done, $failed ) {
+        wp_send_json(
+            [
+                'remaining' => $remaining,
+                'done'      => $done,
+                'failed'    => $failed,
+            ]
+        );
     }
 
     /**
@@ -382,33 +447,44 @@ class Ajax {
         $leftover_recipe_ids = array_slice( $recipe_ids, $bulk_amount );
         $recipe_ids          = array_slice( $recipe_ids, 0, $bulk_amount );
 
-        if ( ! empty( $recipe_ids ) ) {
-            foreach ( $recipe_ids as $rid ) {
-                if ( ! self::user_can_edit_post_of_type( $rid, $expected_type ) ) {
-                    continue;
-                }
-
-                if ( 'delicious_recipes' === $import_type ) {
-                    \Cooked_Delicious_Recipes::import_recipe( $rid );
-                } elseif ( 'wp_recipe_maker' === $import_type ) {
-                    \Cooked_Recipe_Maker_Recipes::import_recipe( $rid );
-                }
-            }
-
-            if ( ! empty( $leftover_recipe_ids ) ) {
-                echo wp_json_encode( $leftover_recipe_ids );
-                wp_die();
-            }
-
-            if ( 'delicious_recipes' === $import_type ) {
-                update_option( 'cooked_delicious_recipes_imported', true );
-            } elseif ( 'wp_recipe_maker' === $import_type ) {
-                update_option( 'cooked_wp_recipe_maker_imported', true );
+        $done   = 0;
+        $failed = 0;
+        foreach ( $recipe_ids as $rid ) {
+            if ( self::user_can_edit_post_of_type( $rid, $expected_type ) && self::import_recipe( $rid, $import_type ) ) {
+                ++$done;
+            } else {
+                ++$failed;
             }
         }
 
-        echo 'false';
-        wp_die();
+        // Failures in the earlier batches of this run, as counted by the import screen.
+        $earlier_failures = isset( $_POST['failed'] ) ? absint( $_POST['failed'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked in require_settings_ajax().
+        if ( empty( $leftover_recipe_ids ) && ! $failed && ! $earlier_failures ) {
+            update_option( 'delicious_recipes' === $import_type ? 'cooked_delicious_recipes_imported' : 'cooked_wp_recipe_maker_imported', true );
+        }
+
+        self::send_batch_result( $leftover_recipe_ids, $done, $failed );
+    }
+
+    /**
+     * Imports one recipe from another plugin.
+     *
+     * Importing a recipe again creates another copy on purpose: the import screen says so, and
+     * skipping it would stop people from importing again after deleting or changing the first copy.
+     *
+     * @since 2.0.0
+     * @param int    $rid         Source recipe ID.
+     * @param string $import_type Importer name.
+     * @return bool Whether the recipe was imported.
+     */
+    private static function import_recipe( $rid, $import_type ) {
+        try {
+            $result = 'delicious_recipes' === $import_type ? \Cooked_Delicious_Recipes::import_recipe( $rid ) : \Cooked_Recipe_Maker_Recipes::import_recipe( $rid );
+            return $result['status'];
+        } catch ( \Throwable $e ) {
+            self::log_batch_error( $rid, $e );
+            return false;
+        }
     }
 
     /**

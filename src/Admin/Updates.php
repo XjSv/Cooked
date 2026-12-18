@@ -60,6 +60,16 @@ class Updates {
     private static $rewrite_rules_flushed = false;
 
     /**
+     * Option holding the attempts at an update that has not completed yet.
+     */
+    const ATTEMPTS_OPTION = 'cooked_update_attempts';
+
+    /**
+     * Failed attempts before the admin notice is shown.
+     */
+    const ATTEMPTS_BEFORE_NOTICE = 3;
+
+    /**
      * Initialize the updates system
      */
     public function __construct() {
@@ -67,6 +77,7 @@ class Updates {
         add_action( 'shutdown', [ 'Cooked_Updates', 'init' ] );
         add_action( 'admin_init', [ 'Cooked_Updates', 'maybe_backfill_settings' ] );
         add_action( 'init', [ 'Cooked_Updates', 'maybe_heal_rewrite_rules' ], 99 );
+        add_action( 'admin_notices', [ 'Cooked_Updates', 'failed_updates_notice' ] );
     }
 
     /**
@@ -128,16 +139,44 @@ class Updates {
     /**
      * Run all necessary updates
      *
+     * The stored versions only change once every update method succeeds. Until then the
+     * methods run again, at most hourly, so they must be safe to repeat.
+     *
      * @return void
      */
     private static function run_updates() {
         // Store the previous version for logging.
         $old_version = self::$previous_version;
 
+        $target   = self::$current_version . '|' . self::$current_pro_version;
+        $attempts = get_option( self::ATTEMPTS_OPTION );
+        if ( ! is_array( $attempts ) || ! isset( $attempts['target'], $attempts['count'], $attempts['last'] ) || $target !== $attempts['target'] ) {
+            $attempts = [
+                'target' => $target,
+                'count'  => 0,
+                'last'   => 0,
+            ];
+        }
+
+        if ( time() - $attempts['last'] < HOUR_IN_SECONDS ) {
+            return;
+        }
+
+        // Saved before running, so an attempt that ends in a fatal error or timeout also counts.
+        ++$attempts['count'];
+        $attempts['last'] = time();
+        update_option( self::ATTEMPTS_OPTION, $attempts, false );
+
         // Run version-specific updates.
-        self::run_version_updates();
+        $updated = self::run_version_updates();
 
         self::update_rewrite_rules();
+
+        if ( ! $updated ) {
+            return;
+        }
+
+        delete_option( self::ATTEMPTS_OPTION );
 
         // Update both version numbers.
         update_option( 'cooked_settings_version', self::$current_version );
@@ -152,12 +191,33 @@ class Updates {
     }
 
     /**
-     * Run version-specific updates
+     * Shows an admin notice when an update keeps failing.
      *
+     * @since 2.0.0
      * @return void
      */
+    public static function failed_updates_notice() {
+        if ( ! current_user_can( 'edit_cooked_settings' ) ) {
+            return;
+        }
+
+        $attempts = get_option( self::ATTEMPTS_OPTION );
+        if ( ! is_array( $attempts ) || ! isset( $attempts['count'] ) || $attempts['count'] < self::ATTEMPTS_BEFORE_NOTICE ) {
+            return;
+        }
+
+        echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'Cooked could not finish updating its data.', 'cooked' ) . '</strong> ';
+        echo esc_html__( 'It will keep trying once an hour. If this message does not go away, check the PHP error log or contact Cooked support.', 'cooked' ) . '</p></div>';
+    }
+
+    /**
+     * Run version-specific updates
+     *
+     * @return bool Whether every update method succeeded.
+     */
     private static function run_version_updates() {
-        $updates = self::get_version_updates();
+        $updates   = self::get_version_updates();
+        $succeeded = true;
 
         foreach ( $updates as $version => $update_methods ) {
             if ( version_compare( self::$previous_version, $version, '<' ) ) {
@@ -166,7 +226,8 @@ class Updates {
                     if ( is_callable( $callback ) ) {
                         try {
                             call_user_func( $callback );
-                        } catch ( \Exception $e ) {
+                        } catch ( \Throwable $e ) {
+                            $succeeded = false;
                             if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
                                 // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
                                 error_log( sprintf( 'Cooked: Error running update method %s: %s', $method, $e->getMessage() ) );
@@ -176,6 +237,8 @@ class Updates {
                 }
             }
         }
+
+        return $succeeded;
     }
 
     /**
@@ -328,63 +391,65 @@ class Updates {
         $cache_suspended = wp_suspend_cache_addition();
         wp_suspend_cache_addition( true );
 
-        foreach ( $recipes as $recipe_id ) {
-            $recipe_settings = get_post_meta( $recipe_id, '_recipe_settings', true );
+        try {
+            foreach ( $recipes as $recipe_id ) {
+                $recipe_settings = get_post_meta( $recipe_id, '_recipe_settings', true );
 
-            if ( empty( $recipe_settings ) ) {
-                continue;
-            }
-
-            $needs_update = false;
-
-            // Fix content field.
-            if ( isset( $recipe_settings['content'] ) ) {
-                $original_content           = $recipe_settings['content'];
-                $recipe_settings['content'] = str_replace( [ "\r\n", "\r" ], "\n", $recipe_settings['content'] );
-                if ( $original_content !== $recipe_settings['content'] ) {
-                    $needs_update = true;
+                if ( empty( $recipe_settings ) ) {
+                    continue;
                 }
-            }
 
-            // Fix excerpt field.
-            if ( isset( $recipe_settings['excerpt'] ) ) {
-                $original_excerpt           = $recipe_settings['excerpt'];
-                $recipe_settings['excerpt'] = str_replace( [ "\r\n", "\r" ], "\n", $recipe_settings['excerpt'] );
-                if ( $original_excerpt !== $recipe_settings['excerpt'] ) {
-                    $needs_update = true;
+                $needs_update = false;
+
+                // Fix content field.
+                if ( isset( $recipe_settings['content'] ) ) {
+                    $original_content           = $recipe_settings['content'];
+                    $recipe_settings['content'] = str_replace( [ "\r\n", "\r" ], "\n", $recipe_settings['content'] );
+                    if ( $original_content !== $recipe_settings['content'] ) {
+                        $needs_update = true;
+                    }
                 }
-            }
 
-            // Fix notes field.
-            if ( isset( $recipe_settings['notes'] ) ) {
-                $original_notes           = $recipe_settings['notes'];
-                $recipe_settings['notes'] = str_replace( [ "\r\n", "\r" ], "\n", $recipe_settings['notes'] );
-                if ( $original_notes !== $recipe_settings['notes'] ) {
-                    $needs_update = true;
+                // Fix excerpt field.
+                if ( isset( $recipe_settings['excerpt'] ) ) {
+                    $original_excerpt           = $recipe_settings['excerpt'];
+                    $recipe_settings['excerpt'] = str_replace( [ "\r\n", "\r" ], "\n", $recipe_settings['excerpt'] );
+                    if ( $original_excerpt !== $recipe_settings['excerpt'] ) {
+                        $needs_update = true;
+                    }
                 }
-            }
 
-            // Fix directions content.
-            if ( isset( $recipe_settings['directions'] ) && is_array( $recipe_settings['directions'] ) ) {
-                foreach ( $recipe_settings['directions'] as $key => $direction ) {
-                    if ( isset( $direction['content'] ) ) {
-                        $original_direction_content                       = $direction['content'];
-                        $recipe_settings['directions'][ $key ]['content'] = str_replace( [ "\r\n", "\r" ], "\n", $direction['content'] );
-                        if ( $original_direction_content !== $recipe_settings['directions'][ $key ]['content'] ) {
-                            $needs_update = true;
+                // Fix notes field.
+                if ( isset( $recipe_settings['notes'] ) ) {
+                    $original_notes           = $recipe_settings['notes'];
+                    $recipe_settings['notes'] = str_replace( [ "\r\n", "\r" ], "\n", $recipe_settings['notes'] );
+                    if ( $original_notes !== $recipe_settings['notes'] ) {
+                        $needs_update = true;
+                    }
+                }
+
+                // Fix directions content.
+                if ( isset( $recipe_settings['directions'] ) && is_array( $recipe_settings['directions'] ) ) {
+                    foreach ( $recipe_settings['directions'] as $key => $direction ) {
+                        if ( isset( $direction['content'] ) ) {
+                            $original_direction_content                       = $direction['content'];
+                            $recipe_settings['directions'][ $key ]['content'] = str_replace( [ "\r\n", "\r" ], "\n", $direction['content'] );
+                            if ( $original_direction_content !== $recipe_settings['directions'][ $key ]['content'] ) {
+                                $needs_update = true;
+                            }
                         }
                     }
                 }
-            }
 
-            // Update the recipe if changes were made.
-            if ( $needs_update ) {
-                update_post_meta( $recipe_id, '_recipe_settings', $recipe_settings );
-                ++$updated_count;
+                // Update the recipe if changes were made.
+                if ( $needs_update ) {
+                    update_post_meta( $recipe_id, '_recipe_settings', $recipe_settings );
+                    ++$updated_count;
+                }
             }
+        } finally {
+            wp_suspend_cache_addition( $cache_suspended );
         }
-
-        wp_suspend_cache_addition( $cache_suspended );
 
         // Log the update if any recipes were modified.
         if ( $updated_count > 0 && defined( 'WP_DEBUG' ) && WP_DEBUG ) {

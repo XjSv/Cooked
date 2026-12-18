@@ -215,4 +215,76 @@ class UpdatesTest extends FilterTestCase {
         $this->assertContains( COOKED_PLUGIN_FILE, $GLOBALS['_cooked_test_activation_hooks'] );
         $this->assertContains( COOKED_PLUGIN_FILE, $GLOBALS['_cooked_test_deactivation_hooks'] );
     }
+
+    private function failing_updates( $method = 'fix_recipe_line_endings' ) {
+        $GLOBALS['_cooked_test_options']['cooked_settings_saved']   = true;
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = '1.0.0';
+        add_filter(
+            'cooked_version_updates',
+            function () use ( $method ) {
+                return [ '1.11.2' => [ $method ] ];
+            }
+        );
+        // get_post_meta() is not reached: the recipe ID itself cannot be used as an array key.
+        $GLOBALS['_cooked_test_get_posts'] = [ new stdClass() ];
+    }
+
+    private function let_an_hour_pass() {
+        $attempts          = get_option( 'cooked_update_attempts' );
+        $attempts['last'] -= HOUR_IN_SECONDS;
+        update_option( 'cooked_update_attempts', $attempts );
+    }
+
+    public function test_failed_update_keeps_the_stored_version_and_retries_hourly() {
+        $this->failing_updates();
+
+        Cooked_Updates::init();
+        $this->assertSame( '1.0.0', get_option( 'cooked_settings_version' ) );
+        $this->assertSame( 1, get_option( 'cooked_update_attempts' )['count'] );
+
+        // Within the hour nothing runs.
+        Cooked_Updates::init();
+        $this->assertSame( 1, get_option( 'cooked_update_attempts' )['count'] );
+
+        $this->let_an_hour_pass();
+        Cooked_Updates::init();
+        $this->assertSame( 2, get_option( 'cooked_update_attempts' )['count'] );
+
+        $GLOBALS['_cooked_test_get_posts'] = [];
+        $this->let_an_hour_pass();
+        Cooked_Updates::init();
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+        $this->assertFalse( get_option( 'cooked_update_attempts' ) );
+    }
+
+    public function test_attempts_at_another_version_do_not_delay_an_update() {
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = '1.0.0';
+        $GLOBALS['_cooked_test_options']['cooked_update_attempts']  = [
+            'target' => '1.15.0|',
+            'count'  => 5,
+            'last'   => time(),
+        ];
+
+        Cooked_Updates::init();
+
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+    }
+
+    public function test_notice_shows_only_after_repeated_failures() {
+        $GLOBALS['_cooked_test_options']['cooked_update_attempts'] = [ 'count' => 2 ];
+        $this->assertSame( '', $this->capture_output( [ 'Cooked_Updates', 'failed_updates_notice' ] ) );
+
+        $GLOBALS['_cooked_test_options']['cooked_update_attempts'] = [ 'count' => 3 ];
+        $this->assertStringContainsString( 'notice-error', $this->capture_output( [ 'Cooked_Updates', 'failed_updates_notice' ] ) );
+    }
+
+    public function test_line_endings_fix_restores_cache_addition_after_an_error() {
+        $this->failing_updates();
+        wp_suspend_cache_addition( false );
+
+        Cooked_Updates::init();
+
+        $this->assertContains( true, $GLOBALS['_cooked_test_suspend_cache_calls'] );
+        $this->assertFalse( wp_suspend_cache_addition() );
+    }
 }

@@ -17,6 +17,7 @@ define( 'COOKED_URL', 'http://example.com/wp-content/plugins/cooked/' );
 define( 'COOKED_FOLDER', 'cooked' );
 define( 'COOKED_PLUGIN_FILE', COOKED_DIR . 'cooked.php' );
 define( 'OBJECT', 'OBJECT' );
+define( 'HOUR_IN_SECONDS', 3600 );
 
 /**
  * Translation stubs
@@ -369,7 +370,10 @@ function get_transient( $transient ) {
     }
     return false;
 }
-function delete_transient( $transient ) { return true; }
+function delete_transient( $transient ) {
+    unset( $GLOBALS['_cooked_test_transients'][ $transient ] );
+    return true;
+}
 
 /**
  * Taxonomy stubs
@@ -637,8 +641,22 @@ function add_post_meta( $post_id, $meta_key, $meta_value, $unique = false ) {
     $GLOBALS['_cooked_test_post_meta'][ $post_id ][ $meta_key ] = $meta_value;
     return true;
 }
+function get_post_custom( $post_id = 0 ) {
+    $meta = isset( $GLOBALS['_cooked_test_post_meta'][ $post_id ] ) ? $GLOBALS['_cooked_test_post_meta'][ $post_id ] : [];
+    return array_map(
+        function ( $value ) {
+            return [ is_array( $value ) ? serialize( $value ) : $value ];
+        },
+        $meta
+    );
+}
+function get_comments( $args = '' ) { return []; }
+function get_object_taxonomies( $object_type, $output = 'names' ) { return []; }
 function wp_insert_post( $postarr = [], $wp_error = false, $fire_after_hooks = true ) {
     $GLOBALS['_cooked_test_inserted_posts'][] = $postarr;
+    if ( ! empty( $GLOBALS['_cooked_test_insert_post_fails'] ) ) {
+        return $wp_error ? new WP_Error( 'db_insert_error', 'Could not insert post.' ) : 0;
+    }
     return 1;
 }
 function register_setting( $option_group, $option_name, $args = [] ) { return true; }
@@ -648,6 +666,7 @@ function check_ajax_referer( $action = -1, $query_arg = false, $die = true ) { r
 function wp_die( $message = '', $title = '', $args = [] ) {
     $GLOBALS['_cooked_test_wp_die'][] = [ $message, $title, $args ];
 }
+function wp_send_json( $response, $status_code = null, $flags = 0 ) { $GLOBALS['_cooked_test_json'][] = $response; }
 function rest_authorization_required_code() { return 401; }
 function current_user_can( $capability, ...$args ) {
     if ( isset( $GLOBALS['_cooked_test_current_user_can'] ) && is_callable( $GLOBALS['_cooked_test_current_user_can'] ) ) {

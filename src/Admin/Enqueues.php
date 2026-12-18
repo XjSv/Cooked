@@ -495,6 +495,15 @@ class Enqueues {
                     /* translators: confirmation for migrating all ### recipes, where ### displays the total number for the migration. */
                     'i18n_confirm_migrate_recipes'         => sprintf( __( 'Please confirm that you are ready to migrate all %s recipes.', 'cooked' ), number_format( $total_old_recipes ) ),
                     'i18n_confirm_import_recipes'          => __( 'Please confirm that you are ready to import all recipes.', 'cooked' ),
+                    'i18n_recipe_list_failed'              => __( 'The list of recipes could not be loaded. Nothing was changed, so it is safe to try again.', 'cooked' ),
+                    /* translators: 1: number of recipes processed, 2: total number of recipes. */
+                    'i18n_migration_stopped'               => __( 'The migration stopped after %1$s of %2$s recipes. It is safe to run it again: recipes that were already migrated are skipped.', 'cooked' ),
+                    /* translators: 1: number of recipes that failed, 2: total number of recipes. */
+                    'i18n_migration_incomplete'            => __( '%1$s of %2$s recipes could not be migrated. Make sure you are allowed to edit them, then run the migration again.', 'cooked' ),
+                    /* translators: 1: number of recipes processed, 2: total number of recipes. */
+                    'i18n_import_stopped'                  => __( 'The import stopped after %1$s of %2$s recipes, and a few more may have been imported. Running it again imports every recipe again, so check your draft recipes for duplicates.', 'cooked' ),
+                    /* translators: 1: number of recipes that failed, 2: total number of recipes. */
+                    'i18n_import_incomplete'               => __( '%1$s of %2$s recipes could not be imported. Running the import again imports every recipe again, so check your draft recipes for duplicates.', 'cooked' ),
                     'i18n_confirm_csv_import'              => __( 'Are you sure you want to import recipes from this CSV file?', 'cooked' ),
                     'i18n_csv_no_file'                     => __( 'Please select a CSV file.', 'cooked' ),
                     'i18n_csv_invalid_file'                => __( 'Please select a valid CSV file.', 'cooked' ),
@@ -506,7 +515,6 @@ class Enqueues {
                     'i18n_failed_process_csv'              => __( 'Failed to process CSV file.', 'cooked' ),
                     'i18n_failed_upload_csv'               => __( 'Failed to upload CSV file.', 'cooked' ),
                     'i18n_file_upload_failed'              => __( 'File upload failed.', 'cooked' ),
-                    'i18n_something_wrong'                 => __( 'Something went wrong', 'cooked' ),
                     'i18n_hrs'                             => __( 'hrs', 'cooked' ),
                     'i18n_mins'                            => __( 'mins', 'cooked' ),
                     'i18n_confirm_calculate_related'       => __( 'Pre-calculate related recipes for all published recipes? This may take a while on large sites.', 'cooked' ),

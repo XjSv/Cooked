@@ -35,6 +35,7 @@ $options = [
 	'cooked_pro_version',
 	'cooked_use_php_sessions',
 	'cooked_flush_rewrite_rules',
+	'cooked_update_attempts',
 ];
 
 foreach ( $options as $option ) {

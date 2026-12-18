@@ -2014,7 +2014,7 @@ endif;
 		} elseif ( isset( $ing['name'] ) && $ing['name'] ) {
 
             $default_serving_size = ( isset( $recipe_settings['nutrition']['servings'] ) && $recipe_settings['nutrition']['servings'] ? $recipe_settings['nutrition']['servings'] : 1 );
-            $multiplier           = (float) esc_html( get_query_var( 'servings', $recipe_settings['nutrition']['servings'] ) );
+            $multiplier           = (float) esc_html( get_query_var( 'servings', $default_serving_size ) );
             $multiplier           = ( ! $multiplier ? $default_serving_size : $multiplier );
 
             if ( ! $multiplier || (float) $multiplier === (float) $default_serving_size ) {

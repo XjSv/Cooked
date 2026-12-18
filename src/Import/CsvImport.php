@@ -397,7 +397,13 @@ class CsvImport {
          */
         $recipe_excerpt = ! empty( $recipe_meta['excerpt'] ) ? $recipe_meta['excerpt'] : get_the_title( $recipe_id );
         $seo_content    = apply_filters( 'cooked_seo_recipe_content', '<h2>' . wp_kses_post( $recipe_excerpt ) . '</h2><h3>' . __( 'Ingredients', 'cooked' ) . '</h3>[cooked-ingredients checkboxes=false]<h3>' . __( 'Directions', 'cooked' ) . '</h3>[cooked-directions numbers=false]' );
-        $seo_content    = do_shortcode( $seo_content );
+
+        // The shortcodes read this global and fall back to another recipe when it is empty.
+        global $recipe_settings;
+        $previous_recipe_settings = $recipe_settings;
+        $recipe_settings          = $recipe_meta;
+        $seo_content              = do_shortcode( $seo_content );
+        $recipe_settings          = $previous_recipe_settings;
 
         $should_update_content = apply_filters( 'cooked_should_update_post_content', true, $recipe_id );
         if ( $should_update_content ) {

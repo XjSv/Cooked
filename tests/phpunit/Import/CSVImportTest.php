@@ -70,4 +70,53 @@ class CSVImportTest extends TestCase {
         $result = self::call_private_method( 'match_measurement', [ 'furlong', $measurements ] );
         $this->assertFalse( $result );
     }
+
+    public function test_import_renders_content_from_the_imported_recipe() {
+        $GLOBALS['_cooked_test_updated_posts'] = [];
+        $GLOBALS['recipe_settings']            = [ 'id' => 99, 'ingredients' => [ [ 'name' => 'Other recipe' ] ] ];
+        $GLOBALS['_cooked_test_do_shortcode']  = function () {
+            return implode( ',', array_column( $GLOBALS['recipe_settings']['ingredients'], 'name' ) )
+                . ';' . implode( ',', array_column( $GLOBALS['recipe_settings']['directions'], 'content' ) );
+        };
+
+        try {
+            foreach ( [ 'Flour' => 'Mix', 'Sugar' => 'Stir' ] as $ingredient => $direction ) {
+                Cooked_CSV_Import::import_recipe(
+                    [
+                        'title'       => $ingredient . ' recipe',
+                        'ingredients' => '2|cups|' . $ingredient,
+                        'directions'  => $direction,
+                    ]
+                );
+            }
+
+            $this->assertSame( [ 'Flour;Mix', 'Sugar;Stir' ], array_column( $GLOBALS['_cooked_test_updated_posts'], 'post_content' ) );
+            $this->assertSame( 99, $GLOBALS['recipe_settings']['id'] );
+        } finally {
+            unset( $GLOBALS['_cooked_test_do_shortcode'], $GLOBALS['recipe_settings'] );
+        }
+    }
+
+    public function test_ingredient_without_recipe_servings_raises_no_warning() {
+        $GLOBALS['recipe_settings'] = [ 'ingredients' => [] ];
+        $errors                     = [];
+        set_error_handler(
+            function ( $errno, $message ) use ( &$errors ) {
+                $errors[] = $message;
+                return true;
+            }
+        );
+
+        ob_start();
+        try {
+            Cooked_Recipes::single_ingredient( [ 'amount' => '2', 'measurement' => 'cup', 'name' => 'Flour' ], false );
+        } finally {
+            $html = ob_get_clean();
+            restore_error_handler();
+            unset( $GLOBALS['recipe_settings'] );
+        }
+
+        $this->assertSame( [], $errors );
+        $this->assertStringContainsString( 'Flour', $html );
+    }
 }

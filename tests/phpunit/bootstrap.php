@@ -227,7 +227,12 @@ function shortcode_parse_atts( $text ) {
     }
     return $atts;
 }
-function do_shortcode( $content ) { return $content; }
+function do_shortcode( $content ) {
+    if ( isset( $GLOBALS['_cooked_test_do_shortcode'] ) && is_callable( $GLOBALS['_cooked_test_do_shortcode'] ) ) {
+        return call_user_func( $GLOBALS['_cooked_test_do_shortcode'], $content );
+    }
+    return $content;
+}
 function shortcode_atts( $pairs, $atts, $shortcode = '' ) {
     $atts = (array) $atts;
     $out  = [];

@@ -285,11 +285,15 @@ class Cooked_Updates {
      * @since 1.11.2
      */
     private static function fix_recipe_line_endings() {
-        // Get all recipe posts
+        // Get all recipe IDs only; full posts with their meta do not fit in memory on large sites.
         $recipes = get_posts([
             'post_type' => 'cp_recipe',
             'posts_per_page' => -1,
-            'post_status' => 'any'
+            'post_status' => 'any',
+            'fields' => 'ids',
+            'no_found_rows' => true,
+            'update_post_meta_cache' => false,
+            'update_post_term_cache' => false,
         ]);
 
         if ( empty($recipes) ) {
@@ -298,7 +302,11 @@ class Cooked_Updates {
 
         $updated_count = 0;
 
-        foreach ( $recipes as $recipe ) {
+        // Read each recipe's meta without keeping all of it in the object cache.
+        $suspended = wp_suspend_cache_addition( true );
+
+        foreach ( $recipes as $recipe_id ) {
+            $recipe = (object) [ 'ID' => (int) $recipe_id ];
             $recipe_settings = get_post_meta( $recipe->ID, '_recipe_settings', true );
 
             if ( empty($recipe_settings) ) {
@@ -353,6 +361,8 @@ class Cooked_Updates {
                 $updated_count++;
             }
         }
+
+        wp_suspend_cache_addition( $suspended );
 
         // Log the update if any recipes were modified
         if ( $updated_count > 0 && defined( 'WP_DEBUG' ) && WP_DEBUG ) {

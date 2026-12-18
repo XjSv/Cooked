@@ -5,7 +5,7 @@ Versions that are currently being supported with security updates.
 
 | Version     | Supported          |
 | ----------- | ------------------ |
-| 1.18.0      | :white_check_mark: |
+| 1.18.x      | :white_check_mark: |
 | <= 1.17.1   | :x:                |
 
 ## Reporting a Vulnerability

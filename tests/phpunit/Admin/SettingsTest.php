@@ -22,6 +22,64 @@ class SettingsTest extends TestCase {
         $this->assertSame( [ 'disable_meta_tags' ], $clean['advanced'] );
     }
 
+    public function test_sanitize_settings_preserves_saved_pro_taxonomies_when_unavailable() {
+        $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
+        $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;
+        $taxonomies   = [
+            'cp_recipe_category',
+            'cp_recipe_cuisine',
+            'cp_recipe_cooking_method',
+            'cp_recipe_diet',
+            'cp_recipe_tags',
+        ];
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = [ 'recipe_taxonomies' => $taxonomies ];
+
+        try {
+            $clean = Cooked_Settings::sanitize_settings(
+                [
+                    'recipe_taxonomies' => [
+                        'cp_recipe_category',
+                        'not_a_recipe_taxonomy',
+                    ],
+                ]
+            );
+
+            $this->assertSame( $taxonomies, $clean['recipe_taxonomies'] );
+        } finally {
+            if ( $had_previous ) {
+                $GLOBALS['_cooked_test_options']['cooked_settings'] = $previous;
+            } else {
+                unset( $GLOBALS['_cooked_test_options']['cooked_settings'] );
+            }
+        }
+    }
+
+    public function test_sanitize_settings_does_not_accept_unstored_pro_taxonomies_when_unavailable() {
+        $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
+        $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = [ 'recipe_taxonomies' => [ 'cp_recipe_category' ] ];
+
+        try {
+            $clean = Cooked_Settings::sanitize_settings(
+                [
+                    'recipe_taxonomies' => [
+                        'cp_recipe_category',
+                        'cp_recipe_cuisine',
+                        'not_a_recipe_taxonomy',
+                    ],
+                ]
+            );
+
+            $this->assertSame( [ 'cp_recipe_category' ], $clean['recipe_taxonomies'] );
+        } finally {
+            if ( $had_previous ) {
+                $GLOBALS['_cooked_test_options']['cooked_settings'] = $previous;
+            } else {
+                unset( $GLOBALS['_cooked_test_options']['cooked_settings'] );
+            }
+        }
+    }
+
     public function test_tabs_fields_returns_array() {
         $tabs = Cooked_Settings::tabs_fields();
         $this->assertIsArray($tabs);

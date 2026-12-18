@@ -23,6 +23,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Settings {
 
+    private const PRO_RECIPE_TAXONOMIES = [
+        'cp_recipe_cuisine',
+        'cp_recipe_cooking_method',
+        'cp_recipe_diet',
+        'cp_recipe_tags',
+    ];
+
     /**
      * Merged settings per blog, without the cooked_get_settings filter.
      *
@@ -302,6 +309,15 @@ class Settings {
      */
     public static function sanitize_settings( $settings ) {
         $cooked_tabs_fields = self::tabs_fields();
+        $stored_settings   = get_option( 'cooked_settings', [] );
+        $stored_taxonomies = [];
+        if (
+            is_array( $stored_settings )
+            && isset( $stored_settings['recipe_taxonomies'] )
+            && is_array( $stored_settings['recipe_taxonomies'] )
+        ) {
+            $stored_taxonomies = array_map( 'strval', $stored_settings['recipe_taxonomies'] );
+        }
 
         // Process each field.
         foreach ( $cooked_tabs_fields as $tab ) {
@@ -335,6 +351,25 @@ class Settings {
                             self::report_rejected_value( $field_name, $field, $settings[ $field_name ] );
                         }
                         $settings[ $field_name ] = self::sanitize_field_value( $settings[ $field_name ], $field );
+
+                        if (
+                            'recipe_taxonomies' === $field_name
+                            && isset( $field['options'] )
+                            && is_array( $field['options'] )
+                        ) {
+                            // Preserve saved Pro taxonomies while their options are unavailable.
+                            foreach ( self::PRO_RECIPE_TAXONOMIES as $taxonomy ) {
+                                if (
+                                    ! array_key_exists( $taxonomy, $field['options'] )
+                                    && in_array( $taxonomy, $stored_taxonomies, true )
+                                ) {
+                                    $settings[ $field_name ][] = $taxonomy;
+                                }
+                            }
+                            $settings[ $field_name ] = array_values(
+                                array_unique( $settings[ $field_name ] )
+                            );
+                        }
                     }
                 }
             }

@@ -1,0 +1,151 @@
+import { test, expect, type Page } from '@playwright/test';
+import { BROWSE_SLUG, SEED_RECIPES } from '../../../utils/seed';
+import { ADMIN_USER, CONTRIB_USER } from '../../../utils/users';
+import { deletePost, getCookedSettings, setCookedSettings, wpCliArgs } from '../../../utils/wp-cli';
+
+// Pages with more than one search form or recipe list, e.g. a search in the theme header.
+
+const HEADER_SEARCH = '<div id="e2e-header">[cooked-search compact="true" hide_browse="true" hide_sorting="true"]</div>';
+const OTHER_AUTHOR_TITLE = 'E2E Other Author Chicken';
+
+const headerSearch = (page: Page) => page.locator('#e2e-header .cooked-browse-search');
+const browseForms = (page: Page) => page.locator('.cooked-recipe-search:not(.cooked-search-compact)');
+const category = (slug: string) => `input[name="cooked_category_filter[]"][value="${slug}"]`;
+const titles = (page: Page) => page.locator('.cooked-recipe').getByRole('link');
+
+function createPage(title: string, content: string): string {
+  return wpCliArgs(['post', 'create', '--post_type=page', '--post_status=publish', `--post_title=${title}`, `--post_content=${content}`, '--porcelain']);
+}
+
+/** Marks the document, so a full page load can be told from an update in place. */
+const markDocument = (page: Page) => page.evaluate(() => document.body.setAttribute('data-e2e-marked', ''));
+const markedDocument = (page: Page) => page.locator('body[data-e2e-marked]');
+
+test.describe('Browse page with several forms or lists', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  const created: string[] = [];
+  let browsePageId = '';
+  let browseContent = '';
+  let settings: Record<string, unknown> = {};
+
+  test.beforeAll(() => {
+    settings = getCookedSettings();
+    browsePageId = String(settings.browse_page);
+    browseContent = wpCliArgs(['post', 'get', browsePageId, '--field=post_content']);
+    wpCliArgs(['post', 'update', browsePageId, `--post_content=${HEADER_SEARCH}\n\n[cooked-browse]`]);
+
+    const otherAuthor = wpCliArgs(['user', 'get', CONTRIB_USER.user, '--field=ID']);
+    const recipeId = wpCliArgs([
+      'post', 'create', '--post_type=cp_recipe', '--post_status=publish', `--post_title=${OTHER_AUTHOR_TITLE}`,
+      '--post_date=2000-01-05 10:00:00', `--post_author=${otherAuthor}`, '--porcelain',
+    ]);
+    created.push(recipeId);
+    wpCliArgs(['post', 'meta', 'update', recipeId, '_recipe_settings', '{"cooked_version":"2.0.0"}', '--format=json']);
+  });
+
+  test.afterAll(() => {
+    wpCliArgs(['post', 'update', browsePageId, `--post_content=${browseContent}`]);
+    setCookedSettings(settings);
+    created.forEach((id) => deletePost(id));
+  });
+
+  test('a header search updates the browse form', async ({ page }) => {
+    await page.goto(`/${BROWSE_SLUG}`, { waitUntil: 'networkidle' });
+
+    await headerSearch(page).fill('beef');
+    await expect(page).toHaveURL(/\/browse-recipes\/search\/beef\/?$/);
+    await expect(titles(page).filter({ hasText: SEED_RECIPES.beef.title })).toBeVisible();
+    await expect(browseForms(page).locator('.cooked-browse-search')).toHaveValue('beef');
+
+    await browseForms(page).locator('select.cooked-sortby-select').selectOption('title_asc', { force: true });
+    await expect(page).toHaveURL(/\/browse-recipes\/search\/beef\/sort\/title_asc\/?$/);
+    await expect(titles(page).filter({ hasText: SEED_RECIPES.beef.title })).toBeVisible();
+  });
+
+  test('a form without a sort menu keeps the default sort', async ({ page }) => {
+    setCookedSettings({ ...settings, browse_default_sort: 'title_asc' });
+    await page.goto(`/${BROWSE_SLUG}`, { waitUntil: 'networkidle' });
+
+    await headerSearch(page).fill('E2E Seed');
+    await expect(page).toHaveURL(/\/browse-recipes\/search\/E2E%20Seed\/?$/);
+    await expect(page.locator('[data-cooked-results]')).toHaveAttribute('data-cooked-recipe-count', '4');
+    await expect(titles(page).first()).toHaveText(SEED_RECIPES.beef.title);
+    setCookedSettings(settings);
+  });
+
+  test('searching an author page keeps the author', async ({ page }) => {
+    const author = wpCliArgs(['user', 'get', ADMIN_USER.user, '--field=user_nicename']);
+    await page.goto(`/${BROWSE_SLUG}/recipe-author/${author}`, { waitUntil: 'networkidle' });
+
+    await headerSearch(page).fill('chicken');
+    await expect(page).toHaveURL(new RegExp(`/search/chicken/?\\?recipe_author=${author}$`));
+    await expect(titles(page).filter({ hasText: SEED_RECIPES.chicken.title })).toBeVisible();
+    await expect(titles(page).filter({ hasText: OTHER_AUTHOR_TITLE })).toHaveCount(0);
+
+    await page.goto(`/${BROWSE_SLUG}/search/chicken`, { waitUntil: 'networkidle' });
+    await expect(titles(page).filter({ hasText: OTHER_AUTHOR_TITLE })).toBeVisible();
+  });
+
+  test('going back before a filter has loaded restores the list and the form', async ({ page }) => {
+    await page.goto(`/${BROWSE_SLUG}`, { waitUntil: 'networkidle' });
+    const form = browseForms(page);
+    const results = page.locator('[data-cooked-results]');
+
+    await form.locator('.cooked-browse-select').click();
+    await form.locator(category('e2e-bread')).check();
+    await expect(page.locator('.cooked-filter-chip')).toHaveCount(1);
+
+    // The second filter never gets a response.
+    await page.route('**/recipe-category/e2e-bread,e2e-breakfast/**', () => {});
+    await form.locator(category('e2e-breakfast')).check();
+    await expect(page).toHaveURL(/e2e-bread,e2e-breakfast/);
+    await expect(results).toHaveAttribute('aria-busy', 'true');
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/recipe-category\/e2e-bread\/sort/);
+    await expect(results).toHaveAttribute('aria-busy', 'false');
+    await expect(results).not.toHaveClass(/cooked-is-loading/);
+    await expect(form.locator(category('e2e-bread'))).toBeChecked();
+    await expect(form.locator(category('e2e-breakfast'))).not.toBeChecked();
+
+    await page.unroute('**/recipe-category/e2e-bread,e2e-breakfast/**');
+    await form.locator(category('e2e-breakfast')).check();
+    await expect(page.locator('.cooked-filter-chip')).toHaveCount(2);
+  });
+
+  test('each list is filtered by its own form', async ({ page }) => {
+    const pageId = createPage('E2E Two Lists', '[cooked-browse show="2"]\n\n[cooked-browse show="2"]');
+    created.push(pageId);
+    await page.goto(`/?page_id=${pageId}`, { waitUntil: 'networkidle' });
+    const lists = page.locator('[data-cooked-results]');
+    const firstList = await lists.first().innerText();
+
+    await markDocument(page);
+    await browseForms(page).nth(1).locator('.cooked-browse-select').click();
+    await browseForms(page).nth(1).locator(category('e2e-bread')).check();
+
+    await expect(lists.nth(1).locator('.cooked-filter-chip')).toHaveCount(1);
+    await expect(markedDocument(page)).toHaveCount(1);
+    await expect(lists.first().locator('.cooked-filter-chip')).toHaveCount(0);
+    expect(await lists.first().innerText()).toBe(firstList);
+    await expect(browseForms(page).first().locator(category('e2e-bread'))).not.toBeChecked();
+
+    await page.goBack();
+    await expect(lists.nth(1).locator('.cooked-filter-chip')).toHaveCount(0);
+  });
+
+  test('a header search on another page opens the browse page', async ({ page }) => {
+    const pageId = createPage('E2E Recipe Grid', `${HEADER_SEARCH}\n\n[cooked-browse search="false" show="1"]`);
+    created.push(pageId);
+    await page.goto(`/?page_id=${pageId}`, { waitUntil: 'networkidle' });
+
+    await markDocument(page);
+    await headerSearch(page).fill('beef');
+    await headerSearch(page).press('Enter');
+
+    await expect(titles(page).filter({ hasText: SEED_RECIPES.beef.title })).toBeVisible();
+    await expect(browseForms(page)).toBeVisible();
+    await expect(markedDocument(page)).toHaveCount(0);
+  });
+});

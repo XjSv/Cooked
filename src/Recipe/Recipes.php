@@ -2408,6 +2408,7 @@ endif;
         $cooked_search_s = get_query_var( 'cooked_search_s', '' );
         $cooked_search_s = urldecode( $cooked_search_s );
         $cooked_search_s = \Cooked_Functions::sanitize_text_field( $cooked_search_s );
+        $recipe_author   = sanitize_key( get_query_var( 'recipe_author', '' ) );
 
         ob_start();
 
@@ -2416,6 +2417,10 @@ endif;
             echo '<form action="' . esc_url( $form_redirect ) . '" method="get">';
 
                 echo '<input type="hidden" name="page_id" value="' . intval( $page_id ) . '">';
+
+        if ( $recipe_author ) :
+            echo '<input type="hidden" name="recipe_author" value="' . esc_attr( $recipe_author ) . '">';
+        endif;
 
         if ( isset( $recipe_args['tax_query'] ) && is_array( $recipe_args['tax_query'] ) ) :
             foreach ( $recipe_args['tax_query'] as $query ) :

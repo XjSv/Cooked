@@ -891,6 +891,16 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertStringContainsString( 'CHILD_TERMS', $html );
         $this->assertStringNotContainsString( 'child_of=', $html );
     }
+
+    public function test_search_form_keeps_the_author_filter() {
+        $form = function () {
+            echo Cooked_Recipes::recipe_search_box( [ 'hide_browse' => true ] );
+        };
+        $this->assertStringNotContainsString( 'name="recipe_author"', $this->capture_output( $form ) );
+
+        $GLOBALS['_cooked_test_query_vars']['recipe_author'] = 'jane';
+        $this->assertStringContainsString( '<input type="hidden" name="recipe_author" value="jane">', $this->capture_output( $form ) );
+    }
 }
 
 class Envira_Gallery {}
@@ -905,5 +915,4 @@ class Cooked_Filter_List_Renderer {
     public static function list_style_sentinel( $atts ) {
         echo '<div class="sentinel-list-style"></div>';
     }
-
 }

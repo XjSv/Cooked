@@ -674,16 +674,16 @@
         },
         {
             "name": "phpcompatibility/phpcompatibility-paragonie",
-            "version": "2.0.0-alpha4",
+            "version": "2.0.0-alpha5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/PHPCompatibility/PHPCompatibilityParagonie.git",
-                "reference": "a614da15c6c1ad899124cef27b6b160f8afc1773"
+                "reference": "3ebbaa32c1cebee655b9473f209460f903f812f6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PHPCompatibility/PHPCompatibilityParagonie/zipball/a614da15c6c1ad899124cef27b6b160f8afc1773",
-                "reference": "a614da15c6c1ad899124cef27b6b160f8afc1773",
+                "url": "https://api.github.com/repos/PHPCompatibility/PHPCompatibilityParagonie/zipball/3ebbaa32c1cebee655b9473f209460f903f812f6",
+                "reference": "3ebbaa32c1cebee655b9473f209460f903f812f6",
                 "shasum": ""
             },
             "require": {
@@ -741,8 +741,8 @@
                     "type": "thanks_dev"
                 }
             ],
-            "time": "2026-12-06T03:32:12+00:00",
-            "published-time": "2026-12-06T03:33:03+00:00"
+            "time": "2026-12-15T19:40:44+00:00",
+            "published-time": "2026-12-15T19:41:28+00:00"
         },
         {
             "name": "phpcompatibility/phpcompatibility-wp",

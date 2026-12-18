@@ -115,6 +115,14 @@ function get_option( $option, $default = false ) {
         : $default;
 }
 
+function is_multisite() {
+    return ! empty( $GLOBALS['_cooked_test_is_multisite'] );
+}
+
+function get_site_option( $option, $default = false ) {
+    return isset( $GLOBALS['_cooked_test_site_options'][ $option ] ) ? $GLOBALS['_cooked_test_site_options'][ $option ] : $default;
+}
+
 function get_current_blog_id() {
     return isset( $GLOBALS['_cooked_test_blog_id'] ) ? (int) $GLOBALS['_cooked_test_blog_id'] : 1;
 }

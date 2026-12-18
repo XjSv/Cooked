@@ -352,13 +352,30 @@ final class Plugin {
      * @return void
      */
     public function initialize_plugin_support() {
-        if ( in_array( 'wordpress-seo/wp-seo.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ), true ) ) {
+        if ( self::is_plugin_active( 'wordpress-seo/wp-seo.php' ) ) {
             $this->yoastseo = new \Cooked_YoastSEO();
         }
 
-        if ( in_array( 'seo-by-rank-math/rank-math.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ), true ) ) {
+        if ( self::is_plugin_active( 'seo-by-rank-math/rank-math.php' ) ) {
             $this->rankmathseo = new \Cooked_RankMathSEO();
         }
+    }
+
+    /**
+     * Whether a plugin is active on this site or for the whole network.
+     *
+     * @param string $plugin Plugin file, relative to the plugins folder.
+     * @return bool
+     */
+    private static function is_plugin_active( $plugin ) {
+        $active = apply_filters( 'active_plugins', get_option( 'active_plugins', [] ) );
+        if ( is_array( $active ) && in_array( $plugin, $active, true ) ) {
+            return true;
+        }
+
+        $network_active = is_multisite() ? get_site_option( 'active_sitewide_plugins', [] ) : [];
+
+        return is_array( $network_active ) && isset( $network_active[ $plugin ] );
     }
 
     /**

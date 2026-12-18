@@ -23,13 +23,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Settings {
 
-    private const PRO_RECIPE_TAXONOMIES = [
-        'cp_recipe_cuisine',
-        'cp_recipe_cooking_method',
-        'cp_recipe_diet',
-        'cp_recipe_tags',
-    ];
-
     /**
      * Merged settings per blog, without the cooked_get_settings filter.
      *
@@ -309,20 +302,16 @@ class Settings {
      */
     public static function sanitize_settings( $settings ) {
         $cooked_tabs_fields = self::tabs_fields();
-        $stored_settings   = get_option( 'cooked_settings', [] );
-        $stored_taxonomies = [];
-        if (
-            is_array( $stored_settings )
-            && isset( $stored_settings['recipe_taxonomies'] )
-            && is_array( $stored_settings['recipe_taxonomies'] )
-        ) {
-            $stored_taxonomies = array_map( 'strval', $stored_settings['recipe_taxonomies'] );
-        }
+        $stored             = get_option( 'cooked_settings', [] );
+        $stored             = is_array( $stored ) ? $stored : [];
+        $known              = [];
 
         // Process each field.
         foreach ( $cooked_tabs_fields as $tab ) {
             if ( isset( $tab['fields'] ) && ! empty( $tab['fields'] ) ) {
                 foreach ( $tab['fields'] as $field_name => $field ) {
+                    $known[ $field_name ] = true;
+
                     // Handle checkbox fields specifically.
                     if ( 'checkboxes' === $field['type'] ) {
                         // A missing or malformed field saves as an empty array; otherwise drop empty values.
@@ -353,17 +342,15 @@ class Settings {
                         $settings[ $field_name ] = self::sanitize_field_value( $settings[ $field_name ], $field );
 
                         if (
-                            'recipe_taxonomies' === $field_name
+                            'checkboxes' === $field['type']
                             && isset( $field['options'] )
                             && is_array( $field['options'] )
+                            && isset( $stored[ $field_name ] )
+                            && is_array( $stored[ $field_name ] )
                         ) {
-                            // Preserve saved Pro taxonomies while their options are unavailable.
-                            foreach ( self::PRO_RECIPE_TAXONOMIES as $taxonomy ) {
-                                if (
-                                    ! array_key_exists( $taxonomy, $field['options'] )
-                                    && in_array( $taxonomy, $stored_taxonomies, true )
-                                ) {
-                                    $settings[ $field_name ][] = $taxonomy;
+                            foreach ( array_map( 'strval', $stored[ $field_name ] ) as $saved ) {
+                                if ( ! array_key_exists( $saved, $field['options'] ) ) {
+                                    $settings[ $field_name ][] = $saved;
                                 }
                             }
                             $settings[ $field_name ] = array_values(
@@ -374,6 +361,9 @@ class Settings {
                 }
             }
         }
+
+        $settings = array_intersect_key( $settings, $known );
+        $settings += array_diff_key( $stored, $known );
 
         if ( isset( $settings['dark_mode'] ) ) {
             $settings['dark_mode'] = self::normalize_dark_mode( $settings['dark_mode'] );

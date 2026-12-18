@@ -80,6 +80,68 @@ class SettingsTest extends TestCase {
         }
     }
 
+    public function test_sanitize_settings_removes_available_pro_taxonomies_when_unticked() {
+        $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
+        $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;
+        $add_cuisine  = function ( $options ) {
+            $options['cp_recipe_cuisine'] = 'Cuisines';
+            return $options;
+        };
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = [
+            'recipe_taxonomies' => [ 'cp_recipe_category', 'cp_recipe_cuisine' ],
+        ];
+        add_filter( 'cooked_taxonomy_options', $add_cuisine );
+
+        try {
+            $clean = Cooked_Settings::sanitize_settings(
+                [
+                    'recipe_taxonomies' => [ 'cp_recipe_category' ],
+                ]
+            );
+
+            $this->assertSame( [ 'cp_recipe_category' ], $clean['recipe_taxonomies'] );
+        } finally {
+            remove_filter( 'cooked_taxonomy_options', $add_cuisine );
+            if ( $had_previous ) {
+                $GLOBALS['_cooked_test_options']['cooked_settings'] = $previous;
+            } else {
+                unset( $GLOBALS['_cooked_test_options']['cooked_settings'] );
+            }
+        }
+    }
+
+    public function test_sanitize_settings_preserves_pro_settings_when_their_fields_are_unavailable() {
+        $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
+        $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = [
+            'pagination_style'                 => 'modern',
+            'recaptcha_site_key'               => 'stored-site-key',
+            'browse_default_cp_recipe_cuisine' => 'greek',
+            'recipe_info_display_options'      => [ 'author', 'rating', 'favorite' ],
+        ];
+
+        try {
+            $clean = Cooked_Settings::sanitize_settings(
+                [
+                    'recipe_info_display_options' => [ 'author', 'not_a_recipe_toggle' ],
+                    'unregistered_setting'        => 'untrusted-input',
+                ]
+            );
+
+            $this->assertSame( 'modern', $clean['pagination_style'] );
+            $this->assertSame( 'stored-site-key', $clean['recaptcha_site_key'] );
+            $this->assertSame( 'greek', $clean['browse_default_cp_recipe_cuisine'] );
+            $this->assertSame( [ 'author', 'rating', 'favorite' ], $clean['recipe_info_display_options'] );
+            $this->assertArrayNotHasKey( 'unregistered_setting', $clean );
+        } finally {
+            if ( $had_previous ) {
+                $GLOBALS['_cooked_test_options']['cooked_settings'] = $previous;
+            } else {
+                unset( $GLOBALS['_cooked_test_options']['cooked_settings'] );
+            }
+        }
+    }
+
     public function test_tabs_fields_returns_array() {
         $tabs = Cooked_Settings::tabs_fields();
         $this->assertIsArray($tabs);

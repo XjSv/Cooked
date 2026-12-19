@@ -9,6 +9,11 @@
 
 namespace Cooked\Frontend\Widgets;
 
+// Exit if accessed directly.
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
 /**
  * Search Class
  *

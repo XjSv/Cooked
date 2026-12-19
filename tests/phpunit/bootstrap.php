@@ -654,6 +654,9 @@ function wp_upload_dir( $time = null ) {
     ];
 }
 function update_post_meta( $post_id, $meta_key, $meta_value, $prev_value = '' ) {
+    if ( ! empty( $GLOBALS['_cooked_test_update_post_meta_fails'] ) ) {
+        return false;
+    }
     $GLOBALS['_cooked_test_post_meta'][ $post_id ][ $meta_key ] = $meta_value;
     return true;
 }

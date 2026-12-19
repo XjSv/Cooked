@@ -269,6 +269,7 @@ class DeliciousRecipes {
 
         // Insert new post meta data.
         if ( ! update_post_meta( $new_recipe_id, '_recipe_settings', $new_cp_recipe_meta ) ) {
+            wp_delete_post( $new_recipe_id, true );
             return [
                 'status'  => false,
                 'message' => __( 'Error importing WP Delicious recipe.', 'cooked' ),

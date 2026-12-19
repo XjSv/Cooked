@@ -114,6 +114,8 @@ class CSVImportTest extends TestCase {
             'names that end with a number'       => [ '100|g|Mehl Type 405|Mehl Type 550|1|cup|Sugar', [ '100/g/Mehl Type 405', '//Mehl Type 550', '1/cup/Sugar' ] ],
             'blank measurement'                  => [ '2||Eggs|1|cup|Milk', [ '2//Eggs', '1/cup/Milk' ] ],
             'amount and name'                    => [ '2|Eggs|1|cup|Milk', [ '2//Eggs', '1/cup/Milk' ] ],
+            'blank measurement before a name'    => [ '4||Eggs|Salt and Pepper', [ '4//Eggs', '//Salt and Pepper' ] ],
+            'amount and name before a name'      => [ '4|Eggs|Salt and Pepper', [ '4//Eggs Salt and Pepper' ] ],
             'blank amount and measurement'       => [ '1|cup|Flour|||Salt|2|cup|Sugar', [ '1/cup/Flour', '//Salt', '2/cup/Sugar' ] ],
             'fraction, range and written amount' => [ '½|cup|Oil|2-3|tbsp|Water|1 to 2|tsp|Salt|about 2|cups|Milk|half|cup|Sugar', [ '½/cup/Oil', '2-3/tbsp/Water', '1 to 2/tsp/Salt', 'about 2/cup/Milk', 'half/cup/Sugar' ] ],
             'name-only substitute'               => [ '1|cup|Flour||Almond flour|2|cup|Sugar', [ '1/cup/Flour + //Almond flour', '2/cup/Sugar' ] ],
@@ -184,6 +186,21 @@ class CSVImportTest extends TestCase {
 
         $this->assertFalse( $result['success'] );
         $this->assertSame( 'Row 2: Could not insert post.', $result['error'] );
+    }
+
+    public function test_import_removes_a_recipe_whose_data_could_not_be_saved() {
+        $GLOBALS['_cooked_test_update_post_meta_fails'] = true;
+        $GLOBALS['_cooked_test_deleted_posts']          = [];
+
+        try {
+            $result = Cooked_CSV_Import::import_recipe( [ 'title' => 'Soup' ], 2 );
+        } finally {
+            unset( $GLOBALS['_cooked_test_update_post_meta_fails'] );
+        }
+
+        $this->assertFalse( $result['success'] );
+        $this->assertSame( 'Row 2: The recipe could not be saved.', $result['error'] );
+        $this->assertSame( [ 1 ], $GLOBALS['_cooked_test_deleted_posts'] );
     }
 
     public function test_ingredient_without_recipe_servings_raises_no_warning() {

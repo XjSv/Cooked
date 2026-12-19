@@ -283,7 +283,18 @@ class CsvImport {
          * Save recipe meta
          */
         $recipe_meta = \Cooked_Recipe_Meta::meta_cleanup( $recipe_meta );
-        update_post_meta( $recipe_id, '_recipe_settings', $recipe_meta );
+        if ( ! update_post_meta( $recipe_id, '_recipe_settings', $recipe_meta ) ) {
+            wp_delete_post( $recipe_id, true );
+            return [
+                'success' => false,
+                'error'   => sprintf(
+                    /* translators: 1: row number, 2: error message */
+                    __( 'Row %1$d: %2$s', 'cooked' ),
+                    $row_number,
+                    __( 'The recipe could not be saved.', 'cooked' )
+                ),
+            ];
+        }
 
         /**
          * Update post excerpt
@@ -456,6 +467,9 @@ class CsvImport {
      * amount and measurement. A part that is not an amount is a name of its own, unless a known
      * measurement and a name follow it ("half|cup|Sugar"). An unknown measurement stays as words
      * at the start of the name.
+     *
+     * "4|Eggs|Salt" has the same shape as "4|large|Eggs", so it is one ingredient ("4 Eggs Salt").
+     * "4||Eggs|Salt" is two.
      *
      * @param string               $value        Ingredients column.
      * @param array<string, mixed> $measurements Full measurements array.

@@ -180,7 +180,7 @@ body .cooked-post-featured-image img {
     border-radius: var(--cooked-radius-sm);
     background: rgba(0, 0, 0, 0.05);
     font-size: 0.875rem;
-    color: var(--cooked-color-text-muted);
+    color: var(--cooked-color-text);
 }
 
 /* Faded step content forms a stacking context; keep the number above it so it stays clickable. */

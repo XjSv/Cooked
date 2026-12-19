@@ -397,8 +397,18 @@ class Recipes {
         if ( ! isset( $recipe_query['cp_recipe_category'] ) ) :
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only browse category filter.
             $requested_category                 = isset( $_GET['cp_recipe_category'] ) ? absint( wp_unslash( $_GET['cp_recipe_category'] ) ) : 0;
-            $recipe_query['cp_recipe_category'] = $requested_category ? $requested_category : ( isset( $_cooked_settings['browse_default_cp_recipe_category'] ) && $_cooked_settings['browse_default_cp_recipe_category'] ? $_cooked_settings['browse_default_cp_recipe_category'] : false );
+            $recipe_query['cp_recipe_category'] = $requested_category ? $requested_category : ( ! self::default_filters_cleared() && ! empty( $_cooked_settings['browse_default_cp_recipe_category'] ) ? $_cooked_settings['browse_default_cp_recipe_category'] : false );
         endif;
+    }
+
+    /**
+     * Whether the visitor removed the site's default browse filters.
+     *
+     * @since 2.0.0
+     * @return bool
+     */
+    public static function default_filters_cleared() {
+        return ! empty( $_GET['cooked_show_all'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only browse filter flag.
     }
 
     /**
@@ -1109,7 +1119,7 @@ endif;
                 endif;
             endforeach;
 
-            if ( empty( $tax_query ) ) :
+            if ( empty( $tax_query ) && ! self::default_filters_cleared() ) :
                 foreach ( $_cooked_settings['recipe_taxonomies'] as $taxonomy ) :
                     if ( isset( $_cooked_settings[ 'browse_default_' . $taxonomy ] ) && $_cooked_settings[ 'browse_default_' . $taxonomy ] ) :
                         $tax_query['relation'] = 'AND';
@@ -2381,7 +2391,7 @@ endif;
                     echo '<span class="cooked-tax-column cooked-tax-column-categories">';
                         echo '<div class="cooked-tax-column-head">';
                             echo '<span class="cooked-tax-column-title">' . esc_html__( 'Categories', 'cooked' ) . '</span>';
-                            echo '<a class="cooked-filter-all' . ( empty( $selected_category_ids ) ? ' cooked-filter-all-hidden' : '' ) . '" href="' . esc_url( $form_redirect ) . '">' . esc_html__( 'Clear filters', 'cooked' ) . '</a>';
+                            echo '<a class="cooked-filter-all' . ( empty( $selected_category_ids ) ? ' cooked-filter-all-hidden' : '' ) . '" href="' . esc_url( self::default_filters_cleared() ? add_query_arg( 'cooked_show_all', 1, $form_redirect ) : $form_redirect ) . '">' . esc_html__( 'Clear filters', 'cooked' ) . '</a>';
                         echo '</div>';
                         echo '<div class="cooked-tax-scrollable">';
                             echo '<div class="cooked-filter-options">';
@@ -2461,6 +2471,10 @@ endif;
 
         if ( $recipe_author ) :
             echo '<input type="hidden" name="recipe_author" value="' . esc_attr( $recipe_author ) . '">';
+        endif;
+
+        if ( self::default_filters_cleared() ) :
+            echo '<input type="hidden" name="cooked_show_all" value="1">';
         endif;
 
         if ( isset( $recipe_args['tax_query'] ) && is_array( $recipe_args['tax_query'] ) ) :
@@ -2654,14 +2668,14 @@ endif;
 
     /**
      * Whether a taxonomy filter comes from the site's defaults or the browse page itself
-     * instead of the visitor. Removing it has no effect, as the browse page applies it again.
+     * instead of the visitor.
      *
      * @since 2.0.0
      * @param string $taxonomy Taxonomy.
      * @return bool
      */
     private static function is_default_filter( $taxonomy ) {
-        global $wp_query, $_cooked_settings;
+        global $wp_query;
 
         $query     = isset( $wp_query->query ) && is_array( $wp_query->query ) ? $wp_query->query : [];
         $requested = ! empty( $query[ $taxonomy ] ) ? $query[ $taxonomy ] : ( $query[ self::taxonomy_filter_field( $taxonomy ) ] ?? '' );
@@ -2676,13 +2690,26 @@ endif;
             return false;
         }
 
-        if ( ! empty( $_cooked_settings[ 'browse_default_' . $taxonomy ] ) ) {
+        if ( self::has_default_setting( $taxonomy ) ) {
             return true;
         }
 
         $browse_page_id = (int) \Cooked_Multilingual::get_browse_page_id();
 
         return $browse_page_id && get_queried_object_id() === $browse_page_id;
+    }
+
+    /**
+     * Whether the settings have a default browse filter for a taxonomy that the visitor did not remove.
+     *
+     * @since 2.0.0
+     * @param string $taxonomy Taxonomy.
+     * @return bool
+     */
+    private static function has_default_setting( $taxonomy ) {
+        global $_cooked_settings;
+
+        return ! self::default_filters_cleared() && ! empty( $_cooked_settings[ 'browse_default_' . $taxonomy ] );
     }
 
     /**
@@ -2704,9 +2731,11 @@ endif;
                 continue;
             }
 
-            $operator = isset( $query['operator'] ) ? $query['operator'] : 'IN';
+            $operator   = isset( $query['operator'] ) ? $query['operator'] : 'IN';
+            $is_default = self::is_default_filter( $query['taxonomy'] );
 
-            if ( 'IN' !== $operator || self::is_default_filter( $query['taxonomy'] ) ) {
+            // A filter set by the browse page itself cannot be removed.
+            if ( 'IN' !== $operator || ( $is_default && ! self::has_default_setting( $query['taxonomy'] ) ) ) {
                 continue;
             }
 
@@ -2721,8 +2750,9 @@ endif;
 
             if ( ! empty( $objects ) ) {
                 $entries[] = [
-                    'taxonomy' => $query['taxonomy'],
-                    'terms'    => $objects,
+                    'taxonomy'   => $query['taxonomy'],
+                    'terms'      => $objects,
+                    'is_default' => $is_default,
                 ];
             }
         }
@@ -2749,6 +2779,11 @@ endif;
                 $query_args = [];
 
                 foreach ( $entries as $other ) {
+                    // The other defaults apply again by themselves, unless this chip turns all defaults off.
+                    if ( $other['is_default'] && ! $entry['is_default'] ) {
+                        continue;
+                    }
+
                     $slugs = [];
 
                     foreach ( $other['terms'] as $other_term ) {
@@ -2776,6 +2811,10 @@ endif;
                     $query_args['recipe_author'] = $author;
                 }
 
+                if ( $entry['is_default'] || self::default_filters_cleared() ) {
+                    $query_args['cooked_show_all'] = 1;
+                }
+
                 $remove_url = add_query_arg( $query_args, $base_url );
                 $name       = apply_filters( 'cooked_term_name', $term->name, $term->term_id, $term->taxonomy );
                 $aria_label = sprintf(
@@ -2784,7 +2823,7 @@ endif;
                     wp_strip_all_tags( $name )
                 );
 
-                $chips .= '<a class="cooked-filter-chip" href="' . esc_url( $remove_url ) . '" data-cooked-filter-chip data-taxonomy="' . esc_attr( $entry['taxonomy'] ) . '" data-field="' . esc_attr( self::taxonomy_filter_field( $entry['taxonomy'] ) ) . '" data-term="' . esc_attr( $term->slug ) . '" aria-label="' . esc_attr( $aria_label ) . '">';
+                $chips .= '<a class="cooked-filter-chip" href="' . esc_url( $remove_url ) . '"' . ( $entry['is_default'] ? '' : ' data-cooked-filter-chip' ) . ' data-taxonomy="' . esc_attr( $entry['taxonomy'] ) . '" data-field="' . esc_attr( self::taxonomy_filter_field( $entry['taxonomy'] ) ) . '" data-term="' . esc_attr( $term->slug ) . '" aria-label="' . esc_attr( $aria_label ) . '">';
                 $chips .= '<span class="cooked-filter-chip-label">' . wp_kses_post( $name ) . '</span>';
                 $chips .= '<i class="cooked-icon cooked-icon-close" aria-hidden="true"></i>';
                 $chips .= '</a>';

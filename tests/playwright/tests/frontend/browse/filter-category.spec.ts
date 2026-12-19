@@ -90,13 +90,13 @@ test.describe('Browse page with a default category', () => {
     setCookedSettings(settings);
   });
 
-  test('The default is not a removable filter and another category replaces it', async ({ page }) => {
+  test('Another category replaces the default, which can be turned off', async ({ page }) => {
     const titles = page.locator('.cooked-recipe').getByRole('link');
 
     await page.goto('/browse-recipes', { waitUntil: 'networkidle' });
     await expect(titles.filter({ hasText: SEED_RECIPES.bread.title })).toBeVisible();
     await expect(titles.filter({ hasText: SEED_RECIPES.beef.title })).toHaveCount(0);
-    await expect(page.locator('.cooked-filter-chip')).toHaveCount(0);
+    await expect(page.locator(chip('E2E Bread'))).toBeVisible();
     await expect(page.locator(categoryCheckbox('e2e-bread'))).not.toBeChecked();
 
     await page.click('.cooked-browse-select');
@@ -108,7 +108,14 @@ test.describe('Browse page with a default category', () => {
     await page.keyboard.press('Escape');
     await page.locator(chip('E2E Breakfast')).click();
     await expect(page).toHaveURL(/\/browse-recipes\/sort\/date_desc\/?$/);
+    await expect(page.locator(chip('E2E Bread'))).toBeVisible();
+
+    await page.locator(chip('E2E Bread')).click();
+    await expect(page).toHaveURL(/\/browse-recipes\/?\?.*cooked_show_all=1/);
     await expect(page.locator('.cooked-filter-chip')).toHaveCount(0);
+    await page.fill('.cooked-browse-search', SEED_RECIPES.beef.title);
+    await expect(page).toHaveURL(/cooked_show_all=1$/);
+    await expect(titles.filter({ hasText: SEED_RECIPES.beef.title })).toBeVisible();
   });
 });
 

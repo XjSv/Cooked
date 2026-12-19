@@ -351,7 +351,7 @@ class Enqueues {
         wp_register_script( 'cooked-microplugin', false, [], COOKED_VERSION, true );
         wp_register_style( 'cooked-switchery', false, [], COOKED_VERSION );
         wp_register_script( 'cooked-switchery', false, [], COOKED_VERSION, true );
-        wp_register_script( 'cooked-vue', false, [], COOKED_VERSION );
+        wp_register_script( 'cooked-vue', false, [], COOKED_VERSION, false );
     }
 
     /**

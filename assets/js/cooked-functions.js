@@ -323,6 +323,10 @@ var cooked_loading = false;
                     browseUrl += (browseUrl.indexOf('?') === -1 ? '?' : '&') + 'recipe_author=' + encodeURIComponent(values.author);
                 }
 
+                if ($form.find('[name="cooked_show_all"]').length) {
+                    browseUrl += (browseUrl.indexOf('?') === -1 ? '?' : '&') + 'cooked_show_all=1';
+                }
+
                 return browseUrl;
             }
 

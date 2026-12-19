@@ -216,7 +216,7 @@ class Menus {
      * @return void
      */
     private function render_legacy_screen( $slug, $method ) {
-        _deprecated_function( 'Cooked_Admin_Menus::' . $method, '2.0.0', 'Cooked_Admin_Menus::cooked_app_page' );
+        _deprecated_function( esc_html( 'Cooked_Admin_Menus::' . $method ), '2.0.0', 'Cooked_Admin_Menus::cooked_app_page' );
 
         if ( ! current_user_can( 'edit_cooked_settings' ) ) {
             wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'cooked' ) );

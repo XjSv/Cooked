@@ -968,7 +968,7 @@ class RecipesFiltersTest extends FilterTestCase {
         return $markup;
     }
 
-    public function test_default_filters_are_not_offered_for_removal() {
+    public function test_default_filters_can_be_turned_off() {
         $GLOBALS['_cooked_settings'] = [
             'recipe_taxonomies'                 => [ 'cp_recipe_category' ],
             'browse_page'                       => 1,
@@ -976,17 +976,48 @@ class RecipesFiltersTest extends FilterTestCase {
         ];
 
         $default = $this->filter_markup( [] );
-        $this->assertSame( '', $default['chips'] );
+        $this->assertStringContainsString( 'cooked_show_all=1', $default['chips'] );
+        $this->assertStringContainsString( 'data-term="desserts"', $default['chips'] );
+        $this->assertStringNotContainsString( 'data-cooked-filter-chip', $default['chips'] );
         $this->assertStringNotContainsString( 'name="cp_recipe_category"', $default['form'] );
+        $this->assertStringNotContainsString( 'name="cooked_show_all"', $default['form'] );
         $this->assertStringContainsString( 'value="desserts">', $default['boxes'] );
         $this->assertStringContainsString( 'cooked-filter-all-hidden', $default['boxes'] );
         $this->assertStringContainsString( '<span class="cooked-field-title">Desserts</span>', $default['boxes'] );
 
         $chosen = $this->filter_markup( [ 'cooked_category_filter' => [ 'desserts' ] ] );
-        $this->assertStringContainsString( 'data-term="desserts"', $chosen['chips'] );
+        $this->assertStringContainsString( 'data-cooked-filter-chip data-taxonomy="cp_recipe_category"', $chosen['chips'] );
+        $this->assertStringNotContainsString( 'cooked_show_all', $chosen['chips'] );
         $this->assertStringContainsString( 'name="cp_recipe_category" value="5"', $chosen['form'] );
         $this->assertStringContainsString( 'value="desserts" checked', $chosen['boxes'] );
         $this->assertStringNotContainsString( 'cooked-filter-all-hidden', $chosen['boxes'] );
+
+        $_GET['cooked_show_all'] = '1';
+        try {
+            $cleared = $this->filter_markup( [ 'cooked_category_filter' => [ 'desserts' ] ] );
+            $this->assertStringContainsString( 'cooked_show_all=1', $cleared['chips'] );
+            $this->assertStringContainsString( 'name="cooked_show_all" value="1"', $cleared['form'] );
+        } finally {
+            unset( $_GET['cooked_show_all'] );
+        }
+    }
+
+    public function test_default_category_is_skipped_once_the_visitor_removed_it() {
+        $GLOBALS['_cooked_settings'] = [ 'browse_default_cp_recipe_category' => 5 ];
+        $recipes                     = ( new ReflectionClass( 'Cooked_Recipes' ) )->newInstanceWithoutConstructor();
+
+        $GLOBALS['recipe_query'] = [];
+        $recipes->check_recipe_query();
+        $this->assertSame( 5, $GLOBALS['recipe_query']['cp_recipe_category'] );
+
+        $_GET['cooked_show_all'] = '1';
+        try {
+            $GLOBALS['recipe_query'] = [];
+            $recipes->check_recipe_query();
+            $this->assertFalse( $GLOBALS['recipe_query']['cp_recipe_category'] );
+        } finally {
+            unset( $_GET['cooked_show_all'], $GLOBALS['recipe_query'] );
+        }
     }
 
     public function test_browse_page_shortcode_filters_are_not_offered_for_removal() {

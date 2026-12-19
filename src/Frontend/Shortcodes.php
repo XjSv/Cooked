@@ -1056,19 +1056,19 @@ class Shortcodes {
             $available_methods = apply_filters(
                 'cooked_available_info_shortcode_methods',
                 [
-					'cooked_info_author'     => 'Cooked_Recipes',
-					'cooked_info_difficulty' => 'Cooked_Recipes',
-					'cooked_info_servings'   => 'Cooked_Recipes',
+					'cooked_info_author'          => 'Cooked_Recipes',
+					'cooked_info_difficulty'      => 'Cooked_Recipes',
+					'cooked_info_servings'        => 'Cooked_Recipes',
 					'cooked_info_servings_toggle' => 'Cooked_Recipes',
-					'cooked_info_units'      => 'Cooked_Recipes',
-					'cooked_info_print'      => 'Cooked_Recipes',
-					'cooked_info_cook_mode'  => 'Cooked_Recipes',
-					'cooked_info_fullscreen' => 'Cooked_Recipes',
-					'cooked_info_prep_time'  => 'Cooked_Recipes',
-					'cooked_info_rest_time'  => 'Cooked_Recipes',
-					'cooked_info_cook_time'  => 'Cooked_Recipes',
-					'cooked_info_total_time' => 'Cooked_Recipes',
-					'cooked_info_taxonomies' => 'Cooked_Recipes',
+					'cooked_info_units'           => 'Cooked_Recipes',
+					'cooked_info_print'           => 'Cooked_Recipes',
+					'cooked_info_cook_mode'       => 'Cooked_Recipes',
+					'cooked_info_fullscreen'      => 'Cooked_Recipes',
+					'cooked_info_prep_time'       => 'Cooked_Recipes',
+					'cooked_info_rest_time'       => 'Cooked_Recipes',
+					'cooked_info_cook_time'       => 'Cooked_Recipes',
+					'cooked_info_total_time'      => 'Cooked_Recipes',
+					'cooked_info_taxonomies'      => 'Cooked_Recipes',
 				]
             );
 

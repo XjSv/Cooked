@@ -103,7 +103,8 @@ class CSVImportTest extends TestCase {
     public function ingredient_columns() {
         return [
             'full ingredients'                   => [ '1|cup|Flour|1 1/2|tsp|Salt', [ '1/cup/Flour', '1 1/2/tsp/Salt' ] ],
-            'unknown measurement'                => [ '2|large|Eggs|1|cup|Milk', [ '2//Eggs', '1/cup/Milk' ] ],
+            'unknown measurement'                => [ '2|large|Eggs|1|cup|Milk', [ '2//large Eggs', '1/cup/Milk' ] ],
+            'unknown substitute measurement'     => [ '1|cup|Egg whites||2|large|Eggs', [ '1/cup/Egg whites + 2//large Eggs' ] ],
             'full substitute'                    => [ '1|cup|Butter||1|cup|Margarine|1|tsp|Salt', [ '1/cup/Butter + 1/cup/Margarine', '1/tsp/Salt' ] ],
             'name at the start'                  => [ 'Salt|2|cup|Sugar', [ '//Salt', '2/cup/Sugar' ] ],
             'name in the middle'                 => [ '1|cup|Flour|Salt|2|cup|Sugar', [ '1/cup/Flour', '//Salt', '2/cup/Sugar' ] ],
@@ -138,7 +139,7 @@ class CSVImportTest extends TestCase {
 
         $this->assertCount( 14, $names );
         $this->assertSame(
-            [ '4//Eggs + 4//Egg Replacer', '2/tbsp/Milk + 2/tbsp/Almond Milk', '1/tbsp/Butter', '//Salt and Pepper', '//Fresh Chives' ],
+            [ '4//large Eggs + 4//large Egg Replacer', '2/tbsp/Milk + 2/tbsp/Almond Milk', '1/tbsp/Butter', '//Salt and Pepper', '//Fresh Chives' ],
             $names['Simple Scrambled Eggs']
         );
         $this->assertSame( [ '//Salt and Pepper', '//Egg Noodles', '//Fresh Parsley' ], array_slice( $names['Beef Stroganoff'], -3 ) );

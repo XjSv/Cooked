@@ -454,7 +454,8 @@ class CsvImport {
      * be blank), "amount|name" or "name", and "#Text" is a section heading. "||" after an
      * ingredient starts a substitute in the same format, and "|||" an ingredient with a blank
      * amount and measurement. A part that is not an amount is a name of its own, unless a known
-     * measurement and a name follow it ("half|cup|Sugar").
+     * measurement and a name follow it ("half|cup|Sugar"). An unknown measurement stays as words
+     * at the start of the name.
      *
      * @param string               $value        Ingredients column.
      * @param array<string, mixed> $measurements Full measurements array.
@@ -577,13 +578,10 @@ class CsvImport {
             /**
              * Format: amount|measurement|name
              */
-            $ingredient['amount'] = sanitize_text_field( $parts[0] );
-            $measurement          = sanitize_text_field( $parts[1] );
-            $matched_measurement  = self::match_measurement( $measurement, $measurements );
-            if ( $matched_measurement ) {
-                $ingredient['measurement'] = $matched_measurement;
-            }
-            $ingredient['name'] = sanitize_text_field( $parts[2] );
+            $ingredient = array_merge(
+                $ingredient,
+                \Cooked_Measurements::import_ingredient_parts( sanitize_text_field( $parts[0] ), sanitize_text_field( $parts[1] ), sanitize_text_field( $parts[2] ), $measurements )
+            );
             if ( isset( $parts[3] ) ) {
                 $ingredient['description'] = sanitize_text_field( $parts[3] );
             }

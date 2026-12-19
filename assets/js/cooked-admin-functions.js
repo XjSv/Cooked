@@ -2040,8 +2040,8 @@ function cooked_init_bulk_add($) {
         }
     }
 
-    /** Renders bulk ingredients preview rows (optionally with server-parsed amount/unit/name). */
-    function renderIngredientsPreview(lines, parsed) {
+    /** Renders bulk ingredients preview rows, with the whole line as the name until it is parsed. */
+    function renderIngredientsPreview(lines) {
         $previewList.empty();
         if (!lines.length) {
             $preview.attr('data-bulk-type', '');
@@ -2065,25 +2065,36 @@ function cooked_init_bulk_add($) {
         }
 
         for (var i = 0; i < lines.length; i++) {
-            var p = parsed && parsed[i] ? parsed[i] : { amount: '', measurement: '', name: lines[i] };
             var $row = $('<div class="cooked-bulk-add-preview-row cooked-bulk-add-preview-row-ingredient" data-index="' + i + '"></div>');
             var $cb = $('<label class="cooked-bulk-add-heading-toggle"><input type="checkbox" data-index="' + i + '" /><span>' + jsVars.i18n_bulk_add_section_heading + '</span></label>');
             var $headingWrap = $('<div class="cooked-bulk-add-heading-line-wrap"></div>');
             var $headingLbl = $('<span class="cooked-bulk-add-heading-line-label"></span>').text(jsVars.i18n_bulk_add_heading_line_label);
             var $lineInput = $('<input type="text" class="cooked-bulk-add-preview-text" data-index="' + i + '" />').val(lines[i]);
             $headingWrap.append($headingLbl).append($lineInput);
-            var $amt = $('<input type="text" class="cooked-bulk-add-parsed-amount" data-index="' + i + '" />').val(p.amount);
-            var $unit = $('<input type="text" class="cooked-bulk-add-parsed-unit" data-index="' + i + '" />').val(p.measurement);
-            var $name = $('<input type="text" class="cooked-bulk-add-parsed-name" data-index="' + i + '" />').val(p.name);
+            var $amt = $('<input type="text" class="cooked-bulk-add-parsed-amount" data-index="' + i + '" />');
+            var $unit = $('<input type="text" class="cooked-bulk-add-parsed-unit" data-index="' + i + '" />');
+            var $name = $('<input type="text" class="cooked-bulk-add-parsed-name" data-index="' + i + '" />').val(lines[i]);
             $row.append($cb).append($headingWrap).append($amt).append($unit).append($name);
             $previewList.append($row);
         }
     }
 
-    /** Fetches AJAX-parsed ingredient lines and refreshes the preview. */
-    function fetchIngredientParse(lines) {
+    /** Fills the preview rows with the parsed values, except the rows the user has edited. */
+    function fillParsedIngredients(parsed) {
+        $previewList.find('.cooked-bulk-add-preview-row-ingredient').each(function() {
+            var $row = $(this),
+                p = parsed[$row.data('index')];
+            if (!p || $row.data('edited')) return;
+            $row.find('.cooked-bulk-add-parsed-amount').val(p.amount);
+            $row.find('.cooked-bulk-add-parsed-unit').val(p.measurement);
+            $row.find('.cooked-bulk-add-parsed-name').val(p.name);
+        });
+    }
+
+    /** Fetches AJAX-parsed ingredient lines and fills the preview, unless the text has changed since. */
+    function fetchIngredientParse(lines, textKey) {
         if (!lines.length) {
-            renderIngredientsPreview([], null);
+            $spinner.hide();
             return;
         }
 
@@ -2094,12 +2105,14 @@ function cooked_init_bulk_add($) {
             nonce: jsVars.cooked_bulk_add_nonce,
             lines: lines
         }, function(response) {
+            if (textKey !== lastParsedText) return;
             $spinner.hide();
-            var parsed = (response.success && response.data && response.data.parsed) ? response.data.parsed : null;
-            renderIngredientsPreview(lines, parsed);
+            if (response.success && response.data && response.data.parsed) {
+                fillParsedIngredients(response.data.parsed);
+            }
         }).fail(function() {
+            if (textKey !== lastParsedText) return;
             $spinner.hide();
-            renderIngredientsPreview(lines, null);
         });
     }
 
@@ -2113,10 +2126,10 @@ function cooked_init_bulk_add($) {
         } else {
             if (textKey === lastParsedText) return;
             lastParsedText = textKey;
-            renderIngredientsPreview(lines, null);
+            renderIngredientsPreview(lines);
             if (parseTimer) clearTimeout(parseTimer);
             parseTimer = setTimeout(function() {
-                fetchIngredientParse(lines);
+                fetchIngredientParse(lines, textKey);
             }, 400);
         }
     });
@@ -2142,6 +2155,10 @@ function cooked_init_bulk_add($) {
         if (e.key === 'Escape' && $overlay.is(':visible')) {
             closeModal();
         }
+    });
+
+    $previewList.on('input', '.cooked-bulk-add-parsed-amount, .cooked-bulk-add-parsed-unit, .cooked-bulk-add-parsed-name', function() {
+        $(this).closest('.cooked-bulk-add-preview-row').data('edited', true);
     });
 
     $previewList.on('change', 'input[type="checkbox"]', function() {

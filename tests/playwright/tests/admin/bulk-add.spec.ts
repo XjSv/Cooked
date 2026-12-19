@@ -1,3 +1,4 @@
+import { type Page, type Route } from '@playwright/test';
 import { test, expect } from '../../utils/fixtures';
 import { deletePostsByTitle } from '../../utils/wp-cli';
 
@@ -47,5 +48,87 @@ test.describe('Bulk Add directions with cooked-timer shortcode', () => {
     });
 
     expect(directionContents.some((content) => content.includes(TIMER_SHORTCODE))).toBeTruthy();
+  });
+});
+
+/** Opens Bulk Add for ingredients with the parse requests held back, so a test can answer them in any order. */
+async function openWithHeldParses(page: Page) {
+  const held: Route[] = [];
+  await page.route('**/admin-ajax.php', async (route) => {
+    if ((route.request().postData() || '').includes('cooked_parse_bulk_ingredients')) {
+      held.push(route);
+    } else {
+      await route.continue();
+    }
+  });
+  await page.goto('/wp-admin/post-new.php?post_type=cp_recipe', { waitUntil: 'networkidle' });
+  await page.click('#cooked-recipe-tab-ingredients');
+  await page.locator('.cooked-bulk-add-button[data-type="ingredients"]').click();
+
+  return {
+    paste: async (lines: string[]) => {
+      const count = held.length;
+      await page.locator('#cooked-bulk-add-textarea').fill(lines.join('\n'));
+      await expect.poll(() => held.length).toBe(count + 1);
+    },
+    answer: async (index: number, fail = false) => {
+      if (fail) {
+        await held[index].fulfill({ status: 500, body: '' });
+      } else {
+        const response = page.waitForResponse((res) => res.request() === held[index].request());
+        await held[index].continue();
+        await (await response).finished();
+      }
+      // Lets the page's own response handler run.
+      await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+    },
+  };
+}
+
+test.describe('Bulk Add ingredients preview', () => {
+  for (const fail of [false, true]) {
+    test(`a late ${fail ? 'failure' : 'answer'} does not replace the preview of newer text`, async ({ adminContext }) => {
+      const page = await adminContext.newPage();
+      const { paste, answer } = await openWithHeldParses(page);
+      const names = page.locator('.cooked-bulk-add-parsed-name');
+
+      await paste(['2 cups flour']);
+      await paste(['3 cups sugar']);
+      await answer(1);
+      await expect(names).toHaveValue('sugar');
+      await answer(0, fail);
+
+      await expect(names).toHaveValue('sugar');
+      await expect(page.locator('.cooked-bulk-add-parsed-amount')).toHaveValue('3');
+      await expect(page.locator('.cooked-bulk-add-spinner')).toBeHidden();
+    });
+  }
+
+  test('an answer keeps the edits made while it was loading', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    const { paste, answer } = await openWithHeldParses(page);
+    const rows = page.locator('.cooked-bulk-add-preview-row-ingredient');
+
+    await paste(['2 cups flour', '3 cups sugar', 'Dough']);
+    await rows.nth(0).locator('.cooked-bulk-add-parsed-name').fill('rye flour');
+    await rows.nth(2).locator('.cooked-bulk-add-heading-toggle input').check();
+    await answer(0);
+
+    await expect(rows.nth(1).locator('.cooked-bulk-add-parsed-amount')).toHaveValue('3');
+    await expect(rows.nth(0).locator('.cooked-bulk-add-parsed-name')).toHaveValue('rye flour');
+    await expect(rows.nth(2).locator('.cooked-bulk-add-heading-toggle input')).toBeChecked();
+  });
+
+  test('an answer for a closed window does not fill the next one', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    const { paste, answer } = await openWithHeldParses(page);
+
+    await paste(['2 cups flour']);
+    await page.locator('.cooked-bulk-add-cancel').click();
+    await page.locator('.cooked-bulk-add-button[data-type="ingredients"]').click();
+    await answer(0);
+
+    await expect(page.locator('.cooked-bulk-add-preview-row-ingredient')).toHaveCount(0);
+    await expect(page.locator('.cooked-bulk-add-submit')).toBeDisabled();
   });
 });

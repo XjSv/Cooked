@@ -188,8 +188,7 @@ var cooked_loading = false;
             var browseRequestId       = 0;
             var browseDesiredUrl      = null;
             var browsePageUrl         = null;
-            var browseCategoryTimer   = null;
-            var browseSearchTimer     = null;
+            var browseTimer           = null;
 
             function cookedStripTags(value) {
                 return wp.sanitize.stripTags(String(value || ''));
@@ -482,9 +481,62 @@ var cooked_loading = false;
                 });
             }
 
-            function cookedLoadBrowse(form, url, options) {
-                options = options || {};
+            function cookedUpdateBrowseHistory(url, history) {
+                // WordPress's Interactivity API reloads the page on Back when its own history state is missing.
+                var historyState = Object.assign({}, window.history.state, { cookedBrowse: true });
 
+                if (cookedNormalizeUrl(url) !== cookedNormalizeUrl(window.location.href)) {
+                    if (history === 'push') {
+                        window.history.pushState(historyState, '', url);
+                    } else if (history === 'replace') {
+                        window.history.replaceState(historyState, '', url);
+                    }
+                }
+
+                browsePageUrl = cookedNormalizeUrl(window.location.href);
+            }
+
+            // Replaces a list with the matching one from a fetched page.
+            function cookedSwapBrowseResults(results, html, target) {
+                var doc   = new DOMParser().parseFromString(html, 'text/html');
+                var lists = doc.querySelectorAll(browseResultsSelector);
+                var index = Array.from(document.querySelectorAll(browseResultsSelector)).indexOf(results);
+                var next  = lists[index] || lists[0];
+
+                if (!next) {
+                    throw new Error('No recipe results in response.');
+                }
+
+                var imported = document.importNode(next, true);
+
+                imported.setAttribute('data-cooked-url', target);
+                imported.classList.remove('cooked-is-loading');
+                imported.setAttribute('aria-busy', 'false');
+
+                imported.cookedBrowseState = cookedReadBrowseControls(doc, next);
+
+                results.replaceWith(imported);
+
+                return imported;
+            }
+
+            // Every browse change goes through here, so the newest one always wins.
+            // history: 'push', 'replace' or 'none'.
+            function cookedRequestBrowse(form, url, history, delay) {
+                window.clearTimeout(browseTimer);
+                browseDesiredUrl = cookedNormalizeUrl(url);
+
+                if (!delay) {
+                    cookedLoadBrowse(form, url, history);
+                    return;
+                }
+
+                browseTimer = window.setTimeout(function() {
+                    cookedLoadBrowse(form, url, history);
+                }, delay);
+            }
+
+            function cookedLoadBrowse(form, url, history) {
                 var results = cookedBrowseResults(form);
 
                 if (!results || !window.fetch || !window.DOMParser || !window.URLSearchParams || !window.AbortController) {
@@ -494,21 +546,7 @@ var cooked_loading = false;
 
                 var target = cookedNormalizeUrl(url);
 
-                // A newer checkbox change is still waiting for its debounce.
-                if (browseDesiredUrl && browseDesiredUrl !== target) {
-                    return;
-                }
-
-                // WordPress's Interactivity API reloads the page on Back when its own history state is missing.
-                var historyState = Object.assign({}, window.history.state, { cookedBrowse: true });
-
-                if (options.history === 'push' && target !== cookedNormalizeUrl(window.location.href)) {
-                    window.history.pushState(historyState, '', url);
-                } else if (options.history === 'replace' && target !== cookedNormalizeUrl(window.location.href)) {
-                    window.history.replaceState(historyState, '', url);
-                }
-
-                browsePageUrl = cookedNormalizeUrl(window.location.href);
+                cookedUpdateBrowseHistory(url, history);
 
                 if (browseRequest) {
                     browseRequest.abort();
@@ -520,7 +558,7 @@ var cooked_loading = false;
                     browseDesiredUrl = null;
                     ++browseRequestId;
                     cookedSetBrowseLoading(null);
-                    cookedSyncBrowseControls(results, results.cookedBrowseState, options.history === 'none');
+                    cookedSyncBrowseControls(results, results.cookedBrowseState, history === 'none');
                     cookedAnnounceResults(form, results);
                     return;
                 }
@@ -553,25 +591,9 @@ var cooked_loading = false;
                             return;
                         }
 
-                        var doc   = new DOMParser().parseFromString(html, 'text/html');
-                        var lists = doc.querySelectorAll(browseResultsSelector);
-                        var index = Array.from(document.querySelectorAll(browseResultsSelector)).indexOf(results);
-                        var next  = lists[index] || lists[0];
+                        var imported = cookedSwapBrowseResults(results, html, target);
 
-                        if (!next) {
-                            throw new Error('No recipe results in response.');
-                        }
-
-                        var imported = document.importNode(next, true);
-
-                        imported.setAttribute('data-cooked-url', target);
-                        imported.classList.remove('cooked-is-loading');
-                        imported.setAttribute('aria-busy', 'false');
-
-                        imported.cookedBrowseState = cookedReadBrowseControls(doc, next);
-
-                        results.replaceWith(imported);
-                        cookedSyncBrowseControls(imported, imported.cookedBrowseState, options.history === 'none');
+                        cookedSyncBrowseControls(imported, imported.cookedBrowseState, history === 'none');
                         cookedAnnounceResults(form, imported);
                         browseRequest    = null;
                         browseDesiredUrl = null;
@@ -630,12 +652,7 @@ var cooked_loading = false;
 
                 e.preventDefault();
 
-                var url = cookedBrowseUrl(form);
-
-                window.clearTimeout(browseCategoryTimer);
-                window.clearTimeout(browseSearchTimer);
-                browseDesiredUrl = cookedNormalizeUrl(url);
-                cookedLoadBrowse(form, url, { history: 'push' });
+                cookedRequestBrowse(form, cookedBrowseUrl(form), 'push');
             });
 
             $('body').on('input', '.cooked-recipe-search .cooked-browse-search', function(e) {
@@ -652,14 +669,8 @@ var cooked_loading = false;
                     return;
                 }
 
-                var url = cookedBrowseUrl(form);
-
-                window.clearTimeout(browseSearchTimer);
-                browseDesiredUrl = cookedNormalizeUrl(url);
-                browseSearchTimer = window.setTimeout(function() {
-                    // Typing replaces the current history entry; Enter remains a deliberate navigation.
-                    cookedLoadBrowse(form, url, { history: 'replace' });
-                }, 300);
+                // Typing replaces the current history entry; Enter remains a deliberate navigation.
+                cookedRequestBrowse(form, cookedBrowseUrl(form), 'replace', 300);
             });
 
             $('body').on('change', '.cooked-recipe-search input[name="cooked_category_filter[]"]', function() {
@@ -669,14 +680,7 @@ var cooked_loading = false;
                     return;
                 }
 
-                var url = cookedBrowseUrl(form);
-
-                window.clearTimeout(browseCategoryTimer);
-                window.clearTimeout(browseSearchTimer);
-                browseDesiredUrl = cookedNormalizeUrl(url);
-                browseCategoryTimer = window.setTimeout(function() {
-                    cookedLoadBrowse(form, url, { history: 'push' });
-                }, 200);
+                cookedRequestBrowse(form, cookedBrowseUrl(form), 'push', 200);
             });
 
             $('body').on('change', '.cooked-recipe-search .cooked-sortby-select', function() {
@@ -686,12 +690,7 @@ var cooked_loading = false;
                     return;
                 }
 
-                var url = cookedBrowseUrl(form);
-
-                window.clearTimeout(browseCategoryTimer);
-                window.clearTimeout(browseSearchTimer);
-                browseDesiredUrl = cookedNormalizeUrl(url);
-                cookedLoadBrowse(form, url, { history: 'push' });
+                cookedRequestBrowse(form, cookedBrowseUrl(form), 'push');
             });
 
             $('body').on('click', '.cooked-recipe-search .cooked-filter-all', function(e) {
@@ -702,14 +701,9 @@ var cooked_loading = false;
                 }
 
                 e.preventDefault();
-                window.clearTimeout(browseCategoryTimer);
-                window.clearTimeout(browseSearchTimer);
                 $(form).find('input[name="cooked_category_filter[]"]').prop('checked', false);
 
-                var url = cookedBrowseUrl(form);
-
-                browseDesiredUrl = cookedNormalizeUrl(url);
-                cookedLoadBrowse(form, url, { history: 'push' });
+                cookedRequestBrowse(form, cookedBrowseUrl(form), 'push');
             });
 
             $('body').on('click', '[data-cooked-filter-chip]', function(e) {
@@ -734,14 +728,9 @@ var cooked_loading = false;
                 }
 
                 e.preventDefault();
-                window.clearTimeout(browseCategoryTimer);
-                window.clearTimeout(browseSearchTimer);
                 input.checked = false;
 
-                var url = cookedBrowseUrl(form);
-
-                browseDesiredUrl = cookedNormalizeUrl(url);
-                cookedLoadBrowse(form, url, { history: 'push' });
+                cookedRequestBrowse(form, cookedBrowseUrl(form), 'push');
             });
 
             window.addEventListener('popstate', function() {
@@ -760,10 +749,7 @@ var cooked_loading = false;
                     return;
                 }
 
-                window.clearTimeout(browseCategoryTimer);
-                window.clearTimeout(browseSearchTimer);
-                browseDesiredUrl = cookedNormalizeUrl(window.location.href);
-                cookedLoadBrowse(form, window.location.href, { history: 'none' });
+                cookedRequestBrowse(form, window.location.href, 'none');
             });
 
             // Remember what the server rendered, to return to it without fetching it again.

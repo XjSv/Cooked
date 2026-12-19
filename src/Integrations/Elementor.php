@@ -57,7 +57,8 @@ class Elementor {
     public function elementor_filter( $recipe_content, $og_content, $recipe_id, $layout_content = null ) {
         $elementor_page = get_post_meta( $recipe_id, '_elementor_edit_mode', true );
 
-        if ( $elementor_page ) {
+        // A members-only recipe keeps the message that replaced its content.
+        if ( $elementor_page && \Cooked_Recipes::visitor_can_view( $recipe_id ) ) {
             $og_content = (string) $og_content;
             if ( \Cooked_Recipes::recipe_has_fullscreen( $recipe_id, (string) $layout_content ) ) {
                 global $recipe_settings;

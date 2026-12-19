@@ -591,11 +591,12 @@ endif;
                                 <div class="cooked-direction-content">
                                     <textarea data-direction-part="content" aria-label="<?php esc_attr_e( 'Step', 'cooked' ); ?>" name="_recipe_settings[directions][<?php echo esc_attr( $dir_key ); ?>][content]"><?php echo ! empty( $value['content'] ) ? esc_html( $value['content'] ) : ''; ?></textarea>
                                 </div>
-                                <div class="cooked-direction-video<?php echo ( ! empty( $value['video'] ) ? ' cooked-has-video' : '' ); ?>">
+                                <?php $video_url = ! empty( $value['video'] ) ? Cooked_Recipes::direction_video_url( $value['video'] ) : ''; ?>
+                                <div class="cooked-direction-video<?php echo ( $video_url ? ' cooked-has-video' : '' ); ?>">
                                     <input data-direction-part="video" type="hidden" name="_recipe_settings[directions][<?php echo esc_attr( $dir_key ); ?>][video]" value="<?php echo ! empty( $value['video'] ) ? esc_attr( $value['video'] ) : ''; ?>" />
-                                    <input data-direction-part="video_button" type="button" data-id="<?php echo esc_attr( $dir_key ); ?>" class="button direction-video-button" value="<?php echo ! empty( $value['video'] ) ? esc_html__( 'Change Video', 'cooked' ) : esc_html__( 'Add Video', 'cooked' ); ?>" />
-                                    <?php if ( ! empty( $value['video'] ) ) : ?>
-                                        <video class="cooked-direction-video-preview" src="<?php echo esc_url( wp_get_attachment_url( $value['video'] ) . '#t=0.1' ); ?>" preload="metadata" playsinline></video>
+                                    <input data-direction-part="video_button" type="button" data-id="<?php echo esc_attr( $dir_key ); ?>" class="button direction-video-button" value="<?php echo $video_url ? esc_html__( 'Change Video', 'cooked' ) : esc_html__( 'Add Video', 'cooked' ); ?>" />
+                                    <?php if ( $video_url ) : ?>
+                                        <video class="cooked-direction-video-preview" src="<?php echo esc_url( $video_url . '#t=0.1' ); ?>" preload="metadata" playsinline></video>
                                     <?php else : ?>
                                         <video class="cooked-direction-video-preview" src="" preload="metadata" playsinline></video>
                                     <?php endif; ?>

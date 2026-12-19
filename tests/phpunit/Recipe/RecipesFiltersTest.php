@@ -1031,7 +1031,7 @@ class RecipesFiltersTest extends FilterTestCase {
             }
         );
 
-        $this->assertStringContainsString( "( wp_posts.post_title LIKE '%soup%' OR wp_posts.post_name = 'filtered' ) AS title_match", end( $wpdb->queries ) );
+        $this->assertStringContainsString( "( wp_posts.post_title LIKE '%soup%' OR wp_posts.post_name = 'filtered' ) AS title_match", implode( "\n", $wpdb->queries ) );
     }
 
     public function test_search_leaves_out_members_only_recipes() {
@@ -1097,8 +1097,144 @@ class RecipesFiltersTest extends FilterTestCase {
 
     public function test_search_finds_members_only_recipes_by_title() {
         $GLOBALS['_cooked_test_members_only'] = [ 22 ];
-        $this->assertSame( [ 21, 22 ], $this->search_posts( 'STEW beef' )['post__in'] );
-        $this->assertSame( [ 21 ], $this->search_posts( 'beef paprika' )['post__in'] );
+        $GLOBALS['_cooked_test_get_col']      = function ( $query ) {
+            return false !== strpos( $query, 'post_title LIKE' ) ? [ '22' ] : [];
+        };
+        $GLOBALS['wpdb']->queries = [];
+
+        $this->assertSame( [ 21, 22 ], $this->search_posts( 'STEW  beef' )['post__in'] );
+        $this->assertStringContainsString( "post_title LIKE '%STEW%' AND post_title LIKE '%beef%'", end( $GLOBALS['wpdb']->queries ) );
+    }
+
+    public function test_search_checks_a_limited_number_of_recipes_for_membership() {
+        $checked = [];
+        add_filter(
+            'cooked_membership_search_limit',
+            function () {
+                return 1;
+            }
+        );
+
+        $this->with_filter(
+            'cooked_membership_restricted',
+            function ( $restricted, $post ) use ( &$checked ) {
+                $checked[] = $post->ID;
+                return false;
+            },
+            function () {
+                $this->assertSame( [ 21 ], $this->search_posts( 'paprika' )['post__in'] );
+            }
+        );
+
+        $this->assertSame( [ 21 ], $checked );
+    }
+
+    public function test_search_drops_settings_matches_when_the_guest_query_fails() {
+        $GLOBALS['wpdb']->last_error = "Unknown column 'mt1.meta_value'";
+        try {
+            $method = new ReflectionMethod( 'Cooked\\Recipe\\Recipes', 'without_guest_matches' );
+            $method->setAccessible( true );
+            $args = [ 'meta_query' => [ [ 'key' => '_recipe_settings', 'value' => 'ana@example.com', 'compare' => 'LIKE' ] ] ];
+
+            $this->assertSame( [], $method->invoke( null, [ 21, 22 ], $args ) );
+            $GLOBALS['wpdb']->last_error = '';
+            $this->assertSame( [ 21, 22 ], $method->invoke( null, [ 21, 22 ], $args ) );
+        } finally {
+            $GLOBALS['wpdb']->last_error = '';
+        }
+    }
+
+    private function restrict_all( $run ) {
+        $this->with_filter(
+            'cooked_membership_restricted',
+            function () {
+                return true;
+            },
+            $run
+        );
+    }
+
+    private function recipe_post( $type = 'cp_recipe' ) {
+        $post            = new WP_Post();
+        $post->ID        = 22;
+        $post->post_type = $type;
+        $GLOBALS['post'] = $post;
+
+        return $post;
+    }
+
+    public function test_members_only_recipe_text_is_hidden_outside_the_recipe_page() {
+        $post                                     = $this->recipe_post();
+        $recipes                                  = new Cooked_Recipes();
+        $GLOBALS['_cooked_test_current_user_can'] = function () {
+            return false;
+        };
+
+        $this->assertSame( 'Mix it', $recipes->recipe_template( 'Mix it' ) );
+        $this->assertSame( 'Tasty', Cooked_Recipes::hide_restricted_excerpt( 'Tasty', $post ) );
+
+        $this->restrict_all(
+            function () use ( $recipes, $post ) {
+                $this->assertStringContainsString( 'members only', $recipes->recipe_template( 'Mix it' ) );
+                $this->assertStringNotContainsString( 'Mix it', $recipes->recipe_template( 'Mix it' ) );
+                $this->assertSame( '', Cooked_Recipes::hide_restricted_excerpt( 'Tasty', $post ) );
+
+                $page = $this->recipe_post( 'page' );
+                $this->assertSame( 'Mix it', $recipes->recipe_template( 'Mix it' ) );
+                $this->assertSame( 'Tasty', Cooked_Recipes::hide_restricted_excerpt( 'Tasty', $page ) );
+            }
+        );
+        unset( $GLOBALS['post'] );
+    }
+
+    public function test_users_who_can_edit_a_recipe_are_never_restricted() {
+        $GLOBALS['_cooked_test_logged_in']        = true;
+        $GLOBALS['_cooked_test_current_user_can'] = function ( $capability, ...$args ) {
+            return 'edit_post' === $capability && 22 === $args[0];
+        };
+
+        $this->restrict_all(
+            function () {
+                $this->assertFalse( Cooked_Recipes::membership_restricted( 22 ) );
+                $this->assertTrue( Cooked_Recipes::membership_restricted( 21 ) );
+                $this->assertTrue( Cooked_Recipes::membership_restricted( 22, 0 ) );
+            }
+        );
+    }
+
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function test_memberships_message_is_used_only_when_memberships_restricts() {
+        eval( 'class WC_Memberships_User_Messages { public static function get_message_html( $code, $args ) { return "Buy a plan"; } }' );
+
+        $this->assertStringContainsString( 'members only', Cooked_Recipes::membership_message( 22 ) );
+        $GLOBALS['_cooked_test_members_only'] = [ 22 ];
+        $this->assertSame( 'Buy a plan', Cooked_Recipes::membership_message( 22 ) );
+    }
+
+    public function test_elementor_recipe_keeps_the_members_only_message() {
+        $GLOBALS['_cooked_test_post_meta'][22]['_elementor_edit_mode'] = 'builder';
+        $GLOBALS['_cooked_test_current_user_can']                      = function () {
+            return false;
+        };
+        $elementor = new Cooked\Integrations\Elementor();
+
+        $this->assertSame( 'Layout', $elementor->elementor_filter( 'Message', 'Layout', 22, '' ) );
+        $this->restrict_all(
+            function () use ( $elementor ) {
+                $this->assertSame( 'Message', $elementor->elementor_filter( 'Message', 'Layout', 22, '' ) );
+            }
+        );
+    }
+
+    public function test_direction_video_url_needs_a_video() {
+        $GLOBALS['_cooked_test_videos'] = [ 20 ];
+
+        $this->assertNotSame( '', Cooked_Recipes::direction_video_url( '20' ) );
+        $this->assertSame( '', Cooked_Recipes::direction_video_url( 21 ) );
+        $this->assertSame( '', Cooked_Recipes::direction_video_url( [ 20 ] ) );
     }
 
     public function test_search_with_only_members_only_matches_finds_nothing() {

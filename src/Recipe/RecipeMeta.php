@@ -184,7 +184,7 @@ class RecipeMeta {
     }
 
     /**
-     * Limits submitted settings to what the current user may set: images they can read (or
+     * Limits submitted settings to what the current user may set: images and videos they can read (or
      * already in the recipe), and the guest author's details only for users who edit others' posts.
      *
      * @since 2.0.0
@@ -206,11 +206,14 @@ class RecipeMeta {
 
         $stored_directions = isset( $stored['directions'] ) && is_array( $stored['directions'] ) ? $stored['directions'] : [];
         $stored_items      = isset( $stored['gallery']['items'] ) && is_array( $stored['gallery']['items'] ) ? $stored['gallery']['items'] : [];
-        $stored_images     = array_map( 'absint', array_merge( array_column( $stored_directions, 'image' ), $stored_items ) );
+        $stored_ids        = [
+            'image' => array_merge( array_column( $stored_directions, 'image' ), $stored_items ),
+            'video' => array_column( $stored_directions, 'video' ),
+        ];
 
-        $allowed = function ( $id ) use ( $stored_images ) {
+        $allowed = function ( $id, $type = 'image' ) use ( $stored_ids ) {
             $id = is_scalar( $id ) ? absint( $id ) : 0;
-            return $id && ( in_array( $id, $stored_images, true ) || ( wp_attachment_is_image( $id ) && current_user_can( 'read_post', $id ) ) );
+            return $id && ( in_array( $id, array_map( 'absint', array_filter( $stored_ids[ $type ], 'is_scalar' ) ), true ) || ( wp_attachment_is( $type, $id ) && current_user_can( 'read_post', $id ) ) );
         };
 
         if ( isset( $recipe_settings['gallery']['items'] ) ) {
@@ -219,8 +222,10 @@ class RecipeMeta {
 
         if ( isset( $recipe_settings['directions'] ) && is_array( $recipe_settings['directions'] ) ) {
             foreach ( $recipe_settings['directions'] as $key => $direction ) {
-                if ( ! empty( $direction['image'] ) && ! $allowed( $direction['image'] ) ) {
-                    $recipe_settings['directions'][ $key ]['image'] = '';
+                foreach ( [ 'image', 'video' ] as $type ) {
+                    if ( ! empty( $direction[ $type ] ) && ! $allowed( $direction[ $type ], $type ) ) {
+                        $recipe_settings['directions'][ $key ][ $type ] = '';
+                    }
                 }
             }
         }

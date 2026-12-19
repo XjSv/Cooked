@@ -233,4 +233,18 @@ class TemplateFiltersTest extends FilterTestCase {
             $this->assertStringContainsString( 'Test Recipe', $html, $name );
         }
     }
+
+    public function test_members_only_recipe_hides_its_seo_description() {
+        $this->seed_recipe();
+        $GLOBALS['_cooked_test_post_meta'][1]['_recipe_settings']['seo_description'] = 'Search text';
+        $GLOBALS['wp_query'] = (object) [ 'query' => [] ];
+
+        $this->assertStringContainsString( 'Search text', $this->excerpt_outputs()['meta'] );
+
+        $GLOBALS['_cooked_test_members_only']     = [ 1 ];
+        $GLOBALS['_cooked_test_current_user_can'] = function () {
+            return false;
+        };
+        $this->assertStringNotContainsString( 'Search text', $this->excerpt_outputs()['meta'] );
+    }
 }

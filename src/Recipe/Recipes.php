@@ -29,6 +29,8 @@ class Recipes {
     public function __construct() {
         add_filter( 'cooked_recipe_content_filter', [ &$this, 'vendor_checks' ], 1, 1 );
         add_filter( 'the_content', [ &$this, 'recipe_template' ], 10 );
+        // After wp_trim_excerpt(), which makes an excerpt out of the content.
+        add_filter( 'get_the_excerpt', [ __CLASS__, 'hide_restricted_excerpt' ], 20, 2 );
 
         add_action( 'parse_query', [ &$this, 'custom_taxonomy_in_query' ], 10 );
 
@@ -317,29 +319,43 @@ class Recipes {
             return $recipe_ids;
         }
 
-        _prime_post_caches( $recipe_ids, false, false );
-        $words = explode( ' ', trim( $search ) );
+        global $wpdb;
 
-        return array_values(
-            array_filter(
-                $recipe_ids,
-                function ( $id ) use ( $words ) {
-                    if ( ! self::membership_restricted( $id ) || current_user_can( 'edit_post', $id ) ) {
-                        return true;
-                    }
+        // Titles are public, so a recipe found by its title stays. MySQL compares them, as in the search itself.
+        $allowed = [];
+        $words   = preg_split( '/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY );
+        if ( $words ) {
+            $ids    = implode( ',', array_map( 'intval', $recipe_ids ) );
+            $titles = [];
+            foreach ( $words as $word ) {
+                $titles[] = $wpdb->prepare( 'post_title LIKE %s', '%' . $wpdb->esc_like( $word ) . '%' );
+            }
+            $titles = implode( ' AND ', $titles );
 
-                    $recipe_post = get_post( $id );
-                    $title       = $recipe_post ? $recipe_post->post_title : '';
-                    foreach ( $words as $word ) {
-                        if ( '' === $word || false === mb_stripos( $title, $word ) ) {
-                            return false;
-                        }
-                    }
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL -- Values are prepared or cast above.
+            $allowed = array_map( 'intval', $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE ID IN ( {$ids} ) AND {$titles}" ) );
+        }
 
-                    return true;
+        /**
+         * Filters how many recipes one search checks for membership. Matches past the limit are left out,
+         * unless their title has every searched word.
+         *
+         * @since 2.0.0
+         * @param int $limit Number of recipes.
+         */
+        $limit = max( 0, (int) apply_filters( 'cooked_membership_search_limit', 1000 ) );
+        $check = array_slice( array_diff( $recipe_ids, $allowed ), 0, $limit );
+
+        foreach ( array_chunk( $check, 100 ) as $ids ) {
+            _prime_post_caches( $ids );
+            foreach ( $ids as $id ) {
+                if ( ! self::membership_restricted( $id ) ) {
+                    $allowed[] = $id;
                 }
-            )
-        );
+            }
+        }
+
+        return array_values( array_intersect( $recipe_ids, $allowed ) );
     }
 
     /**
@@ -403,6 +419,11 @@ class Recipes {
             WHERE NOT ( {$match} )"
         );
         // phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL
+
+        // A cooked_query_where_filter clause can break this query, and then nothing tells the guest matches apart.
+        if ( $wpdb->last_error ) {
+            return [];
+        }
 
         return array_values( array_diff( $recipe_ids, array_map( 'intval', $guest_matches ) ) );
     }
@@ -948,7 +969,8 @@ endif;
 
     /**
      * Whether a membership plugin hides a post from a user. WooCommerce Memberships is
-     * supported as is, others through the cooked_membership_restricted filter.
+     * supported as is, others through the cooked_membership_restricted filter. Users who can
+     * edit the post always see it.
      *
      * @since 2.0.0
      * @param \WP_Post|int|null $post    Post or post ID.
@@ -965,19 +987,17 @@ endif;
             return false;
         }
 
-        $user_id    = null === $user_id ? get_current_user_id() : (int) $user_id;
-        $restricted = false;
-
-        if ( function_exists( 'wc_memberships_user_can' ) && function_exists( 'wc_memberships_is_post_content_restricted' ) ) {
-            $restricted = $user_id
-                ? ! wc_memberships_user_can( $user_id, 'view', [ $post->post_type => $post->ID ] )
-                : (bool) wc_memberships_is_post_content_restricted( $post->ID );
+        $user_id = null === $user_id ? get_current_user_id() : (int) $user_id;
+        if ( $user_id && user_can( $user_id, 'edit_post', $post->ID ) ) {
+            return false;
         }
+
+        $restricted = self::woocommerce_restricted( $post, $user_id );
 
         /**
          * Filters whether a post is hidden from a user because they are not a member.
          *
-         * Runs for recipes in lists and searches too, so keep it fast.
+         * Runs for recipes in lists and searches too, so keep it fast. Does not run for users who can edit the post.
          *
          * @since 2.0.0
          * @param bool     $restricted Whether the post is hidden.
@@ -985,6 +1005,24 @@ endif;
          * @param int      $user_id    The user ID, 0 for a logged-out visitor.
          */
         return (bool) apply_filters( 'cooked_membership_restricted', $restricted, $post, $user_id );
+    }
+
+    /**
+     * Whether WooCommerce Memberships hides a post from a user.
+     *
+     * @since 2.0.0
+     * @param \WP_Post $post    Post.
+     * @param int      $user_id User ID, 0 for a logged-out visitor.
+     * @return bool
+     */
+    private static function woocommerce_restricted( $post, $user_id ) {
+        if ( ! function_exists( 'wc_memberships_user_can' ) || ! function_exists( 'wc_memberships_is_post_content_restricted' ) ) {
+            return false;
+        }
+
+        return $user_id
+            ? ! wc_memberships_user_can( $user_id, 'view', [ $post->post_type => $post->ID ] )
+            : (bool) wc_memberships_is_post_content_restricted( $post->ID );
     }
 
     /**
@@ -997,7 +1035,7 @@ endif;
     public static function membership_message( $post ) {
         $post = get_post( $post );
 
-        if ( class_exists( 'WC_Memberships_User_Messages' ) ) {
+        if ( $post && class_exists( 'WC_Memberships_User_Messages' ) && self::woocommerce_restricted( $post, get_current_user_id() ) ) {
             $message = (string) \WC_Memberships_User_Messages::get_message_html( 'content_restricted', [ 'post' => $post ] );
         } else {
             $message = '<p>' . esc_html__( 'This recipe is for members only.', 'cooked' ) . '</p>';
@@ -2402,7 +2440,7 @@ endif;
             $dir_image_size = apply_filters( 'cooked_direction_image_size', 'large' );
             $image          = ! empty( $dir['image'] ) ? wp_get_attachment_image( $dir['image'], $dir_image_size, false, [ 'title' => esc_attr( get_the_title( $dir['image'] ) ) ] ) : '';
             $content        = ! empty( $dir['content'] ) ? \Cooked_Recipes::format_content( $dir['content'] ) : '';
-            $video          = ! empty( $dir['video'] ) ? wp_get_attachment_url( $dir['video'] ) : '';
+            $video          = ! empty( $dir['video'] ) ? self::direction_video_url( $dir['video'] ) : '';
 
             $image = apply_filters( 'cooked_direction_image_html', $image, $atts );
 
@@ -2991,7 +3029,39 @@ endif;
 
         endif;
 
+        // Feeds, the REST API and theme searches show the recipe text saved in the post content.
+        if ( $post instanceof \WP_Post && 'cp_recipe' === $post->post_type ) :
+            return self::vendor_checks( $content );
+        endif;
+
         return $content;
+    }
+
+    /**
+     * Hides the excerpt of a members-only recipe.
+     *
+     * @since 2.0.0
+     * @param string        $excerpt Excerpt.
+     * @param \WP_Post|null $post    Post.
+     * @return string
+     */
+    public static function hide_restricted_excerpt( $excerpt, $post = null ) {
+        $post = get_post( $post );
+
+        return $post && 'cp_recipe' === $post->post_type && self::membership_restricted( $post ) ? '' : $excerpt;
+    }
+
+    /**
+     * URL of a step's video.
+     *
+     * @since 2.0.0
+     * @param mixed $video_id Attachment ID.
+     * @return string URL, or an empty string when the attachment is not a video.
+     */
+    public static function direction_video_url( $video_id ) {
+        $video_id = is_scalar( $video_id ) ? absint( $video_id ) : 0;
+
+        return $video_id && wp_attachment_is( 'video', $video_id ) ? (string) wp_get_attachment_url( $video_id ) : '';
     }
 
     /**

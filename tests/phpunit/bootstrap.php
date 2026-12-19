@@ -703,6 +703,7 @@ function current_user_can( $capability, ...$args ) {
     }
     return true;
 }
+function user_can( $user, $capability, ...$args ) { return current_user_can( $capability, ...$args ); }
 function wp_nonce_field( $action = -1, $name = '_wpnonce', $referer = true, $echo = true ) { return '<input type="hidden" name="' . $name . '" value="test_nonce" />'; }
 function wp_doing_ajax() { return false; }
 function wp_doing_cron() { return false; }
@@ -770,6 +771,9 @@ function wp_get_attachment_image_src( $attachment_id, $size = 'thumbnail', $icon
 }
 function wp_attachment_is_image( $attachment_id ) {
     return $attachment_id > 0 && ! in_array( (int) $attachment_id, $GLOBALS['_cooked_test_non_images'] ?? [], true );
+}
+function wp_attachment_is( $type, $post = null ) {
+    return 'image' === $type ? wp_attachment_is_image( $post ) : in_array( (int) $post, $GLOBALS['_cooked_test_videos'] ?? [], true );
 }
 function _prime_post_caches( $ids, $update_term_cache = true, $update_meta_cache = true ) {}
 
@@ -884,6 +888,7 @@ class Cooked_Test_wpdb {
     public $term_relationships = 'wp_term_relationships';
     public $termmeta = 'wp_termmeta';
     public $queries = [];
+    public $last_error = '';
 
     public function query( $query ) {
         $this->queries[] = $query;
@@ -899,7 +904,7 @@ class Cooked_Test_wpdb {
 
     public function get_col( $query = null, $x = 0 ) {
         $this->queries[] = $query;
-        return [];
+        return isset( $GLOBALS['_cooked_test_get_col'] ) ? $GLOBALS['_cooked_test_get_col']( $query ) : [];
     }
 
     public function esc_like( $text ) {

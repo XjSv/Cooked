@@ -393,6 +393,40 @@ class RecipeMetaTest extends TestCase {
         $this->assertSame( 'Bake', $saved['directions']['b']['content'] );
     }
 
+    public function test_save_keeps_only_videos_the_user_can_read_or_already_used() {
+        $GLOBALS['_cooked_test_videos'] = [ 20, 21, 22 ];
+
+        $saved = $this->save_settings(
+            [ 'directions' => [ 'a' => [ 'video' => 20, 'image' => 30, 'content' => 'Mix' ] ] ],
+            [
+                'directions' => [
+                    'a' => [ 'video' => '20', 'content' => 'Mix' ],
+                    'b' => [ 'video' => '21', 'content' => 'Bake' ],
+                    'c' => [ 'video' => '22', 'content' => 'Serve' ],
+                    'd' => [ 'video' => '30', 'content' => 'Eat' ],
+                ],
+            ],
+            [ 'read_post:20', 'read_post:21' ]
+        );
+        unset( $GLOBALS['_cooked_test_videos'] );
+
+        $this->assertSame( [ '20', '', '22', '' ], array_column( $saved['directions'], 'video' ) );
+    }
+
+    public function test_save_ignores_stored_values_that_are_not_ids() {
+        $saved = $this->save_settings(
+            [ 'gallery' => [ 'items' => [ [ 99 ] ] ], 'directions' => [ 'a' => [ 'image' => [ 5 ], 'content' => 'Mix' ] ] ],
+            [
+                'gallery'    => [ 'type' => 'cooked', 'items' => [ '1' ] ],
+                'directions' => [ 'a' => [ 'image' => '1', 'content' => 'Mix' ] ],
+            ],
+            [ 'read_post:1' ]
+        );
+
+        $this->assertEmpty( $saved['gallery']['items'] );
+        $this->assertSame( '', $saved['directions']['a']['image'] );
+    }
+
     public function test_save_keeps_the_guest_author_for_users_who_edit_only_their_own_posts() {
         $stored    = [ 'guest_name' => 'Ana' ];
         $submitted = [ 'guest_name' => 'Famous Chef', 'guest_email' => 'chef@example.com' ];

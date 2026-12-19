@@ -184,6 +184,51 @@ class RecipeMeta {
     }
 
     /**
+     * Limits submitted settings to what the current user may set: images they can read (or
+     * already in the recipe), and the guest author's details only for users who edit others' posts.
+     *
+     * @since 2.0.0
+     * @param array<string, mixed> $recipe_settings Sanitized recipe settings.
+     * @param mixed                $stored          The recipe's stored settings.
+     * @return array<string, mixed>
+     */
+    private static function keep_permitted_values( $recipe_settings, $stored ) {
+        $stored = is_array( $stored ) ? $stored : [];
+
+        if ( ! current_user_can( 'edit_others_posts' ) ) {
+            foreach ( [ 'guest_name', 'guest_email' ] as $key ) {
+                unset( $recipe_settings[ $key ] );
+                if ( isset( $stored[ $key ] ) ) {
+                    $recipe_settings[ $key ] = $stored[ $key ];
+                }
+            }
+        }
+
+        $stored_directions = isset( $stored['directions'] ) && is_array( $stored['directions'] ) ? $stored['directions'] : [];
+        $stored_items      = isset( $stored['gallery']['items'] ) && is_array( $stored['gallery']['items'] ) ? $stored['gallery']['items'] : [];
+        $stored_images     = array_map( 'absint', array_merge( array_column( $stored_directions, 'image' ), $stored_items ) );
+
+        $allowed = function ( $id ) use ( $stored_images ) {
+            $id = is_scalar( $id ) ? absint( $id ) : 0;
+            return $id && ( in_array( $id, $stored_images, true ) || ( wp_attachment_is_image( $id ) && current_user_can( 'read_post', $id ) ) );
+        };
+
+        if ( isset( $recipe_settings['gallery']['items'] ) ) {
+            $recipe_settings['gallery']['items'] = array_values( array_filter( (array) $recipe_settings['gallery']['items'], $allowed ) );
+        }
+
+        if ( isset( $recipe_settings['directions'] ) && is_array( $recipe_settings['directions'] ) ) {
+            foreach ( $recipe_settings['directions'] as $key => $direction ) {
+                if ( ! empty( $direction['image'] ) && ! $allowed( $direction['image'] ) ) {
+                    $recipe_settings['directions'][ $key ]['image'] = '';
+                }
+            }
+        }
+
+        return $recipe_settings;
+    }
+
+    /**
      * Sanitizes a nested recipe setting (ingredients, directions, nutrition, gallery...), up to
      * four levels deep. Keys go through sanitize_key(). A step's or ingredient's text keeps HTML
      * for the editor roles (wp_kses_post) and is stripped to plain text for everyone else; every
@@ -324,6 +369,7 @@ class RecipeMeta {
         // OK, it's safe for us to validate/sanitize the data now.
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in meta_cleanup().
         $recipe_settings = isset( $_POST['_recipe_settings'] ) ? self::meta_cleanup( wp_unslash( $_POST['_recipe_settings'] ) ) : [];
+        $recipe_settings = self::keep_permitted_values( $recipe_settings, get_post_meta( $post_id, '_recipe_settings', true ) );
 
         if ( isset( $recipe_settings['content'] ) ) {
             $recipe_settings['content'] = str_replace( [ "\r\n", "\r" ], "\n", $recipe_settings['content'] );

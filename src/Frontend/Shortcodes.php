@@ -837,6 +837,9 @@ class Shortcodes {
 
         $gallery_items = ! empty( $recipe_settings['gallery']['items'] ) ? apply_filters( 'cooked_gallery_items_output', $recipe_settings['gallery']['items'] ) : [];
         foreach ( (array) $gallery_items as $item ) {
+            if ( ! wp_attachment_is_image( $item ) ) {
+                continue;
+            }
             $full = wp_get_attachment_image_src( $item, 'full' );
             if ( ! is_array( $full ) || empty( $full[0] ) ) {
                 continue;

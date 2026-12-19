@@ -306,6 +306,9 @@ function has_post_thumbnail( $post_id = 0 ) { return false; }
 function get_the_post_thumbnail( $post_id = 0, $size = 'post-thumbnail', $attr = [] ) { return ''; }
 function get_the_post_thumbnail_url( $post_id = 0, $size = 'post-thumbnail' ) { return ''; }
 function get_post( $post_id = null, $output = OBJECT, $filter = 'raw' ) {
+    if ( null === $post_id && isset( $GLOBALS['post'] ) ) {
+        return $GLOBALS['post'];
+    }
     if ( is_object( $post_id ) ) {
         return $post_id;
     }
@@ -762,7 +765,18 @@ function wp_get_attachment_image_src( $attachment_id, $size = 'thumbnail', $icon
     }
     return [ 'http://example.com/img-' . (int) $attachment_id . '.jpg', 900, 900, false ];
 }
-function wp_attachment_is_image( $attachment_id ) { return $attachment_id > 0; }
+function wp_attachment_is_image( $attachment_id ) {
+    return $attachment_id > 0 && ! in_array( (int) $attachment_id, $GLOBALS['_cooked_test_non_images'] ?? [], true );
+}
+function _prime_post_caches( $ids, $update_term_cache = true, $update_meta_cache = true ) {}
+
+// WooCommerce Memberships: the posts in _cooked_test_members_only are restricted for everyone.
+function wc_memberships_is_post_content_restricted( $post_id ) {
+    return in_array( (int) $post_id, $GLOBALS['_cooked_test_members_only'] ?? [], true );
+}
+function wc_memberships_user_can( $user_id, $action, $target ) {
+    return ! wc_memberships_is_post_content_restricted( reset( $target ) );
+}
 function taxonomy_exists( $taxonomy ) { return true; }
 
 function wp_validate_boolean( $value ) {
@@ -845,6 +859,7 @@ $GLOBALS['_cooked_test_last_query'] = [];
 
 class Cooked_Test_wpdb {
     public $posts = 'wp_posts';
+    public $postmeta = 'wp_postmeta';
     public $prefix = 'wp_';
     public $options = 'wp_options';
     public $terms = 'wp_terms';
@@ -863,6 +878,10 @@ class Cooked_Test_wpdb {
             $query = preg_replace( '/%s/', "'" . $arg . "'", $query, 1 );
         }
         return $query;
+    }
+
+    public function get_col( $query = null, $x = 0 ) {
+        return [];
     }
 
     public function esc_like( $text ) {

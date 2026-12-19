@@ -345,4 +345,64 @@ class RecipeMetaTest extends TestCase {
         $this->assertStringNotContainsString( '<img', $result['directions'][0]['content'] );
         $this->assertStringNotContainsString( '&lt;img', $result['directions'][0]['content'] );
     }
+
+    private function save_settings( $stored, $submitted, $denied ) {
+        $_POST['cooked_recipe_custom_box_nonce']                    = 'test_nonce';
+        $_POST['_recipe_settings']                                  = $submitted;
+        $GLOBALS['_cooked_test_posts'][905]                         = (object) [ 'ID' => 905, 'post_type' => 'cp_recipe', 'post_title' => 'Soup' ];
+        $GLOBALS['_cooked_test_post_meta'][905]['_recipe_settings'] = $stored;
+        $GLOBALS['_cooked_test_non_images']                         = [ 13 ];
+        $GLOBALS['_cooked_test_current_user_can']                   = function ( $capability, ...$args ) use ( $denied ) {
+            return ! in_array( $args ? $capability . ':' . $args[0] : $capability, $denied, true );
+        };
+
+        try {
+            ( new Cooked_Recipe_Meta() )->save_recipe_meta_box( 905 );
+            return $GLOBALS['_cooked_test_post_meta'][905]['_recipe_settings'];
+        } finally {
+            unset(
+                $GLOBALS['_cooked_test_current_user_can'],
+                $GLOBALS['_cooked_test_non_images'],
+                $GLOBALS['_cooked_test_posts'][905],
+                $GLOBALS['_cooked_test_post_meta'][905],
+                $_POST['cooked_recipe_custom_box_nonce'],
+                $_POST['_recipe_settings']
+            );
+        }
+    }
+
+    public function test_save_keeps_only_images_the_user_can_read_or_already_used() {
+        $saved = $this->save_settings(
+            [
+                'gallery'    => [ 'items' => [ '10' ] ],
+                'directions' => [ 'a' => [ 'image' => 14, 'content' => 'Mix' ] ],
+            ],
+            [
+                'gallery'    => [ 'type' => 'cooked', 'items' => [ '10', '11', '12', '13' ] ],
+                'directions' => [
+                    'a' => [ 'image' => '14', 'content' => 'Mix' ],
+                    'b' => [ 'image' => '11', 'content' => 'Bake' ],
+                    'c' => [ 'image' => '12', 'content' => 'Serve' ],
+                ],
+            ],
+            [ 'read_post:10', 'read_post:11', 'read_post:14' ]
+        );
+
+        $this->assertSame( [ '10', '12' ], $saved['gallery']['items'] );
+        $this->assertSame( [ '14', '', '12' ], array_column( $saved['directions'], 'image' ) );
+        $this->assertSame( 'Bake', $saved['directions']['b']['content'] );
+    }
+
+    public function test_save_keeps_the_guest_author_for_users_who_edit_only_their_own_posts() {
+        $stored    = [ 'guest_name' => 'Ana' ];
+        $submitted = [ 'guest_name' => 'Famous Chef', 'guest_email' => 'chef@example.com' ];
+
+        $saved = $this->save_settings( $stored, $submitted, [ 'edit_others_posts' ] );
+        $this->assertSame( 'Ana', $saved['guest_name'] );
+        $this->assertArrayNotHasKey( 'guest_email', $saved );
+
+        $saved = $this->save_settings( $stored, $submitted, [] );
+        $this->assertSame( 'Famous Chef', $saved['guest_name'] );
+        $this->assertSame( 'chef@example.com', $saved['guest_email'] );
+    }
 }

@@ -161,14 +161,16 @@ class Recipes {
                 )
             );
 
-            if ( ! empty( $recipe_ids ) ) :
-                unset( $args['s'], $args['meta_query'], $args['_cooked_title'] );
-                $args['post__in'] = $recipe_ids;
+            if ( $public_search ) :
+                $recipe_ids = self::without_restricted_matches( $recipe_ids, (string) ( $args['_cooked_title'] ?? $args['s'] ) );
+            endif;
 
-                $sort_query = self::sort_meta_query( $meta_query, $args['orderby'] ?? '' );
-                if ( $sort_query ) :
-                    $args['meta_query'] = $sort_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Sorts by a named meta clause.
-                endif;
+            unset( $args['s'], $args['meta_query'], $args['_cooked_title'] );
+            $args['post__in'] = $recipe_ids ? $recipe_ids : [ 0 ];
+
+            $sort_query = self::sort_meta_query( $meta_query, $args['orderby'] ?? '' );
+            if ( $sort_query ) :
+                $args['meta_query'] = $sort_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Sorts by a named meta clause.
             endif;
 
         endif;
@@ -268,6 +270,44 @@ class Recipes {
         }
 
         return [];
+    }
+
+    /**
+     * Leaves out members-only search results the visitor can't view, unless the title has every searched word.
+     *
+     * @since 2.0.0
+     * @param array<int, int> $recipe_ids Recipe IDs.
+     * @param string          $search     Searched text.
+     * @return array<int, int>
+     */
+    private static function without_restricted_matches( $recipe_ids, $search ) {
+        if ( ! $recipe_ids || ! function_exists( 'wc_memberships_user_can' ) ) {
+            return $recipe_ids;
+        }
+
+        _prime_post_caches( $recipe_ids, false, false );
+        $words = explode( ' ', trim( $search ) );
+
+        return array_values(
+            array_filter(
+                $recipe_ids,
+                function ( $id ) use ( $words ) {
+                    if ( ! self::membership_restricted( $id ) || current_user_can( 'edit_post', $id ) ) {
+                        return true;
+                    }
+
+                    $recipe_post = get_post( $id );
+                    $title       = $recipe_post ? $recipe_post->post_title : '';
+                    foreach ( $words as $word ) {
+                        if ( '' === $word || false === mb_stripos( $title, $word ) ) {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                }
+            )
+        );
     }
 
     /**
@@ -537,8 +577,8 @@ endif;
         }
         $style_class = $style ? ' cooked-recipe-card-' . esc_attr( $style ) : '';
 
-        // A password-protected recipe keeps its excerpt private, as WordPress does for posts.
-        $hide_excerpt = $hide_excerpt || post_password_required( (int) $rid );
+        // A password-protected or members-only recipe keeps its excerpt private.
+        $hide_excerpt = $hide_excerpt || ! self::visitor_can_view( (int) $rid );
 
         $width         = ! $width ? '100%' : $width;
         $pixel_width   = stristr( $width, 'px', true );

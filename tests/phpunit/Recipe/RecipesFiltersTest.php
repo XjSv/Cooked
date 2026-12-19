@@ -948,6 +948,55 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertArrayNotHasKey( 'meta_query', $GLOBALS['_cooked_test_last_query'] );
     }
 
+    private function search_posts( $search ) {
+        $GLOBALS['_cooked_test_current_user_can'] = function () {
+            return false;
+        };
+        $GLOBALS['_cooked_test_query_posts'] = [
+            (object) [ 'ID' => 21, 'post_title' => 'Tomato soup', 'post_type' => 'cp_recipe' ],
+            (object) [ 'ID' => 22, 'post_title' => 'Beef stew', 'post_type' => 'cp_recipe' ],
+        ];
+        foreach ( $GLOBALS['_cooked_test_query_posts'] as $post ) {
+            $GLOBALS['_cooked_test_posts'][ $post->ID ] = $post;
+        }
+
+        Cooked_Recipes::get(
+            [
+                'post_type'     => 'cp_recipe',
+                's'             => $search,
+                '_cooked_title' => $search,
+                'meta_query'    => [ [ 'key' => '_recipe_settings', 'value' => $search, 'compare' => 'LIKE' ] ],
+            ],
+            false,
+            true
+        );
+
+        return $GLOBALS['_cooked_test_last_query'];
+    }
+
+    public function test_search_leaves_out_members_only_recipes() {
+        $GLOBALS['_cooked_test_members_only'] = [ 22 ];
+        $this->assertSame( [ 21 ], $this->search_posts( 'paprika' )['post__in'] );
+
+        $GLOBALS['_cooked_test_logged_in'] = true;
+        $this->assertSame( [ 21 ], $this->search_posts( 'paprika' )['post__in'] );
+    }
+
+    public function test_search_finds_members_only_recipes_by_title() {
+        $GLOBALS['_cooked_test_members_only'] = [ 22 ];
+        $this->assertSame( [ 21, 22 ], $this->search_posts( 'STEW beef' )['post__in'] );
+        $this->assertSame( [ 21 ], $this->search_posts( 'beef paprika' )['post__in'] );
+    }
+
+    public function test_search_with_only_members_only_matches_finds_nothing() {
+        $GLOBALS['_cooked_test_members_only'] = [ 21, 22 ];
+        $query                                = $this->search_posts( 'paprika' );
+
+        $this->assertSame( [ 0 ], $query['post__in'] );
+        $this->assertArrayNotHasKey( 's', $query );
+        $this->assertArrayNotHasKey( 'meta_query', $query );
+    }
+
     private function filter_markup( $query, $taxonomy = 'cp_recipe_category' ) {
         $GLOBALS['_cooked_test_terms'] = [ (object) [ 'term_id' => 5, 'name' => 'Desserts', 'slug' => 'desserts', 'taxonomy' => $taxonomy, 'parent' => 0 ] ];
         $GLOBALS['wp_query']           = (object) [ 'query' => $query ];

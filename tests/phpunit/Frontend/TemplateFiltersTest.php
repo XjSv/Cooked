@@ -200,4 +200,37 @@ class TemplateFiltersTest extends FilterTestCase {
 
         $this->assertStringContainsString( 'http://example.com/filtered-banner.png', $html );
     }
+
+    private function excerpt_outputs() {
+        $GLOBALS['recipe_classes'] = false;
+
+        return [
+            'template' => $this->capture_output(
+                function () {
+                    $args = [ 'hide_excerpt' => false ];
+                    include COOKED_DIR . 'templates/front/recipe-single.php';
+                }
+            ),
+            'card'     => (string) Cooked_Recipes::card( 1 ),
+            'meta'     => $this->capture_output( [ 'Cooked_Post_Types', 'cooked_meta_tags' ] ),
+        ];
+    }
+
+    public function test_members_only_recipe_hides_its_excerpt() {
+        $this->seed_recipe();
+        $GLOBALS['wp_query'] = (object) [ 'query' => [] ];
+
+        foreach ( $this->excerpt_outputs() as $name => $html ) {
+            $this->assertStringContainsString( 'A short excerpt', $html, $name );
+        }
+
+        $GLOBALS['_cooked_test_members_only']     = [ 1 ];
+        $GLOBALS['_cooked_test_current_user_can'] = function () {
+            return false;
+        };
+        foreach ( $this->excerpt_outputs() as $name => $html ) {
+            $this->assertStringNotContainsString( 'A short excerpt', $html, $name );
+            $this->assertStringContainsString( 'Test Recipe', $html, $name );
+        }
+    }
 }

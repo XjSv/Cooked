@@ -203,4 +203,11 @@ class GalleryTest extends FilterTestCase {
         $this->assertStringContainsString( 'data-nav="false"', $html );
         $this->assertStringNotContainsString( 'cooked-gallery-nav', $html );
     }
+
+    public function test_files_that_are_not_images_are_skipped() {
+        $GLOBALS['_cooked_test_non_images'] = [ 6 ];
+        $html                               = $this->shortcodes->cooked_gallery_shortcode( [] );
+
+        $this->assertSame( 1, substr_count( $html, 'cooked-gallery-slide-image' ) );
+    }
 }

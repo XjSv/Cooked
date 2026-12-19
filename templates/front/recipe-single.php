@@ -21,6 +21,9 @@ $recipe_settings = Cooked_Recipes::card_settings( $recipe );
 $recipe_classes  = ! $recipe_classes ? apply_filters( 'cooked_single_recipe_classes', [ 'cooked-recipe', 'has-post-thumbnail' ], $recipe ) : apply_filters( 'cooked_single_recipe_classes', $recipe_classes, $recipe );
 $recipe          = $recipe_array;
 
+// A password-protected or members-only recipe keeps its excerpt private.
+$show_excerpt = in_array( 'excerpt', $_cooked_settings['recipe_info_display_options'], true ) && ! empty( $recipe_settings['excerpt'] ) && Cooked_Recipes::visitor_can_view( $recipe['id'] );
+
 if ( is_array( $recipe_classes ) && ! empty( $recipe_classes ) ) {
 	array_walk( $recipe_classes, 'esc_attr' );
 } else {
@@ -50,7 +53,7 @@ echo '<article class="' . esc_attr( implode( ' ', $recipe_classes ) ) . ' cooked
 // A recipe whose author no longer exists (or never had one) shows no byline.
 $show_author = in_array( 'author', $_cooked_settings['recipe_info_display_options'], true ) && ! empty( $recipe['author']['name'] );
 
-if ( $show_author && ( ! in_array( 'excerpt', $_cooked_settings['recipe_info_display_options'], true ) || empty( $recipe_settings['excerpt'] ) ) ) :
+if ( $show_author && ! $show_excerpt ) :
 	echo '<span class="cooked-recipe-card-sep"></span>';
         endif;
 
@@ -66,14 +69,13 @@ if ( $show_author ) :
 
         do_action( 'cooked_recipe_grid_after_author', $recipe );
 
-if ( in_array( 'excerpt', $_cooked_settings['recipe_info_display_options'], true ) && ! empty( $recipe_settings['excerpt'] ) ) :
+if ( $show_excerpt ) :
 	echo '<span class="cooked-recipe-card-sep"></span>';
         endif;
 
         do_action( 'cooked_recipe_grid_before_excerpt', $recipe );
 
-// A password-protected recipe keeps its excerpt private, as WordPress does for posts.
-if ( in_array( 'excerpt', $_cooked_settings['recipe_info_display_options'], true ) && ! empty( $recipe_settings['excerpt'] ) && ! post_password_required( $recipe['id'] ) ) :
+if ( $show_excerpt ) :
 	if ( ( isset( $args['hide_excerpt'] ) && 'true' !== $args['hide_excerpt'] ) ) :
 		echo '<span class="cooked-recipe-card-excerpt">' . wp_kses_post( $recipe_settings['excerpt'] ) . '</span>';
 	endif;

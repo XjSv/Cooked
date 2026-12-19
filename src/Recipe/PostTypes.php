@@ -346,6 +346,9 @@ class PostTypes {
         self::init();
         self::init_roles();
         flush_rewrite_rules();
+
+        // Activating the plugin again retries an update that failed too often.
+        delete_option( \Cooked_Updates::ATTEMPTS_OPTION );
     }
 
     /**

@@ -119,7 +119,10 @@ test.describe('Cooked settings page', () => {
     await expect(row).toHaveCount(1);
     await expect(input).toHaveCSS('border-color', 'rgb(212, 77, 31)');
 
-    await input.fill(original);
+    // The field is inside the closed colour picker, so fill() would wait for it to be visible.
+    await input.evaluate((el, value) => {
+      (el as HTMLInputElement).value = value;
+    }, original);
     await saveSettings(adminPage);
   });
 
@@ -141,7 +144,10 @@ test.describe('Cooked settings page', () => {
     await expect(notices.locator('img')).toHaveCount(0);
     expect(await adminPage.evaluate(() => (window as unknown as { __cookedXss?: number }).__cookedXss)).toBeUndefined();
 
-    await input.fill(original);
+    // The field is inside the closed colour picker, so fill() would wait for it to be visible.
+    await input.evaluate((el, value) => {
+      (el as HTMLInputElement).value = value;
+    }, original);
     await saveSettings(adminPage);
   });
 

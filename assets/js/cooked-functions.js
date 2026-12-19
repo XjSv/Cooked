@@ -499,10 +499,13 @@ var cooked_loading = false;
                     return;
                 }
 
+                // WordPress's Interactivity API reloads the page on Back when its own history state is missing.
+                var historyState = Object.assign({}, window.history.state, { cookedBrowse: true });
+
                 if (options.history === 'push' && target !== cookedNormalizeUrl(window.location.href)) {
-                    window.history.pushState({ cookedBrowse: true }, '', url);
+                    window.history.pushState(historyState, '', url);
                 } else if (options.history === 'replace' && target !== cookedNormalizeUrl(window.location.href)) {
-                    window.history.replaceState({ cookedBrowse: true }, '', url);
+                    window.history.replaceState(historyState, '', url);
                 }
 
                 browsePageUrl = cookedNormalizeUrl(window.location.href);

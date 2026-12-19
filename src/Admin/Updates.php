@@ -70,6 +70,11 @@ class Updates {
     const ATTEMPTS_BEFORE_NOTICE = 3;
 
     /**
+     * Times an update method is tried before it is left for the next version or a manual retry.
+     */
+    const MAX_TRIES = 5;
+
+    /**
      * Initialize the updates system
      */
     public function __construct() {
@@ -140,7 +145,8 @@ class Updates {
      * Run all necessary updates
      *
      * The stored versions only change once every update method succeeds. Until then the
-     * methods run again, at most hourly, so they must be safe to repeat.
+     * methods that failed run again, at most hourly and up to MAX_TRIES times each, so they
+     * must be safe to repeat.
      *
      * @return void
      */
@@ -149,16 +155,26 @@ class Updates {
         $old_version = self::$previous_version;
 
         $target   = self::$current_version . '|' . self::$current_pro_version;
-        $attempts = get_option( self::ATTEMPTS_OPTION );
-        if ( ! is_array( $attempts ) || ! isset( $attempts['target'], $attempts['count'], $attempts['last'] ) || $target !== $attempts['target'] ) {
+        $attempts = self::get_attempts();
+        if ( $target !== $attempts['target'] ) {
             $attempts = [
                 'target' => $target,
                 'count'  => 0,
                 'last'   => 0,
+                'done'   => [],
+                'tries'  => [],
             ];
         }
 
-        if ( time() - $attempts['last'] < HOUR_IN_SECONDS ) {
+        $pending  = array_diff( self::get_pending_methods(), $attempts['done'] );
+        $runnable = array_filter(
+            $pending,
+            function ( $method ) use ( $attempts ) {
+                return ( $attempts['tries'][ $method ] ?? 0 ) < self::MAX_TRIES;
+            }
+        );
+
+        if ( ( $pending && ! $runnable ) || time() - $attempts['last'] < HOUR_IN_SECONDS ) {
             return;
         }
 
@@ -168,11 +184,11 @@ class Updates {
         update_option( self::ATTEMPTS_OPTION, $attempts, false );
 
         // Run version-specific updates.
-        $updated = self::run_version_updates();
+        $attempts = self::run_version_updates( $runnable, $attempts );
 
         self::update_rewrite_rules();
 
-        if ( ! $updated ) {
+        if ( array_diff( $pending, $attempts['done'] ) ) {
             return;
         }
 
@@ -207,38 +223,81 @@ class Updates {
         }
 
         echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'Cooked could not finish updating its data.', 'cooked' ) . '</strong> ';
-        echo esc_html__( 'It will keep trying once an hour. If this message does not go away, check the PHP error log or contact Cooked support.', 'cooked' ) . '</p></div>';
+        echo esc_html__( 'It tries again once an hour, up to 5 times. If this message does not go away, check the PHP error log, then deactivate and activate Cooked to try again, or contact Cooked support.', 'cooked' ) . '</p></div>';
     }
 
     /**
-     * Run version-specific updates
+     * Get the recorded attempts at the current update.
      *
-     * @return bool Whether every update method succeeded.
+     * @return array{target: string, count: int, last: int, done: string[], tries: array<string, int>}
      */
-    private static function run_version_updates() {
-        $updates   = self::get_version_updates();
-        $succeeded = true;
+    private static function get_attempts() {
+        $attempts = get_option( self::ATTEMPTS_OPTION );
 
-        foreach ( $updates as $version => $update_methods ) {
+        return array_merge(
+            [
+                'target' => '',
+                'count'  => 0,
+                'last'   => 0,
+                'done'   => [],
+                'tries'  => [],
+            ],
+            is_array( $attempts ) ? $attempts : []
+        );
+    }
+
+    /**
+     * Get the update methods added since the stored version.
+     *
+     * @return string[]
+     */
+    private static function get_pending_methods() {
+        $methods = [];
+
+        foreach ( self::get_version_updates() as $version => $update_methods ) {
             if ( version_compare( self::$previous_version, $version, '<' ) ) {
                 foreach ( $update_methods as $method ) {
-                    $callback = [ __CLASS__, $method ];
-                    if ( is_callable( $callback ) ) {
-                        try {
-                            call_user_func( $callback );
-                        } catch ( \Throwable $e ) {
-                            $succeeded = false;
-                            if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-                                error_log( sprintf( 'Cooked: Error running update method %s: %s', $method, $e->getMessage() ) );
-                            }
-                        }
+                    if ( is_callable( [ __CLASS__, $method ] ) ) {
+                        $methods[ $method ] = $method;
                     }
                 }
             }
         }
 
-        return $succeeded;
+        return array_values( $methods );
+    }
+
+    /**
+     * Run version-specific updates
+     *
+     * @param string[]                                                                                $methods  Update methods to run.
+     * @param array{target: string, count: int, last: int, done: string[], tries: array<string, int>} $attempts Recorded attempts.
+     * @return array{target: string, count: int, last: int, done: string[], tries: array<string, int>} The attempts, with the result of each method.
+     */
+    private static function run_version_updates( $methods, $attempts ) {
+        foreach ( $methods as $method ) {
+            $callback = [ __CLASS__, $method ];
+            if ( ! is_callable( $callback ) ) {
+                continue;
+            }
+
+            // Saved before running: a fatal error must not block the methods after this one forever.
+            $attempts['tries'][ $method ] = ( $attempts['tries'][ $method ] ?? 0 ) + 1;
+            update_option( self::ATTEMPTS_OPTION, $attempts, false );
+
+            try {
+                call_user_func( $callback );
+                $attempts['done'][] = $method;
+                update_option( self::ATTEMPTS_OPTION, $attempts, false );
+            } catch ( \Throwable $e ) {
+                if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+                    // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+                    error_log( sprintf( 'Cooked: Error running update method %s: %s', $method, $e->getMessage() ) );
+                }
+            }
+        }
+
+        return $attempts;
     }
 
     /**
@@ -321,10 +380,19 @@ class Updates {
 
         try {
             call_user_func( $callback );
-            return true;
-        } catch ( \Exception $e ) {
+        } catch ( \Throwable $e ) {
             return new \WP_Error( 'cooked_tool_error', $e->getMessage() );
         }
+
+        // An unfinished update does not need to run this method again.
+        if ( get_option( self::ATTEMPTS_OPTION ) ) {
+            $attempts           = self::get_attempts();
+            $attempts['done'][] = $tool_name;
+            $attempts['last']   = 0;
+            update_option( self::ATTEMPTS_OPTION, $attempts, false );
+        }
+
+        return true;
     }
 
     /**

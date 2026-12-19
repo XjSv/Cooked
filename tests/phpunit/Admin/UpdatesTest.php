@@ -257,6 +257,98 @@ class UpdatesTest extends FilterTestCase {
         $this->assertFalse( get_option( 'cooked_update_attempts' ) );
     }
 
+    private function failing_and_working_updates() {
+        $this->failing_updates();
+        add_filter(
+            'cooked_version_updates',
+            function () {
+                return [
+                    '1.11.2' => [ 'fix_recipe_line_endings' ],
+                    '1.13.0' => [ 'purge_legacy_related_recipes_cache' ],
+                ];
+            },
+            20
+        );
+    }
+
+    public function test_a_retry_runs_only_the_methods_that_failed() {
+        $this->failing_and_working_updates();
+
+        Cooked_Updates::init();
+        $this->assertSame( [ 'purge_legacy_related_recipes_cache' ], get_option( 'cooked_update_attempts' )['done'] );
+
+        // The purge deletes this option, so it stays only if the purge does not run again.
+        update_option( 'cooked_related_version', '5' );
+        $this->let_an_hour_pass();
+        Cooked_Updates::init();
+
+        $this->assertSame( '5', get_option( 'cooked_related_version' ) );
+        $this->assertSame( 2, get_option( 'cooked_update_attempts' )['tries']['fix_recipe_line_endings'] );
+    }
+
+    private function fail_until_retries_stop() {
+        for ( $i = 0; $i < Cooked_Updates::MAX_TRIES; $i++ ) {
+            Cooked_Updates::init();
+            $this->let_an_hour_pass();
+        }
+    }
+
+    public function test_retries_stop_after_the_limit() {
+        $this->failing_updates();
+        $this->fail_until_retries_stop();
+        $GLOBALS['_cooked_test_suspend_cache_calls'] = [];
+
+        Cooked_Updates::init();
+
+        $this->assertSame( [], $GLOBALS['_cooked_test_suspend_cache_calls'] );
+        $this->assertSame( Cooked_Updates::MAX_TRIES, get_option( 'cooked_update_attempts' )['count'] );
+        $this->assertSame( '1.0.0', get_option( 'cooked_settings_version' ) );
+        $this->assertStringContainsString( 'notice-error', $this->capture_output( [ 'Cooked_Updates', 'failed_updates_notice' ] ) );
+    }
+
+    public function test_a_method_that_always_ends_in_a_fatal_error_does_not_block_the_others() {
+        $this->failing_and_working_updates();
+        $GLOBALS['_cooked_test_options']['cooked_related_version'] = '5';
+        $GLOBALS['_cooked_test_options']['cooked_update_attempts'] = [
+            'target' => COOKED_VERSION . '|' . ( defined( 'COOKED_PRO_VERSION' ) ? COOKED_PRO_VERSION : '' ),
+            'count'  => Cooked_Updates::MAX_TRIES,
+            'last'   => 0,
+            'done'   => [],
+            'tries'  => [ 'fix_recipe_line_endings' => Cooked_Updates::MAX_TRIES ],
+        ];
+
+        Cooked_Updates::init();
+
+        $this->assertFalse( get_option( 'cooked_related_version' ) );
+        $this->assertSame( '1.0.0', get_option( 'cooked_settings_version' ) );
+    }
+
+    public function test_running_the_failed_tool_finishes_the_update() {
+        $this->failing_updates();
+        $this->fail_until_retries_stop();
+
+        $this->assertInstanceOf( WP_Error::class, Cooked_Updates::run_tool( 'fix_recipe_line_endings' ) );
+
+        $GLOBALS['_cooked_test_get_posts'] = [];
+        $this->assertTrue( Cooked_Updates::run_tool( 'fix_recipe_line_endings' ) );
+        Cooked_Updates::init();
+
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+        $this->assertFalse( get_option( 'cooked_update_attempts' ) );
+    }
+
+    public function test_activating_again_retries_a_stopped_update() {
+        $this->failing_updates();
+        $this->fail_until_retries_stop();
+        $GLOBALS['_cooked_test_get_posts'] = [];
+        unset( $GLOBALS['wp_roles'] );
+
+        Cooked_Post_Types::activation();
+        Cooked_Updates::init();
+
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+    }
+
     public function test_attempts_at_another_version_do_not_delay_an_update() {
         $GLOBALS['_cooked_test_options']['cooked_settings_version'] = '1.0.0';
         $GLOBALS['_cooked_test_options']['cooked_update_attempts']  = [

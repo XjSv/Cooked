@@ -32,6 +32,8 @@ notes
 *.bak
 .env
 .env.example
+/.agents
+*.map
 /build
 /scripts
 /gulpfile.js
@@ -41,3 +43,5 @@ notes
 /composer.json
 /composer.lock
 /.npmrc
+.gitattributes
+phpstan-baseline.neon

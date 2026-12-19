@@ -1,0 +1,382 @@
+<?php
+
+class UpdatesTest extends FilterTestCase {
+
+    public function test_get_runnable_tools_returns_array() {
+        $tools = Cooked_Updates::get_runnable_tools();
+        $this->assertIsArray($tools);
+    }
+
+    public function test_get_runnable_tools_has_tools() {
+        $tools = Cooked_Updates::get_runnable_tools();
+        $this->assertNotEmpty($tools);
+    }
+
+    public function test_get_runnable_tools_tool_has_required_keys() {
+        $tools = Cooked_Updates::get_runnable_tools();
+        foreach ($tools as $tool) {
+            $this->assertArrayHasKey('id', $tool);
+            $this->assertArrayHasKey('name', $tool);
+        }
+    }
+
+    public function test_run_tool_returns_error_for_empty_tool_name() {
+        $result = Cooked_Updates::run_tool('');
+        $this->assertInstanceOf(WP_Error::class, $result);
+    }
+
+    public function test_run_tool_returns_error_for_unknown_tool() {
+        $result = Cooked_Updates::run_tool('nonexistent_tool');
+        $this->assertInstanceOf(WP_Error::class, $result);
+    }
+
+    public function test_first_run_keeps_changes_made_during_the_request() {
+        // The option changed during this request (e.g. WP-CLI or an import); the copy loaded at
+        // the start of the request is stale and must not be written back.
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = COOKED_VERSION;
+        $GLOBALS['_cooked_test_options']['cooked_settings']         = [ 'browse_page' => '8' ];
+        $GLOBALS['_cooked_settings']                                 = [ 'browse_page' => '0' ];
+
+        Cooked_Updates::init();
+        Cooked_Updates::maybe_backfill_settings();
+
+        $this->assertSame( '8', get_option( 'cooked_settings' )['browse_page'] );
+        $this->assertTrue( (bool) get_option( 'cooked_settings_saved' ) );
+        unset( $GLOBALS['_cooked_settings'] );
+    }
+
+    public function test_version_bump_flushes_rewrite_rules() {
+        $GLOBALS['_cooked_test_options']['cooked_settings_saved']   = true;
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = '1.15.0';
+
+        Cooked_Updates::init();
+
+        $this->assertSame( 1, $GLOBALS['_cooked_test_flush_rewrite_count'] );
+        $this->assertContains( false, $GLOBALS['_cooked_test_flush_rewrite_hard'] );
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+    }
+
+    public function test_matching_version_does_not_flush_rewrite_rules() {
+        $GLOBALS['_cooked_test_options']['cooked_settings_saved']   = true;
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = COOKED_VERSION;
+
+        Cooked_Updates::init();
+
+        $this->assertSame( 0, $GLOBALS['_cooked_test_flush_rewrite_count'] );
+    }
+
+    public function test_missing_registered_rewrite_rules_queue_a_flush() {
+        $GLOBALS['_cooked_test_options']['permalink_structure'] = '/%postname%/';
+        $GLOBALS['wp_rewrite'] = (object) [
+            'extra_rules_top' => [
+                'recipes/recipe-category/([^/]*)/?' => 'index.php?page_id=66&cp_recipe_category=$matches[1]',
+                'profile/([^/]*)/?' => 'index.php?page_id=10&cooked_author=$matches[1]',
+            ],
+            'extra_rules' => [],
+        ];
+        $GLOBALS['_cooked_test_options']['rewrite_rules'] = [
+            'recipes/recipe-category/([^/]*)/?' => 'index.php?page_id=66&cp_recipe_category=$matches[1]',
+        ];
+
+        $this->assertTrue( Cooked_Updates::registered_rewrite_rules_missing() );
+
+        Cooked_Updates::maybe_queue_rewrite_flush();
+        $this->assertSame( '1', get_option( 'cooked_flush_rewrite_rules' ) );
+
+        Cooked_Updates::maybe_flush_queued_rewrite_rules();
+        $this->assertSame( 1, $GLOBALS['_cooked_test_flush_rewrite_count'] );
+        $this->assertFalse( get_option( 'cooked_flush_rewrite_rules' ) );
+    }
+
+    public function test_present_registered_rewrite_rules_do_not_queue_a_flush() {
+        $GLOBALS['_cooked_test_options']['permalink_structure'] = '/%postname%/';
+        $GLOBALS['wp_rewrite'] = (object) [
+            'extra_rules_top' => [
+                'recipes/recipe-category/([^/]*)/?' => 'index.php?page_id=66&cp_recipe_category=$matches[1]',
+                'profile/([^/]*)/?' => 'index.php?page_id=10&cooked_author=$matches[1]',
+            ],
+            'extra_rules' => [],
+        ];
+        $GLOBALS['_cooked_test_options']['rewrite_rules'] = [
+            'recipes/recipe-category/([^/]*)/?' => 'index.php?page_id=66&cp_recipe_category=$matches[1]',
+            'profile/([^/]*)/?' => 'index.php?page_id=10&cooked_author=$matches[1]',
+        ];
+
+        $this->assertFalse( Cooked_Updates::registered_rewrite_rules_missing() );
+
+        Cooked_Updates::maybe_queue_rewrite_flush();
+        $this->assertFalse( get_option( 'cooked_flush_rewrite_rules' ) );
+    }
+
+    public function test_plain_permalinks_do_not_queue_a_flush() {
+        $GLOBALS['_cooked_test_options']['permalink_structure'] = '';
+        $GLOBALS['wp_rewrite'] = (object) [
+            'extra_rules_top' => [
+                'profile/([^/]*)/?' => 'index.php?page_id=10&cooked_author=$matches[1]',
+            ],
+            'extra_rules' => [],
+        ];
+
+        $this->assertFalse( Cooked_Updates::registered_rewrite_rules_missing() );
+        Cooked_Updates::maybe_queue_rewrite_flush();
+        $this->assertFalse( get_option( 'cooked_flush_rewrite_rules' ) );
+    }
+
+    public function test_no_registered_rewrite_rules_do_not_queue_a_flush() {
+        $GLOBALS['_cooked_test_options']['permalink_structure'] = '/%postname%/';
+        $GLOBALS['wp_rewrite'] = (object) [
+            'extra_rules_top' => [],
+            'extra_rules' => [],
+        ];
+
+        $this->assertFalse( Cooked_Updates::registered_rewrite_rules_missing() );
+    }
+
+    public function test_heal_flushes_when_registered_rewrite_rules_are_missing() {
+        $GLOBALS['_cooked_test_options']['permalink_structure'] = '/%postname%/';
+        $GLOBALS['wp_rewrite'] = (object) [
+            'extra_rules_top' => [
+                'profile/([^/]*)/?' => 'index.php?page_id=10&cooked_author=$matches[1]',
+            ],
+            'extra_rules' => [],
+        ];
+        $GLOBALS['_cooked_test_options']['rewrite_rules'] = [
+            'foo/([^/]+)/?$' => 'index.php?name=$matches[1]',
+        ];
+
+        Cooked_Updates::maybe_heal_rewrite_rules();
+
+        $this->assertSame( 1, $GLOBALS['_cooked_test_flush_rewrite_count'] );
+        $this->assertContains( false, $GLOBALS['_cooked_test_flush_rewrite_hard'] );
+    }
+
+    public function test_updates_heals_rewrite_rules_late_on_init() {
+        $GLOBALS['_cooked_test_actions'] = [];
+
+        new Cooked_Updates();
+
+        $this->assertNotEmpty( $GLOBALS['_cooked_test_actions']['init'][99] );
+    }
+
+    public function test_core_activation_flushes_rewrite_rules() {
+
+        unset( $GLOBALS['wp_roles'] );
+
+        Cooked_Post_Types::activation();
+
+        $this->assertSame( 1, $GLOBALS['_cooked_test_flush_rewrite_count'] );
+    }
+
+    public function test_core_deactivation_deletes_rewrite_rules() {
+        $GLOBALS['_cooked_test_options']['rewrite_rules'] = [ 'keep' => 'me' ];
+
+        Cooked_Post_Types::deactivation();
+
+        $this->assertFalse( get_option( 'rewrite_rules' ) );
+    }
+
+    public function test_missing_saved_flag_does_not_rewrite_existing_settings() {
+        $stored = [ 'browse_page' => 42 ];
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = $stored;
+        $GLOBALS['_cooked_test_options']['cooked_settings_saved'] = false;
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = COOKED_VERSION;
+
+        Cooked_Updates::maybe_backfill_settings();
+
+        $this->assertSame( $stored, get_option( 'cooked_settings' ) );
+        $this->assertTrue( get_option( 'cooked_settings_saved' ) );
+    }
+
+    public function test_missing_settings_are_backfilled_without_filter_values() {
+        $GLOBALS['_cooked_test_options']['cooked_settings_saved'] = false;
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = COOKED_VERSION;
+
+        add_filter( 'cooked_get_settings', function ( $settings ) {
+            $settings['injected'] = 'nope';
+            return $settings;
+        } );
+
+        Cooked_Updates::maybe_backfill_settings();
+
+        $stored = get_option( 'cooked_settings' );
+        $this->assertIsArray( $stored );
+        $this->assertArrayHasKey( 'browse_page', $stored );
+        $this->assertArrayNotHasKey( 'injected', $stored );
+        $this->assertTrue( get_option( 'cooked_settings_saved' ) );
+    }
+
+    public function test_core_registers_activation_and_deactivation_hooks() {
+
+        $GLOBALS['_cooked_test_activation_hooks']   = [];
+        $GLOBALS['_cooked_test_deactivation_hooks'] = [];
+
+        new Cooked_Post_Types();
+
+        $this->assertContains( COOKED_PLUGIN_FILE, $GLOBALS['_cooked_test_activation_hooks'] );
+        $this->assertContains( COOKED_PLUGIN_FILE, $GLOBALS['_cooked_test_deactivation_hooks'] );
+    }
+
+    private function failing_updates( $method = 'fix_recipe_line_endings' ) {
+        $GLOBALS['_cooked_test_options']['cooked_settings_saved']   = true;
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = '1.0.0';
+        add_filter(
+            'cooked_version_updates',
+            function () use ( $method ) {
+                return [ '1.11.2' => [ $method ] ];
+            }
+        );
+        // get_post_meta() is not reached: the recipe ID itself cannot be used as an array key.
+        $GLOBALS['_cooked_test_get_posts'] = [ new stdClass() ];
+    }
+
+    private function let_an_hour_pass() {
+        $attempts          = get_option( 'cooked_update_attempts' );
+        $attempts['last'] -= HOUR_IN_SECONDS;
+        update_option( 'cooked_update_attempts', $attempts );
+    }
+
+    public function test_failed_update_keeps_the_stored_version_and_retries_hourly() {
+        $this->failing_updates();
+
+        Cooked_Updates::init();
+        $this->assertSame( '1.0.0', get_option( 'cooked_settings_version' ) );
+        $this->assertSame( 1, get_option( 'cooked_update_attempts' )['count'] );
+
+        // Within the hour nothing runs.
+        Cooked_Updates::init();
+        $this->assertSame( 1, get_option( 'cooked_update_attempts' )['count'] );
+
+        $this->let_an_hour_pass();
+        Cooked_Updates::init();
+        $this->assertSame( 2, get_option( 'cooked_update_attempts' )['count'] );
+
+        $GLOBALS['_cooked_test_get_posts'] = [];
+        $this->let_an_hour_pass();
+        Cooked_Updates::init();
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+        $this->assertFalse( get_option( 'cooked_update_attempts' ) );
+    }
+
+    private function failing_and_working_updates() {
+        $this->failing_updates();
+        add_filter(
+            'cooked_version_updates',
+            function () {
+                return [
+                    '1.11.2' => [ 'fix_recipe_line_endings' ],
+                    '1.13.0' => [ 'purge_legacy_related_recipes_cache' ],
+                ];
+            },
+            20
+        );
+    }
+
+    public function test_a_retry_runs_only_the_methods_that_failed() {
+        $this->failing_and_working_updates();
+
+        Cooked_Updates::init();
+        $this->assertSame( [ 'purge_legacy_related_recipes_cache' ], get_option( 'cooked_update_attempts' )['done'] );
+
+        // The purge deletes this option, so it stays only if the purge does not run again.
+        update_option( 'cooked_related_version', '5' );
+        $this->let_an_hour_pass();
+        Cooked_Updates::init();
+
+        $this->assertSame( '5', get_option( 'cooked_related_version' ) );
+        $this->assertSame( 2, get_option( 'cooked_update_attempts' )['tries']['fix_recipe_line_endings'] );
+    }
+
+    private function fail_until_retries_stop() {
+        for ( $i = 0; $i < Cooked_Updates::MAX_TRIES; $i++ ) {
+            Cooked_Updates::init();
+            $this->let_an_hour_pass();
+        }
+    }
+
+    public function test_retries_stop_after_the_limit() {
+        $this->failing_updates();
+        $this->fail_until_retries_stop();
+        $GLOBALS['_cooked_test_suspend_cache_calls'] = [];
+
+        Cooked_Updates::init();
+
+        $this->assertSame( [], $GLOBALS['_cooked_test_suspend_cache_calls'] );
+        $this->assertSame( Cooked_Updates::MAX_TRIES, get_option( 'cooked_update_attempts' )['count'] );
+        $this->assertSame( '1.0.0', get_option( 'cooked_settings_version' ) );
+        $this->assertStringContainsString( 'notice-error', $this->capture_output( [ 'Cooked_Updates', 'failed_updates_notice' ] ) );
+    }
+
+    public function test_a_method_that_always_ends_in_a_fatal_error_does_not_block_the_others() {
+        $this->failing_and_working_updates();
+        $GLOBALS['_cooked_test_options']['cooked_related_version'] = '5';
+        $GLOBALS['_cooked_test_options']['cooked_update_attempts'] = [
+            'target' => COOKED_VERSION . '|' . ( defined( 'COOKED_PRO_VERSION' ) ? COOKED_PRO_VERSION : '' ),
+            'count'  => Cooked_Updates::MAX_TRIES,
+            'last'   => 0,
+            'done'   => [],
+            'tries'  => [ 'fix_recipe_line_endings' => Cooked_Updates::MAX_TRIES ],
+        ];
+
+        Cooked_Updates::init();
+
+        $this->assertFalse( get_option( 'cooked_related_version' ) );
+        $this->assertSame( '1.0.0', get_option( 'cooked_settings_version' ) );
+    }
+
+    public function test_running_the_failed_tool_finishes_the_update() {
+        $this->failing_updates();
+        $this->fail_until_retries_stop();
+
+        $this->assertInstanceOf( WP_Error::class, Cooked_Updates::run_tool( 'fix_recipe_line_endings' ) );
+
+        $GLOBALS['_cooked_test_get_posts'] = [];
+        $this->assertTrue( Cooked_Updates::run_tool( 'fix_recipe_line_endings' ) );
+        Cooked_Updates::init();
+
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+        $this->assertFalse( get_option( 'cooked_update_attempts' ) );
+    }
+
+    public function test_activating_again_retries_a_stopped_update() {
+        $this->failing_updates();
+        $this->fail_until_retries_stop();
+        $GLOBALS['_cooked_test_get_posts'] = [];
+        unset( $GLOBALS['wp_roles'] );
+
+        Cooked_Post_Types::activation();
+        Cooked_Updates::init();
+
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+    }
+
+    public function test_attempts_at_another_version_do_not_delay_an_update() {
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = '1.0.0';
+        $GLOBALS['_cooked_test_options']['cooked_update_attempts']  = [
+            'target' => '1.15.0|',
+            'count'  => 5,
+            'last'   => time(),
+        ];
+
+        Cooked_Updates::init();
+
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+    }
+
+    public function test_notice_shows_only_after_repeated_failures() {
+        $GLOBALS['_cooked_test_options']['cooked_update_attempts'] = [ 'count' => 2 ];
+        $this->assertSame( '', $this->capture_output( [ 'Cooked_Updates', 'failed_updates_notice' ] ) );
+
+        $GLOBALS['_cooked_test_options']['cooked_update_attempts'] = [ 'count' => 3 ];
+        $this->assertStringContainsString( 'notice-error', $this->capture_output( [ 'Cooked_Updates', 'failed_updates_notice' ] ) );
+    }
+
+    public function test_line_endings_fix_restores_cache_addition_after_an_error() {
+        $this->failing_updates();
+        wp_suspend_cache_addition( false );
+
+        Cooked_Updates::init();
+
+        $this->assertContains( true, $GLOBALS['_cooked_test_suspend_cache_calls'] );
+        $this->assertFalse( wp_suspend_cache_addition() );
+    }
+}

@@ -1,0 +1,123 @@
+import type { Page } from '@playwright/test';
+import { test, expect } from '../../utils/fixtures';
+import { wpCliArgs } from '../../utils/wp-cli';
+
+// The Cooked Classic migration and the imports run in batches of 10. When a batch
+// fails, the screen says how far it got and offers the button again.
+
+const CLASSIC_TITLE = 'E2E Classic Recipe';
+const DELICIOUS_TITLE = 'E2E Delicious Recipe';
+const RECIPE_MAKER_TITLE = 'E2E Recipe Maker Recipe';
+const IMPORTED_OPTIONS = ['cooked_delicious_recipes_imported', 'cooked_wp_recipe_maker_imported'];
+
+function evalPhp(code: string): string {
+  return wpCliArgs(['eval', code]).trim();
+}
+
+function removeTestData(): void {
+  evalPhp(`
+    global $wpdb;
+    $ids = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_title LIKE '${CLASSIC_TITLE}%' OR post_title LIKE '${DELICIOUS_TITLE}%' OR post_title LIKE '${RECIPE_MAKER_TITLE}%'" );
+    foreach ( $ids as $id ) { wp_delete_post( $id, true ); }
+    delete_transient( 'cooked_classic_recipes' );
+  `);
+}
+
+function importedTitles(): string {
+  return evalPhp(`
+    global $wpdb;
+    echo implode( ',', $wpdb->get_col( "SELECT post_title FROM {$wpdb->posts} WHERE post_type = 'cp_recipe' AND post_title IN ( '${DELICIOUS_TITLE}', '${RECIPE_MAKER_TITLE}' ) ORDER BY post_title" ) );
+  `);
+}
+
+function failBatches(page: Page, action: string, shouldFail: (request: number) => boolean) {
+  let requests = 0;
+  return page.route('**/admin-ajax.php', (route) => {
+    if (!(route.request().postData() || '').includes(`action=${action}&`)) {
+      return route.fallback();
+    }
+    requests += 1;
+    return shouldFail(requests) ? route.fulfill({ status: 500, body: 'error' }) : route.fallback();
+  });
+}
+
+test.describe('Migration and import failures', () => {
+  let optionsBefore: string[] = [];
+
+  test.beforeAll(() => {
+    removeTestData();
+    optionsBefore = IMPORTED_OPTIONS.filter((option) => evalPhp(`echo get_option( '${option}' ) ? '1' : '';`) === '1');
+  });
+
+  test.afterAll(() => {
+    removeTestData();
+    for (const option of IMPORTED_OPTIONS.filter((name) => !optionsBefore.includes(name))) {
+      evalPhp(`delete_option( '${option}' );`);
+    }
+  });
+
+  test('a migration that fails midway can be run again and completes', async ({ adminContext }) => {
+    const pending = evalPhp(`
+      for ( $i = 1; $i <= 12; $i++ ) {
+        wp_insert_post( [ 'post_type' => 'cp_recipe', 'post_status' => 'publish', 'post_title' => "${CLASSIC_TITLE} $i" ] );
+      }
+      delete_transient( 'cooked_classic_recipes' );
+      echo count( Cooked_Migration::pending_classic_recipes() );
+    `);
+    test.skip(pending !== '12', 'the site has Cooked Classic recipes of its own');
+
+    const page = await adminContext.newPage();
+    page.on('dialog', (dialog) => dialog.accept());
+    await page.goto('/wp-admin/admin.php?page=cooked_settings#migration', { waitUntil: 'networkidle' });
+    const button = page.locator('#cooked-migration-button');
+    const errors = page.locator('.migrate_button .cooked-batch-errors');
+
+    await failBatches(page, 'cooked_migrate_recipes', (request) => request === 2);
+    await button.click();
+    await expect(errors).toContainText('stopped after 10 of 12 recipes');
+    await expect(button).toBeEnabled();
+
+    await button.click();
+    await expect(page.locator('#cooked-migration-completed')).toBeVisible();
+    await expect(errors).toBeHidden();
+    expect(evalPhp(`echo get_transient( 'cooked_classic_recipes' );`)).toBe('complete');
+  });
+
+  test('with two importers, each button runs its own import', async ({ adminContext }) => {
+    const found = evalPhp(`
+      $id = wp_insert_post( [ 'post_type' => 'recipe', 'post_status' => 'publish', 'post_title' => '${DELICIOUS_TITLE}' ] );
+      update_post_meta( $id, 'delicious_recipes_metadata', [ 'recipeDescription' => 'Test' ] );
+      $id = wp_insert_post( [ 'post_type' => 'wprm_recipe', 'post_status' => 'publish', 'post_title' => '${RECIPE_MAKER_TITLE}' ] );
+      update_post_meta( $id, 'wprm_type', 'food' );
+      echo count( Cooked_Delicious_Recipes::get_recipes() ), '/', count( Cooked_Recipe_Maker_Recipes::get_recipes() );
+    `);
+    test.skip(found !== '1/1', 'the site has recipes to import of its own');
+
+    const page = await adminContext.newPage();
+    page.on('dialog', (dialog) => dialog.accept());
+    await page.goto('/wp-admin/admin.php?page=cooked_import', { waitUntil: 'networkidle' });
+    await page.locator('.cooked-admin-ready').waitFor();
+
+    const importer = (slug: string) => page.locator(`#cooked-settings-tab-content-${slug}`);
+    const delicious = importer('delicious_recipes_import');
+    const recipeMaker = importer('wp_recipe_maker_import');
+
+    await page.locator('.cooked-admin-section').filter({ hasText: 'WP Recipe Maker' }).click();
+    await failBatches(page, 'cooked_import_recipes', (request) => request === 1);
+    await recipeMaker.locator('.cooked-import-button').click();
+    const errors = recipeMaker.locator('.cooked-batch-errors');
+    await expect(errors).toContainText('stopped after 0 of 1 recipes');
+    await expect(errors).toContainText('duplicates');
+
+    await recipeMaker.locator('.cooked-import-button').click();
+    await expect(recipeMaker.locator('.cooked-import-completed')).toBeVisible();
+    await expect(errors).toBeHidden();
+    expect(importedTitles()).toBe(RECIPE_MAKER_TITLE);
+
+    await page.locator('.cooked-admin-section').filter({ hasText: 'WP Delicious' }).click();
+    await expect(delicious.locator('.cooked-import-completed')).toBeHidden();
+    await delicious.locator('.cooked-import-button').click();
+    await expect(delicious.locator('.cooked-import-completed')).toBeVisible();
+    expect(importedTitles()).toBe(`${DELICIOUS_TITLE},${RECIPE_MAKER_TITLE}`);
+  });
+});

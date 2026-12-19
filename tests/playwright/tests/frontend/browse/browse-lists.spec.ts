@@ -135,6 +135,52 @@ test.describe('Browse page with several forms or lists', () => {
     await expect(lists.nth(1).locator('.cooked-filter-chip')).toHaveCount(0);
   });
 
+  test('changes in two lists at the same time both load', async ({ page }) => {
+    const pageId = createPage('E2E Two Lists Together', '[cooked-browse show="2"]\n\n[cooked-browse show="2"]');
+    created.push(pageId);
+    await page.goto(`/?page_id=${pageId}`, { waitUntil: 'networkidle' });
+    const lists = page.locator('[data-cooked-results]');
+
+    await markDocument(page);
+    // In one step, so the second change falls within the typing delay of the first.
+    await page.evaluate((selector) => {
+      const forms = document.querySelectorAll('.cooked-recipe-search:not(.cooked-search-compact)');
+      const search = forms[0].querySelector<HTMLInputElement>('.cooked-browse-search')!;
+      search.value = 'beef';
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+      forms[1].querySelector<HTMLInputElement>(selector)!.click();
+    }, category('e2e-bread'));
+
+    await expect(lists.first().getByRole('link', { name: SEED_RECIPES.beef.title }).first()).toBeVisible();
+    await expect(lists.nth(1).locator('.cooked-filter-chip')).toHaveCount(1);
+    await expect(page.locator('[data-cooked-results][aria-busy="true"]')).toHaveCount(0);
+    await expect(browseForms(page).first().locator('.cooked-browse-search')).toHaveValue('beef');
+    await expect(browseForms(page).nth(1).locator(category('e2e-bread'))).toBeChecked();
+    await expect(markedDocument(page)).toHaveCount(1);
+  });
+
+  test('a failed load does not replace a newer search', async ({ page }) => {
+    await page.goto(`/${BROWSE_SLUG}`, { waitUntil: 'networkidle' });
+    const search = browseForms(page).locator('.cooked-browse-search');
+
+    // The first search fails while the next one waits for its typing delay.
+    await page.route('**/search/beef/**', async (route) => {
+      await search.evaluate((input: HTMLInputElement) => {
+        input.value = 'chicken';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await route.abort();
+    }, { times: 1 });
+
+    await markDocument(page);
+    await search.fill('beef');
+
+    await expect(page).toHaveURL(/\/search\/chicken\//);
+    await expect(titles(page).filter({ hasText: SEED_RECIPES.chicken.title })).toBeVisible();
+    await expect(search).toHaveValue('chicken');
+    await expect(markedDocument(page)).toHaveCount(1);
+  });
+
   test('a header search on another page opens the browse page', async ({ page }) => {
     const pageId = createPage('E2E Recipe Grid', `${HEADER_SEARCH}\n\n[cooked-browse search="false" show="1"]`);
     created.push(pageId);

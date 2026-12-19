@@ -184,11 +184,7 @@ var cooked_loading = false;
 
         if ( $_Cooked_Recipe_Search.length ) {
             var browseResultsSelector = '[data-cooked-results]';
-            var browseRequest         = null;
-            var browseRequestId       = 0;
-            var browseDesiredUrl      = null;
             var browsePageUrl         = null;
-            var browseTimer           = null;
 
             function cookedStripTags(value) {
                 return wp.sanitize.stripTags(String(value || ''));
@@ -467,12 +463,18 @@ var cooked_loading = false;
                 });
             }
 
-            // Only one list loads at a time, so any other list stops loading.
-            function cookedSetBrowseLoading(loadingResults) {
-                document.querySelectorAll(browseResultsSelector).forEach(function(results) {
-                    results.classList.toggle('cooked-is-loading', results === loadingResults);
-                    results.setAttribute('aria-busy', results === loadingResults ? 'true' : 'false');
-                });
+            // Each list loads on its own, so a change in one list never cancels another's.
+            function cookedBrowseLoad(results) {
+                if (!results.cookedBrowseLoad) {
+                    results.cookedBrowseLoad = { timer: null, request: null, requestId: 0, desiredUrl: null };
+                }
+
+                return results.cookedBrowseLoad;
+            }
+
+            function cookedSetBrowseLoading(results, isLoading) {
+                results.classList.toggle('cooked-is-loading', isLoading);
+                results.setAttribute('aria-busy', isLoading ? 'true' : 'false');
             }
 
             function cookedUpdateBrowseHistory(url, history) {
@@ -508,24 +510,27 @@ var cooked_loading = false;
                 imported.setAttribute('aria-busy', 'false');
 
                 imported.cookedBrowseState = cookedReadBrowseControls(doc, next);
+                imported.cookedBrowseLoad  = cookedBrowseLoad(results);
 
                 results.replaceWith(imported);
 
                 return imported;
             }
 
-            // Every browse change goes through here, so the newest one always wins.
+            // Every browse change goes through here, so the newest one in a list always wins.
             // history: 'push', 'replace' or 'none'.
             function cookedRequestBrowse(form, url, history, delay) {
-                window.clearTimeout(browseTimer);
-                browseDesiredUrl = cookedNormalizeUrl(url);
+                var load = cookedBrowseLoad(cookedBrowseResults(form));
+
+                window.clearTimeout(load.timer);
+                load.desiredUrl = cookedNormalizeUrl(url);
 
                 if (!delay) {
                     cookedLoadBrowse(form, url, history);
                     return;
                 }
 
-                browseTimer = window.setTimeout(function() {
+                load.timer = window.setTimeout(function() {
                     cookedLoadBrowse(form, url, history);
                 }, delay);
             }
@@ -539,30 +544,36 @@ var cooked_loading = false;
                 }
 
                 var target = cookedNormalizeUrl(url);
+                var load   = cookedBrowseLoad(results);
 
                 cookedUpdateBrowseHistory(url, history);
 
-                if (browseRequest) {
-                    browseRequest.abort();
+                if (load.request) {
+                    load.request.abort();
                 }
 
                 // These results are already shown, e.g. after going back before a newer filter had loaded.
                 if (results.getAttribute('data-cooked-url') === target) {
-                    browseRequest    = null;
-                    browseDesiredUrl = null;
-                    ++browseRequestId;
-                    cookedSetBrowseLoading(null);
+                    load.request    = null;
+                    load.desiredUrl = null;
+                    ++load.requestId;
+                    cookedSetBrowseLoading(results, false);
                     cookedSyncBrowseControls(results, results.cookedBrowseState, history === 'none');
                     cookedAnnounceResults(form, results);
                     return;
                 }
 
-                browseRequest = new AbortController();
+                load.request = new AbortController();
 
-                var requestId = ++browseRequestId;
-                var signal    = browseRequest.signal;
+                var requestId = ++load.requestId;
+                var signal    = load.request.signal;
 
-                cookedSetBrowseLoading(results);
+                // A newer change in this list makes a response or an error stale.
+                var isStale = function() {
+                    return requestId !== load.requestId || (load.desiredUrl && load.desiredUrl !== target);
+                };
+
+                cookedSetBrowseLoading(results, true);
                 cookedBrowseStatus(form, cooked_functions_i18n_js_vars.i18n_browse_loading);
 
                 fetch(url, {
@@ -580,8 +591,7 @@ var cooked_loading = false;
                         return response.text();
                     })
                     .then(function(html) {
-                        // Ignore a stale response while a newer filter change is pending.
-                        if (requestId !== browseRequestId || (browseDesiredUrl && browseDesiredUrl !== target)) {
+                        if (isStale()) {
                             return;
                         }
 
@@ -589,20 +599,20 @@ var cooked_loading = false;
 
                         cookedSyncBrowseControls(imported, imported.cookedBrowseState, history === 'none');
                         cookedAnnounceResults(form, imported);
-                        browseRequest    = null;
-                        browseDesiredUrl = null;
+                        load.request    = null;
+                        load.desiredUrl = null;
                     })
                     .catch(function(error) {
                         if (error && error.name === 'AbortError') {
                             return;
                         }
 
-                        if (requestId !== browseRequestId) {
+                        if (isStale()) {
                             return;
                         }
 
-                        browseDesiredUrl = null;
-                        cookedSetBrowseLoading(null);
+                        load.desiredUrl = null;
+                        cookedSetBrowseLoading(results, false);
                         window.location.href = url;
                     });
             }

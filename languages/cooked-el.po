@@ -41,313 +41,310 @@ msgstr "https://goratech.dev"
 
 #. translators: referring to the bottom of the Settings page.
 #: src/Admin/Enqueues.php:45
-#: src/Admin/Enqueues.php:251
+#: src/Admin/Enqueues.php:253
 #: src/Admin/Menus.php:56
 #: src/Admin/Menus.php:104
-#: src/Frontend/Shortcodes.php:201
-#: templates/admin/classic/welcome.php:36
-#: templates/admin/frame/welcome.php:66
-#: templates/admin/parts/layout-compare.php:16
+#: src/Frontend/Shortcodes.php:264
+#: templates/admin/classic/welcome.php:38
+#: templates/admin/frame/welcome.php:68
+#: templates/admin/parts/layout-compare.php:18
 msgid "Settings"
 msgstr "Ρυθμίσεις"
 
 #: src/Admin/Enqueues.php:52
-#: src/Admin/Enqueues.php:255
+#: src/Admin/Enqueues.php:257
 #: src/Admin/Menus.php:57
 msgid "Import"
 msgstr "Εισαγωγή"
 
 #: src/Admin/Enqueues.php:58
-#: src/Admin/Enqueues.php:259
+#: src/Admin/Enqueues.php:261
 #: src/Admin/Menus.php:58
 msgid "What's New?"
 msgstr "Τι νέο υπάρχει;"
 
 #: src/Admin/Enqueues.php:66
-#: src/Admin/Enqueues.php:265
+#: src/Admin/Enqueues.php:267
 #: src/Admin/Menus.php:61
-#: templates/admin/classic/welcome.php:57
-#: templates/admin/frame/welcome.php:41
+#: templates/admin/classic/welcome.php:59
+#: templates/admin/frame/welcome.php:43
 msgid "Upgrade to Pro"
 msgstr "Αναβάθμιση σε Pro"
 
-#: src/Admin/Enqueues.php:233
+#: src/Admin/Enqueues.php:235
 msgid "Developer"
 msgstr "Προγραμματιστής"
 
-#: src/Admin/Enqueues.php:292
+#: src/Admin/Enqueues.php:294
 msgid "Cooked"
 msgstr "Cooked"
 
-#: src/Admin/Enqueues.php:293
-#: templates/admin/classic/welcome.php:50
-#: templates/admin/frame/welcome.php:17
+#: src/Admin/Enqueues.php:295
+#: templates/admin/classic/welcome.php:52
+#: templates/admin/frame/welcome.php:19
 msgid "Documentation"
 msgstr "Τεκμηρίωση"
 
-#: src/Admin/Enqueues.php:294
-#: templates/admin/classic/settings.php:19
-#: templates/admin/frame/settings.php:40
+#: src/Admin/Enqueues.php:296
+#: templates/admin/classic/settings.php:21
+#: templates/admin/frame/settings.php:42
 msgid "Update Settings"
 msgstr "Ενημέρωση ρυθμίσεων"
 
-#: src/Admin/Enqueues.php:295
+#: src/Admin/Enqueues.php:297
 msgid "Cooked pages"
 msgstr "Σελίδες του Cooked"
 
-#: src/Admin/Enqueues.php:296
+#: src/Admin/Enqueues.php:298
 msgid "Sections"
 msgstr "Ενότητες"
 
-#: src/Admin/Enqueues.php:297
+#: src/Admin/Enqueues.php:299
 msgid "Scroll sections left"
 msgstr "Κύλιση ενοτήτων αριστερά"
 
-#: src/Admin/Enqueues.php:298
+#: src/Admin/Enqueues.php:300
 msgid "Scroll sections right"
 msgstr "Κύλιση ενοτήτων δεξιά"
 
-#: src/Admin/Enqueues.php:299
+#: src/Admin/Enqueues.php:301
 msgid "Skip to content"
 msgstr "Μετάβαση στο περιεχόμενο"
 
 #. translators: 1: Cooked screen, e.g. "Settings", 2: section, e.g. "General"
-#: src/Admin/Enqueues.php:301
+#: src/Admin/Enqueues.php:303
 #, php-format
 msgid "%1$s: %2$s"
 msgstr "%1$s: %2$s"
 
-#: src/Admin/Enqueues.php:302
+#: src/Admin/Enqueues.php:304
 msgid "Version:"
 msgstr "Έκδοση:"
 
-#: src/Admin/Enqueues.php:303
+#: src/Admin/Enqueues.php:305
 msgid "Changelog"
 msgstr "Αρχείο αλλαγών"
 
-#: src/Admin/Enqueues.php:304
+#: src/Admin/Enqueues.php:306
 msgid "The changelog could not be loaded. Please try again."
 msgstr "Δεν ήταν δυνατή η φόρτωση του αρχείου αλλαγών. Δοκιμάστε ξανά."
 
 #. translators: %s: a sample CSV file's name, e.g. "Small (1 recipe)"
-#: src/Admin/Enqueues.php:306
+#: src/Admin/Enqueues.php:308
 #, php-format
 msgid "Sample CSV: %s"
 msgstr "Δείγμα CSV: %s"
 
-#: src/Admin/Enqueues.php:307
+#: src/Admin/Enqueues.php:309
 msgid "The sample file could not be loaded. Please try again."
 msgstr "Δεν ήταν δυνατή η φόρτωση του δείγματος. Δοκιμάστε ξανά."
 
-#: src/Admin/Enqueues.php:308
+#: src/Admin/Enqueues.php:310
 msgid "This browser could not start the import. Download the file and upload it instead."
 msgstr "Αυτό το πρόγραμμα περιήγησης δεν μπόρεσε να ξεκινήσει την εισαγωγή. Κατεβάστε το αρχείο και ανεβάστε το."
 
-#: src/Admin/Enqueues.php:309
+#: src/Admin/Enqueues.php:311
 msgid "Download"
 msgstr "Λήψη"
 
-#: src/Admin/Enqueues.php:310
+#: src/Admin/Enqueues.php:312
 msgid "Import Now"
 msgstr "Εισαγωγή τώρα"
 
-#: src/Admin/Enqueues.php:311
+#: src/Admin/Enqueues.php:313
 msgid "Search settings"
 msgstr "Αναζήτηση ρυθμίσεων"
 
-#: src/Admin/Enqueues.php:312
+#: src/Admin/Enqueues.php:314
 msgid "Search settings…"
 msgstr "Αναζήτηση ρυθμίσεων…"
 
-#: src/Admin/Enqueues.php:313
+#: src/Admin/Enqueues.php:315
 msgid "No settings found."
 msgstr "Δεν βρέθηκαν ρυθμίσεις."
 
 #. translators: %d: number of matching settings
-#: src/Admin/Enqueues.php:315
+#: src/Admin/Enqueues.php:317
 #, php-format
 msgid "%d settings found. Use the up and down arrows to choose one."
 msgstr "Βρέθηκαν %d ρυθμίσεις. Χρησιμοποιήστε τα βέλη πάνω και κάτω για να επιλέξετε μία."
 
-#: src/Admin/Enqueues.php:454
+#: src/Admin/Enqueues.php:479
 msgid "remaining"
 msgstr "απομένουν"
 
-#: src/Admin/Enqueues.php:455
-#: src/Admin/Settings.php:1462
+#: src/Admin/Enqueues.php:480
+#: src/Admin/Settings.php:1621
 #: src/functions.php:586
-#: src/functions.php:656
-#: src/functions.php:711
+#: src/functions.php:657
+#: src/functions.php:712
 msgid "Add Image"
 msgstr "Προσθήκη εικόνας"
 
-#: src/Admin/Enqueues.php:456
-#: src/Admin/Settings.php:1462
+#: src/Admin/Enqueues.php:481
+#: src/Admin/Settings.php:1621
 #: src/functions.php:586
 msgid "Change Image"
 msgstr "Αλλαγή εικόνας"
 
-#: src/Admin/Enqueues.php:457
+#: src/Admin/Enqueues.php:482
 msgid "Use this Image"
 msgstr "Χρήση αυτής της εικόνας"
 
-#: src/Admin/Enqueues.php:458
-#: src/functions.php:596
-#: src/functions.php:683
-#: src/functions.php:721
+#: src/Admin/Enqueues.php:483
+#: src/functions.php:597
+#: src/functions.php:684
+#: src/functions.php:722
 msgid "Add Video"
 msgstr "Προσθήκη βίντεο"
 
-#: src/Admin/Enqueues.php:459
-#: src/functions.php:596
+#: src/Admin/Enqueues.php:484
+#: src/functions.php:597
 msgid "Change Video"
 msgstr "Αλλαγή βίντεο"
 
-#: src/Admin/Enqueues.php:460
+#: src/Admin/Enqueues.php:485
 msgid "Use this Video"
 msgstr "Χρήση αυτού του βίντεο"
 
-#: src/Admin/Enqueues.php:461
-#: templates/admin/classic/recipe-gallery.php:103
+#: src/Admin/Enqueues.php:486
+#: templates/admin/classic/recipe-gallery.php:105
 msgid "Add to Gallery"
 msgstr "Προσθήκη στη συλλογή"
 
-#: src/Admin/Enqueues.php:462
+#: src/Admin/Enqueues.php:487
 msgid "Edit Gallery Item"
 msgstr "Επεξεργασία στοιχείου συλλογής"
 
-#: src/Admin/Enqueues.php:463
+#: src/Admin/Enqueues.php:488
 msgid "Update Gallery Item"
 msgstr "Ενημέρωση στοιχείου συλλογής"
 
-#: src/Admin/Enqueues.php:464
-#: templates/admin/classic/recipe-gallery.php:96
-#: templates/admin/frame/recipe-gallery.php:111
+#: src/Admin/Enqueues.php:489
+#: templates/admin/classic/recipe-gallery.php:98
+#: templates/admin/frame/recipe-gallery.php:113
 msgid "Change image"
 msgstr "Αλλαγή εικόνας"
 
-#: src/Admin/Enqueues.php:465
-#: src/Admin/Settings.php:1478
+#: src/Admin/Enqueues.php:490
+#: src/Admin/Settings.php:1637
 #: src/functions.php:589
-#: src/functions.php:659
-#: src/functions.php:714
-#: templates/admin/classic/recipe-gallery.php:96
-#: templates/admin/frame/recipe-gallery.php:111
+#: src/functions.php:660
+#: src/functions.php:715
+#: templates/admin/classic/recipe-gallery.php:98
+#: templates/admin/frame/recipe-gallery.php:113
 msgid "Remove image"
 msgstr "Αφαίρεση εικόνας"
 
-#: src/Admin/Enqueues.php:466
+#: src/Admin/Enqueues.php:491
 msgid "Saved"
 msgstr "Αποθηκεύτηκε"
 
-#: src/Admin/Enqueues.php:467
+#: src/Admin/Enqueues.php:492
 msgid "Copied"
 msgstr "Αντιγράφηκε"
 
-#: src/Admin/Enqueues.php:468
+#: src/Admin/Enqueues.php:493
 msgid "Applied"
 msgstr "Εφαρμόστηκε"
 
-#: src/Admin/Enqueues.php:469
+#: src/Admin/Enqueues.php:494
 msgid "Are you sure you want to apply this new template to all of your recipes?"
 msgstr "Θέλετε σίγουρα να εφαρμόσετε αυτό το νέο πρότυπο σε όλες τις συνταγές σας;"
 
-#: src/Admin/Enqueues.php:470
+#: src/Admin/Enqueues.php:499
 msgid "Are you sure you want to reset this recipe template to the Cooked plugin default?"
 msgstr "Θέλετε σίγουρα να επαναφέρετε αυτό το πρότυπο συνταγής στο προεπιλεγμένο του Cooked;"
 
-#: src/Admin/Enqueues.php:471
+#: src/Admin/Enqueues.php:500
 msgid "Clear every nutrition value for this recipe? Nothing is saved until you update the recipe."
 msgstr "Να διαγραφούν όλες οι διατροφικές τιμές αυτής της συνταγής; Τίποτα δεν αποθηκεύεται μέχρι να ενημερώσετε τη συνταγή."
 
 #. translators: confirmation for migrating all ### recipes, where ### displays the total number for the migration.
-#: src/Admin/Enqueues.php:473
+#: src/Admin/Enqueues.php:502
 #, php-format
 msgid "Please confirm that you are ready to migrate all %s recipes."
 msgstr "Επιβεβαιώστε ότι είστε έτοιμοι να μεταφέρετε και τις %s συνταγές."
 
-#: src/Admin/Enqueues.php:474
+#: src/Admin/Enqueues.php:503
 msgid "Please confirm that you are ready to import all recipes."
 msgstr "Επιβεβαιώστε ότι είστε έτοιμοι να εισαγάγετε όλες τις συνταγές."
 
-#: src/Admin/Enqueues.php:475
+#: src/Admin/Enqueues.php:513
 msgid "Are you sure you want to import recipes from this CSV file?"
 msgstr "Θέλετε σίγουρα να εισαγάγετε συνταγές από αυτό το αρχείο CSV;"
 
-#: src/Admin/Enqueues.php:476
+#: src/Admin/Enqueues.php:514
 msgid "Please select a CSV file."
 msgstr "Επιλέξτε ένα αρχείο CSV."
 
-#: src/Admin/Enqueues.php:477
+#: src/Admin/Enqueues.php:515
 msgid "Please select a valid CSV file."
 msgstr "Επιλέξτε ένα έγκυρο αρχείο CSV."
 
-#: src/Admin/Enqueues.php:478
+#: src/Admin/Enqueues.php:516
 msgid "Uploading..."
 msgstr "Μεταφόρτωση..."
 
-#: src/Admin/Enqueues.php:479
+#: src/Admin/Enqueues.php:517
 msgid "Processing..."
 msgstr "Επεξεργασία..."
 
-#: src/Admin/Enqueues.php:480
+#: src/Admin/Enqueues.php:518
 msgid "recipes imported"
 msgstr "συνταγές εισήχθησαν"
 
-#: src/Admin/Enqueues.php:481
+#: src/Admin/Enqueues.php:519
 msgid "Errors:"
 msgstr "Σφάλματα:"
 
-#: src/Admin/Enqueues.php:482
+#: src/Admin/Enqueues.php:520
 msgid "Import failed."
 msgstr "Η εισαγωγή απέτυχε."
 
-#: src/Admin/Enqueues.php:483
+#: src/Admin/Enqueues.php:521
 msgid "Failed to process CSV file."
 msgstr "Η επεξεργασία του αρχείου CSV απέτυχε."
 
-#: src/Admin/Enqueues.php:484
+#: src/Admin/Enqueues.php:522
 msgid "Failed to upload CSV file."
 msgstr "Η μεταφόρτωση του αρχείου CSV απέτυχε."
 
-#: src/Admin/Enqueues.php:485
-#: src/System/Ajax.php:556
-#: src/System/Ajax.php:561
-#: src/System/Ajax.php:603
+#: src/Admin/Enqueues.php:523
+#: src/System/Ajax.php:651
+#: src/System/Ajax.php:656
+#: src/System/Ajax.php:698
+#: src/System/Ajax.php:703
 msgid "File upload failed."
 msgstr "Η μεταφόρτωση του αρχείου απέτυχε."
 
-#: src/Admin/Enqueues.php:486
-msgid "Something went wrong"
-msgstr "Κάτι πήγε στραβά"
-
-#: src/Admin/Enqueues.php:487
+#: src/Admin/Enqueues.php:524
 msgid "hrs"
 msgstr "ώρ."
 
-#: src/Admin/Enqueues.php:488
+#: src/Admin/Enqueues.php:525
 msgid "mins"
 msgstr "λεπ."
 
-#: src/Admin/Enqueues.php:489
+#: src/Admin/Enqueues.php:526
 msgid "Pre-calculate related recipes for all published recipes? This may take a while on large sites."
 msgstr "Να υπολογιστούν εκ των προτέρων οι σχετικές συνταγές για όλες τις δημοσιευμένες συνταγές; Σε μεγάλους ιστότοπους μπορεί να διαρκέσει αρκετά."
 
 #. translators: 1: date and time, 2: number of recipes
-#: src/Admin/Enqueues.php:491
+#: src/Admin/Enqueues.php:528
 #, php-format
 msgid "Last: %1$s · %2$s recipes"
 msgstr "Τελευταία: %1$s · %2$s συνταγές"
 
-#: src/Admin/Enqueues.php:499
+#: src/Admin/Enqueues.php:536
 msgid "Bulk Add Ingredients"
 msgstr "Μαζική προσθήκη υλικών"
 
-#: src/Admin/Enqueues.php:500
+#: src/Admin/Enqueues.php:537
 msgid "Bulk Add Directions"
 msgstr "Μαζική προσθήκη οδηγιών"
 
-#: src/Admin/Enqueues.php:501
+#: src/Admin/Enqueues.php:538
 msgid ""
 "2 cups flour\n"
 "1 tsp salt\n"
@@ -359,7 +356,7 @@ msgstr ""
 "1/2 φλιτζάνι ζάχαρη\n"
 "3 μεγάλα αυγά"
 
-#: src/Admin/Enqueues.php:502
+#: src/Admin/Enqueues.php:539
 msgid ""
 "Preheat oven to 350°F.\n"
 "Mix dry ingredients together.\n"
@@ -369,28 +366,28 @@ msgstr ""
 "Ανακατέψτε τα στεγνά υλικά.\n"
 "Προσθέστε τα υγρά υλικά και ανακατέψτε."
 
-#: src/Admin/Enqueues.php:503
+#: src/Admin/Enqueues.php:540
 #: src/functions.php:376
 #: src/functions.php:507
-#: src/functions.php:613
-#: src/functions.php:731
-#: templates/admin/classic/recipe-shortcodes.php:513
+#: src/functions.php:614
+#: src/functions.php:732
+#: templates/admin/classic/recipe-shortcodes.php:516
 msgid "Section heading"
 msgstr "Επικεφαλίδα ενότητας"
 
-#: src/Admin/Enqueues.php:504
+#: src/Admin/Enqueues.php:541
 msgid "Parsing..."
 msgstr "Ανάλυση..."
 
-#: src/Admin/Enqueues.php:505
+#: src/Admin/Enqueues.php:542
 msgid "Add Ingredients"
 msgstr "Προσθήκη υλικών"
 
-#: src/Admin/Enqueues.php:506
+#: src/Admin/Enqueues.php:543
 msgid "Add Directions"
 msgstr "Προσθήκη οδηγιών"
 
-#: src/Admin/Enqueues.php:507
+#: src/Admin/Enqueues.php:544
 #: src/functions.php:312
 #: src/functions.php:340
 #: src/functions.php:421
@@ -398,7 +395,7 @@ msgstr "Προσθήκη οδηγιών"
 msgid "Amount"
 msgstr "Ποσότητα"
 
-#: src/Admin/Enqueues.php:508
+#: src/Admin/Enqueues.php:545
 #: src/functions.php:313
 #: src/functions.php:346
 #: src/functions.php:427
@@ -406,7 +403,7 @@ msgstr "Ποσότητα"
 msgid "Measurement"
 msgstr "Μονάδα μέτρησης"
 
-#: src/Admin/Enqueues.php:509
+#: src/Admin/Enqueues.php:546
 #: src/functions.php:314
 #: src/functions.php:359
 #: src/functions.php:440
@@ -414,30 +411,31 @@ msgstr "Μονάδα μέτρησης"
 msgid "Item"
 msgstr "Υλικό"
 
-#: src/Admin/Enqueues.php:510
+#: src/Admin/Enqueues.php:547
 msgid "Heading text"
 msgstr "Κείμενο επικεφαλίδας"
 
 #: src/Admin/Menus.php:47
 #: src/Admin/Menus.php:78
-#: src/Recipe/PostTypes.php:635
-#: src/Recipe/PostTypes.php:647
+#: src/Recipe/PostTypes.php:658
+#: src/Recipe/PostTypes.php:670
 #: src/User/Users.php:224
 msgid "Recipes"
 msgstr "Συνταγές"
 
 #: src/Admin/Menus.php:48
 #: src/Admin/Menus.php:93
-#: src/Recipe/PostTypes.php:637
+#: src/Recipe/PostTypes.php:660
 msgid "Add New"
 msgstr "Προσθήκη νέας"
 
 #: src/Admin/Menus.php:85
-#: src/Recipe/PostTypes.php:642
+#: src/Recipe/PostTypes.php:665
 msgid "All Recipes"
 msgstr "Όλες οι συνταγές"
 
 #: src/Admin/Menus.php:144
+#: src/Admin/Menus.php:222
 msgid "You do not have sufficient permissions to access this page."
 msgstr "Δεν έχετε επαρκή δικαιώματα για πρόσβαση σε αυτή τη σελίδα."
 
@@ -517,758 +515,759 @@ msgid "Update Cooked Pro"
 msgstr "Ενημέρωση Cooked Pro"
 
 #. translators: 1: setting title, 2: the value that was entered
-#: src/Admin/Settings.php:273
+#: src/Admin/Settings.php:289
 #, php-format
 msgid "%1$s: \"%2$s\" is not a valid value, so the setting was set back to its default."
 msgstr "%1$s: Η τιμή «%2$s» δεν είναι έγκυρη, οπότε η ρύθμιση επανήλθε στην προεπιλογή."
 
-#: src/Admin/Settings.php:400
+#: src/Admin/Settings.php:457
 msgid "Cooked settings has been updated!"
 msgstr "Οι ρυθμίσεις του Cooked ενημερώθηκαν!"
 
-#: src/Admin/Settings.php:426
+#: src/Admin/Settings.php:483
 msgid "Cooked Plugin Setup"
 msgstr "Ρύθμιση του Cooked"
 
 #. translators: %s: Browse/Search Recipes Page link
-#: src/Admin/Settings.php:428
+#: src/Admin/Settings.php:485
 #, php-format
 msgid "To display your recipes properly, please set up your %s."
 msgstr "Για να εμφανίζονται σωστά οι συνταγές σας, ορίστε τη %s."
 
-#: src/Admin/Settings.php:429
-#: src/Admin/Settings.php:625
+#: src/Admin/Settings.php:486
+#: src/Admin/Settings.php:767
 msgid "Browse/Search Recipes Page"
 msgstr "Σελίδα περιήγησης/αναζήτησης συνταγών"
 
-#: src/Admin/Settings.php:592
+#: src/Admin/Settings.php:733
 msgid "Choose a page..."
 msgstr "Επιλέξτε σελίδα..."
 
-#: src/Admin/Settings.php:592
+#: src/Admin/Settings.php:733
 msgid "No pages"
 msgstr "Καμία σελίδα"
 
-#: src/Admin/Settings.php:593
+#: src/Admin/Settings.php:742
 msgid "No default"
 msgstr "Χωρίς προεπιλογή"
 
-#: src/Admin/Settings.php:593
+#: src/Admin/Settings.php:742
 msgid "No categories"
 msgstr "Καμία κατηγορία"
 
-#: src/Admin/Settings.php:599
-#: src/Recipe/PostTypes.php:614
+#: src/Admin/Settings.php:748
+#: src/Recipe/PostTypes.php:637
 msgid "Recipe Archive"
 msgstr "Αρχείο συνταγών"
 
-#: src/Admin/Settings.php:621
+#: src/Admin/Settings.php:763
 msgid "General"
 msgstr "Γενικά"
 
 #. translators: a description on how to add the [cooked-browse] shortcode to a page
-#: src/Admin/Settings.php:627
+#: src/Admin/Settings.php:769
 #, php-format
 msgid "Create a page with the %s shortcode on it, then choose it from this dropdown."
 msgstr "Δημιουργήστε μια σελίδα με το shortcode %s και επιλέξτε την από αυτή τη λίστα."
 
 #. translators: a description on how to add the [cooked-browse] shortcode to a page
-#: src/Admin/Settings.php:627
+#: src/Admin/Settings.php:769
 msgid "<b>Note:</b> This setting is required for the plugin to function properly."
 msgstr "<b>Σημείωση:</b> Αυτή η ρύθμιση είναι απαραίτητη για να λειτουργεί σωστά το πρόσθετο."
 
-#: src/Admin/Settings.php:633
+#: src/Admin/Settings.php:775
 msgid "Recipes Per Page"
 msgstr "Συνταγές ανά σελίδα"
 
 #. translators: a description on how to choose the default number of recipes per page.
-#: src/Admin/Settings.php:635
+#: src/Admin/Settings.php:777
 #, php-format
 msgid "Choose the default (set via the %s panel) or choose a different number here."
 msgstr "Επιλέξτε την προεπιλογή (ορίζεται από τον πίνακα %s) ή έναν άλλο αριθμό εδώ."
 
 #. translators: a description on how to choose the default number of recipes per page.
-#: src/Admin/Settings.php:635
+#: src/Admin/Settings.php:777
 msgid "Settings > Reading"
 msgstr "Ρυθμίσεις > Ανάγνωση"
 
-#: src/Admin/Settings.php:641
+#: src/Admin/Settings.php:783
 msgid "Recipe Taxonomies"
 msgstr "Ταξινομίες συνταγών"
 
-#: src/Admin/Settings.php:642
+#: src/Admin/Settings.php:784
 msgid "Choose which taxonomies you want to enable for your recipes."
 msgstr "Επιλέξτε ποιες ταξινομίες θέλετε να ενεργοποιήσετε για τις συνταγές σας."
 
-#: src/Admin/Settings.php:648
-#: src/Recipe/Recipes.php:2121
+#: src/Admin/Settings.php:790
+#: src/Recipe/Recipes.php:2564
 #: src/Recipe/Taxonomies.php:52
 #: src/Recipe/Taxonomies.php:62
 msgid "Categories"
 msgstr "Κατηγορίες"
 
-#: src/Admin/Settings.php:653
+#: src/Admin/Settings.php:795
 msgid "Global Recipe Toggles"
 msgstr "Γενικές επιλογές συνταγών"
 
-#: src/Admin/Settings.php:654
+#: src/Admin/Settings.php:796
 msgid "You can quickly hide or show different recipe elements (site-wide) with these checkboxes."
 msgstr "Με αυτά τα κουτάκια μπορείτε να αποκρύψετε ή να εμφανίσετε γρήγορα στοιχεία των συνταγών σε όλο τον ιστότοπο."
 
-#: src/Admin/Settings.php:673
-#: src/Frontend/Shortcodes.php:923
-#: src/Frontend/Shortcodes.php:1127
-#: templates/admin/classic/recipe-shortcodes.php:66
-#: templates/admin/frame/recipe-shortcodes.php:22
+#: src/Admin/Settings.php:815
+#: src/Frontend/Shortcodes.php:1013
+#: src/Frontend/Shortcodes.php:1220
+#: templates/admin/classic/recipe-shortcodes.php:68
+#: templates/admin/frame/recipe-shortcodes.php:24
 msgid "Author"
 msgstr "Συντάκτης"
 
-#: src/Admin/Settings.php:674
-#: src/Frontend/Shortcodes.php:1311
-#: src/Frontend/Shortcodes.php:1315
+#: src/Admin/Settings.php:816
+#: src/Frontend/Shortcodes.php:1430
+#: src/Frontend/Shortcodes.php:1434
 #: src/Recipe/Taxonomies.php:53
-#: templates/admin/classic/recipe-shortcodes.php:73
-#: templates/admin/frame/recipe-shortcodes.php:29
+#: templates/admin/classic/recipe-shortcodes.php:76
+#: templates/admin/frame/recipe-shortcodes.php:33
 msgid "Category"
 msgstr "Κατηγορία"
 
-#: src/Admin/Settings.php:675
-#: templates/admin/classic/recipe-layout.php:116
-#: templates/admin/frame/recipe-layout.php:136
+#: src/Admin/Settings.php:817
+#: templates/admin/classic/recipe-layout.php:119
+#: templates/admin/frame/recipe-layout.php:139
 msgid "Difficulty Level"
 msgstr "Επίπεδο δυσκολίας"
 
-#: src/Admin/Settings.php:676
-#: src/System/Functions.php:360
-#: templates/admin/classic/recipe-shortcodes.php:290
-#: templates/admin/frame/recipe-shortcodes.php:116
+#: src/Admin/Settings.php:818
+#: src/System/Functions.php:371
+#: templates/admin/classic/recipe-shortcodes.php:293
+#: templates/admin/frame/recipe-shortcodes.php:120
 msgid "Excerpt"
 msgstr "Περίληψη"
 
-#: src/Admin/Settings.php:677
-#: src/Frontend/Shortcodes.php:1385
+#: src/Admin/Settings.php:819
+#: src/Frontend/Shortcodes.php:1504
 #: src/Import/Import.php:193
-#: src/Recipe/Recipes.php:1300
-#: src/System/Functions.php:364
-#: templates/admin/classic/recipe-shortcodes.php:314
-#: templates/admin/frame/recipe-shortcodes.php:142
+#: src/Recipe/Recipes.php:1631
+#: src/System/Functions.php:375
+#: templates/admin/classic/recipe-shortcodes.php:317
+#: templates/admin/frame/recipe-shortcodes.php:146
 msgid "Notes"
 msgstr "Σημειώσεις"
 
-#: src/Admin/Settings.php:678
-#: src/Frontend/Shortcodes.php:926
-#: src/Frontend/Shortcodes.php:1231
-#: templates/admin/classic/recipe-layout.php:127
-#: templates/admin/classic/recipe-shortcodes.php:67
-#: templates/admin/frame/recipe-layout.php:37
-#: templates/admin/frame/recipe-shortcodes.php:23
+#: src/Admin/Settings.php:820
+#: src/Frontend/Shortcodes.php:1016
+#: src/Frontend/Shortcodes.php:1350
+#: templates/admin/classic/recipe-layout.php:130
+#: templates/admin/classic/recipe-shortcodes.php:69
+#: templates/admin/frame/recipe-layout.php:39
+#: templates/admin/frame/recipe-shortcodes.php:25
 msgid "Prep Time"
 msgstr "Χρόνος προετοιμασίας"
 
-#: src/Admin/Settings.php:680
-#: src/Frontend/Shortcodes.php:928
-#: src/Frontend/Shortcodes.php:1261
-#: templates/admin/classic/recipe-layout.php:137
-#: templates/admin/classic/recipe-shortcodes.php:69
-#: templates/admin/frame/recipe-layout.php:45
-#: templates/admin/frame/recipe-shortcodes.php:25
+#: src/Admin/Settings.php:822
+#: src/Frontend/Shortcodes.php:1018
+#: src/Frontend/Shortcodes.php:1380
+#: templates/admin/classic/recipe-layout.php:140
+#: templates/admin/classic/recipe-shortcodes.php:71
+#: templates/admin/frame/recipe-layout.php:47
+#: templates/admin/frame/recipe-shortcodes.php:27
 msgid "Cook Time"
 msgstr "Χρόνος μαγειρέματος"
 
-#: src/Admin/Settings.php:681
-#: src/Frontend/Shortcodes.php:929
-#: src/Frontend/Shortcodes.php:1278
-#: src/Frontend/Shortcodes.php:1286
-#: templates/admin/classic/recipe-layout.php:142
-#: templates/admin/classic/recipe-shortcodes.php:70
-#: templates/admin/frame/recipe-layout.php:49
-#: templates/admin/frame/recipe-shortcodes.php:26
+#: src/Admin/Settings.php:823
+#: src/Frontend/Shortcodes.php:1019
+#: src/Frontend/Shortcodes.php:1397
+#: src/Frontend/Shortcodes.php:1405
+#: templates/admin/classic/recipe-layout.php:145
+#: templates/admin/classic/recipe-shortcodes.php:72
+#: templates/admin/frame/recipe-layout.php:51
+#: templates/admin/frame/recipe-shortcodes.php:28
 msgid "Total Time"
 msgstr "Συνολικός χρόνος"
 
-#: src/Admin/Settings.php:682
-#: src/Measurement/Measurements.php:309
-#: src/Recipe/Recipes.php:1687
+#: src/Admin/Settings.php:824
+#: src/Measurement/Measurements.php:316
+#: src/Recipe/Recipes.php:2062
+#: src/Recipe/Recipes.php:2118
 msgid "Servings"
 msgstr "Μερίδες"
 
-#: src/Admin/Settings.php:687
+#: src/Admin/Settings.php:829
 msgid "Print View"
 msgstr "Προβολή εκτύπωσης"
 
-#: src/Admin/Settings.php:688
+#: src/Admin/Settings.php:830
 msgid "When enabled, the website logo will appear at the top of the recipe print screen."
 msgstr "Όταν είναι ενεργό, το λογότυπο του ιστότοπου εμφανίζεται στο πάνω μέρος της οθόνης εκτύπωσης της συνταγής."
 
-#: src/Admin/Settings.php:694
+#: src/Admin/Settings.php:836
 msgid "Show Website Logo"
 msgstr "Εμφάνιση λογότυπου ιστότοπου"
 
-#: src/Admin/Settings.php:699
+#: src/Admin/Settings.php:850
 msgid "Carbs Format"
 msgstr "Μορφή υδατανθράκων"
 
-#: src/Admin/Settings.php:700
+#: src/Admin/Settings.php:851
 msgid "You can display carbs as \"Total\" or \"Net\"."
 msgstr "Μπορείτε να εμφανίζετε τους υδατάνθρακες ως «Συνολικούς» ή «Καθαρούς»."
 
-#: src/Admin/Settings.php:706
+#: src/Admin/Settings.php:857
 msgid "Total Carbs"
 msgstr "Συνολικοί υδατάνθρακες"
 
-#: src/Admin/Settings.php:707
+#: src/Admin/Settings.php:858
 msgid "Net Carbs"
 msgstr "Καθαροί υδατάνθρακες"
 
-#: src/Admin/Settings.php:712
+#: src/Admin/Settings.php:863
 msgid "Author Name Format"
 msgstr "Μορφή ονόματος συντάκτη"
 
-#: src/Admin/Settings.php:713
+#: src/Admin/Settings.php:864
 msgid "You can show the full author's name or just a part of it."
 msgstr "Μπορείτε να εμφανίζετε ολόκληρο το όνομα του συντάκτη ή μόνο ένα μέρος του."
 
-#: src/Admin/Settings.php:719
+#: src/Admin/Settings.php:870
 msgid "Full name"
 msgstr "Ονοματεπώνυμο"
 
-#: src/Admin/Settings.php:720
+#: src/Admin/Settings.php:871
 msgid "Full first name w/last name initial"
 msgstr "Όνομα με το αρχικό του επωνύμου"
 
-#: src/Admin/Settings.php:721
+#: src/Admin/Settings.php:872
 msgid "First name initial w/full last name"
 msgstr "Αρχικό του ονόματος με το επώνυμο"
 
-#: src/Admin/Settings.php:722
+#: src/Admin/Settings.php:873
 msgid "First name only"
 msgstr "Μόνο όνομα"
 
-#: src/Admin/Settings.php:727
+#: src/Admin/Settings.php:878
 msgid "Author Links"
 msgstr "Σύνδεσμοι συντακτών"
 
-#: src/Admin/Settings.php:728
+#: src/Admin/Settings.php:879
 msgid "If you do not want the author names to link to the author recipe listings, you can disable them here."
 msgstr "Αν δεν θέλετε τα ονόματα των συντακτών να οδηγούν στις λίστες συνταγών τους, μπορείτε να το απενεργοποιήσετε εδώ."
 
-#: src/Admin/Settings.php:728
+#: src/Admin/Settings.php:879
 msgid "<b>Note:</b> Author links require the Browse/Search Recipes Page to be set up correctly to function properly."
 msgstr "<b>Σημείωση:</b> Οι σύνδεσμοι συντακτών λειτουργούν μόνο αν η σελίδα περιήγησης/αναζήτησης συνταγών έχει οριστεί σωστά."
 
-#: src/Admin/Settings.php:735
+#: src/Admin/Settings.php:886
 msgid "Disable Author Links"
 msgstr "Απενεργοποίηση συνδέσμων συντακτών"
 
-#: src/Admin/Settings.php:740
+#: src/Admin/Settings.php:891
 msgid "Default Category"
 msgstr "Προεπιλεγμένη κατηγορία"
 
 #. translators: a description on how to set the default recipe category for the [cooked-browse] shortcode.
-#: src/Admin/Settings.php:742
+#: src/Admin/Settings.php:893
 #, php-format
 msgid "Optionally set the default recipe category for your %s shortcode display."
 msgstr "Ορίστε προαιρετικά την προεπιλεγμένη κατηγορία συνταγών για την εμφάνιση του shortcode %s."
 
-#: src/Admin/Settings.php:748
+#: src/Admin/Settings.php:899
 msgid "Default Sort Order"
 msgstr "Προεπιλεγμένη ταξινόμηση"
 
 #. translators: a description on how to set the default sort order for the [cooked-browse] shortcode.
-#: src/Admin/Settings.php:750
+#: src/Admin/Settings.php:901
 #, php-format
 msgid "Set the default sort order for your %s shortcode display."
 msgstr "Ορίστε την προεπιλεγμένη ταξινόμηση για την εμφάνιση του shortcode %s."
 
-#: src/Admin/Settings.php:756
+#: src/Admin/Settings.php:907
 msgid "Newest First"
 msgstr "Νεότερες πρώτα"
 
-#: src/Admin/Settings.php:757
+#: src/Admin/Settings.php:908
 msgid "Oldest First"
 msgstr "Παλαιότερες πρώτα"
 
-#: src/Admin/Settings.php:758
+#: src/Admin/Settings.php:909
 msgid "Alphabetical"
 msgstr "Αλφαβητικά"
 
-#: src/Admin/Settings.php:759
+#: src/Admin/Settings.php:910
 msgid "Alphabetical (reversed)"
 msgstr "Αλφαβητικά (αντίστροφα)"
 
-#: src/Admin/Settings.php:764
+#: src/Admin/Settings.php:915
 msgid "Section Heading Default HTML Tag"
 msgstr "Προεπιλεγμένη ετικέτα HTML επικεφαλίδας ενότητας"
 
 #. translators: a description on how to set the default sort order for the [cooked-browse] shortcode.
-#: src/Admin/Settings.php:766
+#: src/Admin/Settings.php:917
 msgid "Set the default HTML tag for your section headings."
 msgstr "Ορίστε την προεπιλεγμένη ετικέτα HTML για τις επικεφαλίδες των ενοτήτων σας."
 
-#: src/Admin/Settings.php:772
+#: src/Admin/Settings.php:923
 msgid "div"
 msgstr "div"
 
-#: src/Admin/Settings.php:773
+#: src/Admin/Settings.php:924
 msgid "h2"
 msgstr "h2"
 
-#: src/Admin/Settings.php:774
+#: src/Admin/Settings.php:925
 msgid "h3"
 msgstr "h3"
 
-#: src/Admin/Settings.php:775
+#: src/Admin/Settings.php:926
 msgid "h4"
 msgstr "h4"
 
-#: src/Admin/Settings.php:776
+#: src/Admin/Settings.php:927
 msgid "h5"
 msgstr "h5"
 
-#: src/Admin/Settings.php:777
+#: src/Admin/Settings.php:928
 msgid "h6"
 msgstr "h6"
 
-#: src/Admin/Settings.php:782
+#: src/Admin/Settings.php:933
 msgid "WP Editor Roles"
 msgstr "Ρόλοι WP Editor"
 
-#: src/Admin/Settings.php:783
+#: src/Admin/Settings.php:934
 msgid "Choose which user roles can use the WP Editor for the Excerpt, Directions & Notes fields."
 msgstr "Επιλέξτε ποιοι ρόλοι χρηστών μπορούν να χρησιμοποιούν τον WP Editor στα πεδία Περίληψη, Οδηγίες και Σημειώσεις."
 
-#: src/Admin/Settings.php:800
+#: src/Admin/Settings.php:951
 msgid "Admin Screens"
 msgstr "Οθόνες διαχείρισης"
 
-#: src/Admin/Settings.php:801
+#: src/Admin/Settings.php:952
 msgid "Cooked 2.0 shows its Settings, Import, What's New and Upgrade to Pro screens, and the recipe editor, in a new layout. Switch to the classic layout if you prefer the previous one."
 msgstr "Το Cooked 2.0 εμφανίζει τις οθόνες Ρυθμίσεις, Εισαγωγή, Τι νέο υπάρχει και Αναβάθμιση σε Pro, καθώς και τον επεξεργαστή συνταγών, με νέα διάταξη. Αν προτιμάτε την προηγούμενη, επιλέξτε την κλασική διάταξη."
 
-#: src/Admin/Settings.php:805
+#: src/Admin/Settings.php:956
 msgid "Use the Classic Layout"
 msgstr "Χρήση της κλασικής διάταξης"
 
-#: src/Admin/Settings.php:810
+#: src/Admin/Settings.php:961
 msgid "Advanced Settings"
 msgstr "Ρυθμίσεις για προχωρημένους"
 
 #. translators: an option to only show recipes with the [cooked-recipe] shortcode.
-#: src/Admin/Settings.php:820
+#: src/Admin/Settings.php:971
 msgid "Disable Public Recipes"
 msgstr "Απενεργοποίηση δημόσιων συνταγών"
 
 #. translators: an option to only show recipes with the [cooked-recipe] shortcode.
-#: src/Admin/Settings.php:820
+#: src/Admin/Settings.php:971
 #, php-format
 msgid "Only show recipes using the %s shortcode."
 msgstr "Οι συνταγές εμφανίζονται μόνο μέσω του shortcode %s."
 
 #. translators: an option to disable "meta" tags.
-#: src/Admin/Settings.php:822
+#: src/Admin/Settings.php:973
 #, php-format
 msgid "Disable %s Tags"
 msgstr "Απενεργοποίηση ετικετών %s"
 
 #. translators: an option to disable "meta" tags.
-#: src/Admin/Settings.php:822
+#: src/Admin/Settings.php:973
 msgid "Prevents duplicates when tags already exist."
 msgstr "Αποτρέπει τις διπλές ετικέτες όταν υπάρχουν ήδη."
 
-#: src/Admin/Settings.php:823
+#: src/Admin/Settings.php:974
 msgid "Disable \"Servings Switcher\""
 msgstr "Απενεργοποίηση «Αλλαγής μερίδων»"
 
-#: src/Admin/Settings.php:824
+#: src/Admin/Settings.php:975
 msgid "Enable \"Measurement System Switcher\""
 msgstr "Ενεργοποίηση «Αλλαγής συστήματος μέτρησης»"
 
-#: src/Admin/Settings.php:825
+#: src/Admin/Settings.php:976
 msgid "Disable Recipe Schema Output"
 msgstr "Απενεργοποίηση εξόδου Schema συνταγής"
 
-#: src/Admin/Settings.php:825
+#: src/Admin/Settings.php:976
 msgid "You should only do this if you're using something else to output schema information."
 msgstr "Κάντε το μόνο αν χρησιμοποιείτε κάτι άλλο για την έξοδο πληροφοριών schema."
 
-#: src/Admin/Settings.php:826
+#: src/Admin/Settings.php:977
 msgid "Disable Recipe Archive Page"
 msgstr "Απενεργοποίηση σελίδας αρχείου συνταγών"
 
 #. translators: %s: recipe archive URL, e.g. https://example.com/recipe-archive
-#: src/Admin/Settings.php:828
+#: src/Admin/Settings.php:979
 #, php-format
 msgid "Prevents the recipe archive from being displayed at %s."
 msgstr "Αποτρέπει την εμφάνιση του αρχείου συνταγών στη διεύθυνση %s."
 
-#: src/Admin/Settings.php:838
+#: src/Admin/Settings.php:989
 msgid "Design"
 msgstr "Σχεδίαση"
 
-#: src/Admin/Settings.php:842
+#: src/Admin/Settings.php:993
 msgid "Dark Mode"
 msgstr "Σκοτεινή λειτουργία"
 
-#: src/Admin/Settings.php:845
+#: src/Admin/Settings.php:996
 msgid "For your recipes on the site. Use <strong>Auto</strong> if your theme has a visitor dark mode toggle. Cooked will then match that choice. Otherwise leave this Off."
 msgstr "Για τις συνταγές στον ιστότοπο. Επιλέξτε <strong>Αυτόματα</strong> αν το θέμα σας έχει διακόπτη σκοτεινής λειτουργίας για τους επισκέπτες· το Cooked θα ακολουθεί αυτή την επιλογή. Διαφορετικά αφήστε το Ανενεργό."
 
-#: src/Admin/Settings.php:852
-#: src/Admin/Settings.php:866
-#: src/Admin/Settings.php:878
+#: src/Admin/Settings.php:1003
+#: src/Admin/Settings.php:1017
+#: src/Admin/Settings.php:1029
 msgid "Off"
 msgstr "Ανενεργό"
 
-#: src/Admin/Settings.php:853
-#: src/Admin/Settings.php:867
-#: src/Admin/Settings.php:879
+#: src/Admin/Settings.php:1004
+#: src/Admin/Settings.php:1018
+#: src/Admin/Settings.php:1030
 msgid "On"
 msgstr "Ενεργό"
 
-#: src/Admin/Settings.php:854
+#: src/Admin/Settings.php:1005
 msgid "Auto (match theme dark mode)"
 msgstr "Αυτόματα (όπως η σκοτεινή λειτουργία του θέματος)"
 
-#: src/Admin/Settings.php:860
+#: src/Admin/Settings.php:1011
 msgid "Admin Dark Mode"
 msgstr "Σκοτεινή λειτουργία διαχείρισης"
 
-#: src/Admin/Settings.php:861
+#: src/Admin/Settings.php:1012
 msgid "Your own preference for the Settings, Import, What's New and Upgrade to Pro screens. <strong>Auto</strong> follows your computer's light or dark setting."
 msgstr "Η δική σας προτίμηση για τις οθόνες Ρυθμίσεις, Εισαγωγή, Τι νέο υπάρχει και Αναβάθμιση σε Pro. Το <strong>Αυτόματα</strong> ακολουθεί τη φωτεινή ή σκοτεινή ρύθμιση του υπολογιστή σας."
 
-#: src/Admin/Settings.php:868
-#: src/Admin/Settings.php:880
+#: src/Admin/Settings.php:1019
+#: src/Admin/Settings.php:1031
 msgid "Auto (match your system)"
 msgstr "Αυτόματα (όπως το σύστημά σας)"
 
-#: src/Admin/Settings.php:872
+#: src/Admin/Settings.php:1023
 msgid "Recipe Editor Dark Mode"
 msgstr "Σκοτεινή λειτουργία επεξεργαστή συνταγών"
 
-#: src/Admin/Settings.php:873
+#: src/Admin/Settings.php:1024
 msgid "Your own preference for the recipe editor. <strong>Auto</strong> follows your computer's light or dark setting."
 msgstr "Η δική σας προτίμηση για τον επεξεργαστή συνταγών. Το <strong>Αυτόματα</strong> ακολουθεί τη φωτεινή ή σκοτεινή ρύθμιση του υπολογιστή σας."
 
-#: src/Admin/Settings.php:884
+#: src/Admin/Settings.php:1035
 msgid "Author Images"
 msgstr "Εικόνες συντακτών"
 
-#: src/Admin/Settings.php:885
+#: src/Admin/Settings.php:1036
 msgid "If you do not want to display the author images (avatars), you can disable them here."
 msgstr "Αν δεν θέλετε να εμφανίζονται οι εικόνες των συντακτών (avatar), μπορείτε να τις απενεργοποιήσετε εδώ."
 
-#: src/Admin/Settings.php:892
+#: src/Admin/Settings.php:1043
 msgid "Hide Author Images"
 msgstr "Απόκρυψη εικόνων συντακτών"
 
-#: src/Admin/Settings.php:897
+#: src/Admin/Settings.php:1048
 msgid "Default Recipe Image"
 msgstr "Προεπιλεγμένη εικόνα συνταγής"
 
-#: src/Admin/Settings.php:898
+#: src/Admin/Settings.php:1049
 msgid "Used as the featured image for recipes that do not have one set."
 msgstr "Χρησιμοποιείται ως επιλεγμένη εικόνα για συνταγές που δεν έχουν ορίσει δική τους."
 
-#: src/Admin/Settings.php:913
+#: src/Admin/Settings.php:1064
 msgid "Main Color"
 msgstr "Κύριο χρώμα"
 
-#: src/Admin/Settings.php:914
+#: src/Admin/Settings.php:1065
 msgid "Used on buttons, cooking timer, etc."
 msgstr "Χρησιμοποιείται στα κουμπιά, στο χρονόμετρο μαγειρέματος κ.λπ."
 
-#: src/Admin/Settings.php:920
+#: src/Admin/Settings.php:1071
 msgid "Main Color (on hover)"
 msgstr "Κύριο χρώμα (κατά την κατάδειξη)"
 
-#: src/Admin/Settings.php:921
+#: src/Admin/Settings.php:1072
 msgid "Used when hovering over buttons."
 msgstr "Χρησιμοποιείται όταν ο δείκτης περνά πάνω από τα κουμπιά."
 
-#: src/Admin/Settings.php:929
+#: src/Admin/Settings.php:1080
 msgid "Permalinks"
 msgstr "Μόνιμοι σύνδεσμοι"
 
-#: src/Admin/Settings.php:933
+#: src/Admin/Settings.php:1084
 msgid "Recipe Permalink"
 msgstr "Μόνιμος σύνδεσμος συνταγής"
 
-#: src/Admin/Settings.php:936
+#: src/Admin/Settings.php:1087
 msgid "recipe-name"
 msgstr "recipe-name"
 
-#: src/Admin/Settings.php:940
+#: src/Admin/Settings.php:1091
 msgid "Recipe Author Permalink"
 msgstr "Μόνιμος σύνδεσμος συντάκτη συνταγής"
 
-#: src/Admin/Settings.php:943
+#: src/Admin/Settings.php:1094
 msgid "author-name"
 msgstr "author-name"
 
-#: src/Admin/Settings.php:947
+#: src/Admin/Settings.php:1098
 msgid "Recipe Category Permalink"
 msgstr "Μόνιμος σύνδεσμος κατηγορίας συνταγής"
 
-#: src/Admin/Settings.php:950
+#: src/Admin/Settings.php:1101
 msgid "recipe-category-name"
 msgstr "recipe-category-name"
 
 #. translators: posts_per_page default
-#: src/Admin/Settings.php:975
+#: src/Admin/Settings.php:1122
 #, php-format
 msgid "WordPress Default %s"
 msgstr "Προεπιλογή WordPress %s"
 
-#: src/Admin/Settings.php:980
+#: src/Admin/Settings.php:1127
 msgid "Show All (no pagination)"
 msgstr "Εμφάνιση όλων (χωρίς σελιδοποίηση)"
 
-#: src/Admin/Settings.php:1291
+#: src/Admin/Settings.php:1449
 msgid "Compare layouts"
 msgstr "Σύγκριση διατάξεων"
 
-#: src/Admin/Settings.php:1294
+#: src/Admin/Settings.php:1452
 msgid "Classic and new layouts"
 msgstr "Κλασική και νέα διάταξη"
 
-#: src/Admin/Settings.php:1295
-#: src/Recipe/RecipeMeta.php:465
-#: templates/admin/parts/gallery-preview-dialog.php:15
+#: src/Admin/Settings.php:1453
+#: src/Recipe/RecipeMeta.php:521
+#: templates/admin/parts/gallery-preview-dialog.php:17
 msgid "Close"
 msgstr "Κλείσιμο"
 
-#: src/Admin/Settings.php:1298
+#: src/Admin/Settings.php:1456
 msgid "Drag the slider to see the same screen in the classic layout (left) and the new one (right)."
 msgstr "Σύρετε τον ολισθητή για να δείτε την ίδια οθόνη στην κλασική διάταξη (αριστερά) και στη νέα (δεξιά)."
 
-#: src/Admin/Settings.php:1338
+#: src/Admin/Settings.php:1496
 msgid "Begin Migration"
 msgstr "Έναρξη μεταφοράς"
 
-#: src/Admin/Settings.php:1343
-#: src/Import/Import.php:254
-#: src/Import/Import.php:313
+#: src/Admin/Settings.php:1502
+#: src/Import/Import.php:255
+#: src/Import/Import.php:314
 msgid "reload"
 msgstr "επαναφόρτωση"
 
-#: src/Admin/Updates.php:189
+#: src/Admin/Updates.php:418
 msgid "Flush rewrite rules"
 msgstr "Ανανέωση κανόνων επανεγγραφής"
 
-#: src/Admin/Updates.php:190
+#: src/Admin/Updates.php:419
 msgid "Refreshes permalink rules for recipe and profile URLs."
 msgstr "Ανανεώνει τους κανόνες μόνιμων συνδέσμων για τις διευθύνσεις συνταγών και προφίλ."
 
-#: src/Admin/Updates.php:193
+#: src/Admin/Updates.php:422
 msgid "Fix recipe line endings"
 msgstr "Διόρθωση αλλαγών γραμμής συνταγών"
 
-#: src/Admin/Updates.php:194
+#: src/Admin/Updates.php:423
 msgid "Normalizes line endings in recipe content for exporter/importer compatibility."
 msgstr "Ομογενοποιεί τις αλλαγές γραμμής στο περιεχόμενο των συνταγών για συμβατότητα με την εξαγωγή/εισαγωγή."
 
-#: src/Admin/Updates.php:197
+#: src/Admin/Updates.php:426
 msgid "Purge legacy related recipes cache"
 msgstr "Εκκαθάριση παλαιάς προσωρινής μνήμης σχετικών συνταγών"
 
-#: src/Admin/Updates.php:198
+#: src/Admin/Updates.php:427
 msgid "Removes old transients and options from the previous related-recipes cache."
 msgstr "Αφαιρεί παλαιά transients και επιλογές από την προηγούμενη προσωρινή μνήμη σχετικών συνταγών."
 
-#: src/Admin/Updates.php:201
+#: src/Admin/Updates.php:430
 msgid "Remove recipes from user meta"
 msgstr "Αφαίρεση συνταγών από τα μεταδεδομένα χρηστών"
 
-#: src/Admin/Updates.php:202
+#: src/Admin/Updates.php:431
 msgid "Removes the legacy \"recipes\" key from all users' cooked_user_meta."
 msgstr "Αφαιρεί το παλαιό κλειδί «recipes» από το cooked_user_meta όλων των χρηστών."
 
-#: src/Admin/Updates.php:239
+#: src/Admin/Updates.php:468
 msgid "Tool name is required."
 msgstr "Το όνομα του εργαλείου είναι υποχρεωτικό."
 
 #. translators: %s: site health tool name
-#: src/Admin/Updates.php:251
+#: src/Admin/Updates.php:480
 #, php-format
 msgid "Unknown tool: %s."
 msgstr "Άγνωστο εργαλείο: %s."
 
 #. translators: %s: PHP method name
-#: src/Admin/Updates.php:256
+#: src/Admin/Updates.php:485
 #, php-format
 msgid "Tool method %s does not exist."
 msgstr "Η μέθοδος εργαλείου %s δεν υπάρχει."
 
-#: src/Frontend/Enqueues.php:70
-#: templates/admin/classic/recipe-shortcodes.php:345
-#: templates/admin/frame/recipe-shortcodes.php:177
+#: src/Frontend/Enqueues.php:72
+#: templates/admin/classic/recipe-shortcodes.php:348
+#: templates/admin/frame/recipe-shortcodes.php:181
 msgid "Timer"
 msgstr "Χρονόμετρο"
 
-#: src/Frontend/Enqueues.php:71
+#: src/Frontend/Enqueues.php:73
 msgid "Pause timer"
 msgstr "Παύση χρονομέτρου"
 
-#: src/Frontend/Enqueues.php:72
+#: src/Frontend/Enqueues.php:74
 msgid "Resume timer"
 msgstr "Συνέχεια χρονομέτρου"
 
-#: src/Frontend/Enqueues.php:73
+#: src/Frontend/Enqueues.php:75
 msgid "Restart timer"
 msgstr "Επανεκκίνηση χρονομέτρου"
 
-#: src/Frontend/Enqueues.php:74
+#: src/Frontend/Enqueues.php:76
 msgid "Close timer"
 msgstr "Κλείσιμο χρονομέτρου"
 
-#: src/Frontend/Enqueues.php:75
+#: src/Frontend/Enqueues.php:77
 msgid "Loading recipes…"
 msgstr "Φόρτωση συνταγών…"
 
-#: src/Frontend/Enqueues.php:76
+#: src/Frontend/Enqueues.php:78
 msgid "1 recipe found."
 msgstr "Βρέθηκε 1 συνταγή."
 
 #. translators: %s: number of recipes found.
-#: src/Frontend/Enqueues.php:78
+#: src/Frontend/Enqueues.php:80
 #, php-format
 msgid "%s recipes found."
 msgstr "Βρέθηκαν %s συνταγές."
 
-#: src/Frontend/Enqueues.php:79
-#: src/Recipe/PostTypes.php:644
+#: src/Frontend/Enqueues.php:81
+#: src/Recipe/PostTypes.php:667
 msgid "No recipes found."
 msgstr "Δεν βρέθηκαν συνταγές."
 
 #. translators: referring to the bottom of the Settings page.
-#: src/Frontend/Shortcodes.php:201
+#: src/Frontend/Shortcodes.php:264
 #, php-format
 msgid "Public recipes are currently disabled. You can change this at the bottom of the %s page."
 msgstr "Οι δημόσιες συνταγές είναι προς το παρόν απενεργοποιημένες. Μπορείτε να το αλλάξετε στο κάτω μέρος της σελίδας %s."
 
-#: src/Frontend/Shortcodes.php:422
+#: src/Frontend/Shortcodes.php:491
 msgid "(recipe not found or in draft status)"
 msgstr "(η συνταγή δεν βρέθηκε ή είναι πρόχειρη)"
 
 #. translators: %s: recipe embed shortcode
-#: src/Frontend/Shortcodes.php:466
+#: src/Frontend/Shortcodes.php:541
 #, php-format
 msgid "This recipe could not be displayed because it is set up to include itself (containing shortcode %s). Remove the duplicate recipe embed from the Recipe Template."
 msgstr "Αυτή η συνταγή δεν μπορεί να εμφανιστεί επειδή είναι ρυθμισμένη να περιλαμβάνει τον εαυτό της (περιέχει το shortcode %s). Αφαιρέστε τη διπλή ενσωμάτωση από το πρότυπο της συνταγής."
 
-#: src/Frontend/Shortcodes.php:650
+#: src/Frontend/Shortcodes.php:737
 msgid "Standard (4:3)"
 msgstr "Κανονική (4:3)"
 
-#: src/Frontend/Shortcodes.php:651
+#: src/Frontend/Shortcodes.php:738
 msgid "Photo (3:2)"
 msgstr "Φωτογραφία (3:2)"
 
-#: src/Frontend/Shortcodes.php:652
+#: src/Frontend/Shortcodes.php:739
 msgid "Wide (16:9)"
 msgstr "Ευρεία (16:9)"
 
-#: src/Frontend/Shortcodes.php:653
+#: src/Frontend/Shortcodes.php:740
 msgid "Square (1:1)"
 msgstr "Τετράγωνη (1:1)"
 
-#: src/Frontend/Shortcodes.php:774
+#: src/Frontend/Shortcodes.php:864
 msgid "carousel"
 msgstr "καρουζέλ"
 
-#: src/Frontend/Shortcodes.php:774
+#: src/Frontend/Shortcodes.php:864
 msgid "Recipe gallery"
 msgstr "Συλλογή συνταγής"
 
 #. translators: 1: slide number, 2: number of slides.
-#: src/Frontend/Shortcodes.php:782
+#: src/Frontend/Shortcodes.php:872
 #, php-format
 msgid "%1$d of %2$d"
 msgstr "%1$d από %2$d"
 
-#: src/Frontend/Shortcodes.php:783
+#: src/Frontend/Shortcodes.php:873
 msgid "slide"
 msgstr "διαφάνεια"
 
-#: src/Frontend/Shortcodes.php:787
+#: src/Frontend/Shortcodes.php:877
 msgid "Play video"
 msgstr "Αναπαραγωγή βίντεο"
 
-#: src/Frontend/Shortcodes.php:788
+#: src/Frontend/Shortcodes.php:878
 msgid "Watch the video"
 msgstr "Δείτε το βίντεο"
 
-#: src/Frontend/Shortcodes.php:814
+#: src/Frontend/Shortcodes.php:904
 msgid "Previous slide"
 msgstr "Προηγούμενη διαφάνεια"
 
-#: src/Frontend/Shortcodes.php:815
+#: src/Frontend/Shortcodes.php:905
 msgid "Next slide"
 msgstr "Επόμενη διαφάνεια"
 
 #. translators: %d: slide number.
-#: src/Frontend/Shortcodes.php:824
+#: src/Frontend/Shortcodes.php:914
 #, php-format
 msgid "Go to slide %d"
 msgstr "Μετάβαση στη διαφάνεια %d"
 
-#: src/Frontend/Shortcodes.php:924
-#: src/Frontend/Shortcodes.php:1144
-#: templates/admin/classic/recipe-shortcodes.php:71
-#: templates/admin/frame/recipe-shortcodes.php:27
+#: src/Frontend/Shortcodes.php:1014
+#: src/Frontend/Shortcodes.php:1237
+#: templates/admin/classic/recipe-shortcodes.php:73
+#: templates/admin/frame/recipe-shortcodes.php:29
 msgid "Difficulty"
 msgstr "Δυσκολία"
 
-#: src/Frontend/Shortcodes.php:925
-#: src/Recipe/Recipes.php:1684
+#: src/Frontend/Shortcodes.php:1015
+#: src/Recipe/Recipes.php:2059
 msgid "Yields"
 msgstr "Αποδίδει"
 
-#: src/Frontend/Shortcodes.php:1196
-#: src/System/Functions.php:355
+#: src/Frontend/Shortcodes.php:1315
+#: src/System/Functions.php:366
 msgid "Print"
 msgstr "Εκτύπωση"
 
 #. translators: 1: amount and unit, e.g. 10g, 2: nutrient name
-#: src/Frontend/Shortcodes.php:1655
+#: src/Frontend/Shortcodes.php:1797
 #, php-format
 msgid "Includes %1$s %2$s"
 msgstr "Περιλαμβάνει %1$s %2$s"
 
-#: src/Frontend/Shortcodes.php:1707
+#: src/Frontend/Shortcodes.php:1849
 msgid "Invalid recipe ID specified. Please provide a valid numeric recipe ID."
 msgstr "Ορίστηκε μη έγκυρο αναγνωριστικό συνταγής. Δώστε ένα έγκυρο αριθμητικό αναγνωριστικό."
 
-#: src/Frontend/Shortcodes.php:1716
+#: src/Frontend/Shortcodes.php:1858
 msgid "No recipe found. Please specify a recipe ID using the id attribute, or use this shortcode on a recipe page."
 msgstr "Δεν βρέθηκε συνταγή. Ορίστε το αναγνωριστικό της με το χαρακτηριστικό id ή χρησιμοποιήστε αυτό το shortcode σε σελίδα συνταγής."
 
-#: src/Frontend/Shortcodes.php:1723
+#: src/Frontend/Shortcodes.php:1865
 msgid "Recipe not found."
 msgstr "Η συνταγή δεν βρέθηκε."
 
 #. translators: %d: post ID
-#: src/Frontend/Shortcodes.php:1728
+#: src/Frontend/Shortcodes.php:1870
 #, php-format
 msgid "The specified ID (%d) is not a recipe."
 msgstr "Το αναγνωριστικό (%d) δεν αντιστοιχεί σε συνταγή."
 
 #. translators: %d: post ID
-#: src/Frontend/Shortcodes.php:1731
+#: src/Frontend/Shortcodes.php:1873
 #, php-format
 msgid "No post found with ID %d."
 msgstr "Δεν βρέθηκε άρθρο με αναγνωριστικό %d."
 
-#: src/Frontend/Shortcodes.php:1740
+#: src/Frontend/Shortcodes.php:1882
 msgid "No related recipes found."
 msgstr "Δεν βρέθηκαν σχετικές συνταγές."
 
-#: src/Frontend/Shortcodes.php:1743
+#: src/Frontend/Shortcodes.php:1885
 msgid "This may be because there are no other recipes in the current language with matching attributes."
 msgstr "Ίσως επειδή δεν υπάρχουν άλλες συνταγές στην τρέχουσα γλώσσα με κοινά χαρακτηριστικά."
 
-#: src/Frontend/Shortcodes.php:1745
+#: src/Frontend/Shortcodes.php:1887
 msgid "Try adjusting the matching criteria or ensure you have other published recipes with shared categories, tags, or ingredients."
 msgstr "Προσαρμόστε τα κριτήρια αντιστοίχισης ή βεβαιωθείτε ότι έχετε άλλες δημοσιευμένες συνταγές με κοινές κατηγορίες, ετικέτες ή υλικά."
 
@@ -1281,116 +1280,116 @@ msgstr "Επεξεργασία συνταγών..."
 msgid "Choose recipe(s)..."
 msgstr "Επιλέξτε συνταγές..."
 
-#: src/Frontend/Widgets/Nutrition.php:62
-#: src/Frontend/Widgets/Search.php:68
+#: src/Frontend/Widgets/Nutrition.php:67
+#: src/Frontend/Widgets/Search.php:73
 msgid "Title (optional):"
 msgstr "Τίτλος (προαιρετικός):"
 
-#: src/Frontend/Widgets/RecipeCard.php:98
-#: src/Frontend/Widgets/RecipeCategories.php:83
-#: src/Frontend/Widgets/RecipeList.php:76
+#: src/Frontend/Widgets/RecipeCard.php:103
+#: src/Frontend/Widgets/RecipeCategories.php:88
+#: src/Frontend/Widgets/RecipeList.php:81
 msgid "Widget Title (optional):"
 msgstr "Τίτλος μικροεφαρμογής (προαιρετικός):"
 
-#: src/Frontend/Widgets/RecipeCard.php:103
+#: src/Frontend/Widgets/RecipeCard.php:108
 msgid "Recipe:"
 msgstr "Συνταγή:"
 
-#: src/Frontend/Widgets/RecipeCard.php:112
+#: src/Frontend/Widgets/RecipeCard.php:117
 msgid "Style:"
 msgstr "Στυλ:"
 
-#: src/Frontend/Widgets/RecipeCard.php:114
+#: src/Frontend/Widgets/RecipeCard.php:119
 msgid "Simple"
 msgstr "Απλό"
 
-#: src/Frontend/Widgets/RecipeCard.php:115
+#: src/Frontend/Widgets/RecipeCard.php:120
 msgid "Simple Centered"
 msgstr "Απλό στο κέντρο"
 
-#: src/Admin/Settings.php:908
-#: src/Frontend/Widgets/RecipeCard.php:116
+#: src/Admin/Settings.php:1059
+#: src/Frontend/Widgets/RecipeCard.php:121
 msgid "Modern"
 msgstr "Μοντέρνο"
 
-#: src/Frontend/Widgets/RecipeCard.php:117
+#: src/Frontend/Widgets/RecipeCard.php:122
 msgid "Modern Centered"
 msgstr "Μοντέρνο στο κέντρο"
 
-#: src/Frontend/Widgets/RecipeCard.php:122
-#: src/Frontend/Widgets/RecipeList.php:115
+#: src/Frontend/Widgets/RecipeCard.php:127
+#: src/Frontend/Widgets/RecipeList.php:120
 msgid "Width:"
 msgstr "Πλάτος:"
 
-#: src/Frontend/Widgets/RecipeCard.php:128
-#: src/Frontend/Widgets/RecipeList.php:121
+#: src/Frontend/Widgets/RecipeCard.php:133
+#: src/Frontend/Widgets/RecipeList.php:126
 msgid "Hide Image"
 msgstr "Απόκρυψη εικόνας"
 
-#: src/Frontend/Widgets/RecipeCard.php:133
+#: src/Frontend/Widgets/RecipeCard.php:138
 msgid "Hide Title"
 msgstr "Απόκρυψη τίτλου"
 
-#: src/Frontend/Widgets/RecipeCard.php:138
-#: src/Frontend/Widgets/RecipeList.php:126
+#: src/Frontend/Widgets/RecipeCard.php:143
+#: src/Frontend/Widgets/RecipeList.php:131
 msgid "Hide Author"
 msgstr "Απόκρυψη συντάκτη"
 
-#: src/Frontend/Widgets/RecipeCard.php:143
+#: src/Frontend/Widgets/RecipeCard.php:148
 msgid "Hide Excerpt"
 msgstr "Απόκρυψη περίληψης"
 
-#: src/Frontend/Widgets/RecipeCategories.php:88
+#: src/Frontend/Widgets/RecipeCategories.php:93
 #: src/Recipe/Taxonomies.php:56
 msgid "Parent Category"
 msgstr "Γονική κατηγορία"
 
-#: src/Frontend/Widgets/RecipeCategories.php:93
+#: src/Frontend/Widgets/RecipeCategories.php:98
 #: src/Recipe/Taxonomies.php:55
 msgid "All Categories"
 msgstr "Όλες οι κατηγορίες"
 
-#: src/Frontend/Widgets/RecipeCategories.php:107
+#: src/Frontend/Widgets/RecipeCategories.php:112
 msgid "Hide Empty Categories"
 msgstr "Απόκρυψη κενών κατηγοριών"
 
-#: src/Frontend/Widgets/RecipeList.php:81
+#: src/Frontend/Widgets/RecipeList.php:86
 msgid "Sorted by:"
 msgstr "Ταξινόμηση κατά:"
 
-#: src/Frontend/Widgets/RecipeList.php:83
+#: src/Frontend/Widgets/RecipeList.php:88
 msgid "Most Recent"
 msgstr "Πιο πρόσφατες"
 
-#: src/Frontend/Widgets/RecipeList.php:84
+#: src/Frontend/Widgets/RecipeList.php:89
 msgid "Choose Recipes"
 msgstr "Επιλογή συνταγών"
 
-#: src/Frontend/Widgets/RecipeList.php:90
+#: src/Frontend/Widgets/RecipeList.php:95
 msgid "Show:"
 msgstr "Εμφάνιση:"
 
-#: src/Frontend/Widgets/RecipeList.php:105
+#: src/Frontend/Widgets/RecipeList.php:110
 msgid "Recipes:"
 msgstr "Συνταγές:"
 
-#: src/Frontend/Widgets/Search.php:73
+#: src/Frontend/Widgets/Search.php:78
 msgid "Size:"
 msgstr "Μέγεθος:"
 
-#: src/Frontend/Widgets/Search.php:75
+#: src/Frontend/Widgets/Search.php:80
 msgid "Compact"
 msgstr "Συμπαγές"
 
-#: src/Frontend/Widgets/Search.php:76
+#: src/Frontend/Widgets/Search.php:81
 msgid "Wide"
 msgstr "Φαρδύ"
 
-#: src/Frontend/Widgets/Search.php:82
+#: src/Frontend/Widgets/Search.php:87
 msgid "Hide \"Browse\" dropdown"
 msgstr "Απόκρυψη λίστας «Περιήγηση»"
 
-#: src/Frontend/Widgets/Search.php:87
+#: src/Frontend/Widgets/Search.php:92
 msgid "Hide \"Sorting\" dropdown"
 msgstr "Απόκρυψη λίστας «Ταξινόμηση»"
 
@@ -1435,21 +1434,21 @@ msgid "Hide the recipe title."
 msgstr "Απόκρυψη του τίτλου της συνταγής."
 
 #: src/functions.php:103
-#: templates/admin/classic/recipe-shortcodes.php:59
-#: templates/admin/classic/recipe-shortcodes.php:111
-#: templates/admin/classic/recipe-shortcodes.php:142
-#: templates/admin/classic/recipe-shortcodes.php:167
-#: templates/admin/classic/recipe-shortcodes.php:191
-#: templates/admin/classic/recipe-shortcodes.php:251
-#: templates/admin/classic/recipe-shortcodes.php:299
-#: templates/admin/classic/recipe-shortcodes.php:329
-#: templates/admin/classic/recipe-shortcodes.php:376
-#: templates/admin/classic/recipe-shortcodes.php:509
+#: templates/admin/classic/recipe-shortcodes.php:61
+#: templates/admin/classic/recipe-shortcodes.php:114
+#: templates/admin/classic/recipe-shortcodes.php:145
+#: templates/admin/classic/recipe-shortcodes.php:170
+#: templates/admin/classic/recipe-shortcodes.php:194
+#: templates/admin/classic/recipe-shortcodes.php:254
+#: templates/admin/classic/recipe-shortcodes.php:302
+#: templates/admin/classic/recipe-shortcodes.php:332
+#: templates/admin/classic/recipe-shortcodes.php:379
+#: templates/admin/classic/recipe-shortcodes.php:512
 msgid "Available Variables"
 msgstr "Διαθέσιμες μεταβλητές"
 
 #: src/functions.php:105
-#: templates/admin/classic/recipe-shortcodes.php:511
+#: templates/admin/classic/recipe-shortcodes.php:514
 msgid "Recipe ID"
 msgstr "Αναγνωριστικό συνταγής"
 
@@ -1465,16 +1464,16 @@ msgstr "modern, modern-centered"
 #: src/functions.php:109
 #: src/functions.php:110
 #: src/functions.php:111
-#: templates/admin/classic/recipe-shortcodes.php:516
-#: templates/admin/classic/recipe-shortcodes.php:517
-#: templates/admin/classic/recipe-shortcodes.php:518
 #: templates/admin/classic/recipe-shortcodes.php:519
+#: templates/admin/classic/recipe-shortcodes.php:520
+#: templates/admin/classic/recipe-shortcodes.php:521
+#: templates/admin/classic/recipe-shortcodes.php:522
 msgid "true/false"
 msgstr "true/false"
 
 #: src/functions.php:113
-#: templates/admin/classic/recipe-shortcodes.php:521
-#: templates/admin/frame/recipe-shortcodes.php:292
+#: templates/admin/classic/recipe-shortcodes.php:524
+#: templates/admin/frame/recipe-shortcodes.php:296
 msgid "Example"
 msgstr "Παράδειγμα"
 
@@ -1516,38 +1515,38 @@ msgid "Layout"
 msgstr "Διάταξη"
 
 #: src/functions.php:220
-#: src/Import/CsvImport.php:399
-#: src/Recipe/RecipeMeta.php:363
-#: src/Recipe/Recipes.php:1293
-#: src/Recipe/Recipes.php:1326
-#: src/System/Ajax.php:323
-#: src/System/Functions.php:362
-#: templates/admin/classic/recipe-shortcodes.php:96
-#: templates/admin/frame/recipe-shortcodes.php:122
+#: src/Import/CsvImport.php:303
+#: src/Recipe/RecipeMeta.php:417
+#: src/Recipe/Recipes.php:1624
+#: src/Recipe/Recipes.php:1657
+#: src/System/Ajax.php:374
+#: src/System/Functions.php:373
+#: templates/admin/classic/recipe-shortcodes.php:99
+#: templates/admin/frame/recipe-shortcodes.php:126
 msgid "Ingredients"
 msgstr "Υλικά"
 
 #: src/functions.php:226
-#: src/Import/CsvImport.php:399
-#: src/Recipe/RecipeMeta.php:363
-#: src/Recipe/Recipes.php:1297
-#: src/Recipe/Recipes.php:1327
-#: src/System/Ajax.php:323
-#: src/System/Functions.php:363
-#: templates/admin/classic/recipe-shortcodes.php:127
-#: templates/admin/frame/recipe-shortcodes.php:132
+#: src/Import/CsvImport.php:303
+#: src/Recipe/RecipeMeta.php:417
+#: src/Recipe/Recipes.php:1628
+#: src/Recipe/Recipes.php:1658
+#: src/System/Ajax.php:374
+#: src/System/Functions.php:374
+#: templates/admin/classic/recipe-shortcodes.php:130
+#: templates/admin/frame/recipe-shortcodes.php:136
 msgid "Directions"
 msgstr "Οδηγίες"
 
 #: src/functions.php:232
-#: src/System/Functions.php:365
+#: src/System/Functions.php:376
 msgid "Nutrition"
 msgstr "Διατροφή"
 
 #: src/functions.php:238
-#: templates/admin/classic/recipe-shortcodes.php:208
-#: templates/admin/frame/recipe-gallery.php:56
-#: templates/admin/frame/recipe-shortcodes.php:162
+#: templates/admin/classic/recipe-shortcodes.php:211
+#: templates/admin/frame/recipe-gallery.php:58
+#: templates/admin/frame/recipe-shortcodes.php:166
 msgid "Gallery"
 msgstr "Συλλογή"
 
@@ -1580,25 +1579,25 @@ msgstr "Υποκατάστατο"
 #: src/functions.php:446
 #: src/functions.php:499
 #: src/functions.php:532
-#: src/functions.php:605
-#: src/functions.php:638
-#: src/functions.php:688
-#: src/functions.php:726
-#: src/functions.php:756
+#: src/functions.php:606
+#: src/functions.php:639
+#: src/functions.php:689
+#: src/functions.php:727
+#: src/functions.php:757
 msgid "Remove"
 msgstr "Αφαίρεση"
 
 #: src/functions.php:376
 #: src/functions.php:507
-#: src/functions.php:613
-#: src/functions.php:731
+#: src/functions.php:614
+#: src/functions.php:732
 msgid "Section Heading"
 msgstr "Επικεφαλίδα ενότητας"
 
 #: src/functions.php:380
 #: src/functions.php:511
-#: src/functions.php:617
-#: src/functions.php:735
+#: src/functions.php:618
+#: src/functions.php:736
 msgid "Heading Element:"
 msgstr "Στοιχείο επικεφαλίδας:"
 
@@ -1606,10 +1605,10 @@ msgstr "Στοιχείο επικεφαλίδας:"
 #: src/functions.php:399
 #: src/functions.php:512
 #: src/functions.php:530
-#: src/functions.php:618
-#: src/functions.php:636
-#: src/functions.php:736
-#: src/functions.php:754
+#: src/functions.php:619
+#: src/functions.php:637
+#: src/functions.php:737
+#: src/functions.php:755
 msgid "Heading element"
 msgstr "Στοιχείο επικεφαλίδας"
 
@@ -1618,28 +1617,28 @@ msgid "Add Ingredient"
 msgstr "Προσθήκη υλικού"
 
 #: src/functions.php:461
-#: src/functions.php:700
+#: src/functions.php:701
 msgid "Add Section Heading"
 msgstr "Προσθήκη επικεφαλίδας ενότητας"
 
 #: src/functions.php:463
-#: src/functions.php:702
+#: src/functions.php:703
 msgid "Bulk Add"
 msgstr "Μαζική προσθήκη"
 
 #: src/functions.php:592
-#: src/functions.php:678
-#: src/functions.php:717
+#: src/functions.php:679
+#: src/functions.php:718
 msgid "Step"
 msgstr "Βήμα"
 
-#: src/functions.php:603
-#: src/functions.php:686
-#: src/functions.php:724
+#: src/functions.php:604
+#: src/functions.php:687
+#: src/functions.php:725
 msgid "Remove video"
 msgstr "Αφαίρεση βίντεο"
 
-#: src/functions.php:699
+#: src/functions.php:700
 msgid "Add Direction"
 msgstr "Προσθήκη οδηγίας"
 
@@ -1669,6 +1668,7 @@ msgstr "Γραμμή %1$d: Άγνωστο σφάλμα"
 #. translators: 1: row number, 2: error message
 #: src/Import/CsvImport.php:133
 #: src/Import/CsvImport.php:198
+#: src/Import/CsvImport.php:292
 #, php-format
 msgid "Row %1$d: %2$s"
 msgstr "Γραμμή %1$d: %2$s"
@@ -1680,6 +1680,7 @@ msgid "Row %1$d: Title is required"
 msgstr "Γραμμή %1$d: Ο τίτλος είναι υποχρεωτικός"
 
 #: src/Import/DeliciousRecipes.php:110
+#: src/Import/DeliciousRecipes.php:275
 msgid "Error importing WP Delicious recipe."
 msgstr "Σφάλμα κατά την εισαγωγή συνταγής WP Delicious."
 
@@ -1825,51 +1826,52 @@ msgstr "Έρχονται σύντομα κι άλλες εισαγωγές..."
 msgid "Begin Import"
 msgstr "Έναρξη εισαγωγής"
 
-#: src/Import/Import.php:274
+#: src/Import/Import.php:275
 msgid "Nothing to import yet"
 msgstr "Δεν υπάρχει ακόμη κάτι για εισαγωγή"
 
-#: src/Import/Import.php:292
+#: src/Import/Import.php:293
 msgid "Small (1 recipe)"
 msgstr "Μικρό (1 συνταγή)"
 
-#: src/Import/Import.php:293
+#: src/Import/Import.php:294
 msgid "Medium (3 recipes)"
 msgstr "Μεσαίο (3 συνταγές)"
 
-#: src/Import/Import.php:294
+#: src/Import/Import.php:295
 msgid "Large (10 recipes)"
 msgstr "Μεγάλο (10 συνταγές)"
 
-#: src/Import/Import.php:301
+#: src/Import/Import.php:302
 msgid "Download sample CSV files:"
 msgstr "Λήψη δειγμάτων αρχείων CSV:"
 
-#: src/Import/Import.php:301
+#: src/Import/Import.php:302
 msgid "Preview a sample CSV file:"
 msgstr "Προεπισκόπηση δείγματος αρχείου CSV:"
 
-#: src/Import/Import.php:308
+#: src/Import/Import.php:309
 msgid "Upload and Import CSV"
 msgstr "Μεταφόρτωση και εισαγωγή CSV"
 
-#: src/Import/Import.php:313
+#: src/Import/Import.php:314
 msgid "Import Complete!"
 msgstr "Η εισαγωγή ολοκληρώθηκε!"
 
-#: src/Import/Import.php:313
+#: src/Import/Import.php:314
 msgid "You can now"
 msgstr "Μπορείτε τώρα να"
 
-#: src/Import/Import.php:313
+#: src/Import/Import.php:314
 msgid "the import screen or"
 msgstr "την οθόνη εισαγωγής ή να"
 
-#: src/Import/Import.php:313
+#: src/Import/Import.php:314
 msgid "view your recipes"
 msgstr "δείτε τις συνταγές σας"
 
 #: src/Import/RecipeMaker.php:108
+#: src/Import/RecipeMaker.php:234
 msgid "Error importing WP Recipe Maker recipe."
 msgstr "Σφάλμα κατά την εισαγωγή συνταγής WP Recipe Maker."
 
@@ -1912,512 +1914,512 @@ msgstr "Κατηγορία συνταγής"
 msgid "Current recipe category being viewed."
 msgstr "Η κατηγορία συνταγών που προβάλλεται αυτή τη στιγμή."
 
-#: src/Measurement/Measurements.php:109
+#: src/Measurement/Measurements.php:116
 msgctxt "Grams Abbreviation (Singular)"
 msgid "g"
 msgstr "γρ."
 
-#: src/Measurement/Measurements.php:110
+#: src/Measurement/Measurements.php:117
 msgctxt "Grams Abbreviation (Plural)"
 msgid "g"
 msgstr "γρ."
 
-#: src/Measurement/Measurements.php:111
+#: src/Measurement/Measurements.php:118
 msgid "gram"
 msgstr "γραμμάριο"
 
-#: src/Measurement/Measurements.php:112
+#: src/Measurement/Measurements.php:119
 msgid "grams"
 msgstr "γραμμάρια"
 
-#: src/Measurement/Measurements.php:117
+#: src/Measurement/Measurements.php:124
 msgctxt "Kilograms Abbreviation (Singular)"
 msgid "kg"
 msgstr "κιλό"
 
-#: src/Measurement/Measurements.php:118
+#: src/Measurement/Measurements.php:125
 msgctxt "Kilograms Abbreviation (Plural)"
 msgid "kg"
 msgstr "κιλά"
 
-#: src/Measurement/Measurements.php:119
+#: src/Measurement/Measurements.php:126
 msgid "kilogram"
 msgstr "κιλό"
 
-#: src/Measurement/Measurements.php:120
+#: src/Measurement/Measurements.php:127
 msgid "kilograms"
 msgstr "κιλά"
 
-#: src/Measurement/Measurements.php:125
-#: src/Measurement/Measurements.php:126
-#: src/Measurement/Measurements.php:301
+#: src/Measurement/Measurements.php:132
+#: src/Measurement/Measurements.php:133
+#: src/Measurement/Measurements.php:308
 msgid "mg"
 msgstr "mg"
 
-#: src/Measurement/Measurements.php:127
+#: src/Measurement/Measurements.php:134
 msgid "milligram"
 msgstr "χιλιοστόγραμμο"
 
-#: src/Measurement/Measurements.php:128
+#: src/Measurement/Measurements.php:135
 msgid "milligrams"
 msgstr "χιλιοστόγραμμα"
 
-#: src/Measurement/Measurements.php:133
-#: src/Measurement/Measurements.php:134
+#: src/Measurement/Measurements.php:140
+#: src/Measurement/Measurements.php:141
 msgid "oz"
 msgstr "ουγκ."
 
-#: src/Measurement/Measurements.php:135
+#: src/Measurement/Measurements.php:142
 msgid "ounce"
 msgstr "ουγκιά"
 
-#: src/Measurement/Measurements.php:136
+#: src/Measurement/Measurements.php:143
 msgid "ounces"
 msgstr "ουγκιές"
 
-#: src/Measurement/Measurements.php:141
-#: src/Measurement/Measurements.php:142
+#: src/Measurement/Measurements.php:148
+#: src/Measurement/Measurements.php:149
 msgid "fl oz"
 msgstr "fl oz"
 
-#: src/Measurement/Measurements.php:143
+#: src/Measurement/Measurements.php:150
 msgid "fluid ounce"
 msgstr "ουγκιά υγρού"
 
-#: src/Measurement/Measurements.php:144
+#: src/Measurement/Measurements.php:151
 msgid "fluid ounces"
 msgstr "ουγκιές υγρού"
 
-#: src/Measurement/Measurements.php:149
-#: src/Measurement/Measurements.php:151
+#: src/Measurement/Measurements.php:156
+#: src/Measurement/Measurements.php:158
 msgid "cup"
 msgstr "φλιτζάνι"
 
-#: src/Measurement/Measurements.php:150
-#: src/Measurement/Measurements.php:152
+#: src/Measurement/Measurements.php:157
+#: src/Measurement/Measurements.php:159
 msgid "cups"
 msgstr "φλιτζάνια"
 
-#: src/Measurement/Measurements.php:157
-#: src/Measurement/Measurements.php:158
+#: src/Measurement/Measurements.php:164
+#: src/Measurement/Measurements.php:165
 msgid "tsp"
 msgstr "κ.γ."
 
-#: src/Measurement/Measurements.php:159
+#: src/Measurement/Measurements.php:166
 msgid "teaspoon"
 msgstr "κουταλάκι του γλυκού"
 
-#: src/Measurement/Measurements.php:160
+#: src/Measurement/Measurements.php:167
 msgid "teaspoons"
 msgstr "κουταλάκια του γλυκού"
 
-#: src/Measurement/Measurements.php:165
-#: src/Measurement/Measurements.php:166
+#: src/Measurement/Measurements.php:172
+#: src/Measurement/Measurements.php:173
 msgid "tbsp"
 msgstr "κ.σ."
 
-#: src/Measurement/Measurements.php:167
+#: src/Measurement/Measurements.php:174
 msgid "tablespoon"
 msgstr "κουταλιά της σούπας"
 
-#: src/Measurement/Measurements.php:168
+#: src/Measurement/Measurements.php:175
 msgid "tablespoons"
 msgstr "κουταλιές της σούπας"
 
-#: src/Measurement/Measurements.php:173
-#: src/Measurement/Measurements.php:174
+#: src/Measurement/Measurements.php:180
+#: src/Measurement/Measurements.php:181
 msgid "dl"
 msgstr "dl"
 
-#: src/Measurement/Measurements.php:175
+#: src/Measurement/Measurements.php:182
 msgid "deciliter"
 msgstr "δεκατόλιτρο"
 
-#: src/Measurement/Measurements.php:176
+#: src/Measurement/Measurements.php:183
 msgid "deciliters"
 msgstr "δεκατόλιτρα"
 
-#: src/Measurement/Measurements.php:181
-#: src/Measurement/Measurements.php:182
+#: src/Measurement/Measurements.php:188
+#: src/Measurement/Measurements.php:189
 msgid "ml"
 msgstr "ml"
 
-#: src/Measurement/Measurements.php:183
+#: src/Measurement/Measurements.php:190
 msgid "milliliter"
 msgstr "χιλιοστόλιτρο"
 
-#: src/Measurement/Measurements.php:184
+#: src/Measurement/Measurements.php:191
 msgid "milliliters"
 msgstr "χιλιοστόλιτρα"
 
-#: src/Measurement/Measurements.php:189
-#: src/Measurement/Measurements.php:190
+#: src/Measurement/Measurements.php:196
+#: src/Measurement/Measurements.php:197
 msgid "l"
 msgstr "λ."
 
-#: src/Measurement/Measurements.php:191
+#: src/Measurement/Measurements.php:198
 msgid "liter"
 msgstr "λίτρο"
 
-#: src/Measurement/Measurements.php:192
+#: src/Measurement/Measurements.php:199
 msgid "liters"
 msgstr "λίτρα"
 
-#: src/Measurement/Measurements.php:197
-#: src/Measurement/Measurements.php:199
+#: src/Measurement/Measurements.php:204
+#: src/Measurement/Measurements.php:206
 msgid "stick"
 msgstr "ράβδος"
 
-#: src/Measurement/Measurements.php:198
-#: src/Measurement/Measurements.php:200
+#: src/Measurement/Measurements.php:205
+#: src/Measurement/Measurements.php:207
 msgid "sticks"
 msgstr "ράβδοι"
 
-#: src/Measurement/Measurements.php:204
+#: src/Measurement/Measurements.php:211
 msgid "lb"
 msgstr "λίμπρα"
 
-#: src/Measurement/Measurements.php:205
+#: src/Measurement/Measurements.php:212
 msgid "lbs"
 msgstr "λίμπρες"
 
-#: src/Measurement/Measurements.php:206
+#: src/Measurement/Measurements.php:213
 msgid "pound"
 msgstr "λίμπρα"
 
-#: src/Measurement/Measurements.php:207
+#: src/Measurement/Measurements.php:214
 msgid "pounds"
 msgstr "λίμπρες"
 
-#: src/Measurement/Measurements.php:212
-#: src/Measurement/Measurements.php:214
+#: src/Measurement/Measurements.php:219
+#: src/Measurement/Measurements.php:221
 msgid "dash"
 msgstr "λίγο"
 
-#: src/Measurement/Measurements.php:213
-#: src/Measurement/Measurements.php:215
+#: src/Measurement/Measurements.php:220
+#: src/Measurement/Measurements.php:222
 msgid "dashes"
 msgstr "λίγο"
 
-#: src/Measurement/Measurements.php:219
-#: src/Measurement/Measurements.php:221
+#: src/Measurement/Measurements.php:226
+#: src/Measurement/Measurements.php:228
 msgid "drop"
 msgstr "σταγόνα"
 
-#: src/Measurement/Measurements.php:220
-#: src/Measurement/Measurements.php:222
+#: src/Measurement/Measurements.php:227
+#: src/Measurement/Measurements.php:229
 msgid "drops"
 msgstr "σταγόνες"
 
-#: src/Measurement/Measurements.php:226
+#: src/Measurement/Measurements.php:233
 msgid "gal"
 msgstr "γαλ."
 
-#: src/Measurement/Measurements.php:227
+#: src/Measurement/Measurements.php:234
 msgid "gals"
 msgstr "γαλ."
 
-#: src/Measurement/Measurements.php:228
+#: src/Measurement/Measurements.php:235
 msgid "gallon"
 msgstr "γαλόνι"
 
-#: src/Measurement/Measurements.php:229
+#: src/Measurement/Measurements.php:236
 msgid "gallons"
 msgstr "γαλόνια"
 
-#: src/Measurement/Measurements.php:234
-#: src/Measurement/Measurements.php:236
+#: src/Measurement/Measurements.php:241
+#: src/Measurement/Measurements.php:243
 msgid "pinch"
 msgstr "πρέζα"
 
-#: src/Measurement/Measurements.php:235
-#: src/Measurement/Measurements.php:237
+#: src/Measurement/Measurements.php:242
+#: src/Measurement/Measurements.php:244
 msgid "pinches"
 msgstr "πρέζες"
 
-#: src/Measurement/Measurements.php:241
-#: src/Measurement/Measurements.php:242
+#: src/Measurement/Measurements.php:248
+#: src/Measurement/Measurements.php:249
 msgid "pt"
 msgstr "pt"
 
-#: src/Measurement/Measurements.php:243
+#: src/Measurement/Measurements.php:250
 msgid "pint"
 msgstr "πίντα"
 
-#: src/Measurement/Measurements.php:244
+#: src/Measurement/Measurements.php:251
 msgid "pints"
 msgstr "πίντες"
 
-#: src/Measurement/Measurements.php:249
+#: src/Measurement/Measurements.php:256
 msgid "qt"
 msgstr "qt"
 
-#: src/Measurement/Measurements.php:250
+#: src/Measurement/Measurements.php:257
 msgid "qts"
 msgstr "qt"
 
-#: src/Measurement/Measurements.php:251
+#: src/Measurement/Measurements.php:258
 msgid "quart"
 msgstr "κουάρτ"
 
-#: src/Measurement/Measurements.php:252
+#: src/Measurement/Measurements.php:259
 msgid "quarts"
 msgstr "κουάρτ"
 
-#: src/Measurement/Measurements.php:257
-#: src/Measurement/Measurements.php:258
+#: src/Measurement/Measurements.php:264
+#: src/Measurement/Measurements.php:265
 msgid "drizzle"
 msgstr "λίγο για περιχύσιμο"
 
-#: src/Measurement/Measurements.php:259
-#: src/Measurement/Measurements.php:260
+#: src/Measurement/Measurements.php:266
+#: src/Measurement/Measurements.php:267
 msgid "Drizzle"
 msgstr "Λίγο για περιχύσιμο"
 
-#: src/Measurement/Measurements.php:264
-#: src/Measurement/Measurements.php:266
+#: src/Measurement/Measurements.php:271
+#: src/Measurement/Measurements.php:273
 msgid "clove"
 msgstr "σκελίδα"
 
-#: src/Measurement/Measurements.php:265
-#: src/Measurement/Measurements.php:267
+#: src/Measurement/Measurements.php:272
+#: src/Measurement/Measurements.php:274
 msgid "cloves"
 msgstr "σκελίδες"
 
-#: src/Measurement/Measurements.php:271
-#: src/Measurement/Measurements.php:273
+#: src/Measurement/Measurements.php:278
+#: src/Measurement/Measurements.php:280
 msgid "jar"
 msgstr "βάζο"
 
-#: src/Measurement/Measurements.php:272
-#: src/Measurement/Measurements.php:274
+#: src/Measurement/Measurements.php:279
+#: src/Measurement/Measurements.php:281
 msgid "jars"
 msgstr "βάζα"
 
-#: src/Measurement/Measurements.php:278
-#: src/Measurement/Measurements.php:280
+#: src/Measurement/Measurements.php:285
+#: src/Measurement/Measurements.php:287
 msgid "can"
 msgstr "κονσέρβα"
 
-#: src/Measurement/Measurements.php:279
-#: src/Measurement/Measurements.php:281
+#: src/Measurement/Measurements.php:286
+#: src/Measurement/Measurements.php:288
 msgid "cans"
 msgstr "κονσέρβες"
 
-#: src/Measurement/Measurements.php:300
+#: src/Measurement/Measurements.php:307
 msgid "g"
 msgstr "γρ."
 
-#: src/Measurement/Measurements.php:302
+#: src/Measurement/Measurements.php:309
 msgid "mcg"
 msgstr "mcg"
 
-#: src/Measurement/Measurements.php:313
+#: src/Measurement/Measurements.php:320
 msgid "Serving size"
 msgstr "Μέγεθος μερίδας"
 
-#: src/Measurement/Measurements.php:320
+#: src/Measurement/Measurements.php:327
 msgid "Calories"
 msgstr "Θερμίδες"
 
-#: src/Measurement/Measurements.php:327
+#: src/Measurement/Measurements.php:334
 msgid "Total Fat"
 msgstr "Συνολικά λιπαρά"
 
-#: src/Measurement/Measurements.php:333
+#: src/Measurement/Measurements.php:340
 msgid "Saturated Fat"
 msgstr "Κορεσμένα λιπαρά"
 
-#: src/Measurement/Measurements.php:339
+#: src/Measurement/Measurements.php:346
 msgid "Trans Fat"
 msgstr "Τρανς λιπαρά"
 
-#: src/Measurement/Measurements.php:340
+#: src/Measurement/Measurements.php:347
 msgid "<i>Trans</i> Fat"
 msgstr "<i>Τρανς</i> λιπαρά"
 
-#: src/Measurement/Measurements.php:345
+#: src/Measurement/Measurements.php:352
 msgid "Monounsaturated Fat"
 msgstr "Μονοακόρεστα λιπαρά"
 
-#: src/Measurement/Measurements.php:350
+#: src/Measurement/Measurements.php:357
 msgid "Polyunsaturated Fat"
 msgstr "Πολυακόρεστα λιπαρά"
 
-#: src/Measurement/Measurements.php:357
+#: src/Measurement/Measurements.php:364
 msgid "Cholesterol"
 msgstr "Χοληστερόλη"
 
-#: src/Measurement/Measurements.php:363
+#: src/Measurement/Measurements.php:370
 msgid "Sodium"
 msgstr "Νάτριο"
 
-#: src/Measurement/Measurements.php:369
+#: src/Measurement/Measurements.php:376
 msgid "Total Carbohydrate"
 msgstr "Συνολικοί υδατάνθρακες"
 
-#: src/Measurement/Measurements.php:369
+#: src/Measurement/Measurements.php:376
 msgid "Net Carbohydrate"
 msgstr "Καθαροί υδατάνθρακες"
 
-#: src/Measurement/Measurements.php:375
+#: src/Measurement/Measurements.php:382
 msgid "Dietary Fiber"
 msgstr "Φυτικές ίνες"
 
-#: src/Measurement/Measurements.php:381
+#: src/Measurement/Measurements.php:388
 msgid "Total Sugars"
 msgstr "Συνολικά σάκχαρα"
 
-#: src/Measurement/Measurements.php:387
+#: src/Measurement/Measurements.php:394
 msgid "Added Sugars"
 msgstr "Πρόσθετα σάκχαρα"
 
-#: src/Measurement/Measurements.php:395
+#: src/Measurement/Measurements.php:402
 msgid "Protein"
 msgstr "Πρωτεΐνη"
 
-#: src/Measurement/Measurements.php:404
+#: src/Measurement/Measurements.php:411
 msgid "Vitamin A"
 msgstr "Βιταμίνη A"
 
-#: src/Measurement/Measurements.php:410
+#: src/Measurement/Measurements.php:417
 msgid "Vitamin C"
 msgstr "Βιταμίνη C"
 
-#: src/Measurement/Measurements.php:416
+#: src/Measurement/Measurements.php:423
 msgid "Calcium"
 msgstr "Ασβέστιο"
 
-#: src/Measurement/Measurements.php:422
+#: src/Measurement/Measurements.php:429
 msgid "Iron"
 msgstr "Σίδηρος"
 
-#: src/Measurement/Measurements.php:428
+#: src/Measurement/Measurements.php:435
 msgid "Potassium"
 msgstr "Κάλιο"
 
-#: src/Measurement/Measurements.php:434
+#: src/Measurement/Measurements.php:441
 msgid "Vitamin D"
 msgstr "Βιταμίνη D"
 
-#: src/Measurement/Measurements.php:440
+#: src/Measurement/Measurements.php:447
 msgid "Vitamin E"
 msgstr "Βιταμίνη E"
 
-#: src/Measurement/Measurements.php:446
+#: src/Measurement/Measurements.php:453
 msgid "Vitamin K"
 msgstr "Βιταμίνη K"
 
-#: src/Measurement/Measurements.php:452
+#: src/Measurement/Measurements.php:459
 msgid "Thiamin"
 msgstr "Θειαμίνη"
 
-#: src/Measurement/Measurements.php:458
+#: src/Measurement/Measurements.php:465
 msgid "Riboflavin"
 msgstr "Ριβοφλαβίνη"
 
-#: src/Measurement/Measurements.php:464
+#: src/Measurement/Measurements.php:471
 msgid "Niacin"
 msgstr "Νιασίνη"
 
-#: src/Measurement/Measurements.php:470
+#: src/Measurement/Measurements.php:477
 msgid "Vitamin B6"
 msgstr "Βιταμίνη B6"
 
-#: src/Measurement/Measurements.php:476
+#: src/Measurement/Measurements.php:483
 msgid "Folate"
 msgstr "Φυλλικό οξύ"
 
-#: src/Measurement/Measurements.php:482
+#: src/Measurement/Measurements.php:489
 msgid "Vitamin B12"
 msgstr "Βιταμίνη B12"
 
-#: src/Measurement/Measurements.php:488
+#: src/Measurement/Measurements.php:495
 msgid "Biotin"
 msgstr "Βιοτίνη"
 
-#: src/Measurement/Measurements.php:494
+#: src/Measurement/Measurements.php:501
 msgid "Pantothenic Acid"
 msgstr "Παντοθενικό οξύ"
 
-#: src/Measurement/Measurements.php:500
+#: src/Measurement/Measurements.php:507
 msgid "Phosphorus"
 msgstr "Φώσφορος"
 
-#: src/Measurement/Measurements.php:506
+#: src/Measurement/Measurements.php:513
 msgid "Iodine"
 msgstr "Ιώδιο"
 
-#: src/Measurement/Measurements.php:512
+#: src/Measurement/Measurements.php:519
 msgid "Magnesium"
 msgstr "Μαγνήσιο"
 
-#: src/Measurement/Measurements.php:518
+#: src/Measurement/Measurements.php:525
 msgid "Zinc"
 msgstr "Ψευδάργυρος"
 
-#: src/Measurement/Measurements.php:524
+#: src/Measurement/Measurements.php:531
 msgid "Selenium"
 msgstr "Σελήνιο"
 
-#: src/Measurement/Measurements.php:530
+#: src/Measurement/Measurements.php:537
 msgid "Copper"
 msgstr "Χαλκός"
 
-#: src/Measurement/Measurements.php:536
+#: src/Measurement/Measurements.php:543
 msgid "Manganese"
 msgstr "Μαγγάνιο"
 
-#: src/Measurement/Measurements.php:542
+#: src/Measurement/Measurements.php:549
 msgid "Chromium"
 msgstr "Χρώμιο"
 
-#: src/Measurement/Measurements.php:548
+#: src/Measurement/Measurements.php:555
 msgid "Molybdenum"
 msgstr "Μολυβδαίνιο"
 
-#: src/Measurement/Measurements.php:554
+#: src/Measurement/Measurements.php:561
 msgid "Chloride"
 msgstr "Χλωρίδιο"
 
 #. translators: singular and plural number of minutes (shorthand)
-#: src/Measurement/Measurements.php:926
-#: src/Measurement/Measurements.php:937
-#: src/Measurement/Measurements.php:955
+#: src/Measurement/Measurements.php:939
+#: src/Measurement/Measurements.php:946
+#: src/Measurement/Measurements.php:960
 #, php-format
 msgid "%d min"
 msgstr "%d λεπ."
 
 #. translators: singular and plural number of minutes (shorthand)
-#: src/Measurement/Measurements.php:926
-#: src/Measurement/Measurements.php:937
-#: src/Measurement/Measurements.php:955
+#: src/Measurement/Measurements.php:939
+#: src/Measurement/Measurements.php:946
+#: src/Measurement/Measurements.php:960
 #, php-format
 msgid "%d mins"
 msgstr "%d λεπ."
 
 #. translators: singular and plural number of hours (shorthand)
-#: src/Measurement/Measurements.php:935
-#: src/Measurement/Measurements.php:953
+#: src/Measurement/Measurements.php:944
+#: src/Measurement/Measurements.php:958
 #, php-format
 msgid "%d hr"
 msgstr "%d ώρα"
 
 #. translators: singular and plural number of hours (shorthand)
-#: src/Measurement/Measurements.php:935
-#: src/Measurement/Measurements.php:953
+#: src/Measurement/Measurements.php:944
+#: src/Measurement/Measurements.php:958
 #, php-format
 msgid "%d hrs"
 msgstr "%d ώρες"
 
 #. translators: singular and plural number of days
-#: src/Measurement/Measurements.php:951
+#: src/Measurement/Measurements.php:956
 #, php-format
 msgid "%d day"
 msgstr "%d ημέρα"
 
 #. translators: singular and plural number of days
-#: src/Measurement/Measurements.php:951
+#: src/Measurement/Measurements.php:956
 #, php-format
 msgid "%d days"
 msgstr "%d ημέρες"
@@ -2503,173 +2505,175 @@ msgstr "Σιτάρι"
 msgid "Contains %s"
 msgstr "Περιέχει %s"
 
-#: src/Recipe/PostTypes.php:131
+#: src/Recipe/PostTypes.php:132
 msgid "Photo"
 msgstr "Φωτογραφία"
 
-#: src/Recipe/PostTypes.php:633
+#: src/Recipe/PostTypes.php:656
 msgctxt "post type general name"
 msgid "Recipes"
 msgstr "Συνταγές"
 
-#: src/Recipe/PostTypes.php:634
+#: src/Recipe/PostTypes.php:657
 msgctxt "post type singular name"
 msgid "Recipe"
 msgstr "Συνταγή"
 
-#: src/Recipe/PostTypes.php:636
+#: src/Recipe/PostTypes.php:659
 msgid "Recipe"
 msgstr "Συνταγή"
 
-#: src/Recipe/PostTypes.php:638
+#: src/Recipe/PostTypes.php:661
 msgid "Add New Recipe"
 msgstr "Προσθήκη νέας συνταγής"
 
-#: src/Recipe/PostTypes.php:639
+#: src/Recipe/PostTypes.php:662
 msgid "New Recipe"
 msgstr "Νέα συνταγή"
 
-#: src/Recipe/PostTypes.php:640
+#: src/Recipe/PostTypes.php:663
 msgid "Edit Recipe"
 msgstr "Επεξεργασία συνταγής"
 
-#: src/Recipe/PostTypes.php:641
+#: src/Recipe/PostTypes.php:664
 msgid "View Recipe"
 msgstr "Προβολή συνταγής"
 
-#: src/Recipe/PostTypes.php:643
+#: src/Recipe/PostTypes.php:666
 msgid "Search Recipes"
 msgstr "Αναζήτηση συνταγών"
 
-#: src/Recipe/PostTypes.php:645
+#: src/Recipe/PostTypes.php:668
 msgid "No recipes found in trash."
 msgstr "Δεν βρέθηκαν συνταγές στα απορρίμματα."
 
-#: src/Recipe/PostTypes.php:679
+#: src/Recipe/PostTypes.php:702
 msgid "Recipe title ..."
 msgstr "Τίτλος συνταγής ..."
 
-#: src/Recipe/PostTypes.php:711
+#: src/Recipe/PostTypes.php:734
 msgid "Cooked Browse Recipes Page"
 msgstr "Σελίδα περιήγησης συνταγών του Cooked"
 
-#: src/Recipe/RecipeMeta.php:256
-#: templates/admin/classic/settings.php:23
-#: templates/admin/classic/welcome.php:52
-#: templates/admin/frame/welcome.php:29
+#: src/Recipe/RecipeMeta.php:309
+#: templates/admin/classic/settings.php:25
+#: templates/admin/classic/welcome.php:54
+#: templates/admin/frame/welcome.php:31
 msgid "Cooked Settings"
 msgstr "Ρυθμίσεις του Cooked"
 
 #. translators: %s: recipe embed shortcode
-#: src/Recipe/RecipeMeta.php:421
+#: src/Recipe/RecipeMeta.php:477
 #, php-format
 msgid "This recipe is set up to include itself in the Recipe Template (containing shortcode %s), which can break the page. Remove the embed that references this same recipe."
 msgstr "Αυτή η συνταγή είναι ρυθμισμένη να περιλαμβάνει τον εαυτό της στο πρότυπο της συνταγής (περιέχει το shortcode %s), κάτι που μπορεί να χαλάσει τη σελίδα. Αφαιρέστε την ενσωμάτωση που παραπέμπει στην ίδια συνταγή."
 
-#: src/Recipe/RecipeMeta.php:468
+#: src/Recipe/RecipeMeta.php:524
 msgid "Enter one item per line. Use the checkboxes below to mark section headings."
 msgstr "Γράψτε ένα στοιχείο ανά γραμμή. Με τα παρακάτω κουτάκια σημειώνετε τις επικεφαλίδες ενοτήτων."
 
-#: src/Recipe/RecipeMeta.php:471
-#: templates/admin/frame/recipe-nutrition.php:126
+#: src/Recipe/RecipeMeta.php:527
+#: templates/admin/frame/recipe-nutrition.php:128
 msgid "Preview"
 msgstr "Προεπισκόπηση"
 
-#: src/Recipe/RecipeMeta.php:475
+#: src/Recipe/RecipeMeta.php:531
 msgid "Please review the parsed fields before adding. Automatic parsing may misread amounts—for example, a range written as 2-3 could appear as 23 unless you correct it."
 msgstr "Ελέγξτε τα πεδία πριν τα προσθέσετε. Η αυτόματη ανάλυση μπορεί να διαβάσει λάθος τις ποσότητες — για παράδειγμα, ένα εύρος γραμμένο ως 2-3 μπορεί να εμφανιστεί ως 23 αν δεν το διορθώσετε."
 
-#: src/Recipe/RecipeMeta.php:480
+#: src/Recipe/RecipeMeta.php:536
 msgid "Cancel"
 msgstr "Ακύρωση"
 
 #. translators: stating the recipe author with a "By" in front of it. (ex: "By John Smith")
 #. translators: referring to the author (ex: By John Smith)
-#: src/Recipe/Recipes.php:388
-#: src/Recipe/Recipes.php:459
-#: templates/front/recipe-single.php:61
+#: src/Recipe/Recipes.php:617
+#: src/Recipe/Recipes.php:688
+#: templates/front/recipe-single.php:66
 #, php-format
 msgid "By %s"
 msgstr "Από %s"
 
 #. translators: For showing "All" of a taxonomy (ex: "All Burgers")
-#: src/Recipe/Recipes.php:763
+#: src/Recipe/Recipes.php:1087
 #, php-format
 msgid "All %s"
 msgstr "Όλα: %s"
 
-#: src/Recipe/Recipes.php:1390
+#: src/Recipe/Recipes.php:1721
 msgid "Beginner"
 msgstr "Αρχάριος"
 
-#: src/Recipe/Recipes.php:1391
+#: src/Recipe/Recipes.php:1722
 msgid "Intermediate"
 msgstr "Μέτριος"
 
-#: src/Recipe/Recipes.php:1392
+#: src/Recipe/Recipes.php:1723
 msgid "Advanced"
 msgstr "Προχωρημένος"
 
-#: src/Recipe/Recipes.php:1437
+#: src/Recipe/Recipes.php:1768
 msgid "Cooked Gallery"
 msgstr "Συλλογή Cooked"
 
-#: src/Recipe/Recipes.php:1441
+#: src/Recipe/Recipes.php:1772
 msgid "Envira Gallery"
 msgstr "Envira Gallery"
 
-#: src/Recipe/Recipes.php:1445
+#: src/Recipe/Recipes.php:1776
 msgid "Soliloquy Slider"
 msgstr "Soliloquy Slider"
 
-#: src/Recipe/Recipes.php:1449
+#: src/Recipe/Recipes.php:1780
 msgid "Slider Revolution"
 msgstr "Slider Revolution"
 
-#: src/Recipe/Recipes.php:1609
+#: src/Recipe/Recipes.php:1941
 msgid "Metric"
 msgstr "Μετρικό"
 
-#: src/Recipe/Recipes.php:1650
+#: src/Recipe/Recipes.php:1994
 msgid "Units"
 msgstr "Μονάδες"
 
-#: src/Recipe/Recipes.php:1652
+#: src/Recipe/Recipes.php:1996
+#: src/Recipe/Recipes.php:2024
 msgid "Measurement System"
 msgstr "Σύστημα μέτρησης"
 
 #. translators: singular and plural "serving" sizes
-#: src/Recipe/Recipes.php:1694
-#: src/Recipe/Recipes.php:1700
+#: src/Recipe/Recipes.php:2069
+#: src/Recipe/Recipes.php:2075
+#: src/Recipe/Recipes.php:2131
 #, php-format
 msgid "%s Serving"
 msgid_plural "%s Servings"
 msgstr[0] "%s μερίδα"
 msgstr[1] "%s μερίδες"
 
-#: src/Recipe/Recipes.php:1881
-#: src/Recipe/Recipes.php:1898
+#: src/Recipe/Recipes.php:2318
+#: src/Recipe/Recipes.php:2335
 msgid "or"
 msgstr "ή"
 
 #. translators: singular and plural "steps"
 #. translators: %d: step number
-#: src/Recipe/Recipes.php:2014
+#: src/Recipe/Recipes.php:2451
 #: src/Recipe/Seo.php:114
 #, php-format
 msgid "Step %d"
 msgstr "Βήμα %d"
 
-#: src/Recipe/Recipes.php:2122
+#: src/Recipe/Recipes.php:2565
 msgid "Clear filters"
 msgstr "Καθαρισμός φίλτρων"
 
-#: src/Recipe/Recipes.php:2151
+#: src/Recipe/Recipes.php:2594
 msgid "Browse"
 msgstr "Περιήγηση"
 
 #. translators: %s: number of selected recipe filters.
-#: src/Recipe/Recipes.php:2159
+#: src/Recipe/Recipes.php:2602
 #, php-format
 msgid "%s filter"
 msgid_plural "%s filters"
@@ -2677,51 +2681,51 @@ msgstr[0] "%s φίλτρο"
 msgstr[1] "%s φίλτρα"
 
 #. translators: 1: visible browse label, 2: number of selected recipe filters.
-#: src/Recipe/Recipes.php:2167
+#: src/Recipe/Recipes.php:2610
 #, php-format
 msgid "%1$s, browse recipe filters, %2$s selected"
 msgstr "%1$s, φίλτρα περιήγησης συνταγών, επιλεγμένα: %2$s"
 
-#: src/Recipe/Recipes.php:2171
+#: src/Recipe/Recipes.php:2614
 msgid "Browse recipe filters"
 msgstr "Φίλτρα περιήγησης συνταγών"
 
-#: src/Recipe/Recipes.php:2225
+#: src/Recipe/Recipes.php:2677
 msgid "Find a recipe..."
 msgstr "Βρείτε μια συνταγή..."
 
-#: src/Recipe/Recipes.php:2227
+#: src/Recipe/Recipes.php:2679
 msgid "Search"
 msgstr "Αναζήτηση"
 
-#: src/Recipe/Recipes.php:2244
+#: src/Recipe/Recipes.php:2696
 msgid "Newest first"
 msgstr "Νεότερες πρώτα"
 
-#: src/Recipe/Recipes.php:2248
+#: src/Recipe/Recipes.php:2700
 msgid "Oldest first"
 msgstr "Παλαιότερες πρώτα"
 
-#: src/Recipe/Recipes.php:2252
+#: src/Recipe/Recipes.php:2704
 msgid "Alphabetical (A-Z)"
 msgstr "Αλφαβητικά (Α-Ω)"
 
-#: src/Recipe/Recipes.php:2256
+#: src/Recipe/Recipes.php:2708
 msgid "Alphabetical (Z-A)"
 msgstr "Αλφαβητικά (Ω-Α)"
 
-#: src/Recipe/Recipes.php:2264
+#: src/Recipe/Recipes.php:2716
 msgid "Sort recipes by"
 msgstr "Ταξινόμηση συνταγών κατά"
 
 #. translators: %s: recipe filter term name.
-#: src/Recipe/Recipes.php:2483
+#: src/Recipe/Recipes.php:2993
 #, php-format
 msgid "Remove %s filter"
 msgstr "Αφαίρεση φίλτρου %s"
 
 #: src/Recipe/RelatedRecipes.php:37
-#: templates/admin/classic/recipe-shortcodes.php:419
+#: templates/admin/classic/recipe-shortcodes.php:422
 msgid "Related Recipes"
 msgstr "Σχετικές συνταγές"
 
@@ -2762,47 +2766,47 @@ msgstr[0] "%s συνταγή"
 msgstr[1] "%s συνταγές"
 
 #: src/System/Ajax.php:88
-#: src/System/Ajax.php:822
+#: src/System/Ajax.php:951
 msgid "Security check failed."
 msgstr "Ο έλεγχος ασφαλείας απέτυχε."
 
-#: src/System/Ajax.php:106
+#: src/System/Ajax.php:104
 msgid "Recipe video"
 msgstr "Βίντεο συνταγής"
 
-#: src/System/Ajax.php:108
+#: src/System/Ajax.php:106
 msgid "Add images or a video to see the gallery."
 msgstr "Προσθέστε εικόνες ή ένα βίντεο για να δείτε τη συλλογή."
 
-#: src/System/Ajax.php:456
-#: src/System/Ajax.php:514
+#: src/System/Ajax.php:549
+#: src/System/Ajax.php:602
 msgid "No default content provided."
 msgstr "Δεν δόθηκε προεπιλεγμένο περιεχόμενο."
 
-#: src/System/Ajax.php:552
-#: src/System/Ajax.php:735
+#: src/System/Ajax.php:647
+#: src/System/Ajax.php:862
 msgid "You do not have permission to import recipes."
 msgstr "Δεν έχετε δικαίωμα να εισαγάγετε συνταγές."
 
-#: src/System/Ajax.php:568
+#: src/System/Ajax.php:663
 msgid "Invalid file type. Please upload a CSV file."
 msgstr "Μη έγκυρος τύπος αρχείου. Ανεβάστε ένα αρχείο CSV."
 
-#: src/System/Ajax.php:745
+#: src/System/Ajax.php:873
 msgid "CSV file not found. Please upload again."
 msgstr "Το αρχείο CSV δεν βρέθηκε. Ανεβάστε το ξανά."
 
 #. translators: %d: number of recipes imported
-#: src/System/Ajax.php:762
+#: src/System/Ajax.php:891
 #, php-format
 msgid "Successfully imported %d recipe(s)."
 msgstr "Εισήχθησαν με επιτυχία %d συνταγές."
 
-#: src/System/Ajax.php:773
+#: src/System/Ajax.php:902
 msgid "No recipes were imported."
 msgstr "Δεν εισήχθη καμία συνταγή."
 
-#: src/System/Ajax.php:833
+#: src/System/Ajax.php:962
 msgid "No ingredients provided."
 msgstr "Δεν δόθηκαν υλικά."
 
@@ -2824,40 +2828,40 @@ msgstr "XML ρυθμίσεων WPML"
 
 #. translators: %s: shortcode name, e.g. "Ingredients"
 #: src/System/Functions.php:110
-#: templates/admin/frame/pro.php:59
-#: templates/admin/frame/recipe-layout.php:76
-#: templates/admin/frame/recipe-shortcodes.php:243
-#: templates/admin/frame/recipe-shortcodes.php:295
+#: templates/admin/frame/pro.php:61
+#: templates/admin/frame/recipe-layout.php:78
+#: templates/admin/frame/recipe-shortcodes.php:247
+#: templates/admin/frame/recipe-shortcodes.php:299
 msgid "Copy"
 msgstr "Αντιγραφή"
 
 #. translators: a title for the "What's new in Cooked?" section.
-#: src/System/Functions.php:240
+#: src/System/Functions.php:251
 #, php-format
 msgid "What's new in %s?"
 msgstr "Τι νέο υπάρχει στο %s;"
 
 #. translators: %s: a version number, e.g. 1.16.2
-#: src/System/Functions.php:263
+#: src/System/Functions.php:274
 #, php-format
 msgid "Version %s"
 msgstr "Έκδοση %s"
 
-#: src/System/Functions.php:356
+#: src/System/Functions.php:367
 msgid "Print Options:"
 msgstr "Επιλογές εκτύπωσης:"
 
-#: src/System/Functions.php:358
+#: src/System/Functions.php:369
 msgid "Title"
 msgstr "Τίτλος"
 
-#: src/System/Functions.php:359
+#: src/System/Functions.php:370
 msgid "Information"
 msgstr "Πληροφορίες"
 
-#: src/System/Functions.php:361
-#: templates/admin/frame/recipe-gallery.php:38
-#: templates/admin/parts/gallery-style.php:42
+#: src/System/Functions.php:372
+#: templates/admin/frame/recipe-gallery.php:40
+#: templates/admin/parts/gallery-style.php:44
 msgid "Images"
 msgstr "Εικόνες"
 
@@ -2865,1135 +2869,1135 @@ msgstr "Εικόνες"
 msgid "Recipe Editor"
 msgstr "Επεξεργαστής συνταγών"
 
-#: templates/admin/classic/import.php:16
+#: templates/admin/classic/import.php:18
 msgid "Cooked Import"
 msgstr "Εισαγωγή Cooked"
 
 #. translators: referring to "Cooked Pro"
-#: templates/admin/classic/pro.php:21
-#: templates/admin/frame/pro.php:39
+#: templates/admin/classic/pro.php:23
+#: templates/admin/frame/pro.php:41
 #, php-format
 msgid "Ready for %s?"
 msgstr "Έτοιμοι για το %s;"
 
 #. translators: referring to "Cooked Pro"
-#: templates/admin/classic/pro.php:26
-#: templates/admin/frame/pro.php:45
+#: templates/admin/classic/pro.php:28
+#: templates/admin/frame/pro.php:47
 #, php-format
 msgid "The %s upgrade adds loads of new features like ratings, favorites, user profiles, automatic nutrition information and more. Check out the list below for all of the details."
 msgstr "Η αναβάθμιση σε %s προσθέτει πολλές νέες λειτουργίες, όπως αξιολογήσεις, αγαπημένα, προφίλ χρηστών, αυτόματες διατροφικές πληροφορίες και πολλά ακόμη. Δείτε τη λίστα παρακάτω για όλες τις λεπτομέρειες."
 
-#: templates/admin/classic/pro.php:35
-#: templates/admin/frame/pro.php:12
+#: templates/admin/classic/pro.php:37
+#: templates/admin/frame/pro.php:14
 msgid "Premium Support"
 msgstr "Premium υποστήριξη"
 
-#: templates/admin/classic/pro.php:36
-#: templates/admin/frame/pro.php:13
+#: templates/admin/classic/pro.php:38
+#: templates/admin/frame/pro.php:15
 msgid "User Profiles"
 msgstr "Προφίλ χρηστών"
 
-#: templates/admin/classic/pro.php:37
-#: templates/admin/frame/pro.php:14
+#: templates/admin/classic/pro.php:39
+#: templates/admin/frame/pro.php:16
 msgid "User Ratings"
 msgstr "Αξιολογήσεις χρηστών"
 
-#: templates/admin/classic/pro.php:38
-#: templates/admin/frame/pro.php:15
+#: templates/admin/classic/pro.php:40
+#: templates/admin/frame/pro.php:17
 msgid "User Favorites"
 msgstr "Αγαπημένα χρηστών"
 
-#: templates/admin/classic/pro.php:39
-#: templates/admin/frame/pro.php:16
+#: templates/admin/classic/pro.php:41
+#: templates/admin/frame/pro.php:18
 msgid "Ingredient Links"
 msgstr "Σύνδεσμοι υλικών"
 
-#: templates/admin/classic/pro.php:42
-#: templates/admin/frame/pro.php:17
+#: templates/admin/classic/pro.php:44
+#: templates/admin/frame/pro.php:19
 msgid "Social Sharing"
 msgstr "Κοινοποίηση στα κοινωνικά δίκτυα"
 
-#: templates/admin/classic/pro.php:43
-#: templates/admin/frame/pro.php:18
+#: templates/admin/classic/pro.php:45
+#: templates/admin/frame/pro.php:20
 msgid "Recipe Submissions"
 msgstr "Υποβολές συνταγών"
 
-#: templates/admin/classic/pro.php:44
-#: templates/admin/frame/pro.php:19
+#: templates/admin/classic/pro.php:46
+#: templates/admin/frame/pro.php:21
 msgid "Modern Grid Layout"
 msgstr "Μοντέρνα διάταξη πλέγματος"
 
-#: templates/admin/classic/pro.php:45
-#: templates/admin/frame/pro.php:20
+#: templates/admin/classic/pro.php:47
+#: templates/admin/frame/pro.php:22
 msgid "Full-Width Layout"
 msgstr "Διάταξη πλήρους πλάτους"
 
-#: templates/admin/classic/pro.php:46
-#: templates/admin/frame/pro.php:21
+#: templates/admin/classic/pro.php:48
+#: templates/admin/frame/pro.php:23
 msgid "Pagination Options"
 msgstr "Επιλογές σελιδοποίησης"
 
-#: templates/admin/classic/pro.php:47
-#: templates/admin/frame/pro.php:22
+#: templates/admin/classic/pro.php:49
+#: templates/admin/frame/pro.php:24
 msgid "Auto Nutrition Facts"
 msgstr "Αυτόματα διατροφικά στοιχεία"
 
-#: templates/admin/classic/pro.php:50
-#: templates/admin/frame/pro.php:23
+#: templates/admin/classic/pro.php:52
+#: templates/admin/frame/pro.php:25
 msgid "Compact List Layout"
 msgstr "Συμπαγής διάταξη λίστας"
 
-#: templates/admin/classic/pro.php:51
-#: templates/admin/frame/pro.php:24
+#: templates/admin/classic/pro.php:53
+#: templates/admin/frame/pro.php:26
 msgid "Fitness Layout"
 msgstr "Διάταξη Fitness"
 
-#: templates/admin/classic/pro.php:52
-#: templates/admin/frame/pro.php:25
+#: templates/admin/classic/pro.php:54
+#: templates/admin/frame/pro.php:27
 msgid "Cuisines"
 msgstr "Κουζίνες"
 
-#: templates/admin/classic/pro.php:53
-#: templates/admin/frame/pro.php:26
+#: templates/admin/classic/pro.php:55
+#: templates/admin/frame/pro.php:28
 msgid "Cooking Methods"
 msgstr "Μέθοδοι μαγειρέματος"
 
-#: templates/admin/classic/pro.php:54
-#: templates/admin/frame/pro.php:27
+#: templates/admin/classic/pro.php:56
+#: templates/admin/frame/pro.php:29
 msgid "Tags"
 msgstr "Ετικέτες"
 
 #. translators: referring to "Cooked Pro"
-#: templates/admin/classic/pro.php:61
-#: templates/admin/frame/pro.php:64
+#: templates/admin/classic/pro.php:63
+#: templates/admin/frame/pro.php:66
 #, php-format
 msgid "Get %s"
 msgstr "Αποκτήστε το %s"
 
 #. translators: referring to the "COOKED10" coupon code to get "10%" off Cooked Pro
-#: templates/admin/classic/pro.php:67
-#: templates/admin/frame/pro.php:56
+#: templates/admin/classic/pro.php:69
+#: templates/admin/frame/pro.php:58
 #, php-format
 msgid "Use coupon code %1$s for %2$s off!"
 msgstr "Χρησιμοποιήστε τον κωδικό κουπονιού %1$s για έκπτωση %2$s!"
 
-#: templates/admin/classic/recipe-gallery.php:17
+#: templates/admin/classic/recipe-gallery.php:19
 msgid "Recipe Gallery Type"
 msgstr "Τύπος συλλογής συνταγής"
 
-#: templates/admin/classic/recipe-gallery.php:37
-#: templates/admin/frame/recipe-gallery.php:75
+#: templates/admin/classic/recipe-gallery.php:39
+#: templates/admin/frame/recipe-gallery.php:77
 msgid "Choose one..."
 msgstr "Επιλέξτε..."
 
 #. translators: a title for the video section of the recipe editor, where users can paste a YouToub or Vimeo URL into the field below.
-#: templates/admin/classic/recipe-gallery.php:74
+#: templates/admin/classic/recipe-gallery.php:76
 #, php-format
 msgid "%1$s or %2$s Video"
 msgstr "Βίντεο %1$s ή %2$s"
 
 #. translators: a message describing how to display a video from YouTube or Vimeo.
-#: templates/admin/classic/recipe-gallery.php:80
+#: templates/admin/classic/recipe-gallery.php:82
 #, php-format
 msgid "If you would like to display a video as the first item in your gallery, you can paste a valid %1$s or %2$s URL below."
 msgstr "Αν θέλετε να εμφανίζεται ένα βίντεο ως πρώτο στοιχείο της συλλογής σας, επικολλήστε παρακάτω μια έγκυρη διεύθυνση %1$s ή %2$s."
 
-#: templates/admin/classic/recipe-gallery.php:86
+#: templates/admin/classic/recipe-gallery.php:88
 msgid "Gallery Items"
 msgstr "Στοιχεία συλλογής"
 
-#: templates/admin/classic/recipe-gallery.php:106
+#: templates/admin/classic/recipe-gallery.php:108
 msgid "Gallery Style"
 msgstr "Στυλ συλλογής"
 
-#: templates/admin/classic/recipe-gallery.php:112
+#: templates/admin/classic/recipe-gallery.php:114
 msgid "Preview Gallery"
 msgstr "Προεπισκόπηση συλλογής"
 
-#: templates/admin/classic/recipe-layout.php:21
-#: templates/admin/frame/recipe-layout.php:60
+#: templates/admin/classic/recipe-layout.php:23
+#: templates/admin/frame/recipe-layout.php:62
 msgid "Recipe Review Required"
 msgstr "Απαιτείται έλεγχος συνταγής"
 
 #. translators: for displaying singular or plural versions depending on the number of recipes.
 #. translators: %s: Cooked.
-#: templates/admin/classic/recipe-layout.php:25
-#: templates/admin/frame/recipe-layout.php:63
+#: templates/admin/classic/recipe-layout.php:27
+#: templates/admin/frame/recipe-layout.php:65
 #, php-format
 msgid "It looks like this recipe is from a different version of %s. Please review and click \"Update\" to save it."
 msgstr "Φαίνεται ότι αυτή η συνταγή είναι από άλλη έκδοση του %s. Ελέγξτε την και πατήστε «Ενημέρωση» για να την αποθηκεύσετε."
 
-#: templates/admin/classic/recipe-layout.php:34
-#: templates/admin/frame/recipe-layout.php:71
+#: templates/admin/classic/recipe-layout.php:36
+#: templates/admin/frame/recipe-layout.php:73
 msgid "Recipe Shortcode"
 msgstr "Shortcode συνταγής"
 
-#: templates/admin/classic/recipe-layout.php:35
+#: templates/admin/classic/recipe-layout.php:37
 msgid "You can use the following shortcode to display your recipe anywhere:"
 msgstr "Μπορείτε να χρησιμοποιήσετε το παρακάτω shortcode για να εμφανίσετε τη συνταγή σας οπουδήποτε:"
 
-#: templates/admin/classic/recipe-layout.php:49
-#: templates/admin/frame/recipe-layout.php:86
-#: templates/admin/frame/recipe-layout.php:87
+#: templates/admin/classic/recipe-layout.php:51
+#: templates/admin/frame/recipe-layout.php:88
+#: templates/admin/frame/recipe-layout.php:89
 msgid "Recipe Template"
 msgstr "Πρότυπο συνταγής"
 
-#: templates/admin/classic/recipe-layout.php:49
-#: templates/admin/classic/recipe-layout.php:53
-#: templates/admin/frame/recipe-layout.php:94
-#: templates/admin/frame/recipe-layout.php:103
+#: templates/admin/classic/recipe-layout.php:51
+#: templates/admin/classic/recipe-layout.php:55
+#: templates/admin/frame/recipe-layout.php:96
+#: templates/admin/frame/recipe-layout.php:105
 msgid "Save as Default"
 msgstr "Αποθήκευση ως προεπιλογή"
 
-#: templates/admin/classic/recipe-layout.php:49
-#: templates/admin/frame/recipe-layout.php:93
+#: templates/admin/classic/recipe-layout.php:51
+#: templates/admin/frame/recipe-layout.php:95
 msgid "Reset"
 msgstr "Επαναφορά"
 
-#: templates/admin/classic/recipe-layout.php:49
-#: templates/admin/frame/recipe-layout.php:87
+#: templates/admin/classic/recipe-layout.php:51
+#: templates/admin/frame/recipe-layout.php:89
 msgid "Using the built-in recipe shortcodes found on the \"Shortcodes\" tab, you can create the layout of your recipe below. Use the \"Save as Default\" button to save your template."
 msgstr "Με τα ενσωματωμένα shortcodes συνταγών της καρτέλας «Shortcodes» μπορείτε να φτιάξετε παρακάτω τη διάταξη της συνταγής σας. Με το κουμπί «Αποθήκευση ως προεπιλογή» αποθηκεύετε το πρότυπό σας."
 
-#: templates/admin/classic/recipe-layout.php:51
-#: templates/admin/frame/recipe-layout.php:101
+#: templates/admin/classic/recipe-layout.php:53
+#: templates/admin/frame/recipe-layout.php:103
 msgid "Default Recipe Template"
 msgstr "Προεπιλεγμένο πρότυπο συνταγής"
 
-#: templates/admin/classic/recipe-layout.php:52
-#: templates/admin/frame/recipe-layout.php:102
+#: templates/admin/classic/recipe-layout.php:54
+#: templates/admin/frame/recipe-layout.php:104
 msgid "Choose from the options below to use this layout as the default for new recipes or for all recipes."
 msgstr "Επιλέξτε παρακάτω αν αυτή η διάταξη θα είναι η προεπιλογή για τις νέες συνταγές ή για όλες τις συνταγές."
 
-#: templates/admin/classic/recipe-layout.php:53
-#: templates/admin/frame/recipe-layout.php:103
+#: templates/admin/classic/recipe-layout.php:55
+#: templates/admin/frame/recipe-layout.php:105
 msgid "Apply to All"
 msgstr "Εφαρμογή σε όλες"
 
-#: templates/admin/classic/recipe-layout.php:78
-#: templates/admin/frame/recipe-layout.php:161
-#: templates/admin/frame/recipe-layout.php:162
+#: templates/admin/classic/recipe-layout.php:81
+#: templates/admin/frame/recipe-layout.php:164
+#: templates/admin/frame/recipe-layout.php:165
 msgid "Recipe Excerpt"
 msgstr "Περίληψη συνταγής"
 
-#: templates/admin/classic/recipe-layout.php:78
-#: templates/admin/frame/recipe-layout.php:162
+#: templates/admin/classic/recipe-layout.php:81
+#: templates/admin/frame/recipe-layout.php:165
 msgid "The excerpt is used on recipe listing templates, where the full recipe should not be displayed."
 msgstr "Η περίληψη χρησιμοποιείται στα πρότυπα λιστών συνταγών, όπου δεν πρέπει να εμφανίζεται ολόκληρη η συνταγή."
 
-#: templates/admin/classic/recipe-layout.php:105
-#: templates/admin/frame/recipe-layout.php:190
-#: templates/admin/frame/recipe-layout.php:191
+#: templates/admin/classic/recipe-layout.php:108
+#: templates/admin/frame/recipe-layout.php:193
+#: templates/admin/frame/recipe-layout.php:194
 msgid "SEO Description"
 msgstr "Περιγραφή SEO"
 
-#: templates/admin/classic/recipe-layout.php:105
-#: templates/admin/frame/recipe-layout.php:191
+#: templates/admin/classic/recipe-layout.php:108
+#: templates/admin/frame/recipe-layout.php:194
 msgid "This description is used for SEO purposes and is optional. By default, Cooked will use the Recipe Excerpt above if available or the Recipe Title if not."
 msgstr "Αυτή η περιγραφή χρησιμοποιείται για το SEO και είναι προαιρετική. Από προεπιλογή, το Cooked χρησιμοποιεί την περίληψη συνταγής παραπάνω, αν υπάρχει, αλλιώς τον τίτλο της συνταγής."
 
-#: templates/admin/classic/recipe-layout.php:129
-#: templates/admin/classic/recipe-layout.php:134
-#: templates/admin/classic/recipe-layout.php:139
-#: templates/admin/classic/recipe-layout.php:144
-#: templates/admin/frame/recipe-layout.php:151
+#: templates/admin/classic/recipe-layout.php:132
+#: templates/admin/classic/recipe-layout.php:137
+#: templates/admin/classic/recipe-layout.php:142
+#: templates/admin/classic/recipe-layout.php:147
+#: templates/admin/frame/recipe-layout.php:154
 msgid "minutes"
 msgstr "λεπτά"
 
-#: templates/admin/classic/recipe-layout.php:150
-#: templates/admin/frame/recipe-layout.php:201
-#: templates/admin/frame/recipe-layout.php:202
+#: templates/admin/classic/recipe-layout.php:153
+#: templates/admin/frame/recipe-layout.php:204
+#: templates/admin/frame/recipe-layout.php:205
 msgid "Recipe Notes"
 msgstr "Σημειώσεις συνταγής"
 
-#: templates/admin/classic/recipe-layout.php:150
-#: templates/admin/frame/recipe-layout.php:202
+#: templates/admin/classic/recipe-layout.php:153
+#: templates/admin/frame/recipe-layout.php:205
 msgid "The notes are displayed in the recipe."
 msgstr "Οι σημειώσεις εμφανίζονται στη συνταγή."
 
-#: templates/admin/classic/recipe-nutrition.php:16
+#: templates/admin/classic/recipe-nutrition.php:18
 msgid "Nutrition Information"
 msgstr "Διατροφικές πληροφορίες"
 
-#: templates/admin/classic/recipe-shortcodes.php:23
+#: templates/admin/classic/recipe-shortcodes.php:25
 msgid "Recipe Information"
 msgstr "Πληροφορίες συνταγής"
 
-#: templates/admin/classic/recipe-shortcodes.php:24
+#: templates/admin/classic/recipe-shortcodes.php:26
 msgid "This will display the recipe author, cooking times, etc."
 msgstr "Εμφανίζει τον συντάκτη της συνταγής, τους χρόνους μαγειρέματος κ.λπ."
 
 #. translators: "include and exclude" section title
 #. translators: "left and right" section title
-#: templates/admin/classic/recipe-shortcodes.php:34
-#: templates/admin/classic/recipe-shortcodes.php:46
+#: templates/admin/classic/recipe-shortcodes.php:36
+#: templates/admin/classic/recipe-shortcodes.php:48
 #, php-format
 msgid "\"%1$s\" and \"%2$s\""
 msgstr "«%1$s» και «%2$s»"
 
-#: templates/admin/classic/recipe-shortcodes.php:37
+#: templates/admin/classic/recipe-shortcodes.php:39
 msgid "This will allow you to include or exclude content from the shortcode output."
 msgstr "Σας επιτρέπει να συμπεριλάβετε ή να εξαιρέσετε περιεχόμενο από την έξοδο του shortcode."
 
-#: templates/admin/classic/recipe-shortcodes.php:49
+#: templates/admin/classic/recipe-shortcodes.php:51
 msgid "Used like \"include\", but will position the content to the left or right."
 msgstr "Χρησιμοποιείται όπως το «include», αλλά τοποθετεί το περιεχόμενο αριστερά ή δεξιά."
 
-#: templates/admin/classic/recipe-shortcodes.php:72
-#: templates/admin/frame/recipe-shortcodes.php:28
+#: templates/admin/classic/recipe-shortcodes.php:74
+#: templates/admin/frame/recipe-shortcodes.php:30
 msgid "Servings Switcher"
 msgstr "Αλλαγή μερίδων"
 
-#: templates/admin/classic/recipe-shortcodes.php:74
-#: templates/admin/frame/recipe-shortcodes.php:30
+#: templates/admin/classic/recipe-shortcodes.php:77
+#: templates/admin/frame/recipe-shortcodes.php:34
 msgid "Print Mode"
 msgstr "Λειτουργία εκτύπωσης"
 
-#: templates/admin/classic/recipe-shortcodes.php:97
+#: templates/admin/classic/recipe-shortcodes.php:100
 msgid "This will display the list of ingredients, added via the \"Ingredients\" tab."
 msgstr "Εμφανίζει τη λίστα υλικών που προστέθηκαν στην καρτέλα «Υλικά»."
 
-#: templates/admin/classic/recipe-shortcodes.php:103
+#: templates/admin/classic/recipe-shortcodes.php:106
 msgid "This will allow you to hide or show the checkboxes:"
 msgstr "Σας επιτρέπει να εμφανίσετε ή να αποκρύψετε τα κουτάκια επιλογής:"
 
-#: templates/admin/classic/recipe-shortcodes.php:113
+#: templates/admin/classic/recipe-shortcodes.php:116
 msgid "Show checkboxes"
 msgstr "Εμφάνιση κουτιών επιλογής"
 
-#: templates/admin/classic/recipe-shortcodes.php:114
+#: templates/admin/classic/recipe-shortcodes.php:117
 msgid "Hide checkboxes"
 msgstr "Απόκρυψη κουτιών επιλογής"
 
-#: templates/admin/classic/recipe-shortcodes.php:128
+#: templates/admin/classic/recipe-shortcodes.php:131
 msgid "This will display the list of directions, added via the \"Directions\" tab."
 msgstr "Εμφανίζει τη λίστα οδηγιών που προστέθηκαν στην καρτέλα «Οδηγίες»."
 
-#: templates/admin/classic/recipe-shortcodes.php:134
+#: templates/admin/classic/recipe-shortcodes.php:137
 msgid "This will allow you to hide or show the numbers:"
 msgstr "Σας επιτρέπει να εμφανίσετε ή να αποκρύψετε τους αριθμούς:"
 
-#: templates/admin/classic/recipe-shortcodes.php:144
+#: templates/admin/classic/recipe-shortcodes.php:147
 msgid "Show numbers"
 msgstr "Εμφάνιση αριθμών"
 
-#: templates/admin/classic/recipe-shortcodes.php:145
+#: templates/admin/classic/recipe-shortcodes.php:148
 msgid "Hide numbers"
 msgstr "Απόκρυψη αριθμών"
 
-#: templates/admin/classic/recipe-shortcodes.php:158
+#: templates/admin/classic/recipe-shortcodes.php:161
 msgid "Featured Image"
 msgstr "Επιλεγμένη εικόνα"
 
-#: templates/admin/classic/recipe-shortcodes.php:159
+#: templates/admin/classic/recipe-shortcodes.php:162
 msgid "This will display the featured image, if one is set."
 msgstr "Εμφανίζει την επιλεγμένη εικόνα, αν έχει οριστεί."
 
-#: templates/admin/classic/recipe-shortcodes.php:169
-#: templates/admin/classic/recipe-shortcodes.php:193
-#: templates/admin/classic/recipe-shortcodes.php:301
+#: templates/admin/classic/recipe-shortcodes.php:172
+#: templates/admin/classic/recipe-shortcodes.php:196
+#: templates/admin/classic/recipe-shortcodes.php:304
 msgid "None"
 msgstr "Κανένα"
 
-#: templates/admin/classic/recipe-shortcodes.php:182
+#: templates/admin/classic/recipe-shortcodes.php:185
 msgid "Nutrition Label"
 msgstr "Ετικέτα διατροφικής αξίας"
 
-#: templates/admin/classic/recipe-shortcodes.php:183
+#: templates/admin/classic/recipe-shortcodes.php:186
 msgid "This will display the Nutrition Facts label, if data is present."
 msgstr "Εμφανίζει την ετικέτα Διατροφικής Αξίας, αν υπάρχουν δεδομένα."
 
-#: templates/admin/classic/recipe-shortcodes.php:209
+#: templates/admin/classic/recipe-shortcodes.php:212
 msgid "This will display the gallery, if one is set or created from the \"Gallery\" tab."
 msgstr "Εμφανίζει τη συλλογή, αν έχει οριστεί ή δημιουργηθεί στην καρτέλα «Συλλογή»."
 
-#: templates/admin/classic/recipe-shortcodes.php:217
+#: templates/admin/classic/recipe-shortcodes.php:220
 msgid "Set the width of the gallery."
 msgstr "Ορίστε το πλάτος της συλλογής."
 
-#: templates/admin/classic/recipe-shortcodes.php:224
+#: templates/admin/classic/recipe-shortcodes.php:227
 msgid "Set the image size ratio."
 msgstr "Ορίστε την αναλογία διαστάσεων των εικόνων."
 
-#: templates/admin/classic/recipe-shortcodes.php:234
+#: templates/admin/classic/recipe-shortcodes.php:237
 msgid "Set the navigation style."
 msgstr "Ορίστε το στυλ πλοήγησης."
 
-#: templates/admin/classic/recipe-shortcodes.php:241
+#: templates/admin/classic/recipe-shortcodes.php:244
 msgid "Enable or disable \"Full-Screen\" mode."
 msgstr "Ενεργοποίηση ή απενεργοποίηση της λειτουργίας «Πλήρους οθόνης»."
 
 #. translators: related to the width of  slideshows: "80% or 300px" section title
-#: templates/admin/classic/recipe-shortcodes.php:256
+#: templates/admin/classic/recipe-shortcodes.php:259
 #, php-format
 msgid "ex: \"%1$s\" or \"%2$s\""
 msgstr "π.χ. «%1$s» ή «%2$s»"
 
 #. translators: related to the image ratio for slideshows: "ex: 800/600" section title
-#: templates/admin/classic/recipe-shortcodes.php:262
+#: templates/admin/classic/recipe-shortcodes.php:265
 #, php-format
 msgid "ex: \"%s\""
 msgstr "π.χ. «%s»"
 
 #. translators: related to the navigation style for slideshows: "dots, thumbs or false" section title
-#: templates/admin/classic/recipe-shortcodes.php:268
+#: templates/admin/classic/recipe-shortcodes.php:271
 #, php-format
 msgid "\"%1$s\", \"%2$s\", or \"%3$s\""
 msgstr "«%1$s», «%2$s» ή «%3$s»"
 
 #. translators: related to allowing full screen for slideshows: "true or false" section title
-#: templates/admin/classic/recipe-shortcodes.php:274
+#: templates/admin/classic/recipe-shortcodes.php:277
 #, php-format
 msgid "\"%1$s\" or \"%2$s\""
 msgstr "«%1$s» ή «%2$s»"
 
-#: templates/admin/classic/recipe-shortcodes.php:291
+#: templates/admin/classic/recipe-shortcodes.php:294
 msgid "This will display the excerpt, if one is available from the \"Layout & Content\" tab."
 msgstr "Εμφανίζει την περίληψη, αν υπάρχει στην καρτέλα «Διάταξη και περιεχόμενο»."
 
-#: templates/admin/classic/recipe-shortcodes.php:315
+#: templates/admin/classic/recipe-shortcodes.php:318
 msgid "This will display the notes, if one is available from the \"Layout & Content\" tab."
 msgstr "Εμφανίζει τις σημειώσεις, αν υπάρχουν στην καρτέλα «Διάταξη και περιεχόμενο»."
 
-#: templates/admin/classic/recipe-shortcodes.php:321
+#: templates/admin/classic/recipe-shortcodes.php:324
 msgid "This will allow you to hide or show the header for the notes section:"
 msgstr "Σας επιτρέπει να εμφανίσετε ή να αποκρύψετε την επικεφαλίδα της ενότητας σημειώσεων:"
 
-#: templates/admin/classic/recipe-shortcodes.php:331
+#: templates/admin/classic/recipe-shortcodes.php:334
 msgid "Show header"
 msgstr "Εμφάνιση επικεφαλίδας"
 
-#: templates/admin/classic/recipe-shortcodes.php:332
+#: templates/admin/classic/recipe-shortcodes.php:335
 msgid "Hide header"
 msgstr "Απόκρυψη επικεφαλίδας"
 
-#: templates/admin/classic/recipe-shortcodes.php:346
+#: templates/admin/classic/recipe-shortcodes.php:349
 msgid "This will display a special link to start a cooking timer."
 msgstr "Εμφανίζει έναν ειδικό σύνδεσμο που ξεκινά χρονόμετρο μαγειρέματος."
 
 #. translators: "seconds, minutes and hours" section title
-#: templates/admin/classic/recipe-shortcodes.php:356
+#: templates/admin/classic/recipe-shortcodes.php:359
 #, php-format
 msgid "\"%1$s\", \"%2$s\" and \"%3$s\""
 msgstr "«%1$s», «%2$s» και «%3$s»"
 
-#: templates/admin/classic/recipe-shortcodes.php:359
+#: templates/admin/classic/recipe-shortcodes.php:362
 msgid "Use just one or a combination of all three to set the timer length"
 msgstr "Χρησιμοποιήστε ένα ή συνδυασμό και των τριών για να ορίσετε τη διάρκεια του χρονομέτρου"
 
-#: templates/admin/classic/recipe-shortcodes.php:366
+#: templates/admin/classic/recipe-shortcodes.php:369
 msgid "Add a short description for this timer, if applicable."
 msgstr "Προσθέστε μια σύντομη περιγραφή για αυτό το χρονόμετρο, αν χρειάζεται."
 
-#: templates/admin/classic/recipe-shortcodes.php:378
+#: templates/admin/classic/recipe-shortcodes.php:381
 msgid "Time in seconds"
 msgstr "Χρόνος σε δευτερόλεπτα"
 
-#: templates/admin/classic/recipe-shortcodes.php:379
+#: templates/admin/classic/recipe-shortcodes.php:382
 msgid "Time in minutes"
 msgstr "Χρόνος σε λεπτά"
 
-#: templates/admin/classic/recipe-shortcodes.php:380
+#: templates/admin/classic/recipe-shortcodes.php:383
 msgid "Time in hours"
 msgstr "Χρόνος σε ώρες"
 
-#: templates/admin/classic/recipe-shortcodes.php:381
+#: templates/admin/classic/recipe-shortcodes.php:384
 msgid "Timer Description"
 msgstr "Περιγραφή χρονομέτρου"
 
-#: templates/admin/classic/recipe-shortcodes.php:394
+#: templates/admin/classic/recipe-shortcodes.php:397
 msgid "Next & Previous Recipe Navigation"
 msgstr "Πλοήγηση στην επόμενη και προηγούμενη συνταγή"
 
-#: templates/admin/classic/recipe-shortcodes.php:395
+#: templates/admin/classic/recipe-shortcodes.php:398
 msgid "This will display navigation links to the next and previous recipes."
 msgstr "Εμφανίζει συνδέσμους πλοήγησης προς την επόμενη και την προηγούμενη συνταγή."
 
-#: templates/admin/classic/recipe-shortcodes.php:399
+#: templates/admin/classic/recipe-shortcodes.php:402
 msgid "This shortcode automatically displays the previous and next recipe links based on the current recipe page. No parameters are required."
 msgstr "Αυτό το shortcode εμφανίζει αυτόματα συνδέσμους προς την προηγούμενη και την επόμενη συνταγή, με βάση την τρέχουσα σελίδα συνταγής. Δεν χρειάζονται παράμετροι."
 
-#: templates/admin/classic/recipe-shortcodes.php:404
+#: templates/admin/classic/recipe-shortcodes.php:407
 msgid "Usage"
 msgstr "Χρήση"
 
-#: templates/admin/classic/recipe-shortcodes.php:406
+#: templates/admin/classic/recipe-shortcodes.php:409
 msgid "Simply add the shortcode to your recipe template or content area. The navigation will automatically show the previous and next recipes based on recipe ID order."
 msgstr "Απλώς προσθέστε το shortcode στο πρότυπο της συνταγής ή στην περιοχή περιεχομένου. Η πλοήγηση θα δείχνει αυτόματα την προηγούμενη και την επόμενη συνταγή, με τη σειρά των αναγνωριστικών τους."
 
-#: templates/admin/classic/recipe-shortcodes.php:420
+#: templates/admin/classic/recipe-shortcodes.php:423
 msgid "Displays a grid of related recipes based on shared terms in any of the recipe taxonomies (categories, cuisines, cooking methods, tags, diets), shown in random order. No cache or pre-calculation."
 msgstr "Εμφανίζει πλέγμα σχετικών συνταγών που μοιράζονται όρους σε οποιαδήποτε ταξινομία συνταγών (κατηγορίες, κουζίνες, μεθόδους μαγειρέματος, ετικέτες, διατροφές), με τυχαία σειρά. Χωρίς προσωρινή μνήμη ή προϋπολογισμό."
 
-#: templates/admin/classic/recipe-shortcodes.php:428
+#: templates/admin/classic/recipe-shortcodes.php:431
 msgid "Specify a recipe ID. If not provided, uses the current recipe."
 msgstr "Ορίστε ένα αναγνωριστικό συνταγής. Αν δεν δοθεί, χρησιμοποιείται η τρέχουσα συνταγή."
 
-#: templates/admin/classic/recipe-shortcodes.php:435
+#: templates/admin/classic/recipe-shortcodes.php:438
 msgid "Comma-separated recipe IDs to pin at the start of the grid. Remaining slots are filled with related recipes."
 msgstr "Αναγνωριστικά συνταγών, χωρισμένα με κόμμα, που καρφιτσώνονται στην αρχή του πλέγματος. Οι υπόλοιπες θέσεις γεμίζουν με σχετικές συνταγές."
 
-#: templates/admin/classic/recipe-shortcodes.php:445
+#: templates/admin/classic/recipe-shortcodes.php:448
 msgid "Set the heading text for the related recipes section."
 msgstr "Ορίστε το κείμενο της επικεφαλίδας για την ενότητα σχετικών συνταγών."
 
-#: templates/admin/classic/recipe-shortcodes.php:452
+#: templates/admin/classic/recipe-shortcodes.php:455
 msgid "Number of recipes to display (default: 4)."
 msgstr "Αριθμός συνταγών προς εμφάνιση (προεπιλογή: 4)."
 
-#: templates/admin/classic/recipe-shortcodes.php:462
+#: templates/admin/classic/recipe-shortcodes.php:465
 msgid "Number of columns in the grid (default: 2)."
 msgstr "Αριθμός στηλών στο πλέγμα (προεπιλογή: 2)."
 
-#: templates/admin/classic/recipe-shortcodes.php:472
+#: templates/admin/classic/recipe-shortcodes.php:475
 msgid "Hide recipe card images."
 msgstr "Απόκρυψη εικόνων στις κάρτες συνταγών."
 
-#: templates/admin/classic/recipe-shortcodes.php:479
+#: templates/admin/classic/recipe-shortcodes.php:482
 msgid "Hide recipe card excerpts."
 msgstr "Απόκρυψη περιλήψεων στις κάρτες συνταγών."
 
-#: templates/admin/classic/recipe-shortcodes.php:489
+#: templates/admin/classic/recipe-shortcodes.php:492
 msgid "Hide recipe card authors."
 msgstr "Απόκρυψη συντακτών στις κάρτες συνταγών."
 
-#: templates/admin/classic/recipe-shortcodes.php:496
+#: templates/admin/classic/recipe-shortcodes.php:499
 msgid "Toggle which taxonomies are used: match_categories, match_cuisines, match_cooking_methods, match_tags, match_diets (default: true)."
 msgstr "Επιλέξτε ποιες ταξινομίες χρησιμοποιούνται: match_categories, match_cuisines, match_cooking_methods, match_tags, match_diets (προεπιλογή: true)."
 
-#: templates/admin/classic/recipe-shortcodes.php:503
+#: templates/admin/classic/recipe-shortcodes.php:506
 msgid "Matching options:"
 msgstr "Επιλογές αντιστοίχισης:"
 
-#: templates/admin/classic/recipe-shortcodes.php:504
+#: templates/admin/classic/recipe-shortcodes.php:507
 msgid "Set to false to exclude a taxonomy from related recipes, e.g. match_cuisines=\"false\" to ignore cuisines."
 msgstr "Ορίστε false για να εξαιρέσετε μια ταξινομία από τις σχετικές συνταγές, π.χ. match_cuisines=\"false\" για να αγνοηθούν οι κουζίνες."
 
-#: templates/admin/classic/recipe-shortcodes.php:512
+#: templates/admin/classic/recipe-shortcodes.php:515
 msgid "Pinned recipe IDs"
 msgstr "Καρφιτσωμένα αναγνωριστικά συνταγών"
 
-#: templates/admin/classic/recipe-shortcodes.php:514
+#: templates/admin/classic/recipe-shortcodes.php:517
 msgid "Number of recipes"
 msgstr "Αριθμός συνταγών"
 
-#: templates/admin/classic/recipe-shortcodes.php:515
+#: templates/admin/classic/recipe-shortcodes.php:518
 msgid "Grid columns"
 msgstr "Στήλες πλέγματος"
 
 #. translators: referring to "Cooked"
-#: templates/admin/classic/welcome.php:26
-#: templates/admin/frame/welcome.php:56
+#: templates/admin/classic/welcome.php:28
+#: templates/admin/frame/welcome.php:58
 #, php-format
 msgid "Thank you for using %s!"
 msgstr "Σας ευχαριστούμε που χρησιμοποιείτε το %s!"
 
 #. translators: 1: plugin name, 2: Settings link, 3: documentation link, 4: Discord link
-#: templates/admin/classic/welcome.php:34
-#: templates/admin/frame/welcome.php:64
+#: templates/admin/classic/welcome.php:36
+#: templates/admin/frame/welcome.php:66
 #, php-format
 msgid "If this is your first time using %1$s, head over to the %2$s page for some initial configuration. You can also check out the %3$s if you get stuck or contact us on %4$s. If you just recently updated, you can find out what's new below."
 msgstr "Αν χρησιμοποιείτε το %1$s για πρώτη φορά, μεταβείτε στη σελίδα %2$s για τις αρχικές ρυθμίσεις. Μπορείτε επίσης να δείτε την %3$s αν κολλήσετε ή να επικοινωνήσετε μαζί μας στο %4$s. Αν μόλις κάνατε ενημέρωση, θα βρείτε τα νέα παρακάτω."
 
-#: templates/admin/classic/welcome.php:37
-#: templates/admin/frame/welcome.php:67
+#: templates/admin/classic/welcome.php:39
+#: templates/admin/frame/welcome.php:69
 msgid "documentation"
 msgstr "τεκμηρίωση"
 
-#: templates/admin/classic/welcome.php:38
-#: templates/admin/classic/welcome.php:51
-#: templates/admin/frame/welcome.php:23
-#: templates/admin/frame/welcome.php:68
+#: templates/admin/classic/welcome.php:40
+#: templates/admin/classic/welcome.php:53
+#: templates/admin/frame/welcome.php:25
+#: templates/admin/frame/welcome.php:70
 msgid "Discord"
 msgstr "Discord"
 
-#: templates/admin/classic/welcome.php:48
-#: templates/admin/frame/welcome.php:77
+#: templates/admin/classic/welcome.php:50
+#: templates/admin/frame/welcome.php:79
 msgid "Quick Links"
 msgstr "Γρήγοροι σύνδεσμοι"
 
-#: templates/admin/classic/welcome.php:53
-#: templates/admin/frame/welcome.php:34
+#: templates/admin/classic/welcome.php:55
+#: templates/admin/frame/welcome.php:36
 msgid "Create a Recipe"
 msgstr "Δημιουργία συνταγής"
 
-#: templates/admin/frame/recipe-gallery.php:26
+#: templates/admin/frame/recipe-gallery.php:28
 msgid "Style"
 msgstr "Στυλ"
 
-#: templates/admin/frame/recipe-gallery.php:28
-#: templates/admin/parts/gallery-style.php:16
+#: templates/admin/frame/recipe-gallery.php:30
+#: templates/admin/parts/gallery-style.php:18
 msgid "Dots"
 msgstr "Τελείες"
 
-#: templates/admin/frame/recipe-gallery.php:28
-#: templates/admin/parts/gallery-style.php:16
+#: templates/admin/frame/recipe-gallery.php:30
+#: templates/admin/parts/gallery-style.php:18
 msgid "Dots under the image"
 msgstr "Τελείες κάτω από την εικόνα"
 
-#: templates/admin/frame/recipe-gallery.php:29
-#: templates/admin/parts/gallery-style.php:17
+#: templates/admin/frame/recipe-gallery.php:31
+#: templates/admin/parts/gallery-style.php:19
 msgid "Thumbnails"
 msgstr "Μικρογραφίες"
 
-#: templates/admin/frame/recipe-gallery.php:29
+#: templates/admin/frame/recipe-gallery.php:31
 msgid "A strip of small images under the image"
 msgstr "Μια σειρά από μικρές εικόνες κάτω από την εικόνα"
 
-#: templates/admin/frame/recipe-gallery.php:30
-#: templates/admin/parts/gallery-style.php:18
+#: templates/admin/frame/recipe-gallery.php:32
+#: templates/admin/parts/gallery-style.php:20
 msgid "Arrows only"
 msgstr "Μόνο βέλη"
 
-#: templates/admin/frame/recipe-gallery.php:30
-#: templates/admin/parts/gallery-style.php:18
+#: templates/admin/frame/recipe-gallery.php:32
+#: templates/admin/parts/gallery-style.php:20
 msgid "No dots or thumbnails"
 msgstr "Χωρίς τελείες ή μικρογραφίες"
 
-#: templates/admin/frame/recipe-gallery.php:34
-#: templates/admin/parts/gallery-style.php:34
+#: templates/admin/frame/recipe-gallery.php:36
+#: templates/admin/parts/gallery-style.php:36
 msgid "Shape"
 msgstr "Σχήμα"
 
-#: templates/admin/frame/recipe-gallery.php:40
+#: templates/admin/frame/recipe-gallery.php:42
 msgid "Fill"
 msgstr "Γέμισμα"
 
-#: templates/admin/frame/recipe-gallery.php:40
+#: templates/admin/frame/recipe-gallery.php:42
 msgid "Fill the frame; edges may be cropped"
 msgstr "Γεμίζει το πλαίσιο· οι άκρες μπορεί να κοπούν"
 
-#: templates/admin/frame/recipe-gallery.php:41
+#: templates/admin/frame/recipe-gallery.php:43
 msgid "Whole image"
 msgstr "Ολόκληρη εικόνα"
 
-#: templates/admin/frame/recipe-gallery.php:41
+#: templates/admin/frame/recipe-gallery.php:43
 msgid "Show the whole image, with bars if needed"
 msgstr "Εμφανίζει ολόκληρη την εικόνα, με λωρίδες αν χρειάζεται"
 
-#: templates/admin/frame/recipe-gallery.php:50
+#: templates/admin/frame/recipe-gallery.php:52
 msgid "Media"
 msgstr "Πολυμέσα"
 
-#: templates/admin/frame/recipe-gallery.php:51
+#: templates/admin/frame/recipe-gallery.php:53
 msgid "The images and video in the recipe's gallery."
 msgstr "Οι εικόνες και το βίντεο της συλλογής της συνταγής."
 
-#: templates/admin/frame/recipe-gallery.php:116
+#: templates/admin/frame/recipe-gallery.php:118
 msgid "Add images"
 msgstr "Προσθήκη εικόνων"
 
-#: templates/admin/frame/recipe-gallery.php:119
+#: templates/admin/frame/recipe-gallery.php:121
 msgid "Drag the images to change their order. Click one to replace it."
 msgstr "Σύρετε τις εικόνες για να αλλάξετε τη σειρά τους. Πατήστε σε μία για να την αντικαταστήσετε."
 
 #. translators: 1: YouTube, 2: Vimeo.
-#: templates/admin/frame/recipe-gallery.php:126
+#: templates/admin/frame/recipe-gallery.php:128
 #, php-format
 msgid "Video from %1$s or %2$s"
 msgstr "Βίντεο από %1$s ή %2$s"
 
-#: templates/admin/frame/recipe-gallery.php:130
+#: templates/admin/frame/recipe-gallery.php:132
 msgid "Optional. The video plays as the first slide."
 msgstr "Προαιρετικό. Το βίντεο παίζει ως πρώτη διαφάνεια."
 
-#: templates/admin/frame/recipe-gallery.php:137
+#: templates/admin/frame/recipe-gallery.php:139
 msgid "Appearance"
 msgstr "Εμφάνιση"
 
-#: templates/admin/frame/recipe-gallery.php:138
+#: templates/admin/frame/recipe-gallery.php:140
 msgid "How the gallery looks on the recipe page."
 msgstr "Πώς φαίνεται η συλλογή στη σελίδα της συνταγής."
 
-#: templates/admin/frame/recipe-gallery.php:143
-#: templates/admin/parts/gallery-preview-dialog.php:14
-#: templates/admin/parts/gallery-preview-dialog.php:18
+#: templates/admin/frame/recipe-gallery.php:145
+#: templates/admin/parts/gallery-preview-dialog.php:16
+#: templates/admin/parts/gallery-preview-dialog.php:20
 msgid "Gallery preview"
 msgstr "Προεπισκόπηση συλλογής"
 
-#: templates/admin/frame/recipe-gallery.php:166
+#: templates/admin/frame/recipe-gallery.php:168
 msgid "Loop"
 msgstr "Επανάληψη"
 
-#: templates/admin/frame/recipe-gallery.php:171
+#: templates/admin/frame/recipe-gallery.php:173
 msgid "Autoplay every 5 seconds"
 msgstr "Αυτόματη εναλλαγή κάθε 5 δευτερόλεπτα"
 
-#: templates/admin/frame/recipe-gallery.php:173
+#: templates/admin/frame/recipe-gallery.php:175
 msgid "Full preview"
 msgstr "Πλήρης προεπισκόπηση"
 
 #. translators: %s: a field title, e.g. "Recipe Excerpt".
-#: templates/admin/frame/recipe-layout.php:31
+#: templates/admin/frame/recipe-layout.php:33
 #, php-format
 msgid "About %s"
 msgstr "Σχετικά με: %s"
 
-#: templates/admin/frame/recipe-layout.php:72
+#: templates/admin/frame/recipe-layout.php:74
 msgid "Use this shortcode to display the recipe anywhere on your site."
 msgstr "Χρησιμοποιήστε αυτό το shortcode για να εμφανίσετε τη συνταγή οπουδήποτε στον ιστότοπό σας."
 
-#: templates/admin/frame/recipe-layout.php:131
+#: templates/admin/frame/recipe-layout.php:134
 msgid "Difficulty & Timing"
 msgstr "Δυσκολία και χρόνοι"
 
-#: templates/admin/frame/recipe-nutrition.php:22
+#: templates/admin/frame/recipe-nutrition.php:24
 msgid "Servings & calories"
 msgstr "Μερίδες και θερμίδες"
 
-#: templates/admin/frame/recipe-nutrition.php:23
+#: templates/admin/frame/recipe-nutrition.php:25
 msgid "The servings switcher scales ingredient amounts from Servings."
 msgstr "Η αλλαγή μερίδων προσαρμόζει τις ποσότητες των υλικών με βάση τις Μερίδες."
 
-#: templates/admin/frame/recipe-nutrition.php:27
+#: templates/admin/frame/recipe-nutrition.php:29
 msgid "Nutrients"
 msgstr "Θρεπτικά συστατικά"
 
-#: templates/admin/frame/recipe-nutrition.php:28
+#: templates/admin/frame/recipe-nutrition.php:30
 msgid "Amounts per serving. A field left empty stays off the label."
 msgstr "Ποσότητες ανά μερίδα. Ένα κενό πεδίο δεν εμφανίζεται στην ετικέτα."
 
-#: templates/admin/frame/recipe-nutrition.php:32
+#: templates/admin/frame/recipe-nutrition.php:34
 msgid "Vitamins & minerals"
 msgstr "Βιταμίνες και μέταλλα"
 
-#: templates/admin/frame/recipe-nutrition.php:33
+#: templates/admin/frame/recipe-nutrition.php:35
 msgid "Amounts per serving; the label works out the % Daily Value."
 msgstr "Ποσότητες ανά μερίδα· η ετικέτα υπολογίζει το % της Ημερήσιας Τιμής."
 
-#: templates/admin/frame/recipe-nutrition.php:85
+#: templates/admin/frame/recipe-nutrition.php:87
 msgid "Clear values"
 msgstr "Καθαρισμός τιμών"
 
-#: templates/admin/frame/recipe-nutrition.php:127
+#: templates/admin/frame/recipe-nutrition.php:129
 msgid "Updates as you type"
 msgstr "Ενημερώνεται καθώς πληκτρολογείτε"
 
-#: templates/admin/frame/recipe-nutrition.php:134
+#: templates/admin/frame/recipe-nutrition.php:136
 msgid "The label builds itself as you enter servings, calories and nutrients."
 msgstr "Η ετικέτα συμπληρώνεται καθώς εισάγετε μερίδες, θερμίδες και θρεπτικά συστατικά."
 
-#: templates/admin/frame/recipe-shortcodes.php:16
+#: templates/admin/frame/recipe-shortcodes.php:18
 msgid "true or false"
 msgstr "true ή false"
 
-#: templates/admin/frame/recipe-shortcodes.php:34
+#: templates/admin/frame/recipe-shortcodes.php:38
 msgid "detail names, comma-separated"
 msgstr "ονόματα στοιχείων, χωρισμένα με κόμμα"
 
-#: templates/admin/frame/recipe-shortcodes.php:47
+#: templates/admin/frame/recipe-shortcodes.php:51
 msgid "Show this recipe anywhere"
 msgstr "Εμφάνιση αυτής της συνταγής οπουδήποτε"
 
-#: templates/admin/frame/recipe-shortcodes.php:48
+#: templates/admin/frame/recipe-shortcodes.php:52
 msgid "Paste one into a post, a page or a widget."
 msgstr "Επικολλήστε ένα σε άρθρο, σελίδα ή μικροεφαρμογή."
 
-#: templates/admin/frame/recipe-shortcodes.php:52
+#: templates/admin/frame/recipe-shortcodes.php:56
 msgid "Full recipe"
 msgstr "Πλήρης συνταγή"
 
-#: templates/admin/frame/recipe-shortcodes.php:53
+#: templates/admin/frame/recipe-shortcodes.php:57
 msgid "The whole recipe, laid out by its Recipe Template on the Layout tab."
 msgstr "Ολόκληρη η συνταγή, με τη διάταξη του προτύπου της στην καρτέλα Διάταξη."
 
-#: templates/admin/frame/recipe-shortcodes.php:58
+#: templates/admin/frame/recipe-shortcodes.php:62
 msgid "Recipe card"
 msgstr "Κάρτα συνταγής"
 
-#: templates/admin/frame/recipe-shortcodes.php:59
+#: templates/admin/frame/recipe-shortcodes.php:63
 msgid "A compact card linking to the recipe: image, title, author and excerpt."
 msgstr "Μια συμπαγής κάρτα με σύνδεσμο προς τη συνταγή: εικόνα, τίτλος, συντάκτης και περίληψη."
 
-#: templates/admin/frame/recipe-shortcodes.php:62
+#: templates/admin/frame/recipe-shortcodes.php:66
 msgid "Card style."
 msgstr "Στυλ κάρτας."
 
-#: templates/admin/frame/recipe-shortcodes.php:63
+#: templates/admin/frame/recipe-shortcodes.php:67
 msgid "Card width, in px or %. Defaults to 100%."
 msgstr "Πλάτος κάρτας, σε px ή %. Προεπιλογή: 100%."
 
-#: templates/admin/frame/recipe-shortcodes.php:64
+#: templates/admin/frame/recipe-shortcodes.php:68
 msgid "Hide the image."
 msgstr "Απόκρυψη της εικόνας."
 
-#: templates/admin/frame/recipe-shortcodes.php:65
+#: templates/admin/frame/recipe-shortcodes.php:69
 msgid "Hide the title."
 msgstr "Απόκρυψη του τίτλου."
 
-#: templates/admin/frame/recipe-shortcodes.php:66
+#: templates/admin/frame/recipe-shortcodes.php:70
 msgid "Hide the excerpt."
 msgstr "Απόκρυψη της περίληψης."
 
-#: templates/admin/frame/recipe-shortcodes.php:67
+#: templates/admin/frame/recipe-shortcodes.php:71
 msgid "Hide the author."
 msgstr "Απόκρυψη του συντάκτη."
 
-#: templates/admin/frame/recipe-shortcodes.php:73
+#: templates/admin/frame/recipe-shortcodes.php:77
 msgid "Related recipes"
 msgstr "Σχετικές συνταγές"
 
-#: templates/admin/frame/recipe-shortcodes.php:74
+#: templates/admin/frame/recipe-shortcodes.php:78
 msgid "A grid of recipes that share a category, cuisine, cooking method, tag or diet with this one, in random order."
 msgstr "Ένα πλέγμα συνταγών που έχουν κοινή κατηγορία, κουζίνα, μέθοδο μαγειρέματος, ετικέτα ή διατροφή με αυτήν, με τυχαία σειρά."
 
-#: templates/admin/frame/recipe-shortcodes.php:77
+#: templates/admin/frame/recipe-shortcodes.php:81
 msgid "The recipe to match. Leave it out on a recipe page to use that recipe."
 msgstr "Η συνταγή προς αντιστοίχιση. Σε σελίδα συνταγής, αφήστε το κενό για να χρησιμοποιηθεί η ίδια η συνταγή."
 
-#: templates/admin/frame/recipe-shortcodes.php:77
+#: templates/admin/frame/recipe-shortcodes.php:81
 msgid "a recipe ID"
 msgstr "ένα αναγνωριστικό συνταγής"
 
-#: templates/admin/frame/recipe-shortcodes.php:78
+#: templates/admin/frame/recipe-shortcodes.php:82
 msgid "Recipes to pin at the start of the grid; related recipes fill the rest."
 msgstr "Συνταγές που καρφιτσώνονται στην αρχή του πλέγματος· οι σχετικές συνταγές γεμίζουν τις υπόλοιπες θέσεις."
 
-#: templates/admin/frame/recipe-shortcodes.php:78
+#: templates/admin/frame/recipe-shortcodes.php:82
 msgid "comma-separated recipe IDs"
 msgstr "αναγνωριστικά συνταγών, χωρισμένα με κόμμα"
 
-#: templates/admin/frame/recipe-shortcodes.php:79
+#: templates/admin/frame/recipe-shortcodes.php:83
 msgid "The heading above the grid."
 msgstr "Η επικεφαλίδα πάνω από το πλέγμα."
 
-#: templates/admin/frame/recipe-shortcodes.php:79
-#: templates/admin/frame/recipe-shortcodes.php:184
+#: templates/admin/frame/recipe-shortcodes.php:83
+#: templates/admin/frame/recipe-shortcodes.php:188
 msgid "any text"
 msgstr "οποιοδήποτε κείμενο"
 
-#: templates/admin/frame/recipe-shortcodes.php:80
+#: templates/admin/frame/recipe-shortcodes.php:84
 msgid "How many recipes to show. Defaults to 4."
 msgstr "Πόσες συνταγές θα εμφανίζονται. Προεπιλογή: 4."
 
-#: templates/admin/frame/recipe-shortcodes.php:80
-#: templates/admin/frame/recipe-shortcodes.php:81
-#: templates/admin/frame/recipe-shortcodes.php:181
-#: templates/admin/frame/recipe-shortcodes.php:182
-#: templates/admin/frame/recipe-shortcodes.php:183
+#: templates/admin/frame/recipe-shortcodes.php:84
+#: templates/admin/frame/recipe-shortcodes.php:85
+#: templates/admin/frame/recipe-shortcodes.php:185
+#: templates/admin/frame/recipe-shortcodes.php:186
+#: templates/admin/frame/recipe-shortcodes.php:187
 msgid "a number"
 msgstr "ένας αριθμός"
 
-#: templates/admin/frame/recipe-shortcodes.php:81
+#: templates/admin/frame/recipe-shortcodes.php:85
 msgid "Grid columns. Defaults to 2."
 msgstr "Στήλες πλέγματος. Προεπιλογή: 2."
 
-#: templates/admin/frame/recipe-shortcodes.php:82
+#: templates/admin/frame/recipe-shortcodes.php:86
 msgid "Hide the card images."
 msgstr "Απόκρυψη εικόνων καρτών."
 
-#: templates/admin/frame/recipe-shortcodes.php:83
+#: templates/admin/frame/recipe-shortcodes.php:87
 msgid "Hide the card excerpts."
 msgstr "Απόκρυψη περιλήψεων καρτών."
 
-#: templates/admin/frame/recipe-shortcodes.php:84
+#: templates/admin/frame/recipe-shortcodes.php:88
 msgid "Hide the card authors."
 msgstr "Απόκρυψη συντακτών καρτών."
 
-#: templates/admin/frame/recipe-shortcodes.php:85
+#: templates/admin/frame/recipe-shortcodes.php:89
 msgid "Set one to false to ignore that taxonomy: match_categories, match_cuisines, match_cooking_methods, match_tags, match_diets."
 msgstr "Ορίστε ένα σε false για να αγνοηθεί αυτή η ταξινομία: match_categories, match_cuisines, match_cooking_methods, match_tags, match_diets."
 
-#: templates/admin/frame/recipe-shortcodes.php:87
+#: templates/admin/frame/recipe-shortcodes.php:91
 msgid "You May Also Like"
 msgstr "Μπορεί επίσης να σας αρέσουν"
 
-#: templates/admin/frame/recipe-shortcodes.php:96
+#: templates/admin/frame/recipe-shortcodes.php:100
 msgid "Recipe information"
 msgstr "Πληροφορίες συνταγής"
 
-#: templates/admin/frame/recipe-shortcodes.php:100
+#: templates/admin/frame/recipe-shortcodes.php:104
 msgid "Show only these details."
 msgstr "Εμφάνιση μόνο αυτών των στοιχείων."
 
-#: templates/admin/frame/recipe-shortcodes.php:101
+#: templates/admin/frame/recipe-shortcodes.php:105
 msgid "Show every detail but these."
 msgstr "Εμφάνιση όλων των στοιχείων εκτός από αυτά."
 
-#: templates/admin/frame/recipe-shortcodes.php:102
+#: templates/admin/frame/recipe-shortcodes.php:106
 msgid "Details on the left of the row."
 msgstr "Στοιχεία στα αριστερά της σειράς."
 
-#: templates/admin/frame/recipe-shortcodes.php:103
+#: templates/admin/frame/recipe-shortcodes.php:107
 msgid "Details on the right of the row."
 msgstr "Στοιχεία στα δεξιά της σειράς."
 
-#: templates/admin/frame/recipe-shortcodes.php:106
+#: templates/admin/frame/recipe-shortcodes.php:110
 msgid "Details"
 msgstr "Στοιχεία"
 
-#: templates/admin/frame/recipe-shortcodes.php:110
+#: templates/admin/frame/recipe-shortcodes.php:114
 msgid "Featured image"
 msgstr "Επιλεγμένη εικόνα"
 
-#: templates/admin/frame/recipe-shortcodes.php:111
+#: templates/admin/frame/recipe-shortcodes.php:115
 msgid "The recipe's featured image, if it has one."
 msgstr "Η επιλεγμένη εικόνα της συνταγής, αν υπάρχει."
 
-#: templates/admin/frame/recipe-shortcodes.php:117
+#: templates/admin/frame/recipe-shortcodes.php:121
 msgid "The Recipe Excerpt from the Layout tab."
 msgstr "Η περίληψη συνταγής από την καρτέλα Διάταξη."
 
-#: templates/admin/frame/recipe-shortcodes.php:123
+#: templates/admin/frame/recipe-shortcodes.php:127
 msgid "The ingredient list from the Ingredients tab."
 msgstr "Η λίστα υλικών από την καρτέλα Υλικά."
 
-#: templates/admin/frame/recipe-shortcodes.php:126
+#: templates/admin/frame/recipe-shortcodes.php:130
 msgid "Checkboxes to tick off each ingredient. Shown by default."
 msgstr "Κουτάκια για να τσεκάρετε κάθε υλικό. Εμφανίζονται από προεπιλογή."
 
-#: templates/admin/frame/recipe-shortcodes.php:133
+#: templates/admin/frame/recipe-shortcodes.php:137
 msgid "The steps from the Directions tab."
 msgstr "Τα βήματα από την καρτέλα Οδηγίες."
 
-#: templates/admin/frame/recipe-shortcodes.php:136
+#: templates/admin/frame/recipe-shortcodes.php:140
 msgid "Step numbers. Shown by default."
 msgstr "Αριθμοί βημάτων. Εμφανίζονται από προεπιλογή."
 
-#: templates/admin/frame/recipe-shortcodes.php:143
+#: templates/admin/frame/recipe-shortcodes.php:147
 msgid "The Recipe Notes from the Layout tab."
 msgstr "Οι σημειώσεις συνταγής από την καρτέλα Διάταξη."
 
-#: templates/admin/frame/recipe-shortcodes.php:146
+#: templates/admin/frame/recipe-shortcodes.php:150
 msgid "A \"Notes\" heading above them. Hidden by default."
 msgstr "Μια επικεφαλίδα «Σημειώσεις» από πάνω. Κρυφή από προεπιλογή."
 
-#: templates/admin/frame/recipe-shortcodes.php:152
+#: templates/admin/frame/recipe-shortcodes.php:156
 msgid "Nutrition label"
 msgstr "Ετικέτα διατροφικής αξίας"
 
-#: templates/admin/frame/recipe-shortcodes.php:153
+#: templates/admin/frame/recipe-shortcodes.php:157
 msgid "The Nutrition Facts label, when the Nutrition tab has values."
 msgstr "Η ετικέτα Διατροφικής Αξίας, όταν η καρτέλα Διατροφή έχει τιμές."
 
-#: templates/admin/frame/recipe-shortcodes.php:156
+#: templates/admin/frame/recipe-shortcodes.php:160
 msgid "Float the label so text wraps beside it."
 msgstr "Η ετικέτα στοιχίζεται στο πλάι ώστε το κείμενο να τη περιβάλλει."
 
-#: templates/admin/frame/recipe-shortcodes.php:163
+#: templates/admin/frame/recipe-shortcodes.php:167
 msgid "The gallery from the Gallery tab. Its style there is the default; these options override it."
 msgstr "Η συλλογή από την καρτέλα Συλλογή. Το στυλ της εκεί είναι η προεπιλογή· αυτές οι επιλογές το αντικαθιστούν."
 
-#: templates/admin/frame/recipe-shortcodes.php:166
+#: templates/admin/frame/recipe-shortcodes.php:170
 msgid "Dots, thumbnails or arrows only."
 msgstr "Τελείες, μικρογραφίες ή μόνο βέλη."
 
-#: templates/admin/frame/recipe-shortcodes.php:167
+#: templates/admin/frame/recipe-shortcodes.php:171
 msgid "The shape of the slides."
 msgstr "Το σχήμα των διαφανειών."
 
-#: templates/admin/frame/recipe-shortcodes.php:168
+#: templates/admin/frame/recipe-shortcodes.php:172
 msgid "Fill the frame (may crop) or show the whole image."
 msgstr "Γέμισμα του πλαισίου (μπορεί να κόψει) ή εμφάνιση ολόκληρης της εικόνας."
 
-#: templates/admin/frame/recipe-shortcodes.php:169
+#: templates/admin/frame/recipe-shortcodes.php:173
 msgid "Gallery width, in px or %."
 msgstr "Πλάτος συλλογής, σε px ή %."
 
-#: templates/admin/frame/recipe-shortcodes.php:170
+#: templates/admin/frame/recipe-shortcodes.php:174
 msgid "Go from the last image back to the first."
 msgstr "Από την τελευταία εικόνα επιστροφή στην πρώτη."
 
-#: templates/admin/frame/recipe-shortcodes.php:171
+#: templates/admin/frame/recipe-shortcodes.php:175
 msgid "Open images full screen on click."
 msgstr "Άνοιγμα των εικόνων σε πλήρη οθόνη με κλικ."
 
-#: templates/admin/frame/recipe-shortcodes.php:178
+#: templates/admin/frame/recipe-shortcodes.php:182
 msgid "A link in the text that starts a cooking timer. Use it inside a direction step."
 msgstr "Ένας σύνδεσμος στο κείμενο που ξεκινά χρονόμετρο μαγειρέματος. Χρησιμοποιήστε τον μέσα σε ένα βήμα οδηγιών."
 
-#: templates/admin/frame/recipe-shortcodes.php:179
+#: templates/admin/frame/recipe-shortcodes.php:183
 msgid "5 minutes"
 msgstr "5 λεπτά"
 
-#: templates/admin/frame/recipe-shortcodes.php:181
+#: templates/admin/frame/recipe-shortcodes.php:185
 msgid "Timer length; combine with minutes and seconds."
 msgstr "Διάρκεια χρονομέτρου· συνδυάζεται με λεπτά και δευτερόλεπτα."
 
-#: templates/admin/frame/recipe-shortcodes.php:182
+#: templates/admin/frame/recipe-shortcodes.php:186
 msgid "Timer length; combine with hours and seconds."
 msgstr "Διάρκεια χρονομέτρου· συνδυάζεται με ώρες και δευτερόλεπτα."
 
-#: templates/admin/frame/recipe-shortcodes.php:183
+#: templates/admin/frame/recipe-shortcodes.php:187
 msgid "Timer length; combine with hours and minutes."
 msgstr "Διάρκεια χρονομέτρου· συνδυάζεται με ώρες και λεπτά."
 
-#: templates/admin/frame/recipe-shortcodes.php:184
+#: templates/admin/frame/recipe-shortcodes.php:188
 msgid "What the timer is for, shown with it. Defaults to the linked text."
 msgstr "Σε τι αφορά το χρονόμετρο· εμφανίζεται μαζί του. Προεπιλογή: το κείμενο του συνδέσμου."
 
-#: templates/admin/frame/recipe-shortcodes.php:186
+#: templates/admin/frame/recipe-shortcodes.php:190
 msgid "Boil the pasta"
 msgstr "Βράστε τα ζυμαρικά"
 
-#: templates/admin/frame/recipe-shortcodes.php:186
+#: templates/admin/frame/recipe-shortcodes.php:190
 msgid "20 minutes"
 msgstr "20 λεπτά"
 
-#: templates/admin/frame/recipe-shortcodes.php:194
+#: templates/admin/frame/recipe-shortcodes.php:198
 msgid "Next and previous recipe"
 msgstr "Επόμενη και προηγούμενη συνταγή"
 
-#: templates/admin/frame/recipe-shortcodes.php:195
+#: templates/admin/frame/recipe-shortcodes.php:199
 msgid "Links to the recipes before and after this one."
 msgstr "Σύνδεσμοι προς τις συνταγές πριν και μετά από αυτήν."
 
-#: templates/admin/frame/recipe-shortcodes.php:201
+#: templates/admin/frame/recipe-shortcodes.php:205
 msgid "Recipe Template parts"
 msgstr "Τμήματα του προτύπου συνταγής"
 
-#: templates/admin/frame/recipe-shortcodes.php:202
+#: templates/admin/frame/recipe-shortcodes.php:206
 msgid "The pieces the Recipe Template on the Layout tab is built from. Arrange them there to change how every part of the recipe is laid out."
 msgstr "Τα κομμάτια από τα οποία φτιάχνεται το πρότυπο συνταγής στην καρτέλα Διάταξη. Τακτοποιήστε τα εκεί για να αλλάξετε τη διάταξη κάθε τμήματος της συνταγής."
 
 #. translators: %s: shortcode name, e.g. "Ingredients"
-#: templates/admin/frame/recipe-shortcodes.php:243
+#: templates/admin/frame/recipe-shortcodes.php:247
 #, php-format
 msgid "Copy the %s shortcode"
 msgstr "Αντιγραφή του shortcode %s"
 
 #. translators: %d: number of shortcode options
-#: templates/admin/frame/recipe-shortcodes.php:255
+#: templates/admin/frame/recipe-shortcodes.php:259
 #, php-format
 msgid "%d option"
 msgid_plural "%d options"
 msgstr[0] "%d επιλογή"
 msgstr[1] "%d επιλογές"
 
-#: templates/admin/frame/recipe-shortcodes.php:265
+#: templates/admin/frame/recipe-shortcodes.php:269
 msgid "Option"
 msgstr "Επιλογή"
 
-#: templates/admin/frame/recipe-shortcodes.php:266
+#: templates/admin/frame/recipe-shortcodes.php:270
 msgid "What it does"
 msgstr "Τι κάνει"
 
-#: templates/admin/frame/recipe-shortcodes.php:267
+#: templates/admin/frame/recipe-shortcodes.php:271
 msgid "Values"
 msgstr "Τιμές"
 
 #. translators: %s: shortcode name, e.g. "Ingredients"
-#: templates/admin/frame/recipe-shortcodes.php:295
+#: templates/admin/frame/recipe-shortcodes.php:299
 #, php-format
 msgid "Copy the %s example"
 msgstr "Αντιγραφή του παραδείγματος %s"
 
-#: templates/admin/frame/welcome.php:86
+#: templates/admin/frame/welcome.php:88
 msgid "(opens in a new tab)"
 msgstr "(ανοίγει σε νέα καρτέλα)"
 
-#: templates/admin/frame/welcome.php:98
+#: templates/admin/frame/welcome.php:100
 msgid "View Full Changelog"
 msgstr "Προβολή πλήρους αρχείου αλλαγών"
 
-#: templates/admin/parts/gallery-style.php:17
+#: templates/admin/parts/gallery-style.php:19
 msgid "A strip of small images"
 msgstr "Μια σειρά από μικρές εικόνες"
 
-#: templates/admin/parts/gallery-style.php:44
+#: templates/admin/parts/gallery-style.php:46
 msgid "Fill the frame (may crop)"
 msgstr "Γέμισμα του πλαισίου (μπορεί να κόψει)"
 
-#: templates/admin/parts/gallery-style.php:45
+#: templates/admin/parts/gallery-style.php:47
 msgid "Show the whole image"
 msgstr "Εμφάνιση ολόκληρης της εικόνας"
 
-#: templates/admin/parts/gallery-style.php:51
+#: templates/admin/parts/gallery-style.php:53
 msgid "Loop: go from the last image back to the first"
 msgstr "Επανάληψη: από την τελευταία εικόνα επιστροφή στην πρώτη"
 
-#: templates/admin/parts/gallery-style.php:56
+#: templates/admin/parts/gallery-style.php:58
 msgid "Autoplay: move to the next image every 5 seconds"
 msgstr "Αυτόματη εναλλαγή: μετάβαση στην επόμενη εικόνα κάθε 5 δευτερόλεπτα"
 
-#: templates/admin/parts/layout-compare.php:17
+#: templates/admin/parts/layout-compare.php:19
 msgid "Cooked Settings in the classic layout"
 msgstr "Ρυθμίσεις του Cooked στην κλασική διάταξη"
 
-#: templates/admin/parts/layout-compare.php:18
+#: templates/admin/parts/layout-compare.php:20
 msgid "Cooked Settings in the new layout"
 msgstr "Ρυθμίσεις του Cooked στη νέα διάταξη"
 
-#: templates/admin/parts/layout-compare.php:21
+#: templates/admin/parts/layout-compare.php:23
 msgid "Recipe editor"
 msgstr "Επεξεργαστής συνταγών"
 
-#: templates/admin/parts/layout-compare.php:22
+#: templates/admin/parts/layout-compare.php:24
 msgid "The recipe editor's Ingredients tab in the classic layout"
 msgstr "Η καρτέλα Υλικά του επεξεργαστή συνταγών στην κλασική διάταξη"
 
-#: templates/admin/parts/layout-compare.php:23
+#: templates/admin/parts/layout-compare.php:25
 msgid "The recipe editor's Ingredients tab in the new layout"
 msgstr "Η καρτέλα Υλικά του επεξεργαστή συνταγών στη νέα διάταξη"
 
-#: templates/admin/parts/layout-compare.php:33
+#: templates/admin/parts/layout-compare.php:35
 msgid "Screen to compare"
 msgstr "Οθόνη προς σύγκριση"
 
-#: src/Admin/Settings.php:909
-#: templates/admin/parts/layout-compare.php:44
+#: src/Admin/Settings.php:1060
+#: templates/admin/parts/layout-compare.php:46
 msgid "Classic"
 msgstr "Κλασική"
 
-#: templates/admin/parts/layout-compare.php:45
+#: templates/admin/parts/layout-compare.php:47
 msgid "New"
 msgstr "Νέα"
 
-#: templates/admin/parts/layout-compare.php:47
+#: templates/admin/parts/layout-compare.php:49
 msgid "Divider position: classic layout on the left, new layout on the right"
 msgstr "Θέση διαχωριστικού: κλασική διάταξη αριστερά, νέα διάταξη δεξιά"
 
-#: templates/admin/parts/nutrition-label.php:19
-#: templates/front/nutrition-label-classic.php:55
-#: templates/front/nutrition-label.php:34
+#: templates/admin/parts/nutrition-label.php:21
+#: templates/front/nutrition-label-classic.php:57
+#: templates/front/nutrition-label.php:36
 msgid "Nutrition Facts"
 msgstr "Διατροφική αξία"
 
-#: templates/admin/parts/nutrition-label.php:39
-#: templates/front/nutrition-label-classic.php:74
-#: templates/front/nutrition-label.php:69
+#: templates/admin/parts/nutrition-label.php:41
+#: templates/front/nutrition-label-classic.php:76
+#: templates/front/nutrition-label.php:71
 msgid "Amount per serving"
 msgstr "Ποσότητα ανά μερίδα"
 
-#: templates/admin/parts/nutrition-label.php:51
-#: templates/front/nutrition-label-classic.php:82
+#: templates/admin/parts/nutrition-label.php:53
+#: templates/front/nutrition-label-classic.php:84
 msgid "% Daily Value *"
 msgstr "% Ημερήσιας Τιμής *"
 
-#: templates/admin/parts/nutrition-label.php:71
+#: templates/admin/parts/nutrition-label.php:73
 msgid "Includes"
 msgstr "Περιλαμβάνει"
 
-#: templates/admin/parts/nutrition-label.php:106
-#: templates/front/nutrition-label-classic.php:117
-#: templates/front/nutrition-label.php:99
+#: templates/admin/parts/nutrition-label.php:108
+#: templates/front/nutrition-label-classic.php:119
+#: templates/front/nutrition-label.php:101
 msgid "The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice."
 msgstr "Το % της Ημερήσιας Τιμής (ΗΤ) δείχνει πόσο συμβάλλει ένα θρεπτικό συστατικό μιας μερίδας στην ημερήσια διατροφή. Για γενικές διατροφικές συμβουλές χρησιμοποιούνται 2.000 θερμίδες την ημέρα."
 
-#: templates/front/nutrition-label.php:58
+#: templates/front/nutrition-label.php:60
 msgid "per serving"
 msgstr "ανά μερίδα"
 
-#: templates/front/nutrition-label.php:66
+#: templates/front/nutrition-label.php:68
 msgid "Nutrients per serving"
 msgstr "Θρεπτικά συστατικά ανά μερίδα"
 
-#: templates/front/nutrition-label.php:72
 #: templates/front/nutrition-label.php:74
+#: templates/front/nutrition-label.php:76
 msgid "Daily Value"
 msgstr "Ημερήσια Τιμή"
 
-#: templates/front/nutrition-label.php:72
+#: templates/front/nutrition-label.php:74
 msgid "% DV"
 msgstr "% ΗΤ"
 
 #. translators: referring to the author (ex: Recipes by John Smith)
-#: templates/front/recipe-list.php:44
+#: templates/front/recipe-list.php:46
 #, php-format
 msgid "Recipes by %s"
 msgstr "Συνταγές από %s"
 
-#: templates/front/recipe-list.php:46
+#: templates/front/recipe-list.php:48
 msgid "View all recipes"
 msgstr "Προβολή όλων των συνταγών"
 
@@ -4017,79 +4021,79 @@ msgid_plural "Migrate recipes"
 msgstr[0] "Μετάπτωση συνταγής"
 msgstr[1] "Μετάπτωση συνταγών"
 
-#: src/Admin/Settings.php:831
+#: src/Admin/Settings.php:982
 msgid "Delete Cooked Data on Uninstall"
 msgstr "Διαγραφή δεδομένων του Cooked κατά την απεγκατάσταση"
 
-#: src/Admin/Settings.php:831
+#: src/Admin/Settings.php:982
 msgid "Removes recipes, settings, user profiles, and uploaded files when Cooked is deleted."
 msgstr "Αφαιρεί τις συνταγές, τις ρυθμίσεις, τα προφίλ χρηστών και τα αρχεία που μεταφορτώθηκαν όταν διαγράφεται το Cooked."
 
-#: src/Admin/Updates.php:205
+#: src/Admin/Updates.php:434
 msgid "Remove session data from user meta"
 msgstr "Αφαίρεση δεδομένων συνεδρίας από τα μεταδεδομένα χρηστών"
 
-#: src/Admin/Updates.php:206
+#: src/Admin/Updates.php:435
 msgid "Removes fields copied from the user session into cooked_user_meta."
 msgstr "Αφαιρεί τα πεδία που αντιγράφηκαν από τη συνεδρία του χρήστη στο cooked_user_meta."
 
-#: src/Recipe/PostTypes.php:293
+#: src/Recipe/PostTypes.php:313
 msgid "Sorry, you are not allowed to view recipes."
 msgstr "Λυπούμαστε, δεν σας επιτρέπεται να βλέπετε συνταγές."
 
-#: src/System/Ajax.php:829
+#: src/System/Ajax.php:958
 msgid "Please paste fewer lines at a time."
 msgstr "Επικολλήστε λιγότερες γραμμές κάθε φορά."
 
-#: src/Admin/Settings.php:679
-#: src/Frontend/Shortcodes.php:927
-#: src/Frontend/Shortcodes.php:1246
-#: templates/admin/classic/recipe-layout.php:132
-#: templates/admin/classic/recipe-shortcodes.php:68
-#: templates/admin/frame/recipe-layout.php:41
-#: templates/admin/frame/recipe-shortcodes.php:24
+#: src/Admin/Settings.php:821
+#: src/Frontend/Shortcodes.php:1017
+#: src/Frontend/Shortcodes.php:1365
+#: templates/admin/classic/recipe-layout.php:135
+#: templates/admin/classic/recipe-shortcodes.php:70
+#: templates/admin/frame/recipe-layout.php:43
+#: templates/admin/frame/recipe-shortcodes.php:26
 msgid "Rest Time"
 msgstr "Χρόνος αναμονής"
 
-#: src/Admin/Settings.php:789
+#: src/Admin/Settings.php:940
 msgid "Unit Conversion"
 msgstr "Μετατροπή μονάδων"
 
-#: src/Admin/Settings.php:790
+#: src/Admin/Settings.php:941
 msgid "Used when the measurement system switcher is turned on."
 msgstr "Χρησιμοποιείται όταν είναι ενεργή η αλλαγή συστήματος μέτρησης."
 
-#: src/Admin/Settings.php:794
+#: src/Admin/Settings.php:945
 msgid "Keep teaspoons and tablespoons unchanged when switching systems."
 msgstr "Τα κουταλάκια του γλυκού και οι κουταλιές της σούπας μένουν ως έχουν κατά την αλλαγή συστήματος."
 
-#: src/Admin/Settings.php:795
+#: src/Admin/Settings.php:946
 msgid "Round converted amounts to kitchen-friendly numbers."
 msgstr "Στρογγυλοποίηση των ποσοτήτων που μετατρέπονται σε πρακτικούς αριθμούς για την κουζίνα."
 
-#: src/Admin/Settings.php:796
+#: src/Admin/Settings.php:947
 msgid "Convert cups of dry ingredients to grams using the ingredient table."
 msgstr "Μετατροπή των φλιτζανιών στερεών υλικών σε γραμμάρια με βάση τον πίνακα υλικών."
 
-#: src/Admin/Settings.php:823
+#: src/Admin/Settings.php:974
 msgid "Removes the servings adjuster on recipes."
 msgstr "Αφαιρεί τη ρύθμιση μερίδων από τις συνταγές."
 
-#: src/Admin/Settings.php:824
+#: src/Admin/Settings.php:975
 msgid "Shows the Metric/US Customary toggle on recipes."
 msgstr "Εμφανίζει τον διακόπτη Μετρικό/Αμερικανικό σύστημα στις συνταγές."
 
-#: src/Admin/Settings.php:903
+#: src/Admin/Settings.php:1054
 msgid "Nutrition Facts Label"
 msgstr "Ετικέτα διατροφικής αξίας"
 
-#: src/Admin/Settings.php:904
+#: src/Admin/Settings.php:1055
 msgid "Use the modern design, or the classic black-and-white label from Cooked 1.x."
 msgstr "Χρησιμοποιήστε τη σύγχρονη σχεδίαση ή την κλασική ασπρόμαυρη ετικέτα του Cooked 1.x."
 
-#: src/Frontend/Shortcodes.php:1207
-#: templates/admin/classic/recipe-shortcodes.php:75
-#: templates/admin/frame/recipe-shortcodes.php:31
+#: src/Frontend/Shortcodes.php:1326
+#: templates/admin/classic/recipe-shortcodes.php:78
+#: templates/admin/frame/recipe-shortcodes.php:35
 msgid "Cook Mode"
 msgstr "Λειτουργία μαγειρέματος"
 
@@ -4117,41 +4121,167 @@ msgstr "Θερμίδες ανά μερίδα"
 msgid "Categories, separated by comma"
 msgstr "Κατηγορίες, χωρισμένες με κόμμα"
 
-#: src/Recipe/Recipes.php:678
+#: src/Recipe/Recipes.php:907
 msgid "Sorry, you are not allowed to view this recipe."
 msgstr "Λυπούμαστε, δεν σας επιτρέπεται να δείτε αυτή τη συνταγή."
 
-#: src/Recipe/Recipes.php:1200
+#: src/Recipe/Recipes.php:1531
 msgid "Previous page"
 msgstr "Προηγούμενη σελίδα"
 
-#: src/Recipe/Recipes.php:1201
+#: src/Recipe/Recipes.php:1532
 msgid "Next page"
 msgstr "Επόμενη σελίδα"
 
-#: src/Recipe/Recipes.php:1610
+#: src/Recipe/Recipes.php:1942
 msgid "US Customary"
 msgstr "Αμερικανικό σύστημα"
 
-#: src/Recipe/Recipes.php:1690
+#: src/Recipe/Recipes.php:2065
 msgid "Decrease servings"
 msgstr "Μείωση μερίδων"
 
-#: src/Recipe/Recipes.php:1696
+#: src/Recipe/Recipes.php:2071
 msgid "Increase servings"
 msgstr "Αύξηση μερίδων"
 
 #. translators: %s: gallery or slider plugin name
-#: templates/admin/classic/recipe-gallery.php:56
-#: templates/admin/frame/recipe-gallery.php:93
+#: templates/admin/classic/recipe-gallery.php:58
+#: templates/admin/frame/recipe-gallery.php:95
 #, php-format
 msgid "Nothing to choose yet. Create one in %s, then return here and select it."
 msgstr "Δεν υπάρχει ακόμη κάτι για επιλογή. Δημιουργήστε ένα στο %s, μετά επιστρέψτε εδώ και επιλέξτε το."
 
-#: templates/admin/frame/recipe-layout.php:132
+#: templates/admin/frame/recipe-layout.php:135
 msgid "Total time fills in from the prep, rest and cook times; you can change it."
 msgstr "Ο συνολικός χρόνος συμπληρώνεται από τους χρόνους προετοιμασίας, αναμονής και μαγειρέματος· μπορείτε να τον αλλάξετε."
 
-#: templates/admin/frame/recipe-shortcodes.php:97
+#: templates/admin/frame/recipe-shortcodes.php:101
 msgid "A row of details: author, times, difficulty, servings, category, and print and Cook Mode buttons."
 msgstr "Μια σειρά λεπτομερειών: συντάκτης, χρόνοι, δυσκολία, μερίδες, κατηγορία και κουμπιά εκτύπωσης και λειτουργίας μαγειρέματος."
+
+#: src/Admin/Enqueues.php:495
+msgid "The default template could not be saved. Save your recipe, reload the page and try again."
+msgstr "Δεν ήταν δυνατή η αποθήκευση του προεπιλεγμένου προτύπου. Αποθηκεύστε τη συνταγή σας, φορτώστε ξανά τη σελίδα και δοκιμάστε πάλι."
+
+#: src/Admin/Enqueues.php:496
+msgid "The default template was saved, but it was not applied to your recipes. It is safe to try again."
+msgstr "Το προεπιλεγμένο πρότυπο αποθηκεύτηκε, αλλά δεν εφαρμόστηκε στις συνταγές σας. Μπορείτε να δοκιμάσετε ξανά με ασφάλεια."
+
+#. translators: 1: number of recipes updated, 2: total number of recipes.
+#: src/Admin/Enqueues.php:498
+#, php-format
+msgid "The template was applied to %1$s of %2$s recipes before it stopped. It is safe to run it again."
+msgstr "Το πρότυπο εφαρμόστηκε σε %1$s από %2$s συνταγές πριν διακοπεί η διαδικασία. Μπορείτε να την εκτελέσετε ξανά με ασφάλεια."
+
+#: src/Admin/Enqueues.php:504
+msgid "The list of recipes could not be loaded. Nothing was changed, so it is safe to try again."
+msgstr "Δεν ήταν δυνατή η φόρτωση της λίστας συνταγών. Δεν άλλαξε τίποτα, οπότε μπορείτε να δοκιμάσετε ξανά με ασφάλεια."
+
+#. translators: 1: number of recipes processed, 2: total number of recipes.
+#: src/Admin/Enqueues.php:506
+#, php-format
+msgid "The migration stopped after %1$s of %2$s recipes. It is safe to run it again: recipes that were already migrated are skipped."
+msgstr "Η μεταφορά σταμάτησε μετά από %1$s από %2$s συνταγές. Μπορείτε να την εκτελέσετε ξανά με ασφάλεια: όσες συνταγές έχουν ήδη μεταφερθεί παραλείπονται."
+
+#. translators: 1: number of recipes that failed, 2: total number of recipes.
+#: src/Admin/Enqueues.php:508
+#, php-format
+msgid "%1$s of %2$s recipes could not be migrated. Make sure you are allowed to edit them, then run the migration again."
+msgstr "Δεν ήταν δυνατή η μεταφορά %1$s από %2$s συνταγές. Βεβαιωθείτε ότι έχετε δικαίωμα να τις επεξεργαστείτε και εκτελέστε ξανά τη μεταφορά."
+
+#. translators: 1: number of recipes processed, 2: total number of recipes.
+#: src/Admin/Enqueues.php:510
+#, php-format
+msgid "The import stopped after %1$s of %2$s recipes, and a few more may have been imported. Running it again imports every recipe again, so check your draft recipes for duplicates."
+msgstr "Η εισαγωγή σταμάτησε μετά από %1$s από %2$s συνταγές και ίσως έχουν εισαχθεί μερικές ακόμη. Αν την εκτελέσετε ξανά, θα εισαχθούν πάλι όλες οι συνταγές, γι’ αυτό ελέγξτε τις πρόχειρες συνταγές σας για διπλότυπα."
+
+#. translators: 1: number of recipes that failed, 2: total number of recipes.
+#: src/Admin/Enqueues.php:512
+#, php-format
+msgid "%1$s of %2$s recipes could not be imported. Running the import again imports every recipe again, so check your draft recipes for duplicates."
+msgstr "Δεν ήταν δυνατή η εισαγωγή %1$s από %2$s συνταγές. Αν εκτελέσετε ξανά την εισαγωγή, θα εισαχθούν πάλι όλες οι συνταγές, γι’ αυτό ελέγξτε τις πρόχειρες συνταγές σας για διπλότυπα."
+
+#: src/Admin/Settings.php:841
+msgid "Direction Checkboxes"
+msgstr "Κουτάκια επιλογής οδηγιών"
+
+#: src/Admin/Settings.php:842
+msgid "Visitors can tap a step number to mark it done. A counter above the directions shows how many steps are done."
+msgstr "Οι επισκέπτες μπορούν να πατήσουν τον αριθμό ενός βήματος για να το σημειώσουν ως ολοκληρωμένο. Ένας μετρητής πάνω από τις οδηγίες δείχνει πόσα βήματα έχουν ολοκληρωθεί."
+
+#: src/Admin/Settings.php:846
+msgid "Enable Direction Checkboxes"
+msgstr "Ενεργοποίηση κουτιών επιλογής οδηγιών"
+
+#. translators: %s: the saved value of a setting, which is not one of its current options
+#: src/Admin/Settings.php:1434
+#, php-format
+msgid "%s (not available)"
+msgstr "%s (μη διαθέσιμο)"
+
+#. translators: %d: number of times each update method is tried.
+#: src/Admin/Updates.php:315
+#, php-format
+msgid "It tries again once an hour, up to %d times. If this message does not go away, check the PHP error log, then deactivate and activate Cooked to try again, or contact Cooked support."
+msgstr "Γίνεται νέα προσπάθεια κάθε μία ώρα, έως %d φορές. Αν αυτό το μήνυμα δεν εξαφανιστεί, ελέγξτε το αρχείο καταγραφής σφαλμάτων PHP και έπειτα απενεργοποιήστε και ενεργοποιήστε ξανά το Cooked για νέα προσπάθεια ή επικοινωνήστε με την υποστήριξη του Cooked."
+
+#. translators: %d: number of times each update method is tried.
+#: src/Admin/Updates.php:318
+#, php-format
+msgid "It stopped after %d tries. Check the PHP error log, then deactivate and activate Cooked to try again, or contact Cooked support."
+msgstr "Η διαδικασία σταμάτησε μετά από %d προσπάθειες. Ελέγξτε το αρχείο καταγραφής σφαλμάτων PHP και έπειτα απενεργοποιήστε και ενεργοποιήστε ξανά το Cooked για νέα προσπάθεια ή επικοινωνήστε με την υποστήριξη του Cooked."
+
+#: src/Admin/Updates.php:321
+msgid "Cooked could not finish updating its data."
+msgstr "Το Cooked δεν μπόρεσε να ολοκληρώσει την ενημέρωση των δεδομένων του."
+
+#. translators: 1: number of steps done, 2: total number of steps.
+#: src/Frontend/Shortcodes.php:1648
+#, php-format
+msgid "%1$s of %2$s done"
+msgstr "Ολοκληρώθηκαν %1$s από %2$s"
+
+#: src/Import/CsvImport.php:294
+msgid "The recipe could not be saved."
+msgstr "Δεν ήταν δυνατή η αποθήκευση της συνταγής."
+
+#: src/Import/Import.php:191
+msgid "Without a measurement, leave it blank: <code>\"4||Eggs\"</code>."
+msgstr "Χωρίς μονάδα μέτρησης, αφήστε το πεδίο κενό: <code>\"4||Αυγά\"</code>."
+
+#: src/Recipe/Recipes.php:1041
+msgid "This recipe is for members only."
+msgstr "Αυτή η συνταγή είναι μόνο για μέλη."
+
+#: src/Recipe/Recipes.php:1945
+msgctxt "measurement system toggle"
+msgid "Metric"
+msgstr "Μετρικό"
+
+#: src/Recipe/Recipes.php:1946
+msgctxt "measurement system toggle, short for US Customary"
+msgid "US"
+msgstr "ΗΠΑ"
+
+#. translators: %s: servings multiplier, e.g. 2 or ½
+#: src/Recipe/Recipes.php:2129
+#, php-format
+msgctxt "servings multiplier"
+msgid "%s×"
+msgstr "%s×"
+
+#. translators: %d: step number.
+#: src/Recipe/Recipes.php:2456
+#, php-format
+msgid "Mark step %d as done"
+msgstr "Σήμανση του βήματος %d ως ολοκληρωμένου"
+
+#: templates/admin/classic/recipe-shortcodes.php:75
+#: templates/admin/frame/recipe-shortcodes.php:32
+msgid "Measurement System Toggle"
+msgstr "Διακόπτης συστήματος μέτρησης"
+
+#: templates/admin/frame/recipe-shortcodes.php:31
+msgid "Servings Toggle"
+msgstr "Διακόπτης μερίδων"

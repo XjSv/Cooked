@@ -336,6 +336,9 @@ function get_post_meta( $post_id, $key = '', $single = false ) {
 }
 function wp_update_post( $postarr = [], $wp_error = false, $fire_after_hooks = true ) {
     $GLOBALS['_cooked_test_updated_posts'][] = $postarr;
+    if ( isset( $GLOBALS['_cooked_test_on_update_post'] ) ) {
+        call_user_func( $GLOBALS['_cooked_test_on_update_post'], $postarr );
+    }
     return isset( $postarr['ID'] ) ? $postarr['ID'] : 0;
 }
 
@@ -1034,7 +1037,7 @@ function add_role( $role, $display_name, $capabilities = [] ) {
 }
 
 function get_role( $role ) {
-    return false;
+    return $GLOBALS['_cooked_test_roles'][ $role ] ?? null;
 }
 
 function remove_role( $role ) {

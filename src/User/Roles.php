@@ -42,10 +42,17 @@ class Roles {
 
         add_role( 'cooked_recipe_editor', __( 'Recipe Editor', 'cooked' ), $caps );
 
-        // add_role() leaves an existing role alone, so take the capability back from sites
-        // created before 2.0 (unless the filter above still grants it).
+        // add_role() leaves an existing role alone, so make its unfiltered_html match the filter:
+        // sites created before 2.0 still have the capability.
         $role = get_role( 'cooked_recipe_editor' );
-        if ( $role && empty( $caps['unfiltered_html'] ) && $role->has_cap( 'unfiltered_html' ) ) {
+        if ( ! $role ) {
+            return;
+        }
+
+        $grant_unfiltered_html = ! empty( $caps['unfiltered_html'] );
+        if ( $grant_unfiltered_html && ! $role->has_cap( 'unfiltered_html' ) ) {
+            $role->add_cap( 'unfiltered_html' );
+        } elseif ( ! $grant_unfiltered_html && $role->has_cap( 'unfiltered_html' ) ) {
             $role->remove_cap( 'unfiltered_html' );
         }
     }

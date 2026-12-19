@@ -274,6 +274,56 @@ class RecipeMetaTest extends TestCase {
         unset( $GLOBALS['_cooked_test_current_user_can'], $_POST['cooked_recipe_custom_box_nonce'], $_POST['_recipe_settings'] );
     }
 
+    public function test_save_handler_stays_hooked_when_another_callback_throws() {
+        $saved_actions = $GLOBALS['_cooked_test_actions']['save_post'] ?? null;
+        unset( $GLOBALS['_cooked_test_actions']['save_post'] );
+
+        $_POST['cooked_recipe_custom_box_nonce'] = 'test_nonce';
+        $_POST['_recipe_settings']               = [ 'excerpt' => 'Saved' ];
+        $GLOBALS['_cooked_test_posts'][903]      = (object) [ 'ID' => 903, 'post_type' => 'cp_recipe', 'post_title' => 'First' ];
+        $GLOBALS['_cooked_test_posts'][904]      = (object) [ 'ID' => 904, 'post_type' => 'cp_recipe', 'post_title' => 'Second' ];
+
+        $nested_updates = 0;
+        $GLOBALS['_cooked_test_on_update_post'] = function ( $postarr ) use ( &$nested_updates ) {
+            ++$nested_updates;
+            do_action( 'save_post', $postarr['ID'] );
+            if ( 903 === $postarr['ID'] ) {
+                throw new RuntimeException( 'Another plugin failed.' );
+            }
+        };
+
+        new Cooked_Recipe_Meta();
+        $message = '';
+
+        try {
+            try {
+                do_action( 'save_post', 903 );
+            } catch ( RuntimeException $e ) {
+                $message = $e->getMessage();
+            }
+            do_action( 'save_post', 904 );
+
+            $this->assertSame( 'Another plugin failed.', $message );
+            $this->assertSame( 'Saved', $GLOBALS['_cooked_test_post_meta'][904]['_recipe_settings']['excerpt'] ?? null );
+            $this->assertSame( 2, $nested_updates, 'Each save updates the post once.' );
+            $this->assertCount( 1, $GLOBALS['_cooked_test_actions']['save_post'][10] );
+        } finally {
+            unset(
+                $GLOBALS['_cooked_test_on_update_post'],
+                $GLOBALS['_cooked_test_posts'][903],
+                $GLOBALS['_cooked_test_posts'][904],
+                $GLOBALS['_cooked_test_post_meta'][903],
+                $GLOBALS['_cooked_test_post_meta'][904],
+                $GLOBALS['_cooked_test_actions']['save_post'],
+                $_POST['cooked_recipe_custom_box_nonce'],
+                $_POST['_recipe_settings']
+            );
+            if ( null !== $saved_actions ) {
+                $GLOBALS['_cooked_test_actions']['save_post'] = $saved_actions;
+            }
+        }
+    }
+
     public function test_meta_cleanup_strips_double_encoded_img_from_excerpt() {
         $result = Cooked_Recipe_Meta::meta_cleanup( [
             'excerpt' => '&amp;lt;img src=&amp;quot;https://evil.example/px.gif&amp;quot;&amp;gt;',

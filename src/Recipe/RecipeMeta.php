@@ -366,28 +366,30 @@ class RecipeMeta {
         // Unhook this function so it doesn't loop infinitely.
         remove_action( 'save_post', [ &$this, 'save_recipe_meta_box' ] );
 
-        // Update the post, which calls save_post again. Integrations such as Elementor can
-        // opt out through the cooked_should_update_post_content filter.
-        $should_update_content = apply_filters( 'cooked_should_update_post_content', true, $post_id );
-        if ( $should_update_content ) {
-            wp_update_post(
-                [
-					'ID'           => $post_id,
-					'post_excerpt' => $recipe_excerpt,
-					'post_content' => $seo_content,
-				]
-            );
-        } else {
-            wp_update_post(
-                [
-					'ID'           => $post_id,
-					'post_excerpt' => $recipe_excerpt,
-				]
-            );
+        try {
+            // Update the post, which calls save_post again. Integrations such as Elementor can
+            // opt out through the cooked_should_update_post_content filter.
+            $should_update_content = apply_filters( 'cooked_should_update_post_content', true, $post_id );
+            if ( $should_update_content ) {
+                wp_update_post(
+                    [
+                        'ID'           => $post_id,
+                        'post_excerpt' => $recipe_excerpt,
+                        'post_content' => $seo_content,
+                    ]
+                );
+            } else {
+                wp_update_post(
+                    [
+                        'ID'           => $post_id,
+                        'post_excerpt' => $recipe_excerpt,
+                    ]
+                );
+            }
+        } finally {
+            // Re-hook this function, also when another plugin's callback throws.
+            add_action( 'save_post', [ &$this, 'save_recipe_meta_box' ] );
         }
-
-        // Re-hook this function.
-        add_action( 'save_post', [ &$this, 'save_recipe_meta_box' ] );
     }
 
     /**

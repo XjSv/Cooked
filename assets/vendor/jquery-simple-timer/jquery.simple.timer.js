@@ -162,7 +162,8 @@
       return this.clearTimer(element);
     }.bind(this);
 
-    element.onComplete = options.onComplete || defaultComplete;
+    /* BOXY: keep the callback when a paused timer resumes */
+    element.onComplete = options.onComplete || element.onComplete || defaultComplete;
     element.allowPause = options.allowPause || false;
     if(element.allowPause){
       element.on('click', function() {

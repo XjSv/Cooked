@@ -90,6 +90,45 @@ test.describe('Full recipe (anonymous user)', () => {
     await expect(page.locator('#cooked-timers-wrap')).toContainText(FULL_RECIPE.timerLabel);
   });
 
+  test('timer sounds the alarm once after a pause and after a reset', async ({ page }) => {
+    await page.addInitScript(() => {
+      const state = window as unknown as { alarms: number };
+      state.alarms = 0;
+      HTMLMediaElement.prototype.play = () => {
+        state.alarms++;
+        return Promise.resolve();
+      };
+    });
+    await openRecipe(page);
+    await page.clock.install();
+
+    const alarms = () => page.evaluate(() => (window as unknown as { alarms: number }).alarms);
+    const timer = page.locator('#cooked-timers-wrap .cooked-timer-block').first();
+
+    await page.locator('.cooked-recipe-directions .cooked-timer a').first().click();
+
+    await test.step('pause and resume', async () => {
+      await page.clock.runFor(10000);
+      await timer.locator('.cooked-timer-pause').click();
+      await page.clock.runFor(60000);
+      expect(await alarms()).toBe(0);
+      await expect(timer).not.toHaveClass(/cooked-complete/);
+
+      await timer.locator('.cooked-timer-play').click();
+      await page.clock.runFor(60000);
+      await expect(timer).toHaveClass(/cooked-complete/);
+      expect(await alarms()).toBe(1);
+    });
+
+    await test.step('reset and play', async () => {
+      await timer.locator('.cooked-timer-reset').click();
+      await timer.locator('.cooked-timer-play').click();
+      await page.clock.runFor(70000);
+      await expect(timer).toHaveClass(/cooked-complete/);
+      expect(await alarms()).toBe(2);
+    });
+  });
+
   test('full-screen mode opens and closes', async ({ page }) => {
     await openRecipe(page);
     await page.locator('.cooked-fsm-button').first().click();

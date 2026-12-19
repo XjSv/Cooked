@@ -189,7 +189,7 @@ class CsvImport {
             'post_author'  => get_current_user_id(),
         ];
 
-        $recipe_id = wp_insert_post( $new_recipe );
+        $recipe_id = wp_insert_post( $new_recipe, true );
         if ( is_wp_error( $recipe_id ) ) {
             return [
                 'success' => false,

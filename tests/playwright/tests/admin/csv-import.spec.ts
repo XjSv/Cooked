@@ -1,6 +1,6 @@
 import { test, expect } from '../../utils/fixtures';
 import { Page } from '@playwright/test';
-import { deletePostsByTitle, deleteTerm, findTermIdByName } from '../../utils/wp-cli';
+import { deletePostsByTitle, deleteTerm, findTermIdByName, wpCliArgs } from '../../utils/wp-cli';
 import path from 'path';
 
 const SAMPLE_DATA_DIR = path.resolve(__dirname, '../../../../sample-data');
@@ -12,7 +12,8 @@ const LARGE_CSV_TITLES = [
   'Banana Bread', 'Chicken Tikka Masala', 'Caprese Salad',
   'Beef and Broccoli Stir Fry', 'Apple Pie', 'Greek Salad', 'Chicken Noodle Soup'
 ];
-const ALL_CSV_TITLES = [...SMALL_CSV_TITLES, ...MEDIUM_CSV_TITLES, ...LARGE_CSV_TITLES];
+const DOUBLE_IMPORT_TITLE = 'E2E Double Import Recipe';
+const ALL_CSV_TITLES = [...SMALL_CSV_TITLES, ...MEDIUM_CSV_TITLES, ...LARGE_CSV_TITLES, DOUBLE_IMPORT_TITLE];
 
 const CSV_TERMS: Record<string, string[]> = {
   cp_recipe_category: ['Breakfast', 'Desserts', 'Main Dishes', 'Salads', 'Soups'],
@@ -150,4 +151,49 @@ test.describe('CSV Import (admin)', () => {
     await expect(adminPage.locator('input[name="_recipe_settings[cook_time]"]')).toHaveValue('12');
     await expect(adminPage.locator('select[name="_recipe_settings[difficulty_level]"]')).toHaveValue('1');
   });
+
+  test('Two simultaneous requests import an uploaded CSV once', async ({ adminContext }) => {
+    const adminPage = await adminContext.newPage();
+    await adminPage.goto('/wp-admin/admin.php?page=cooked_import', { waitUntil: 'load' });
+    const nonce = await adminPage.evaluate(
+      () => (window as unknown as { cooked_admin_functions_js_vars: { cooked_import_nonce: string } }).cooked_admin_functions_js_vars.cooked_import_nonce
+    );
+
+    const upload = await adminPage.request.post('/wp-admin/admin-ajax.php', {
+      multipart: {
+        action: 'cooked_upload_csv',
+        nonce,
+        csv_file: { name: 'double.csv', mimeType: 'text/csv', buffer: Buffer.from(`title\n${DOUBLE_IMPORT_TITLE}\n`) },
+      },
+    });
+    const transientKey = (await upload.json()).data.transient_key as string;
+
+    const process = async () => {
+      const response = await adminPage.request.post('/wp-admin/admin-ajax.php', {
+        form: { action: 'cooked_process_csv', nonce, transient_key: transientKey },
+      });
+      return (await response.json()).success as boolean;
+    };
+    const results = await Promise.all([process(), process()]);
+
+    expect(results.sort()).toEqual([false, true]);
+    const count = wpCliArgs(['post', 'list', '--post_type=cp_recipe', '--post_status=draft', `--title=${DOUBLE_IMPORT_TITLE}`, '--format=count']);
+    expect(count).toBe('1');
+  });
+
+  for (const [name, body] of Object.entries({ empty: '', 'whitespace-only': ' \n  \n' })) {
+    test(`Previewing a sample CSV that is ${name} shows an error`, async ({ adminContext }) => {
+      const adminPage = await adminContext.newPage();
+      const errors: Error[] = [];
+      adminPage.on('pageerror', error => errors.push(error));
+      await adminPage.route(/sample-data\/.*\.csv/, route => route.fulfill({ contentType: 'text/csv', body }));
+      await adminPage.goto('/wp-admin/admin.php?page=cooked_import#csv_import', { waitUntil: 'load' });
+      await adminPage.locator('.cooked-admin-ready').waitFor();
+      await adminPage.locator('.cooked-csv-sample').first().click();
+
+      await expect(adminPage.locator('.cooked-csv-preview-modal .cooked-modal-error')).toBeVisible();
+      await expect(adminPage.locator('.cooked-csv-preview-modal').getByRole('button', { name: 'Import Now' })).toBeDisabled();
+      expect(errors).toEqual([]);
+    });
+  }
 });

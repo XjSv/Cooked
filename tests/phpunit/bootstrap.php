@@ -358,6 +358,9 @@ function paginate_links( $args = '' ) {
  * User stubs
  */
 function set_transient( $transient, $value, $expiration = 0 ) {
+    if ( ! empty( $GLOBALS['_cooked_test_set_transient_fails'] ) ) {
+        return false;
+    }
     if ( isset( $GLOBALS['_cooked_test_transients'] ) && is_array( $GLOBALS['_cooked_test_transients'] ) ) {
         $GLOBALS['_cooked_test_transients'][ $transient ] = $value;
         $GLOBALS['_cooked_test_transient_sets'][] = $transient;
@@ -464,6 +467,11 @@ class WP_Error {
                 $this->error_data[ $code ] = $data;
             }
         }
+    }
+
+    public function get_error_message( $code = '' ) {
+        $messages = $this->errors ? reset( $this->errors ) : [];
+        return $messages ? $messages[0] : '';
     }
 }
 
@@ -910,6 +918,10 @@ function wp_suspend_cache_addition( $suspend = null ) {
 }
 
 function wp_reset_query() {}
+
+function wp_generate_password( $length = 12, $special_chars = true, $extra_special_chars = false ) {
+    return substr( bin2hex( random_bytes( (int) $length ) ), 0, (int) $length );
+}
 
 function wp_delete_file( $file ) {
     if ( $file && is_string( $file ) && is_file( $file ) ) {

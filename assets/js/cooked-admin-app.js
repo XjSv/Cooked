@@ -172,7 +172,9 @@
             rows.push( row );
         }
         return rows.filter( function ( r ) {
-            return r.length > 1 || r[0];
+            return r.some( function ( cell ) {
+                return cell.trim();
+            } );
         } );
     }
 
@@ -211,6 +213,9 @@
                     return response.text();
                 } )
                 .then( function ( text ) {
+                    if ( ! parseCsv( text ).length ) {
+                        throw new Error( 'cooked_csv_sample' );
+                    }
                     setCsv( { text: text, error: false } );
                 } )
                 .catch( function () {

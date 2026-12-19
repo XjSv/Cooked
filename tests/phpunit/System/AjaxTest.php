@@ -5,7 +5,7 @@ use PHPUnit\Framework\TestCase;
 class AjaxTest extends TestCase {
 
     protected function tearDown(): void {
-        unset( $GLOBALS['_cooked_test_posts'], $GLOBALS['_cooked_test_current_user_can'], $GLOBALS['_cooked_test_logged_in'] );
+        unset( $GLOBALS['_cooked_test_posts'], $GLOBALS['_cooked_test_current_user_can'], $GLOBALS['_cooked_test_logged_in'], $GLOBALS['_cooked_test_transients'], $GLOBALS['_cooked_test_transient_sets'], $GLOBALS['_cooked_test_set_transient_fails'] );
         parent::tearDown();
     }
 
@@ -95,14 +95,14 @@ class AjaxTest extends TestCase {
     }
 
     public function test_csv_import_transient_key_accepts_this_users_key() {
-        $this->assertTrue( self::call_private_method( 'is_csv_import_transient_key', [ 'cooked_csv_import_4_1710000000', 4 ] ) );
+        $this->assertTrue( self::call_private_method( 'is_csv_import_transient_key', [ 'cooked_csv_import_4_1710000000_aB3dE5gH7jK9', 4 ] ) );
     }
 
     public function test_csv_import_transient_key_rejects_foreign_and_malformed_keys() {
         $this->assertFalse( self::call_private_method( 'is_csv_import_transient_key', [ 'some_other_plugin_cached_path', 4 ] ) );
         $this->assertFalse( self::call_private_method( 'is_csv_import_transient_key', [ 'cooked_csv_import_4_', 4 ] ) );
-        $this->assertFalse( self::call_private_method( 'is_csv_import_transient_key', [ 'cooked_csv_import_9_1710000000', 4 ] ) );
-        $this->assertFalse( self::call_private_method( 'is_csv_import_transient_key', [ 'cooked_csv_import_4_1710000000abc', 4 ] ) );
+        $this->assertFalse( self::call_private_method( 'is_csv_import_transient_key', [ 'cooked_csv_import_9_1710000000_aB3dE5gH7jK9', 4 ] ) );
+        $this->assertFalse( self::call_private_method( 'is_csv_import_transient_key', [ 'cooked_csv_import_4_1710000000_aB3dE5gH7jK9/../x', 4 ] ) );
     }
 
     public function test_csv_import_file_path_allows_temp_file_with_cooked_prefix() {
@@ -133,6 +133,45 @@ class AjaxTest extends TestCase {
             if ( file_exists( $other ) ) {
                 unlink( $other );
             }
+        }
+    }
+
+    private static function temp_csv() {
+        $path = rtrim( sys_get_temp_dir(), '/\\' ) . '/cooked-csv-phpunit-' . uniqid() . '.tmp';
+        file_put_contents( $path, 'title' );
+        return $path;
+    }
+
+    public function test_csv_imports_stored_in_the_same_second_keep_their_own_files() {
+        $GLOBALS['_cooked_test_logged_in']  = true;
+        $GLOBALS['_cooked_test_transients'] = [];
+
+        $first  = self::call_private_method( 'store_csv_import', [ '/tmp/cooked-csv-a' ] );
+        $second = self::call_private_method( 'store_csv_import', [ '/tmp/cooked-csv-b' ] );
+
+        $this->assertSame( '/tmp/cooked-csv-a', get_transient( $first ) );
+        $this->assertSame( '/tmp/cooked-csv-b', get_transient( $second ) );
+        $this->assertTrue( self::call_private_method( 'is_csv_import_transient_key', [ $first, 1 ] ) );
+    }
+
+    public function test_csv_import_that_cannot_be_stored_fails_and_deletes_the_file() {
+        $GLOBALS['_cooked_test_set_transient_fails'] = true;
+        $path                                        = self::temp_csv();
+
+        $this->assertFalse( self::call_private_method( 'store_csv_import', [ $path ] ) );
+        $this->assertFileDoesNotExist( $path );
+    }
+
+    public function test_csv_import_can_only_be_claimed_once() {
+        $path    = self::temp_csv();
+        $claimed = self::call_private_method( 'claim_csv_import', [ $path ] );
+
+        try {
+            $this->assertSame( 'title', file_get_contents( $claimed ) );
+            $this->assertStringStartsWith( 'cooked-csv-', basename( $claimed ) );
+            $this->assertFalse( self::call_private_method( 'claim_csv_import', [ $path ] ) );
+        } finally {
+            wp_delete_file( $claimed );
         }
     }
 

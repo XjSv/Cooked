@@ -696,11 +696,43 @@ class Ajax {
             wp_send_json_error( [ 'message' => __( 'File upload failed.', 'cooked' ) ] );
         }
 
-        // Store file path in transient for processing.
-        $transient_key = 'cooked_csv_import_' . get_current_user_id() . '_' . time();
-        set_transient( $transient_key, $stored_path, HOUR_IN_SECONDS );
+        $transient_key = self::store_csv_import( $stored_path );
+        if ( ! $transient_key ) {
+            wp_send_json_error( [ 'message' => __( 'File upload failed.', 'cooked' ) ] );
+        }
 
         wp_send_json_success( [ 'transient_key' => $transient_key ] );
+    }
+
+    /**
+     * Stores the path of an uploaded CSV for processing. Deletes the file if that fails.
+     *
+     * @since 2.0.0
+     * @param string $file_path The uploaded file.
+     * @return string|false The transient key, or false on failure.
+     */
+    private static function store_csv_import( $file_path ) {
+        $transient_key = 'cooked_csv_import_' . get_current_user_id() . '_' . time() . '_' . wp_generate_password( 12, false );
+        if ( ! set_transient( $transient_key, $file_path, HOUR_IN_SECONDS ) ) {
+            wp_delete_file( $file_path );
+            return false;
+        }
+
+        return $transient_key;
+    }
+
+    /**
+     * Claims an uploaded CSV, so that only one request can import it.
+     *
+     * @since 2.0.0
+     * @param string $file_path The uploaded file.
+     * @return string|false The claimed file's new path, or false if another request has it.
+     */
+    private static function claim_csv_import( $file_path ) {
+        $claimed_path = dirname( $file_path ) . '/cooked-csv-processing-' . wp_generate_password( 20, false ) . '.tmp';
+
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- rename() is atomic; it warns when another request already moved the file.
+        return @rename( $file_path, $claimed_path ) ? $claimed_path : false;
     }
 
     /**
@@ -786,7 +818,7 @@ class Ajax {
             return false;
         }
 
-        return 1 === preg_match( '/^cooked_csv_import_' . $user_id . '_\d+$/', $key );
+        return 1 === preg_match( '/^cooked_csv_import_' . $user_id . '_\d+_[A-Za-z0-9]{12}$/', $key );
     }
 
     /**
@@ -833,10 +865,13 @@ class Ajax {
         // Only this user's own upload, and only a cooked-csv-* file in the temp folder: the
         // file is parsed and then deleted.
         $file_path = self::is_csv_import_transient_key( $transient_key, get_current_user_id() ) ? self::csv_import_file_path( get_transient( $transient_key ), get_temp_dir() ) : false;
+        $file_path = $file_path ? self::claim_csv_import( $file_path ) : false;
 
         if ( ! $file_path ) {
             wp_send_json_error( [ 'message' => __( 'CSV file not found. Please upload again.', 'cooked' ) ] );
         }
+
+        delete_transient( $transient_key );
 
         // Process the CSV file.
         $results = \Cooked_CSV_Import::import_from_file( $file_path );
@@ -845,7 +880,6 @@ class Ajax {
         if ( file_exists( $file_path ) ) {
             wp_delete_file( $file_path );
         }
-        delete_transient( $transient_key );
 
         if ( $results['success'] > 0 ) {
             wp_send_json_success(

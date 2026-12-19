@@ -97,6 +97,19 @@ class CSVImportTest extends TestCase {
         }
     }
 
+    public function test_import_reports_a_recipe_that_could_not_be_created() {
+        $GLOBALS['_cooked_test_insert_post_fails'] = true;
+
+        try {
+            $result = Cooked_CSV_Import::import_recipe( [ 'title' => 'Soup' ], 2 );
+        } finally {
+            unset( $GLOBALS['_cooked_test_insert_post_fails'] );
+        }
+
+        $this->assertFalse( $result['success'] );
+        $this->assertSame( 'Row 2: Could not insert post.', $result['error'] );
+    }
+
     public function test_ingredient_without_recipe_servings_raises_no_warning() {
         $GLOBALS['recipe_settings'] = [ 'ingredients' => [] ];
         $errors                     = [];

@@ -186,6 +186,7 @@ class RecipeMeta {
     /**
      * Limits submitted settings to what the current user may set: images and videos they can read (or
      * already in the recipe), and the guest author's details only for users who edit others' posts.
+     * Stored values of fields the editor did not show are kept.
      *
      * @since 2.0.0
      * @param array<string, mixed> $recipe_settings Sanitized recipe settings.
@@ -196,11 +197,13 @@ class RecipeMeta {
         $stored = is_array( $stored ) ? $stored : [];
 
         if ( ! current_user_can( 'edit_others_posts' ) ) {
-            foreach ( [ 'guest_name', 'guest_email' ] as $key ) {
-                unset( $recipe_settings[ $key ] );
-                if ( isset( $stored[ $key ] ) ) {
-                    $recipe_settings[ $key ] = $stored[ $key ];
-                }
+            unset( $recipe_settings['guest_name'], $recipe_settings['guest_email'] );
+        }
+
+        // The editor does not always show these fields (guest author: Cooked Pro only; SEO description: meta tags on).
+        foreach ( [ 'guest_name', 'guest_email', 'seo_description' ] as $key ) {
+            if ( ! isset( $recipe_settings[ $key ] ) && isset( $stored[ $key ] ) ) {
+                $recipe_settings[ $key ] = $stored[ $key ];
             }
         }
 

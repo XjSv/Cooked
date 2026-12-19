@@ -439,4 +439,21 @@ class RecipeMetaTest extends TestCase {
         $this->assertSame( 'Famous Chef', $saved['guest_name'] );
         $this->assertSame( 'chef@example.com', $saved['guest_email'] );
     }
+
+    public function test_save_keeps_stored_fields_the_editor_did_not_show() {
+        $stored = [ 'guest_name' => 'Ana', 'guest_email' => 'ana@example.com', 'seo_description' => 'A warm soup' ];
+
+        foreach ( [ [], [ 'edit_others_posts' ] ] as $denied ) {
+            $saved = $this->save_settings( $stored, [ 'notes' => 'Stir' ], $denied );
+            $this->assertSame( 'Stir', $saved['notes'] );
+            $this->assertSame( $stored, array_intersect_key( $saved, $stored ) );
+        }
+    }
+
+    public function test_save_lets_editors_clear_the_fields_they_submit() {
+        $cleared = [ 'guest_name' => '', 'guest_email' => '', 'seo_description' => '' ];
+        $saved   = $this->save_settings( [ 'guest_name' => 'Ana', 'guest_email' => 'ana@example.com', 'seo_description' => 'A warm soup' ], $cleared, [] );
+
+        $this->assertSame( $cleared, array_intersect_key( $saved, $cleared ) );
+    }
 }

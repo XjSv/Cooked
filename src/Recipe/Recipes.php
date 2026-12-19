@@ -127,7 +127,7 @@ class Recipes {
             $recipe_ids    = [];
             $public_search = ! current_user_can( 'edit_others_posts' ) && ! current_user_can( 'approve_cooked_recipes' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- Cooked capability.
 
-            if ( $public_search ) :
+            if ( $public_search && ! is_user_logged_in() ) :
                 $args['has_password'] = false;
             endif;
 
@@ -165,6 +165,7 @@ class Recipes {
             );
 
             if ( $public_search ) :
+                $recipe_ids = self::without_protected_matches( $recipe_ids );
                 $recipe_ids = self::without_restricted_matches( $recipe_ids, (string) ( $args['_cooked_title'] ?? $args['s'] ) );
             endif;
 
@@ -273,6 +274,34 @@ class Recipes {
         }
 
         return [];
+    }
+
+    /**
+     * Leaves out password-protected search results by other authors.
+     *
+     * @since 2.0.0
+     * @param array<int, int> $recipe_ids Recipe IDs.
+     * @return array<int, int>
+     */
+    private static function without_protected_matches( $recipe_ids ) {
+        // A visitor's search already leaves out every protected recipe.
+        if ( ! $recipe_ids || ! is_user_logged_in() ) {
+            return $recipe_ids;
+        }
+
+        _prime_post_caches( $recipe_ids, false, false );
+        $user_id = get_current_user_id();
+
+        return array_values(
+            array_filter(
+                $recipe_ids,
+                function ( $id ) use ( $user_id ) {
+                    $recipe_post = get_post( $id );
+
+                    return $recipe_post && ( '' === $recipe_post->post_password || (int) $recipe_post->post_author === $user_id );
+                }
+            )
+        );
     }
 
     /**

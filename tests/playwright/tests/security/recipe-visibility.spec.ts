@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { CONTRIB_USER } from '../../utils/users';
 import { deletePost, getCookedSettings, wpCliArgs } from '../../utils/wp-cli';
 
 test.describe.configure({ mode: 'serial' });
@@ -129,6 +130,29 @@ test('search results stay the same when an add-on nests the search conditions', 
 
   expect(search(`ingredient-${guestWord}`)).toEqual([guestId]);
   expect(search(guestEmail.slice(0, -5))).toEqual([]);
+});
+
+test('members find their own protected recipes but not those of others', () => {
+  const search = (author: string): number[] => {
+    const php = `
+      $member = get_user_by('login', '${CONTRIB_USER.user}');
+      wp_update_post(array('ID' => ${protectedId}, 'post_author' => ${author}));
+      wp_set_current_user($member->ID);
+      $term = 'ingredient-${protectedWord}';
+      $ids = Cooked_Recipes::get(array(
+        'post_type' => 'cp_recipe',
+        'posts_per_page' => -1,
+        's' => $term,
+        '_cooked_title' => $term,
+        'meta_query' => array(array('key' => '_recipe_settings', 'value' => $term, 'compare' => 'LIKE')),
+      ), false, true);
+      echo wp_json_encode(array_map('intval', (array) $ids));
+    `;
+    return JSON.parse(wpCliArgs(['eval', php])) as number[];
+  };
+
+  expect(search('$member->ID')).toEqual([protectedId]);
+  expect(search('0')).toEqual([]);
 });
 
 test('a widened title search also finds guest recipes', () => {

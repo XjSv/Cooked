@@ -956,14 +956,15 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertArrayNotHasKey( 'meta_query', $GLOBALS['_cooked_test_last_query'] );
     }
 
-    private function search_posts( $search, $caps = [], $meta_query = null ) {
+    private function search_posts( $search, $caps = [], $meta_query = null, $extra = [] ) {
         $GLOBALS['_cooked_test_current_user_can'] = function ( $cap ) use ( $caps ) {
             return in_array( $cap, $caps, true );
         };
         $GLOBALS['_cooked_test_query_posts'] = [
-            (object) [ 'ID' => 21, 'post_title' => 'Tomato soup', 'post_type' => 'cp_recipe' ],
-            (object) [ 'ID' => 22, 'post_title' => 'Beef stew', 'post_type' => 'cp_recipe' ],
+            (object) [ 'ID' => 21, 'post_title' => 'Tomato soup', 'post_type' => 'cp_recipe', 'post_password' => '', 'post_author' => '2' ],
+            (object) [ 'ID' => 22, 'post_title' => 'Beef stew', 'post_type' => 'cp_recipe', 'post_password' => '', 'post_author' => '2' ],
         ];
+        $GLOBALS['_cooked_test_query_posts'] = array_merge( $GLOBALS['_cooked_test_query_posts'], $extra );
         foreach ( $GLOBALS['_cooked_test_query_posts'] as $post ) {
             $GLOBALS['_cooked_test_posts'][ $post->ID ] = $post;
         }
@@ -984,9 +985,24 @@ class RecipesFiltersTest extends FilterTestCase {
 
     public function test_search_finds_protected_recipes_for_recipe_editors() {
         $this->assertFalse( $this->search_posts( 'soup' )['has_password'] );
-        $this->assertFalse( $this->search_posts( 'soup', [ 'edit_cooked_recipes' ] )['has_password'] );
         $this->assertArrayNotHasKey( 'has_password', $this->search_posts( 'soup', [ 'edit_cooked_recipes', 'approve_cooked_recipes' ] ) );
         $this->assertArrayNotHasKey( 'has_password', $this->search_posts( 'soup', [ 'edit_others_posts' ] ) );
+    }
+
+    public function test_search_finds_only_your_own_protected_recipes() {
+        $protected = [
+            (object) [ 'ID' => 23, 'post_title' => 'Mine', 'post_type' => 'cp_recipe', 'post_password' => 'x', 'post_author' => '1' ],
+            (object) [ 'ID' => 24, 'post_title' => 'Theirs', 'post_type' => 'cp_recipe', 'post_password' => 'x', 'post_author' => '2' ],
+        ];
+
+        $GLOBALS['_cooked_test_logged_in'] = true;
+
+        $author = $this->search_posts( 'soup', [ 'edit_cooked_recipes' ], null, $protected );
+        $this->assertArrayNotHasKey( 'has_password', $author );
+        $this->assertSame( [ 21, 22, 23 ], $author['post__in'] );
+
+        $editor = $this->search_posts( 'soup', [ 'edit_others_posts' ], null, $protected );
+        $this->assertSame( [ 21, 22, 23, 24 ], $editor['post__in'] );
     }
 
     public function test_search_without_settings_conditions_skips_the_settings_search() {

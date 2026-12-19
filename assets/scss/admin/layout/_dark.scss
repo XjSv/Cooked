@@ -556,6 +556,10 @@
             color: var(--cooked-color-text-muted);
         }
 
+        .cooked-save-default-panel .cooked-save-default-error {
+            color: #f0a542;
+        }
+
         .cooked-tooltip-floating > .cooked-tooltip-bubble,
         .cooked-save-default-panel > .cooked-tooltip-bubble,
         .cooked-save-default-panel:not(.cooked-tooltip-shell),

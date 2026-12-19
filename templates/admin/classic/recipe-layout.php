@@ -55,6 +55,7 @@ global $_cooked_settings;
             <span class="cooked-tooltip-buttons"><a href="#" class="cooked-save-default-new button" data-nonce="<?php echo esc_attr( $nonce ); ?>"><?php esc_html_e( 'Save as Default', 'cooked' ); ?></a><a href="#" class="cooked-save-default-all button-primary" data-nonce="<?php echo esc_attr( $nonce ); ?>" data-bulk-nonce="<?php echo esc_attr( $nonce_bulk ); ?>"><?php esc_html_e( 'Apply to All', 'cooked' ); ?></a></span>
             <span id="cooked-template-progress" class="cooked-progress"><span class="cooked-progress-bar"></span></span>
             <span id="cooked-template-progress-text" class="cooked-progress-text">0 / 0</span>
+            <p class="cooked-save-default-error" role="alert" hidden></p>
         </div>
     <?php endif; ?>
 

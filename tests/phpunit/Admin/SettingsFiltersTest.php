@@ -192,4 +192,35 @@ class SettingsFiltersTest extends FilterTestCase {
 
         $this->assertSame( 'Filtered Category', $terms[7] );
     }
+
+    public function test_children_of_an_unknown_parent_slug_are_empty() {
+        $GLOBALS['_cooked_test_terms'] = [
+            (object) [ 'term_id' => 3, 'name' => 'Desserts', 'slug' => 'desserts', 'taxonomy' => 'cp_recipe_category' ],
+        ];
+
+        $this->assertSame( [], Cooked_Settings::terms_array( 'cp_recipe_category', false, false, false, false, 'no-such-slug' ) );
+        $this->assertSame( [ 0 => 'None' ], Cooked_Settings::terms_array( 'cp_recipe_category', false, 'None', false, false, 'no-such-slug' ) );
+        $this->assertSame( [ 3 => 'Desserts' ], Cooked_Settings::terms_array( 'cp_recipe_category', false, false, false, false, 3 ) );
+    }
+
+    public function test_an_exception_while_building_the_tabs_restores_the_option_lists_flag() {
+        $this->assertTrue( Cooked_Settings::includes_setting_options() );
+
+        try {
+            $this->with_filter(
+                'cooked_per_page_options',
+                function () {
+                    throw new RuntimeException( 'filter failed' );
+                },
+                function () {
+                    return Cooked_Settings::tabs_fields( false );
+                }
+            );
+            $this->fail( 'The exception should not be swallowed.' );
+        } catch ( RuntimeException $e ) {
+            $this->assertSame( 'filter failed', $e->getMessage() );
+        }
+
+        $this->assertTrue( Cooked_Settings::includes_setting_options() );
+    }
 }

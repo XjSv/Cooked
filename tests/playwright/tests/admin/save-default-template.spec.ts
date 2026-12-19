@@ -1,0 +1,126 @@
+import type { Page, Route } from '@playwright/test';
+import { test, expect } from '../../utils/fixtures';
+import { wpCliArgs } from '../../utils/wp-cli';
+
+// "Apply to All" is always answered by the test, so no recipe on the site is changed.
+
+const json = (body: unknown) => ({ contentType: 'application/json', body: JSON.stringify(body) });
+
+async function openPanel(page: Page): Promise<void> {
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.goto('/wp-admin/post-new.php?post_type=cp_recipe', { waitUntil: 'networkidle' });
+  await page.locator('.cooked-layout-save-default').click();
+  await expect(page.locator('.cooked-save-default-new')).toBeVisible();
+}
+
+/** Answers the template requests; anything without an answer goes to the site, except the bulk save. */
+async function answerTemplateRequests(page: Page, answers: Record<string, (route: Route, data: URLSearchParams) => Promise<void>>) {
+  await page.route('**/admin-ajax.php', async (route) => {
+    const data = new URLSearchParams(route.request().postData() || '');
+    const action = data.get('action') || '';
+    if (answers[action]) {
+      return answers[action](route, data);
+    }
+    return action === 'cooked_save_default_bulk' ? route.abort() : route.fallback();
+  });
+}
+
+test.describe('Save as Default panel', () => {
+  test('an expired nonce shows an error instead of "Saved"', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    await openPanel(page);
+    const save = page.locator('.cooked-save-default-new');
+    const error = page.locator('.cooked-save-default-error');
+    await expect(error).toBeHidden();
+
+    await save.evaluate((button) => window.jQuery(button).data('nonce', 'expired'));
+    await save.click();
+
+    await expect(error).toContainText('could not be saved');
+    await expect(save).toHaveText('Save as Default');
+    await expect(save).not.toHaveClass(/disabled/);
+    await expect(page.locator('.cooked-save-default-all')).not.toHaveClass(/disabled/);
+  });
+
+  test('a valid save shows "Saved" and stores the template', async ({ adminContext }) => {
+    const before = wpCliArgs(['eval', `echo base64_encode( serialize( get_option( 'cooked_settings' ) ) );`]).trim();
+    try {
+      const page = await adminContext.newPage();
+      await openPanel(page);
+      await page.evaluate(() => {
+        const editor = window.tinyMCE && window.tinyMCE.get('_recipe_settings_content');
+        if (editor) {
+          editor.setContent('<p>E2E default template</p>');
+        } else {
+          (document.getElementById('_recipe_settings_content') as HTMLTextAreaElement).value = '<p>E2E default template</p>';
+        }
+      });
+      await page.locator('.cooked-save-default-new').click();
+
+      await expect(page.locator('.cooked-save-default-new')).toHaveText('Saved');
+      await expect(page.locator('.cooked-save-default-error')).toBeHidden();
+      expect(wpCliArgs(['eval', `echo get_option( 'cooked_settings' )['default_content'];`])).toContain('E2E default template');
+    } finally {
+      // The sanitize callback would keep a default template the site did not have.
+      wpCliArgs(['eval', `remove_all_filters( 'sanitize_option_cooked_settings' ); update_option( 'cooked_settings', unserialize( base64_decode( '${before}' ) ) );`]);
+    }
+  });
+
+  test('Apply to All that fails midway says how far it got and can run again', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    const pages: string[] = [];
+    let fail = true;
+    await answerTemplateRequests(page, {
+      cooked_save_default: (route) => route.fulfill(json({ success: true })),
+      cooked_get_recipe_count: (route) => route.fulfill(json({ success: true, data: { total: 50 } })),
+      cooked_save_default_bulk: (route, data) => {
+        const current = Number(data.get('page'));
+        pages.push(String(current));
+        return current === 1 && fail
+          ? route.fulfill({ status: 500, body: 'error' })
+          : route.fulfill(json({ success: true, data: { updated: 20, has_more: current < 2 } }));
+      },
+    });
+    await openPanel(page);
+    const apply = page.locator('.cooked-save-default-all');
+    const error = page.locator('.cooked-save-default-error');
+
+    await apply.click();
+    await expect(error).toContainText('applied to 20 of 50 recipes');
+    await expect(apply).not.toHaveClass(/disabled/);
+    await expect(apply).toHaveClass(/button-primary/);
+    await expect(page.locator('#cooked-template-progress')).not.toHaveClass(/cooked-active/);
+
+    fail = false;
+    await apply.click();
+    await expect(apply).toHaveText('Applied');
+    await expect(error).toBeHidden();
+    expect(pages).toEqual(['0', '1', '0', '1', '2']);
+  });
+
+  test('Apply to All does not start when the template or the recipe count fails', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    let saved = false;
+    let bulk = 0;
+    await answerTemplateRequests(page, {
+      cooked_save_default: (route) => route.fulfill(json({ success: saved })),
+      cooked_get_recipe_count: (route) => route.fulfill({ body: '' }),
+      cooked_save_default_bulk: (route) => {
+        bulk += 1;
+        return route.abort();
+      },
+    });
+    await openPanel(page);
+    const apply = page.locator('.cooked-save-default-all');
+    const error = page.locator('.cooked-save-default-error');
+
+    await apply.click();
+    await expect(error).toContainText('could not be saved');
+
+    saved = true;
+    await apply.click();
+    await expect(error).toContainText('was not applied to your recipes');
+    await expect(apply).not.toHaveClass(/disabled/);
+    expect(bulk).toBe(0);
+  });
+});

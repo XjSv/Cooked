@@ -593,21 +593,23 @@ class Ajax {
      * @return void
      */
     public function save_default() {
-        global $_cooked_settings;
-
         $nonce = isset( $_POST['nonce'] ) ? wp_unslash( $_POST['nonce'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify nonce after unslash; do not sanitize_text_field a nonce.
         if ( ! wp_verify_nonce( $nonce, 'cooked_save_default' ) || ! current_user_can( 'edit_cooked_default_template' ) ) {
-            wp_die();
+            wp_send_json_error();
         }
 
-        if ( isset( $_POST['default_content'] ) ) {
-            $_cooked_settings['default_content'] = wp_kses_post( wp_unslash( $_POST['default_content'] ) );
-            update_option( 'cooked_settings', $_cooked_settings );
-        } else {
-            echo esc_html__( 'No default content provided.', 'cooked' );
+        if ( ! isset( $_POST['default_content'] ) ) {
+            wp_send_json_error( [ 'message' => __( 'No default content provided.', 'cooked' ) ] );
         }
 
-        wp_die();
+        // Read the option again, so a save made since this request started is kept.
+        wp_cache_delete( 'alloptions', 'options' );
+        wp_cache_delete( 'cooked_settings', 'options' );
+        $settings                    = \Cooked_Settings::build_settings();
+        $settings['default_content'] = wp_kses_post( wp_unslash( $_POST['default_content'] ) );
+        update_option( 'cooked_settings', $settings );
+
+        wp_send_json_success();
     }
 
     /**

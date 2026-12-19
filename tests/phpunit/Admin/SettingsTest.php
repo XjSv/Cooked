@@ -321,6 +321,19 @@ class SettingsTest extends TestCase {
         $this->assertFalse( Cooked_Settings::is_rejected_value( 'anything', [ 'type' => 'text' ] ) );
     }
 
+    public function test_rejected_numbers_are_stored_as_the_default() {
+        $sanitize = new ReflectionMethod( Cooked_Settings::class, 'sanitize_field_value' );
+        $sanitize->setAccessible( true );
+        $number = [ 'type' => 'number_field', 'default' => '12' ];
+
+        $this->assertSame( '12', $sanitize->invoke( null, '-5', $number ) );
+        $this->assertSame( '12', $sanitize->invoke( null, '-0.5', $number ) );
+        $this->assertSame( '12', $sanitize->invoke( null, 'wide', $number ) );
+        $this->assertSame( '5', $sanitize->invoke( null, '5', $number ) );
+        $this->assertSame( '0', $sanitize->invoke( null, '0', $number ) );
+        $this->assertSame( '2', $sanitize->invoke( null, '2.5', $number ), 'Decimals are cut, not rejected.' );
+    }
+
     public function test_rejected_fields_reads_the_reported_settings_errors() {
         $GLOBALS['_cooked_test_settings_errors'] = [];
         add_settings_error( 'cooked_settings_group', 'cooked_settings_updated', 'Saved', 'updated' );

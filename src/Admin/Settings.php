@@ -197,7 +197,7 @@ class Settings {
 
             case 'number_field':
                 // Stored as a string, like the defaults and existing data.
-                return is_numeric( $value ) ? (string) absint( $value ) : $default;
+                return is_numeric( $value ) && (float) $value >= 0 ? (string) absint( $value ) : $default;
 
             case 'color_field':
                 $color = sanitize_hex_color( is_string( $value ) ? $value : '' );
@@ -687,10 +687,24 @@ class Settings {
         $previous                      = self::$include_setting_options;
         self::$include_setting_options = (bool) $include_options;
 
+        try {
+            return self::build_tabs_fields( $include_options );
+        } finally {
+            self::$include_setting_options = $previous;
+        }
+    }
+
+    /**
+     * Builds the tabs for tabs_fields().
+     *
+     * @param bool $include_options Whether to build the page and category option lists.
+     * @return array<string, array<string, mixed>>
+     */
+    private static function build_tabs_fields( $include_options ) {
         if ( $include_options ) {
-            $pages_array      = self::pages_array( __( 'Choose a page...', 'cooked' ), __( 'No pages', 'cooked' ) );
-            $saved_settings   = get_option( 'cooked_settings' );
-            $saved_browse_id  = is_array( $saved_settings ) && ! empty( $saved_settings['browse_page'] ) ? absint( $saved_settings['browse_page'] ) : 0;
+            $pages_array     = self::pages_array( __( 'Choose a page...', 'cooked' ), __( 'No pages', 'cooked' ) );
+            $saved_settings  = get_option( 'cooked_settings' );
+            $saved_browse_id = is_array( $saved_settings ) && ! empty( $saved_settings['browse_page'] ) ? absint( $saved_settings['browse_page'] ) : 0;
             // Keep the saved Browse page selectable while it exists in any other status (e.g. pending, scheduled).
             if ( $saved_browse_id && ! isset( $pages_array[ $saved_browse_id ] ) && 'page' === get_post_type( $saved_browse_id ) && 'trash' !== get_post_status( $saved_browse_id ) ) {
                 $pages_array[ $saved_browse_id ] = get_the_title( $saved_browse_id ) . ' (ID:' . $saved_browse_id . ')';
@@ -1064,11 +1078,7 @@ class Settings {
             $categories_array
         );
 
-        try {
-            return $tabs;
-        } finally {
-            self::$include_setting_options = $previous;
-        }
+        return $tabs;
     }
 
     /**
@@ -1151,10 +1161,11 @@ class Settings {
             $args['parent'] = 0;
         } elseif ( $child_of ) {
             $_term          = is_numeric( $child_of ) ? null : get_term_by( 'slug', $child_of, $term );
-            $args['parent'] = is_numeric( $child_of ) ? (int) $child_of : ( $_term instanceof \WP_Term ? $_term->term_id : 0 );
+            $args['parent'] = is_numeric( $child_of ) ? (int) $child_of : ( $_term instanceof \WP_Term ? $_term->term_id : null );
         }
 
-        $terms = get_terms( $args );
+        // An unknown parent slug has no children.
+        $terms = array_key_exists( 'parent', $args ) && null === $args['parent'] ? [] : get_terms( $args );
 
         // get_terms() returns a WP_Error when the taxonomy isn't registered (e.g. a Pro taxonomy).
         if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {

@@ -9,5 +9,6 @@ interface Window {
     get: (id: string) => TinyMCEEditor | null;
     editors: { [key: string]: unknown };
   };
+  jQuery: (element: Element) => { data: (key: string, value: string) => void };
   xssTriggered?: boolean;
 }

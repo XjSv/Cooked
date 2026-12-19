@@ -293,6 +293,7 @@ var cookedSortableTouchHandler = function(event) {
 
                 if (confirm_save && !thisButton.hasClass('disabled')) {
                     thisContainer.find('.button, .button-primary').addClass('disabled');
+                    cooked_save_default_error('');
 
                     $.post(
                         cooked_admin_functions_js_vars.ajax_url,
@@ -301,7 +302,12 @@ var cookedSortableTouchHandler = function(event) {
                             'default_content': recipe_editor_content,
                             nonce: cooked_save_default_nonce
                         },
-                        function() {
+                        function(result) {
+                            if (!result || !result.success) {
+                                cooked_save_default_error(cooked_admin_functions_js_vars.i18n_save_default_failed);
+                                return;
+                            }
+
                             $.post(
                                 cooked_admin_functions_js_vars.ajax_url,
                                 {
@@ -309,17 +315,29 @@ var cookedSortableTouchHandler = function(event) {
                                     nonce: cooked_save_default_bulk_nonce
                                 },
                                 function(response) {
+                                    if (!response || !response.success) {
+                                        cooked_save_default_error(cooked_admin_functions_js_vars.i18n_apply_default_failed);
+                                        return;
+                                    }
+
                                     thisButton.removeClass("button-primary").addClass("button");
 
-                                    if (response && response.success && response.data.total > 0) {
+                                    if (response.data.total > 0) {
                                         cooked_recipe_update_counter = 0;
                                         cooked_set_default_template(0, response.data.total, recipe_editor_content, cooked_save_default_bulk_nonce);
+                                    } else {
+                                        thisButton.text(cooked_admin_functions_js_vars.i18n_applied);
                                     }
                                 },
                                 'json'
-                            );
-                        }
-                    );
+                            ).fail(function() {
+                                cooked_save_default_error(cooked_admin_functions_js_vars.i18n_apply_default_failed);
+                            });
+                        },
+                        'json'
+                    ).fail(function() {
+                        cooked_save_default_error(cooked_admin_functions_js_vars.i18n_save_default_failed);
+                    });
                 }
             });
 
@@ -339,6 +357,7 @@ var cookedSortableTouchHandler = function(event) {
 
                 if (!thisButton.hasClass('disabled')) {
                     thisContainer.find('.button, .button-primary').addClass('disabled');
+                    cooked_save_default_error('');
                     var ajax__save_default_new = $.post(
                         cooked_admin_functions_js_vars.ajax_url,
                         {
@@ -347,11 +366,16 @@ var cookedSortableTouchHandler = function(event) {
                             nonce: nonce
                         },
                         function(result) {
+                            if (!result || !result.success) {
+                                cooked_save_default_error(cooked_admin_functions_js_vars.i18n_save_default_failed);
+                                return;
+                            }
                             thisButton.text( cooked_admin_functions_js_vars.i18n_saved );
                             thisContainer.find('.button-primary').removeClass('disabled');
-                        }
-                    ).fail(function(result) {
-                        //console.log( 'Error: ' + result );
+                        },
+                        'json'
+                    ).fail(function() {
+                        cooked_save_default_error(cooked_admin_functions_js_vars.i18n_save_default_failed);
                     });
                 }
             });
@@ -1555,6 +1579,18 @@ function cooked_grow_cancel(shell) {
     }
 }
 
+/** Shows why "Save as Default" or "Apply to All" stopped, with the buttons ready to use again. An empty message clears it. */
+function cooked_save_default_error(message) {
+    var panel = jQuery('#cooked-save-default-panel');
+
+    panel.find('.cooked-save-default-error').text(message).prop('hidden', !message);
+    if (message) {
+        panel.find('.cooked-progress, .cooked-progress-text').removeClass('cooked-active');
+        panel.find('.cooked-save-default-all').addClass('button-primary');
+        panel.find('.button, .button-primary').removeClass('disabled');
+    }
+}
+
 /** Applies default recipe content in paginated AJAX batches and updates the progress UI. */
 function cooked_set_default_template(page, total_recipes, content, nonce) {
     if (total_recipes <= 0) {
@@ -1564,6 +1600,13 @@ function cooked_set_default_template(page, total_recipes, content, nonce) {
     var progress = jQuery('#cooked-template-progress');
     var progress_bar = progress.find('.cooked-progress-bar');
     var progress_text = jQuery('#cooked-template-progress-text');
+    var stopped = function() {
+        cooked_save_default_error(
+            cooked_admin_functions_js_vars.i18n_apply_default_stopped
+                .replace('%1$s', cooked_recipe_update_counter)
+                .replace('%2$s', total_recipes)
+        );
+    };
 
     if (!progress.hasClass('cooked-active')) {
         progress.addClass('cooked-active');
@@ -1596,10 +1639,12 @@ function cooked_set_default_template(page, total_recipes, content, nonce) {
                     progress.removeClass('cooked-active');
                     progress_text.removeClass('cooked-active').text("");
                 }
+            } else {
+                stopped();
             }
         },
         'json'
-    );
+    ).fail(stopped);
 }
 
 /** Sets the total time field to prep time plus cook time plus rest time. */

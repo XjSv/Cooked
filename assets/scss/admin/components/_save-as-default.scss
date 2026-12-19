@@ -71,6 +71,10 @@
     margin: 0 0 5px;
 }
 
+.cooked-save-default-panel .cooked-save-default-error {
+    color: var(--cooked-color-danger-strong);
+}
+
 .cooked-save-default-panel .cooked-tooltip-buttons {
     display: flex;
     flex-wrap: wrap;

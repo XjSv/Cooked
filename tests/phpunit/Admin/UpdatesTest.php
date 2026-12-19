@@ -379,4 +379,104 @@ class UpdatesTest extends FilterTestCase {
         $this->assertContains( true, $GLOBALS['_cooked_test_suspend_cache_calls'] );
         $this->assertFalse( wp_suspend_cache_addition() );
     }
+
+    private function working_purge_update() {
+        $GLOBALS['_cooked_test_options']['cooked_settings_saved']   = true;
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = '1.0.0';
+        $GLOBALS['_cooked_test_options']['cooked_related_version']  = '5';
+        add_filter(
+            'cooked_version_updates',
+            function () {
+                return [ '1.13.0' => [ 'purge_legacy_related_recipes_cache' ] ];
+            }
+        );
+    }
+
+    public function test_done_methods_do_not_run_again_for_a_new_release() {
+        $this->failing_and_working_updates();
+        $this->fail_until_retries_stop();
+
+        $GLOBALS['_cooked_test_options']['cooked_related_version'] = '5';
+        $attempts                                                  = get_option( 'cooked_update_attempts' );
+        $attempts['target']                                        = '1.15.0|';
+        update_option( 'cooked_update_attempts', $attempts );
+
+        Cooked_Updates::init();
+
+        $this->assertSame( '5', get_option( 'cooked_related_version' ) );
+        $this->assertSame( 1, get_option( 'cooked_update_attempts' )['tries']['fix_recipe_line_endings'] );
+    }
+
+    public function test_updates_wait_while_another_request_holds_the_lock() {
+        $this->working_purge_update();
+        $GLOBALS['_cooked_test_options'][ Cooked_Updates::LOCK_OPTION ] = time();
+
+        Cooked_Updates::init();
+
+        $this->assertSame( '5', get_option( 'cooked_related_version' ) );
+        $this->assertSame( '1.0.0', get_option( 'cooked_settings_version' ) );
+    }
+
+    public function test_a_stale_lock_does_not_block_the_updates() {
+        $this->working_purge_update();
+        $GLOBALS['_cooked_test_options'][ Cooked_Updates::LOCK_OPTION ] = time() - Cooked_Updates::LOCK_EXPIRY - 1;
+
+        Cooked_Updates::init();
+
+        $this->assertFalse( get_option( 'cooked_related_version' ) );
+        $this->assertFalse( get_option( Cooked_Updates::LOCK_OPTION ) );
+    }
+
+    public function test_notice_says_it_stopped_once_every_method_used_its_tries() {
+        $this->failing_updates();
+        $this->fail_until_retries_stop();
+
+        $notice = $this->capture_output( [ 'Cooked_Updates', 'failed_updates_notice' ] );
+
+        $this->assertStringContainsString( 'It stopped after 5 tries', $notice );
+        $this->assertStringNotContainsString( 'tries again', $notice );
+    }
+
+    public function test_notice_says_it_retries_while_a_method_has_tries_left() {
+        $GLOBALS['_cooked_test_options']['cooked_update_attempts'] = [
+            'count' => Cooked_Updates::ATTEMPTS_BEFORE_NOTICE,
+            'tries' => [ 'fix_recipe_line_endings' => 2 ],
+        ];
+
+        $notice = $this->capture_output( [ 'Cooked_Updates', 'failed_updates_notice' ] );
+
+        $this->assertStringContainsString( 'It tries again once an hour, up to 5 times', $notice );
+    }
+
+    public function malformed_attempts() {
+        return [
+            'done is a string'       => [ [ 'done' => 'purge_legacy_related_recipes_cache' ] ],
+            'tries is a string'      => [ [ 'tries' => 'many' ] ],
+            'tries hold an array'    => [ [ 'tries' => [ 'purge_legacy_related_recipes_cache' => [] ] ] ],
+            'count is an array'      => [ [ 'count' => [] ] ],
+            'last is a string'       => [ [ 'last' => 'soon' ] ],
+            'target is not a string' => [ [ 'target' => 5 ] ],
+        ];
+    }
+
+    /**
+     * @dataProvider malformed_attempts
+     */
+    public function test_malformed_attempts_do_not_break_the_update( $attempts ) {
+        $this->working_purge_update();
+        $GLOBALS['_cooked_test_options']['cooked_update_attempts'] = array_merge(
+            [
+                'target' => COOKED_VERSION . '|' . ( defined( 'COOKED_PRO_VERSION' ) ? COOKED_PRO_VERSION : '' ),
+                'count'  => 0,
+                'last'   => 0,
+                'done'   => [],
+                'tries'  => [],
+            ],
+            $attempts
+        );
+
+        Cooked_Updates::init();
+
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+    }
 }

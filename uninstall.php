@@ -36,6 +36,7 @@ $options = [
 	'cooked_use_php_sessions',
 	'cooked_flush_rewrite_rules',
 	'cooked_update_attempts',
+	'cooked_update_lock',
 ];
 
 foreach ( $options as $option ) {

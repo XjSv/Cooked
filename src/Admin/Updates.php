@@ -75,6 +75,16 @@ class Updates {
     const MAX_TRIES = 5;
 
     /**
+     * Option holding the lock of a running update, so one request runs the updates at a time.
+     */
+    const LOCK_OPTION = 'cooked_update_lock';
+
+    /**
+     * Seconds after which a lock left by a request that stopped is ignored.
+     */
+    const LOCK_EXPIRY = 600;
+
+    /**
      * Initialize the updates system
      */
     public function __construct() {
@@ -91,10 +101,9 @@ class Updates {
      * @return void
      */
     public static function init() {
-        self::$current_version      = COOKED_VERSION;
-        self::$previous_version     = get_option( 'cooked_settings_version', '1.0.0' );
-        self::$current_pro_version  = defined( 'COOKED_PRO_VERSION' ) ? COOKED_PRO_VERSION : null;
-        self::$previous_pro_version = get_option( 'cooked_pro_settings_version', '1.0.0' );
+        self::$current_version     = COOKED_VERSION;
+        self::$current_pro_version = defined( 'COOKED_PRO_VERSION' ) ? COOKED_PRO_VERSION : null;
+        self::load_stored_versions();
 
         // Only run updates if version has changed.
         if ( self::needs_update() ) {
@@ -151,17 +160,41 @@ class Updates {
      * @return void
      */
     private static function run_updates() {
-        // Store the previous version for logging.
-        $old_version = self::$previous_version;
+        if ( null === self::due_updates() ) {
+            return;
+        }
 
+        if ( ! self::acquire_lock() ) {
+            return;
+        }
+
+        try {
+            // Checked again under the lock, because another request may have finished the updates meanwhile.
+            self::load_stored_versions();
+            $due = self::needs_update() ? self::due_updates() : null;
+            if ( null !== $due ) {
+                self::run_due_updates( $due );
+            }
+        } finally {
+            delete_option( self::LOCK_OPTION );
+        }
+    }
+
+    /**
+     * Get the attempts at the current update and the methods to run now.
+     *
+     * @return array{attempts: array{target: string, count: int, last: int, done: string[], tries: array<string, int>}, pending: string[], runnable: string[]}|null Null when nothing should run yet.
+     */
+    private static function due_updates() {
         $target   = self::$current_version . '|' . self::$current_pro_version;
         $attempts = self::get_attempts();
         if ( $target !== $attempts['target'] ) {
+            // Methods that already succeeded stay done for the new release.
             $attempts = [
                 'target' => $target,
                 'count'  => 0,
                 'last'   => 0,
-                'done'   => [],
+                'done'   => $attempts['done'],
                 'tries'  => [],
             ];
         }
@@ -175,8 +208,27 @@ class Updates {
         );
 
         if ( ( $pending && ! $runnable ) || time() - $attempts['last'] < HOUR_IN_SECONDS ) {
-            return;
+            return null;
         }
+
+        return [
+            'attempts' => $attempts,
+            'pending'  => $pending,
+            'runnable' => $runnable,
+        ];
+    }
+
+    /**
+     * Run the methods that are due, and store the versions once every pending method has succeeded.
+     *
+     * @param array{attempts: array{target: string, count: int, last: int, done: string[], tries: array<string, int>}, pending: string[], runnable: string[]} $due Result of due_updates().
+     * @return void
+     */
+    private static function run_due_updates( $due ) {
+        // Store the previous version for logging.
+        $old_version = self::$previous_version;
+
+        $attempts = $due['attempts'];
 
         // Saved before running, so an attempt that ends in a fatal error or timeout also counts.
         ++$attempts['count'];
@@ -184,11 +236,11 @@ class Updates {
         update_option( self::ATTEMPTS_OPTION, $attempts, false );
 
         // Run version-specific updates.
-        $attempts = self::run_version_updates( $runnable, $attempts );
+        $attempts = self::run_version_updates( $due['runnable'], $attempts );
 
         self::update_rewrite_rules();
 
-        if ( array_diff( $pending, $attempts['done'] ) ) {
+        if ( array_diff( $due['pending'], $attempts['done'] ) ) {
             return;
         }
 
@@ -207,6 +259,34 @@ class Updates {
     }
 
     /**
+     * Take the update lock. A lock older than LOCK_EXPIRY was left by a request that stopped.
+     *
+     * @return bool Whether this request holds the lock.
+     */
+    private static function acquire_lock() {
+        if ( add_option( self::LOCK_OPTION, time(), '', false ) ) {
+            return true;
+        }
+
+        if ( time() - (int) get_option( self::LOCK_OPTION ) < self::LOCK_EXPIRY ) {
+            return false;
+        }
+
+        delete_option( self::LOCK_OPTION );
+        return add_option( self::LOCK_OPTION, time(), '', false );
+    }
+
+    /**
+     * Read the stored versions that the update compares with the plugin versions.
+     *
+     * @return void
+     */
+    private static function load_stored_versions() {
+        self::$previous_version     = get_option( 'cooked_settings_version', '1.0.0' );
+        self::$previous_pro_version = get_option( 'cooked_pro_settings_version', '1.0.0' );
+    }
+
+    /**
      * Shows an admin notice when an update keeps failing.
      *
      * @since 2.0.0
@@ -217,33 +297,60 @@ class Updates {
             return;
         }
 
-        $attempts = get_option( self::ATTEMPTS_OPTION );
-        if ( ! is_array( $attempts ) || ! isset( $attempts['count'] ) || $attempts['count'] < self::ATTEMPTS_BEFORE_NOTICE ) {
+        $attempts = self::get_attempts();
+        if ( $attempts['count'] < self::ATTEMPTS_BEFORE_NOTICE ) {
             return;
         }
 
+        // Retrying while any method has tries left.
+        $retrying = false;
+        foreach ( $attempts['tries'] as $method => $tries ) {
+            if ( $tries < self::MAX_TRIES && ! in_array( $method, $attempts['done'], true ) ) {
+                $retrying = true;
+            }
+        }
+
+        if ( $retrying ) {
+            /* translators: %d: number of times each update method is tried. */
+            $message = __( 'It tries again once an hour, up to %d times. If this message does not go away, check the PHP error log, then deactivate and activate Cooked to try again, or contact Cooked support.', 'cooked' );
+        } else {
+            /* translators: %d: number of times each update method is tried. */
+            $message = __( 'It stopped after %d tries. Check the PHP error log, then deactivate and activate Cooked to try again, or contact Cooked support.', 'cooked' );
+        }
+
         echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'Cooked could not finish updating its data.', 'cooked' ) . '</strong> ';
-        echo esc_html__( 'It tries again once an hour, up to 5 times. If this message does not go away, check the PHP error log, then deactivate and activate Cooked to try again, or contact Cooked support.', 'cooked' ) . '</p></div>';
+        echo esc_html( sprintf( $message, self::MAX_TRIES ) ) . '</p></div>';
     }
 
     /**
-     * Get the recorded attempts at the current update.
+     * Get the recorded attempts at the current update. Values of the wrong type are reset.
      *
      * @return array{target: string, count: int, last: int, done: string[], tries: array<string, int>}
      */
     private static function get_attempts() {
-        $attempts = get_option( self::ATTEMPTS_OPTION );
+        $stored = get_option( self::ATTEMPTS_OPTION );
+        $stored = is_array( $stored ) ? $stored : [];
 
-        return array_merge(
-            [
-                'target' => '',
-                'count'  => 0,
-                'last'   => 0,
-                'done'   => [],
-                'tries'  => [],
-            ],
-            is_array( $attempts ) ? $attempts : []
-        );
+        $done  = [];
+        $tries = [];
+        if ( isset( $stored['done'] ) && is_array( $stored['done'] ) ) {
+            $done = array_values( array_filter( $stored['done'], 'is_string' ) );
+        }
+        if ( isset( $stored['tries'] ) && is_array( $stored['tries'] ) ) {
+            foreach ( $stored['tries'] as $method => $count ) {
+                if ( is_string( $method ) && is_numeric( $count ) ) {
+                    $tries[ $method ] = (int) $count;
+                }
+            }
+        }
+
+        return [
+            'target' => isset( $stored['target'] ) && is_string( $stored['target'] ) ? $stored['target'] : '',
+            'count'  => isset( $stored['count'] ) && is_numeric( $stored['count'] ) ? (int) $stored['count'] : 0,
+            'last'   => isset( $stored['last'] ) && is_numeric( $stored['last'] ) ? (int) $stored['last'] : 0,
+            'done'   => $done,
+            'tries'  => $tries,
+        ];
     }
 
     /**

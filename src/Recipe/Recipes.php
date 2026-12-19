@@ -1063,7 +1063,7 @@ endif;
      * @return string|false
      */
     public static function list_view( $list_atts = false ) {
-        global $wp_query, $recipe_query, $atts, $_cooked_settings, $recipes, $recipe_args, $current_recipe_page;
+        global $wp_query, $recipe_query, $atts, $_cooked_settings, $recipes, $recipe_args, $current_recipe_page, $recipe, $recipe_settings;
 
         // Get the attributes for this view.
         $atts = array_change_key_case( (array) $list_atts, CASE_LOWER );
@@ -1234,6 +1234,10 @@ endif;
             wp_suspend_cache_addition( true );
         }
 
+        // Each card replaces these globals; the recipe around the list still needs them.
+        $previous_recipe          = $recipe;
+        $previous_recipe_settings = $recipe_settings;
+
         try {
             ob_start();
             $recipes                 = \Cooked_Recipes::get( $recipe_args );
@@ -1247,6 +1251,8 @@ endif;
             if ( $suspend_cache ) {
                 wp_suspend_cache_addition( $cache_suspended );
             }
+            $recipe          = $previous_recipe;
+            $recipe_settings = $previous_recipe_settings;
         }
     }
 

@@ -448,6 +448,80 @@ class ShortcodesFiltersTest extends FilterTestCase {
         ];
     }
 
+    public function test_cooked_recipe_shortcode_restores_the_surrounding_recipe() {
+        $this->seed_related_recipe( 41 );
+        $host              = $GLOBALS['recipe_settings'];
+        $GLOBALS['recipe'] = (object) [ 'ID' => 1 ];
+        $inside            = null;
+
+        $this->with_filter(
+            'cooked_recipe_shortcode_output',
+            function ( $output ) use ( &$inside ) {
+                $inside = $GLOBALS['recipe_settings']['id'];
+                return $output;
+            },
+            function () {
+                $this->shortcodes->cooked_recipe_shortcode( [ 'id' => 41 ] );
+            }
+        );
+
+        $this->assertSame( 41, $inside );
+        $this->assertSame( $host, $GLOBALS['recipe_settings'] );
+        $this->assertSame( 1, $GLOBALS['recipe']->ID );
+
+        // A recipe that does not exist.
+        $this->shortcodes->cooked_recipe_shortcode( [ 'id' => 99 ] );
+        $this->assertSame( $host, $GLOBALS['recipe_settings'] );
+    }
+
+    public function test_cooked_recipe_shortcode_restores_the_surrounding_recipe_after_an_exception() {
+        $this->seed_related_recipe( 41 );
+        $host  = $GLOBALS['recipe_settings'];
+        $level = ob_get_level();
+
+        try {
+            $this->with_filter(
+                'cooked_pre_recipe_content',
+                function () {
+                    throw new RuntimeException( 'embed failed' );
+                },
+                function () {
+                    $this->shortcodes->cooked_recipe_shortcode( [ 'id' => 41 ] );
+                }
+            );
+            $this->fail( 'The exception was swallowed.' );
+        } catch ( RuntimeException $e ) {
+            $this->assertSame( 'embed failed', $e->getMessage() );
+        } finally {
+            while ( ob_get_level() > $level ) {
+                ob_end_clean();
+            }
+        }
+
+        $this->assertSame( $host, $GLOBALS['recipe_settings'] );
+    }
+
+    public function test_cooked_nutrition_shortcode_with_an_id_keeps_the_surrounding_recipe() {
+        $this->seed_related_recipe( 41 );
+        $host = $GLOBALS['recipe_settings'];
+
+        $this->assertNotSame( '', $this->shortcodes->cooked_nutrition_shortcode( [ 'id' => 41 ] ) );
+        $this->assertSame( $host, $GLOBALS['recipe_settings'] );
+    }
+
+    public function test_cooked_browse_shortcode_restores_the_surrounding_recipe() {
+        $this->seed_related_recipe( 41 );
+        $GLOBALS['_cooked_test_query_posts'] = [ $GLOBALS['_cooked_test_posts'][41] ];
+        $GLOBALS['recipe']                   = (object) [ 'ID' => 1 ];
+        $host                                = $GLOBALS['recipe_settings'];
+
+        $html = $this->shortcodes->cooked_browse_shortcode( [ 'search' => 'false', 'pagination' => 'false' ] );
+
+        $this->assertStringContainsString( 'Recipe 41', $html );
+        $this->assertSame( $host, $GLOBALS['recipe_settings'] );
+        $this->assertSame( 1, $GLOBALS['recipe']->ID );
+    }
+
     public function test_cooked_related_recipes_display_ids_and_output() {
         $GLOBALS['_cooked_test_object_terms']['1:cp_recipe_category'] = [ 3 ];
         $this->seed_related_recipe( 1 );

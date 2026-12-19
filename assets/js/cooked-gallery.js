@@ -144,6 +144,9 @@
         if ( autoplay && slides.length > 1 ) {
             autoplayTimer = window.setInterval( function () {
                 goTo( current + 1 );
+                if ( ! loop && current === slides.length - 1 ) {
+                    stopAutoplay();
+                }
             }, autoplay );
             [ 'pointerdown', 'focusin', 'wheel', 'touchstart' ].forEach( function ( type ) {
                 root.addEventListener( type, stopAutoplay, { passive: true } );

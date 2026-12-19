@@ -454,7 +454,7 @@ class Shortcodes {
             (array) $atts
         );
 
-        global $recipe_settings, $_cooked_content_unfiltered;
+        global $recipe, $recipe_settings, $_cooked_content_unfiltered;
 
         $recipe_id = intval( $atts['id'] );
 
@@ -486,8 +486,8 @@ class Shortcodes {
             return apply_filters( 'cooked_recipe_shortcode_output', $output, $recipe_id );
         }
 
-        $recipe_settings = \Cooked_Recipes::get( $recipe_id, true );
-        if ( empty( $recipe_settings ) ) {
+        $embedded_settings = \Cooked_Recipes::get( $recipe_id, true );
+        if ( empty( $embedded_settings ) ) {
             $output = wpautop( '<strong>[cooked-recipe id="' . intval( $recipe_id ) . '"]</strong><br><em>' . __( '(recipe not found or in draft status)', 'cooked' ) . '</em>' );
 
             if ( $output ) {
@@ -504,6 +504,10 @@ class Shortcodes {
             return apply_filters( 'cooked_recipe_shortcode_output', $output, $recipe_id );
         }
 
+        // The template and its shortcodes read these globals, and so does the page around the embed.
+        $previous_recipe            = $recipe;
+        $previous_recipe_settings   = $recipe_settings;
+        $recipe_settings            = $embedded_settings;
         self::$recipe_embed_stack[] = $recipe_id;
 
         try {
@@ -519,6 +523,8 @@ class Shortcodes {
             return $output;
         } finally {
             array_pop( self::$recipe_embed_stack );
+            $recipe          = $previous_recipe;
+            $recipe_settings = $previous_recipe_settings;
         }
     }
 
@@ -674,15 +680,27 @@ class Shortcodes {
         }
 
         // Shortcode attributes win.
-        $gallery_atts = [];
+        $switches         = [
+            'data-loop'            => [ 'false', 'true' ],
+            'data-allowfullscreen' => [ 'false', 'true' ],
+            'data-swipe'           => [ 'false', 'true' ],
+            'data-autoplay'        => [ '0', '5000' ],
+        ];
+        $gallery_options += [ 'data-autoplay' => '0' ];
         foreach ( $gallery_options as $opt_name => $opt_value ) {
-            $gallery_atts[ str_replace( 'data-', '', $opt_name ) ] = $opt_value;
-        }
-        $atts = shortcode_atts( $gallery_atts, $atts );
-        foreach ( $gallery_options as $opt_name => $opt_value ) {
-            $name_sans_data = str_replace( 'data-', '', $opt_name );
-            if ( isset( $atts[ $name_sans_data ] ) && $atts[ $name_sans_data ] ) {
-                $gallery_options[ $opt_name ] = $atts[ $name_sans_data ];
+            $att = $atts[ str_replace( 'data-', '', $opt_name ) ] ?? '';
+            if ( isset( $switches[ $opt_name ] ) ) {
+                $word = strtolower( trim( (string) $att ) );
+                if ( in_array( $word, [ '0', 'false', 'no', 'off' ], true ) ) {
+                    $att = $switches[ $opt_name ][0];
+                } elseif ( in_array( $word, [ '1', 'true', 'yes', 'on' ], true ) ) {
+                    $att = $switches[ $opt_name ][1];
+                }
+                if ( '' !== $att ) {
+                    $gallery_options[ $opt_name ] = $att;
+                }
+            } elseif ( $att ) {
+                $gallery_options[ $opt_name ] = $att;
             }
         }
 
@@ -1663,15 +1681,15 @@ class Shortcodes {
             if ( \Cooked_Recipes::membership_restricted( $nutrition_id ) ) {
                 return \Cooked_Recipes::membership_message( $nutrition_id );
             }
-            $recipe_settings = \Cooked_Recipes::get( $nutrition_id, true );
+            $nutrition_recipe = \Cooked_Recipes::get( $nutrition_id, true );
         else :
-            $recipe_settings = ! empty( $recipe_settings ) ? $recipe_settings : false;
+            $nutrition_recipe = $recipe_settings;
         endif;
 
         $float = \Cooked_Functions::sanitize_text_field( $atts['float'] );
         $float = in_array( $float, [ 'left', 'right' ], true ) ? $float : '';
 
-        $nutrition_facts = isset( $recipe_settings['nutrition'] ) && ! empty( $recipe_settings['nutrition'] ) ? $recipe_settings['nutrition'] : false;
+        $nutrition_facts = ! empty( $nutrition_recipe['nutrition'] ) ? $nutrition_recipe['nutrition'] : false;
         if ( ! $nutrition_facts ) {
             return '';
         }

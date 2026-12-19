@@ -159,6 +159,43 @@ class GalleryTest extends FilterTestCase {
         $this->assertStringContainsString( 'data-nav="dots"', $html );
     }
 
+    public static function gallery_switch_provider() {
+        return [
+            'off as 0'           => [ [ 'autoplay' => '0', 'loop' => '0' ], 'data-autoplay="0"', 'data-loop="false"' ],
+            'off as false'       => [ [ 'autoplay' => 'false', 'loop' => 'false' ], 'data-autoplay="0"', 'data-loop="false"' ],
+            'off as no'          => [ [ 'autoplay' => 'No', 'loop' => 'no' ], 'data-autoplay="0"', 'data-loop="false"' ],
+            'on as 1'            => [ [ 'autoplay' => '1', 'loop' => '1' ], 'data-autoplay="5000"', 'data-loop="true"' ],
+            'interval'           => [ [ 'autoplay' => '3000' ], 'data-autoplay="3000"', 'data-loop="true"' ],
+            'empty keeps recipe' => [ [ 'autoplay' => '', 'loop' => '' ], 'data-autoplay="5000"', 'data-loop="true"' ],
+            'none keeps recipe'  => [ [], 'data-autoplay="5000"', 'data-loop="true"' ],
+        ];
+    }
+
+    /** @dataProvider gallery_switch_provider */
+    public function test_shortcode_attributes_switch_autoplay_and_loop( $atts, $autoplay, $loop ) {
+        $GLOBALS['recipe_settings']['gallery'] += [
+            'loop'     => '1',
+            'autoplay' => '1',
+        ];
+        $html = $this->shortcodes->cooked_gallery_shortcode( $atts );
+
+        $this->assertStringContainsString( $autoplay, $html );
+        $this->assertStringContainsString( $loop, $html );
+    }
+
+    public function test_autoplay_attribute_works_when_the_recipe_has_no_autoplay_setting() {
+        $this->assertStringContainsString( 'data-autoplay="3000"', $this->shortcodes->cooked_gallery_shortcode( [ 'autoplay' => '3000' ] ) );
+        $this->assertStringContainsString( 'data-autoplay="0"', $this->shortcodes->cooked_gallery_shortcode( [] ) );
+    }
+
+    public function test_zero_turns_off_swipe_and_fullscreen_but_not_the_width() {
+        $html = $this->shortcodes->cooked_gallery_shortcode( [ 'swipe' => '0', 'allowfullscreen' => '0', 'width' => '0' ] );
+
+        $this->assertStringContainsString( 'data-swipe="false"', $html );
+        $this->assertStringContainsString( 'data-allowfullscreen="false"', $html );
+        $this->assertStringNotContainsString( 'max-width', $html );
+    }
+
     public function test_style_none_hides_the_navigation() {
         $GLOBALS['recipe_settings']['gallery']['style'] = 'none';
         $html = $this->shortcodes->cooked_gallery_shortcode( [] );

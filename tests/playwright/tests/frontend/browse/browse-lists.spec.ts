@@ -148,4 +148,44 @@ test.describe('Browse page with several forms or lists', () => {
     await expect(browseForms(page)).toBeVisible();
     await expect(markedDocument(page)).toHaveCount(0);
   });
+
+  test('a header search on a page whose URL starts like the browse page opens the browse page', async ({ page }) => {
+    const pageId = createPage('E2E Roundup', `${HEADER_SEARCH}\n\n[cooked-browse search="false" show="1"]`);
+    created.push(pageId);
+    const slug = `${BROWSE_SLUG}-roundup`;
+    wpCliArgs(['post', 'update', pageId, `--post_name=${slug}`]);
+    const frontPage = wpCliArgs(['option', 'get', 'page_on_front']);
+    const showOnFront = wpCliArgs(['option', 'get', 'show_on_front']);
+
+    const searchOpensBrowsePage = async () => {
+      await page.goto(`/${slug}`, { waitUntil: 'networkidle' });
+      await markDocument(page);
+      await headerSearch(page).fill('beef');
+      await headerSearch(page).press('Enter');
+      await expect(browseForms(page)).toBeVisible();
+      await expect(markedDocument(page)).toHaveCount(0);
+      await expect(titles(page).filter({ hasText: SEED_RECIPES.beef.title })).toBeVisible();
+    };
+
+    await searchOpensBrowsePage();
+
+    // Every URL starts with the browse page's when it is the front page.
+    try {
+      wpCliArgs(['option', 'update', 'show_on_front', 'page']);
+      wpCliArgs(['option', 'update', 'page_on_front', browsePageId]);
+      wpCliArgs(['rewrite', 'flush']);
+      await searchOpensBrowsePage();
+
+      await page.goto('/', { waitUntil: 'networkidle' });
+      await markDocument(page);
+      await headerSearch(page).fill('beef');
+      await expect(page).toHaveURL(/\/search\/beef\/?$/);
+      await expect(titles(page).filter({ hasText: SEED_RECIPES.beef.title })).toBeVisible();
+      await expect(markedDocument(page)).toHaveCount(1);
+    } finally {
+      wpCliArgs(['option', 'update', 'page_on_front', frontPage]);
+      wpCliArgs(['option', 'update', 'show_on_front', showOnFront]);
+      wpCliArgs(['rewrite', 'flush']);
+    }
+  });
 });

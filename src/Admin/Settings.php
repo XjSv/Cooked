@@ -702,12 +702,14 @@ class Settings {
      */
     private static function build_tabs_fields( $include_options ) {
         if ( $include_options ) {
-            $pages_array     = self::pages_array( __( 'Choose a page...', 'cooked' ), __( 'No pages', 'cooked' ) );
-            $saved_settings  = get_option( 'cooked_settings' );
-            $saved_browse_id = is_array( $saved_settings ) && ! empty( $saved_settings['browse_page'] ) ? absint( $saved_settings['browse_page'] ) : 0;
-            // Keep the saved Browse page selectable while it exists in any other status (e.g. pending, scheduled).
-            if ( $saved_browse_id && ! isset( $pages_array[ $saved_browse_id ] ) && 'page' === get_post_type( $saved_browse_id ) && 'trash' !== get_post_status( $saved_browse_id ) ) {
-                $pages_array[ $saved_browse_id ] = get_the_title( $saved_browse_id ) . ' (ID:' . $saved_browse_id . ')';
+            $pages_array    = self::pages_array( __( 'Choose a page...', 'cooked' ), __( 'No pages', 'cooked' ) );
+            $saved_settings = get_option( 'cooked_settings' );
+            // Keep the saved Browse and Profile (Cooked Pro) pages selectable while they exist in any other status (e.g. draft, private).
+            foreach ( [ 'browse_page', 'profile_page' ] as $page_setting ) {
+                $saved_page_id = is_array( $saved_settings ) && ! empty( $saved_settings[ $page_setting ] ) ? absint( $saved_settings[ $page_setting ] ) : 0;
+                if ( $saved_page_id && ! isset( $pages_array[ $saved_page_id ] ) && 'page' === get_post_type( $saved_page_id ) && 'trash' !== get_post_status( $saved_page_id ) ) {
+                    $pages_array[ $saved_page_id ] = get_the_title( $saved_page_id ) . ' (ID:' . $saved_page_id . ')';
+                }
             }
             $categories_array = self::terms_array( 'cp_recipe_category', __( 'No default', 'cooked' ), __( 'No categories', 'cooked' ) );
         } else {
@@ -1100,7 +1102,7 @@ class Settings {
     }
 
     /**
-     * Published, private and draft pages, for page select fields.
+     * Published pages, for page select fields.
      *
      * @param string|false $choose_text Label for the empty "choose" option, if any.
      * @param string|false $none_text   Label shown when there are no pages, if any.
@@ -1113,7 +1115,7 @@ class Settings {
             self::$pages[ $blog_id ] = get_posts(
                 [
                     'post_type'              => 'page',
-                    'post_status'            => [ 'publish', 'private', 'draft' ],
+                    'post_status'            => 'publish',
                     'posts_per_page'         => -1,
                     'no_found_rows'          => true,
                     'update_post_meta_cache' => false,

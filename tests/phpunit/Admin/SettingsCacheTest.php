@@ -163,17 +163,28 @@ class SettingsCacheTest extends FilterTestCase {
         $this->assertSame( 'Fresh (ID:7)', $after_flush[7] );
     }
 
-    public function test_private_or_draft_browse_page_survives_settings_save() {
-        $GLOBALS['_cooked_test_get_posts'] = [
-            (object) [ 'ID' => 5, 'post_title' => 'Browse' ],
-        ];
+    public function test_page_selects_list_published_pages_and_the_saved_ones() {
+        $GLOBALS['_cooked_test_get_posts']                  = [ (object) [ 'ID' => 5, 'post_title' => 'Browse' ] ];
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = [ 'browse_page' => 8, 'profile_page' => 9 ];
+        foreach ( [ 8 => 'draft', 9 => 'private', 10 => 'draft' ] as $id => $status ) {
+            $GLOBALS['_cooked_test_posts'][ $id ] = (object) [
+                'ID'          => $id,
+                'post_title'  => 'Page ' . $id,
+                'post_type'   => 'page',
+                'post_status' => $status,
+            ];
+        }
 
-        $clean = Cooked_Settings::sanitize_settings( [ 'browse_page' => '5' ] );
+        $options = Cooked_Settings::tabs_fields()['recipe_settings']['fields']['browse_page']['options'];
+        $clean   = Cooked_Settings::sanitize_settings( [ 'browse_page' => '8' ] );
+        $other   = Cooked_Settings::sanitize_settings( [ 'browse_page' => '10' ] );
 
-        $this->assertSame( [ 'publish', 'private', 'draft' ], $GLOBALS['_cooked_test_get_posts_args']['post_status'] );
-        $this->assertSame( '5', $clean['browse_page'] );
+        unset( $GLOBALS['_cooked_test_get_posts'], $GLOBALS['_cooked_test_options']['cooked_settings'], $GLOBALS['_cooked_test_posts'][8], $GLOBALS['_cooked_test_posts'][9], $GLOBALS['_cooked_test_posts'][10] );
 
-        unset( $GLOBALS['_cooked_test_get_posts'] );
+        $this->assertSame( 'publish', $GLOBALS['_cooked_test_get_posts_args']['post_status'] );
+        $this->assertSame( [ 0, 5, 8, 9 ], array_keys( $options ) );
+        $this->assertSame( '8', $clean['browse_page'] );
+        $this->assertSame( 0, $other['browse_page'] );
     }
 
     public function test_saved_browse_page_in_other_status_is_kept() {

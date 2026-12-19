@@ -884,6 +884,7 @@ class Cooked_Test_wpdb {
     }
 
     public function get_col( $query = null, $x = 0 ) {
+        $this->queries[] = $query;
         return [];
     }
 

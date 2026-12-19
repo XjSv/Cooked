@@ -125,7 +125,7 @@ class Recipes {
 
             $meta_query    = $args['meta_query'];
             $recipe_ids    = [];
-            $public_search = ! current_user_can( 'edit_others_posts' );
+            $public_search = ! current_user_can( 'edit_others_posts' ) && ! current_user_can( 'approve_cooked_recipes' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- Cooked capability.
 
             if ( $public_search ) :
                 $args['has_password'] = false;
@@ -142,14 +142,17 @@ class Recipes {
                 $recipe_ids = (array) $recipes_pre_search->posts;
             endif;
 
-            $pre_search_args['meta_query'] = $meta_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Recipe search filters need meta queries.
-            unset( $pre_search_args['s'] );
+            // Without any conditions, the settings search would find every recipe.
+            if ( array_filter( (array) $meta_query, 'is_array' ) ) :
+                $pre_search_args['meta_query'] = $meta_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Recipe search filters need meta queries.
+                unset( $pre_search_args['s'] );
 
-            $recipes_pre_search = new \WP_Query( $pre_search_args );
-            if ( $recipes_pre_search->have_posts() ) :
-                $rposts     = (array) $recipes_pre_search->posts;
-                $rposts     = $public_search ? self::without_guest_matches( $rposts, $args ) : $rposts;
-                $recipe_ids = ! empty( $recipe_ids ) ? array_merge( $recipe_ids, $rposts ) : $rposts;
+                $recipes_pre_search = new \WP_Query( $pre_search_args );
+                if ( $recipes_pre_search->have_posts() ) :
+                    $rposts     = (array) $recipes_pre_search->posts;
+                    $rposts     = $public_search ? self::without_guest_matches( $rposts, $args ) : $rposts;
+                    $recipe_ids = ! empty( $recipe_ids ) ? array_merge( $recipe_ids, $rposts ) : $rposts;
+                endif;
             endif;
 
             $recipe_ids = array_unique(
@@ -347,13 +350,11 @@ class Recipes {
             return $recipe_ids;
         }
 
-        $match = '( ' . implode( ' AND ', $matches ) . ' )';
-        if ( ! empty( $args['_cooked_title'] ) ) {
-            $match .= $wpdb->prepare( ' OR guest.post_title LIKE %s', '%' . $wpdb->esc_like( $args['_cooked_title'] ) . '%' );
-        }
+        $match       = '( ' . implode( ' AND ', $matches ) . ' ) OR guest.title_match';
+        $title_match = ! empty( $args['_cooked_title'] ) ? self::title_where( $args['_cooked_title'] ) : '0';
 
         // Cuts the serialized guest_name and guest_email values out of the settings.
-        $settings = 'meta.meta_value';
+        $settings = "{$wpdb->postmeta}.meta_value";
         foreach ( [ 's:10:"guest_name";s:', 's:11:"guest_email";s:' ] as $field ) {
             $start    = $wpdb->prepare( "LOCATE( %s, {$settings} )", $field ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Built here from a column name.
             $end      = "LOCATE( '\";', {$settings}, {$start} + " . strlen( $field ) . ' )';
@@ -365,10 +366,10 @@ class Recipes {
         // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL -- Values are prepared or cast above.
         $guest_matches = $wpdb->get_col(
             "SELECT guest.ID FROM (
-                SELECT {$wpdb->posts}.ID, {$wpdb->posts}.post_title, {$settings} AS settings
+                SELECT {$wpdb->posts}.ID, ( {$title_match} ) AS title_match, {$settings} AS settings
                 FROM {$wpdb->posts}
-                INNER JOIN {$wpdb->postmeta} AS meta ON meta.post_id = {$wpdb->posts}.ID AND meta.meta_key = '_recipe_settings'
-                WHERE {$wpdb->posts}.ID IN ( {$ids} ) AND LOCATE( '\"guest_', meta.meta_value ) > 0
+                INNER JOIN {$wpdb->postmeta} ON {$wpdb->postmeta}.post_id = {$wpdb->posts}.ID AND {$wpdb->postmeta}.meta_key = '_recipe_settings'
+                WHERE {$wpdb->posts}.ID IN ( {$ids} ) AND LOCATE( '\"guest_', {$wpdb->postmeta}.meta_value ) > 0
             ) AS guest
             WHERE NOT ( {$match} )"
         );
@@ -464,20 +465,30 @@ class Recipes {
      * @return array<string, string>
      */
     public static function search_recipe_titles( $sql, $queries, $type, $primary_table, $primary_id_column, $query = null ) {
-        global $wpdb;
-
         // A query without a meta_query can still have meta clauses, for example to sort by a meta key.
         if ( ! $query instanceof \WP_Query || ! $query->get( '_cooked_title' ) || ! $query->get( 'meta_query' ) ) {
             return $sql;
         }
 
-        $sql['where'] = sprintf(
-            ' AND ( %s OR %s ) ',
-            apply_filters( 'cooked_query_where_filter', $wpdb->prepare( "{$wpdb->posts}.post_title LIKE %s", '%' . $wpdb->esc_like( $query->get( '_cooked_title' ) ) . '%' ) ),
-            mb_substr( $sql['where'], 5, mb_strlen( $sql['where'] ) )
-        );
+        $title      = self::title_where( $query->get( '_cooked_title' ) );
+        $conditions = mb_substr( $sql['where'], 5 );
+
+        $sql['where'] = '' === trim( $conditions ) ? " AND ( {$title} ) " : " AND ( {$title} OR {$conditions} ) ";
 
         return $sql;
+    }
+
+    /**
+     * The WHERE condition that matches recipe titles in a search.
+     *
+     * @since 2.0.0
+     * @param string $title Searched title.
+     * @return string
+     */
+    private static function title_where( $title ) {
+        global $wpdb;
+
+        return apply_filters( 'cooked_query_where_filter', $wpdb->prepare( "{$wpdb->posts}.post_title LIKE %s", '%' . $wpdb->esc_like( $title ) . '%' ) );
     }
 
     /**

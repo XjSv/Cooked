@@ -655,6 +655,14 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertStringContainsString( 'FILTERED', $where );
     }
 
+    public function test_title_search_without_other_conditions_is_valid_sql() {
+        new Cooked_Recipes();
+        $query = new WP_Query( [ '_cooked_title' => 'pasta', 'meta_query' => [ 'settings' ] ] );
+        $sql   = apply_filters( 'get_meta_sql', [ 'where' => '' ], [], 'post', 'wp_posts', 'ID', $query );
+
+        $this->assertSame( " AND ( wp_posts.post_title LIKE '%pasta%' ) ", $sql['where'] );
+    }
+
     public function test_title_search_uses_like_placeholder_with_esc_like() {
         $where = $this->title_search_where( new WP_Query( [ '_cooked_title' => 'pasta_bowl%', 'meta_query' => [ 'settings' ] ] ) );
 
@@ -948,9 +956,9 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertArrayNotHasKey( 'meta_query', $GLOBALS['_cooked_test_last_query'] );
     }
 
-    private function search_posts( $search ) {
-        $GLOBALS['_cooked_test_current_user_can'] = function () {
-            return false;
+    private function search_posts( $search, $caps = [], $meta_query = null ) {
+        $GLOBALS['_cooked_test_current_user_can'] = function ( $cap ) use ( $caps ) {
+            return in_array( $cap, $caps, true );
         };
         $GLOBALS['_cooked_test_query_posts'] = [
             (object) [ 'ID' => 21, 'post_title' => 'Tomato soup', 'post_type' => 'cp_recipe' ],
@@ -965,13 +973,49 @@ class RecipesFiltersTest extends FilterTestCase {
                 'post_type'     => 'cp_recipe',
                 's'             => $search,
                 '_cooked_title' => $search,
-                'meta_query'    => [ [ 'key' => '_recipe_settings', 'value' => $search, 'compare' => 'LIKE' ] ],
+                'meta_query'    => $meta_query ?? [ [ 'key' => '_recipe_settings', 'value' => $search, 'compare' => 'LIKE' ] ],
             ],
             false,
             true
         );
 
         return $GLOBALS['_cooked_test_last_query'];
+    }
+
+    public function test_search_finds_protected_recipes_for_recipe_editors() {
+        $this->assertFalse( $this->search_posts( 'soup' )['has_password'] );
+        $this->assertFalse( $this->search_posts( 'soup', [ 'edit_cooked_recipes' ] )['has_password'] );
+        $this->assertArrayNotHasKey( 'has_password', $this->search_posts( 'soup', [ 'edit_cooked_recipes', 'approve_cooked_recipes' ] ) );
+        $this->assertArrayNotHasKey( 'has_password', $this->search_posts( 'soup', [ 'edit_others_posts' ] ) );
+    }
+
+    public function test_search_without_settings_conditions_skips_the_settings_search() {
+        foreach ( [ [], [ 'relation' => 'AND' ] ] as $meta_query ) {
+            $GLOBALS['_cooked_test_query_count'] = 0;
+            $this->search_posts( 'soup', [], $meta_query );
+            $this->assertSame( 2, $GLOBALS['_cooked_test_query_count'] );
+        }
+
+        $GLOBALS['_cooked_test_query_count'] = 0;
+        $this->search_posts( 'soup' );
+        $this->assertSame( 3, $GLOBALS['_cooked_test_query_count'] );
+    }
+
+    public function test_guest_recipe_search_uses_the_title_filter() {
+        global $wpdb;
+        $wpdb->queries = [];
+
+        $this->with_filter(
+            'cooked_query_where_filter',
+            function ( $where ) {
+                return $where . " OR wp_posts.post_name = 'filtered'";
+            },
+            function () {
+                return $this->search_posts( 'soup' );
+            }
+        );
+
+        $this->assertStringContainsString( "( wp_posts.post_title LIKE '%soup%' OR wp_posts.post_name = 'filtered' ) AS title_match", end( $wpdb->queries ) );
     }
 
     public function test_search_leaves_out_members_only_recipes() {

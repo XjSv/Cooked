@@ -131,6 +131,25 @@ test('search results stay the same when an add-on nests the search conditions', 
   expect(search(guestEmail.slice(0, -5))).toEqual([]);
 });
 
+test('a widened title search also finds guest recipes', () => {
+  const php = `
+    wp_set_current_user(0);
+    add_filter('cooked_query_where_filter', function ($where) {
+      global $wpdb;
+      return $where . $wpdb->prepare(" OR {$wpdb->posts}.post_name LIKE %s", '%${guestWord}%');
+    });
+    $ids = Cooked_Recipes::get(array(
+      'post_type' => 'cp_recipe',
+      'posts_per_page' => -1,
+      's' => 'qznomatch',
+      '_cooked_title' => 'qznomatch',
+      'meta_query' => array(array('key' => '_recipe_settings', 'value' => 'qznomatch', 'compare' => 'LIKE')),
+    ), false, true);
+    echo wp_json_encode(array_map('intval', (array) $ids));
+  `;
+  expect(JSON.parse(wpCliArgs(['eval', php]))).toEqual([guestId]);
+});
+
 test('browse page ignores array values for single-value parameters', async ({ page }) => {
   for (const param of ['cooked_search_s', 'cooked_browse_sort_by', 'cp_recipe_category', 'recipe_author']) {
     const response = await page.goto(`${browsePath}${browsePath.includes('?') ? '&' : '?'}${param}[]=x`, {

@@ -208,12 +208,6 @@ var cooked_loading = false;
                 return null;
             }
 
-            function cookedIsBrowsePage() {
-                var browseUrl = cookedNormalizeUrl(cooked_functions_js_vars.browse_page_url);
-
-                return cookedNormalizeUrl(window.location.href).indexOf(browseUrl) === 0;
-            }
-
             // The list a form filters. A form without its own list (e.g. in the theme header) only
             // filters the list on the Browse page; elsewhere it submits normally.
             function cookedBrowseResults(form) {
@@ -227,7 +221,7 @@ var cooked_loading = false;
                     return own;
                 }
 
-                return cookedIsBrowsePage() ? lists.find(cookedBrowseSection) || lists[0] || null : null;
+                return cooked_functions_js_vars.is_browse_page ? lists.find(cookedBrowseSection) || lists[0] || null : null;
             }
 
             // The search forms that show the state of a list: its own, and those without a list.

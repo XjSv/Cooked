@@ -58,6 +58,7 @@ class Enqueues {
             'site_url'                   => get_site_url(),
             'browse_page'                => $browse_page_id,
             'browse_page_url'            => untrailingslashit( $browse_page_url ),
+            'is_browse_page'             => $browse_page_id && get_queried_object_id() === $browse_page_id,
             'front_page'                 => get_option( 'page_on_front' ),
             'browse_recipes_slug'        => $browse_recipes_slug,
             'recipe_category_slug'       => ! isset( $_cooked_settings['recipe_category_permalink'] ) ? 'recipe-category' : $_cooked_settings['recipe_category_permalink'],

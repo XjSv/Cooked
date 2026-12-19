@@ -237,114 +237,7 @@ class CsvImport {
          */
         $recipe_meta['ingredients'] = [];
         if ( ! empty( $data['ingredients'] ) ) {
-            $measurements = \Cooked_Measurements::get();
-
-            /** Split by | to get all parts
-             *  Format: amount|measurement|name|amount|measurement|name||sub_amount|sub_measurement|sub_name|...
-             *  When we see ||, it becomes two consecutive empty strings in the array
-             */
-            $all_parts = array_map( 'trim', explode( '|', $data['ingredients'] ) );
-            $i         = 0;
-            $num_parts = count( $all_parts );
-
-            while ( $i < $num_parts ) {
-                /**
-                 * Skip empty parts (they come from || separator)
-                 */
-                if ( empty( $all_parts[ $i ] ) ) {
-                    ++$i;
-                    continue;
-                }
-
-                $part = $all_parts[ $i ];
-
-                /**
-                 * Check if it's a section heading (starts with #)
-                 */
-                if ( strpos( $part, '#' ) === 0 ) {
-                    $recipe_meta['ingredients'][] = [
-                        'section_heading_name' => trim( $part, '#' ),
-                    ];
-                    ++$i;
-                    continue;
-                }
-
-                /**
-                 * Collect next 3 non-empty parts for an ingredient (amount|measurement|name)
-                 */
-                $ingredient_parts = [];
-                $j                = $i;
-                while ( $j < $num_parts && ! isset( $ingredient_parts[2] ) ) {
-                    $p = trim( $all_parts[ $j ] );
-                    if ( ! empty( $p ) ) {
-                        $ingredient_parts[] = $p;
-                    }
-                    ++$j;
-                }
-
-                if ( count( $ingredient_parts ) >= 3 ) {
-                    $ingredient = self::parse_ingredient_parts( $ingredient_parts, $measurements );
-                    /**
-                     * Move past the collected parts
-                     */
-                    $i = $j;
-
-                    /**
-                     * Substitutes: each "||" after the ingredient starts one (amount|measurement|name,
-                     * amount|name or name), so "flour||almond flour||oat flour" gives two.
-                     */
-                    $substitutions = [];
-                    while ( $i < $num_parts ) {
-                        $k = $i;
-                        while ( $k < $num_parts && '' === trim( $all_parts[ $k ] ) ) {
-                            ++$k;
-                        }
-
-                        // A single "|" leads to the next ingredient; only "||" starts a substitute.
-                        if ( $k === $i || $k >= $num_parts ) {
-                            break;
-                        }
-
-                        $sub_parts = [];
-                        $sub_i     = $k;
-                        while ( $sub_i < $num_parts && ! isset( $sub_parts[2] ) && '' !== trim( $all_parts[ $sub_i ] ) ) {
-                            $sub_parts[] = trim( $all_parts[ $sub_i ] );
-                            ++$sub_i;
-                        }
-
-                        $substitution = [
-                            'amount'      => '',
-                            'measurement' => '',
-                            'name'        => '',
-                        ];
-                        if ( count( $sub_parts ) >= 3 ) {
-                            $substitution['amount']      = sanitize_text_field( $sub_parts[0] );
-                            $matched_sub_measurement     = self::match_measurement( sanitize_text_field( $sub_parts[1] ), $measurements );
-                            $substitution['measurement'] = $matched_sub_measurement ? $matched_sub_measurement : '';
-                            $substitution['name']        = sanitize_text_field( $sub_parts[2] );
-                        } elseif ( count( $sub_parts ) === 2 ) {
-                            $substitution['amount'] = sanitize_text_field( $sub_parts[0] );
-                            $substitution['name']   = sanitize_text_field( $sub_parts[1] );
-                        } else {
-                            $substitution['name'] = sanitize_text_field( $sub_parts[0] );
-                        }
-                        $substitutions[] = $substitution;
-
-                        $i = $sub_i;
-                    }
-
-                    if ( $substitutions && is_array( $ingredient ) ) {
-                        $ingredient = \Cooked_Recipes::with_substitutions( $ingredient, $substitutions );
-                    }
-
-                    $recipe_meta['ingredients'][] = $ingredient;
-                } else {
-                    /**
-                     * Not enough parts for a complete ingredient, skip
-                     */
-                    ++$i;
-                }
-            }
+            $recipe_meta['ingredients'] = self::parse_ingredients( $data['ingredients'], \Cooked_Measurements::get() );
         }
 
         /**
@@ -555,11 +448,114 @@ class CsvImport {
     }
 
     /**
+     * Parse the ingredients column.
+     *
+     * Parts are separated by "|". An ingredient is "amount|measurement|name" (the measurement may
+     * be blank), "amount|name" or "name", and "#Text" is a section heading. "||" after an
+     * ingredient starts a substitute in the same format, and "|||" an ingredient with a blank
+     * amount and measurement. A part that is not an amount is a name of its own, unless a known
+     * measurement and a name follow it ("half|cup|Sugar").
+     *
+     * @param string               $value        Ingredients column.
+     * @param array<string, mixed> $measurements Full measurements array.
+     * @return array<int, array<string, mixed>>
+     */
+    private static function parse_ingredients( $value, $measurements ) {
+        $ingredients = [];
+        $parts       = array_map( 'trim', explode( '|', $value ) );
+        $num_parts   = count( $parts );
+        $i           = 0;
+
+        while ( $i < $num_parts ) {
+            if ( '' === $parts[ $i ] ) {
+                ++$i;
+                continue;
+            }
+
+            if ( strpos( $parts[ $i ], '#' ) === 0 ) {
+                $ingredients[] = [
+                    'section_heading_name' => trim( $parts[ $i ], '#' ),
+                ];
+                ++$i;
+                continue;
+            }
+
+            $ingredient_parts = self::ingredient_parts_at( $parts, $i, $measurements );
+            $ingredient       = self::parse_ingredient_parts( $ingredient_parts, $measurements );
+            $i               += count( $ingredient_parts );
+
+            $substitutions = [];
+            while ( $i < $num_parts ) {
+                $next = $i;
+                while ( $next < $num_parts && '' === $parts[ $next ] ) {
+                    ++$next;
+                }
+
+                $blanks = $next - $i;
+                if ( 0 === $blanks || 2 === $blanks || $next >= $num_parts || strpos( $parts[ $next ], '#' ) === 0 ) {
+                    break;
+                }
+
+                $sub_parts       = self::ingredient_parts_at( $parts, $next, $measurements );
+                $substitute      = self::parse_ingredient_parts( $sub_parts, $measurements );
+                $substitutions[] = [
+                    'amount'      => $substitute['amount'],
+                    'measurement' => $substitute['measurement'],
+                    'name'        => $substitute['name'],
+                ];
+
+                $i = $next + count( $sub_parts );
+            }
+
+            if ( $substitutions ) {
+                $ingredient = \Cooked_Recipes::with_substitutions( $ingredient, $substitutions );
+            }
+
+            $ingredients[] = $ingredient;
+        }
+
+        return $ingredients;
+    }
+
+    /**
+     * The parts of the one ingredient or substitute that starts at an index (see parse_ingredients()).
+     *
+     * @param array<int, string>   $parts        All parts of the column.
+     * @param int                  $index        Index of its first part, which is not blank.
+     * @param array<string, mixed> $measurements Full measurements array.
+     * @return non-empty-array<int, string> One (name), two (amount, name) or three parts (amount, measurement, name).
+     */
+    private static function ingredient_parts_at( $parts, $index, $measurements ) {
+        $first  = $parts[ $index ];
+        $second = isset( $parts[ $index + 1 ] ) ? $parts[ $index + 1 ] : '';
+        $third  = isset( $parts[ $index + 2 ] ) ? $parts[ $index + 2 ] : '';
+
+        $number     = '[\d\x{00BC}-\x{00BE}\x{2150}-\x{215E}]';
+        $is_number  = '/^' . $number . '(?:.*' . $number . ')?$/u';
+        $can_follow = function ( $part ) use ( $is_number ) {
+            return '' !== $part && strpos( $part, '#' ) !== 0 && ! preg_match( $is_number, $part );
+        };
+
+        // "about 2" is an amount too.
+        $is_amount = preg_match( $is_number, $first ) || preg_match( '/\s' . $number . '+$/u', $first );
+
+        if ( $can_follow( $third ) && ( self::match_measurement( $second, $measurements ) || ( $is_amount && ( '' === $second || $can_follow( $second ) ) ) ) ) {
+            return [ $first, $second, $third ];
+        }
+
+        if ( $is_amount && $can_follow( $second ) ) {
+            return [ $first, $second ];
+        }
+
+        return [ $first ];
+    }
+
+    /**
      * Parse ingredient parts into ingredient array
      *
      * @param array<int|string, mixed> $parts Ingredient parts (amount, measurement, name, etc.).
      * @param array<string, mixed>     $measurements Full measurements array.
-     * @return array<string, mixed>|false Ingredient array or false on error.
+     * @return ($parts is non-empty-array ? array<string, mixed> : false) Ingredient array, or false without parts.
      */
     private static function parse_ingredient_parts( $parts, $measurements ) {
         if ( empty( $parts ) ) {

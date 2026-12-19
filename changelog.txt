@@ -1,5 +1,293 @@
 == Changelog ==
 
+= 2.0.0 =
+* **NEW:** Redesigned admin screens. Settings, Import, What's New and Upgrade to Pro share one frame with page tabs, a section menu, a sticky header and layouts that work down to phone width. The 1.x screens are still available under Settings > General > Admin Screens > Use the Classic Layout, which also has a Compare layouts preview.
+* **NEW:** Settings search. Find any setting by its title, description or option labels as you type, and jump straight to it.
+* **NEW:** Redesigned recipe editor. The Layout, Ingredients, Directions, Nutrition, Gallery and Shortcodes tabs and the Allergens box are rebuilt, with a live Nutrition Facts preview, a live gallery preview and copy buttons for every shortcode.
+* **NEW:** Admin Dark Mode and Recipe Editor Dark Mode (Off, On or Auto), saved per user under Settings > Design.
+* **NEW:** Ingredients can have any number of substitutions. Recipes saved before 2.0 keep their substitute, and CSV imports add one substitute per extra `||`.
+* **NEW:** Gallery options for style (dots, thumbnails or arrows only), shape, fit, loop and autoplay. Full-screen viewing uses PhotoSwipe, and YouTube videos load from youtube-nocookie.com.
+* **NEW:** The browse page updates its results as you type, and the category filter is a multi-select that shows the chosen categories as removable chips.
+* **NEW:** The sample CSV files open in a preview with Download and Import Now buttons.
+* **NEW:** What's New shows color-coded changelog entries and the full changelog in a modal.
+* **NEW:** Greek translation. The French translation is complete.
+* **TWEAK:** The Nutrition Facts label is rebuilt as an accessible table, with dark mode and a black-and-white print version.
+* **TWEAK:** Redesigned recipe info bar: the byline comes first, Print and Full screen are labelled buttons, times and servings are shown as large numbers and allergens as chips. Bars inside recipe cards keep their compact layout.
+* **TWEAK:** The recipe image is 3:2 with rounded corners, step images are capped in size, notes are shown as a callout and timers as underlined text with a clock.
+* **TWEAK:** Main colors are darkened only as far as needed to meet WCAG AA contrast. Colors that already pass are used as chosen.
+* **TWEAK:** Cooked's PHP classes moved from includes/ to a namespaced src/ folder. The old class names (such as Cooked_Recipes), hooks, options, shortcodes and template overrides keep working, and the old includes/ files stay as deprecated placeholders.
+* **TWEAK:** Tested on PHP 7.4 through 8.5.
+* **TWEAK:** Replaced Selectize with Tom Select, Fotorama with the Cooked gallery and PhotoSwipe, and Switchery with CSS toggle switches. Vue and the unused Slick carousel are removed.
+* **TWEAK:** The Responsive Breakpoint settings are removed. Cooked now uses fixed breakpoints of 1000, 750 and 520 px (the previous defaults).
+* **TWEAK:** A Cooked Pro version older than 2.0 is paused, with a notice asking to update it, instead of breaking the site.
+* **FIX:** WP Recipe Maker and WP Delicious imports keep ingredient units and titled ingredient and instruction sections, and imported recipes keep the original comment setting.
+* **FIX:** `[cooked-categories hide_empty="false"]` shows empty categories again.
+* **FIX:** The Recipe List widget hides its inactive rows again.
+* **FIX:** With no browse page set, the Yoast SEO and Rank Math integrations no longer change the canonical URL of unrelated pages.
+* **FIX:** Fractional servings use the right plural, and amounts like 2.0 no longer cause a division by zero.
+* **FIX:** Recipes whose author no longer exists no longer show a PHP notice. The byline is left out.
+* **FIX:** Fixed several PHP 8 warnings and fatal errors.
+* **FIX:** Disable Public Recipes now keeps recipes out of the print view and the REST API for visitors who can't edit recipes. An embedded recipe still prints from the page that shows it.
+* **FIX:** Legacy and imported recipe data is unserialized without allowing PHP objects.
+* **FIX:** CSV imports stay private: the file is kept out of the public uploads folder, its server path is never returned, and only the current user's own upload can be processed.
+* **FIX:** Password-protected recipes keep their content and excerpt hidden in lists, cards and shortcodes.
+* **FIX:** The Recipe Editor role no longer gets the unfiltered_html capability. Sites that need it can add it back with the `cooked_recipe_editor_caps` filter.
+* **FIX:** Recipe settings are saved only for recipe posts the user can edit and only for known fields (add-ons can register theirs with the `cooked_recipe_settings_keys` filter), and double-encoded HTML is stripped for users outside the HTML editor roles.
+* **FIX:** Settings are sanitized by field type, inline script data is escaped JSON, and loading the default template checks a nonce.
+* **NEW:** Added a Rest Time field next to Prep Time and Cook Time for time a dish spends cooling, chilling, or resting. It shows with the other recipe times, including the rest_time variable in the [cooked-info] shortcode, hides when empty, and counts toward the calculated Total Time and the totalTime in recipe structured data. Turn it on under Global Recipe Toggles.
+* **NEW:** Readers can now set any number of servings on a recipe. The servings dropdown is replaced by − and + buttons and a number field, so a recipe can be made for 3 or 7 servings, not only a quarter, half, double, or triple. Ingredient amounts, the nutrition label, and the print link update to match. The cooked_servings_switcher_options filter no longer has any effect and is deprecated.
+
+= 1.18.1 =
+* **FIX:** Fixed bug where sites with thousands of recipes could run out of memory and show a critical error while a recipe author was logged in, on author recipe pages, or when editing the Recipe Card widget.
+* **FIX:** Fixed bug where the one-time recipe update for sites upgrading from versions older than 1.11.2 could run out of memory on large sites and repeat on every page load.
+
+= 1.18.0 =
+* **NEW:** Unit Conversion settings let you choose whether teaspoons and tablespoons stay as written, whether converted amounts are rounded to easy kitchen numbers, and whether cups of dry ingredients are shown in grams. All three are on by default.
+* **NEW:** Developers can fine-tune unit conversion with four new filters: cooked_unit_conversion_target, cooked_converted_ingredient_amount, cooked_ingredient_density_table, and cooked_unit_conversion_rounding.
+* **TWEAK:** The measurement system switcher now uses a measuring cup icon.
+* **TWEAK:** The measurement system switcher now shows Metric or US Customary, matching the units the recipe is written in.
+* **TWEAK:** When readers switch measurement systems, teaspoons and tablespoons stay as written, and other amounts are rounded to easy kitchen numbers, such as 235 ml instead of 236.59 ml, or 115 g instead of 113.40 g. Large amounts move up to litres or kilograms. Cups and fluid ounces of common dry ingredients switch to grams. Ingredients Cooked doesn't recognize, including names in other languages, convert by volume as before. If your site already shows converted amounts, some numbers will change.
+* **TWEAK:** Teaspoons and tablespoons only decide whether a recipe opens in Metric or US Customary when the recipe uses no other units.
+* **TWEAK:** Added new basket, calendar, copy, and trash icons.
+* **TWEAK:** The recipe search box and search button now have softly rounded corners.
+* **TWEAK:** Recipe lists, browse pages, and the settings screen load faster.
+* **FIX:** The Cooked settings screen now fits smaller screens, and its tabs scroll sideways instead of running off the edge.
+* **FIX:** Closed a security gap in the recipe gallery where a specially crafted gallery setting could run unwanted code when someone viewed the recipe.
+* **FIX:** Closed a security gap on the recipe browse page that let visitors add their own content to the page.
+
+= 1.17.1 =
+* **FIX:** Fixed bug where Envira Gallery, Soliloquy Slider, and Slider Revolution were missing from the recipe gallery. Lite versions are detected, Slider Revolution aliases stay as text, and the option stays available before a gallery or slider exists.
+* **FIX:** Fixed bug where password-protected recipes could be printed before the password was entered, including recipes embedded on a public page. Description meta uses the title instead of the excerpt while a password is required.
+* **FIX:** Fixed bug where [cooked-recipe] and [cooked-nutrition] showed a password-protected recipe before the password was entered.
+* **FIX:** Fixed bug where [cooked-related-recipes] inside an embedded recipe did not use that recipe when no id was set.
+
+= 1.17.0 =
+* **NEW:** Added uninstall option "Delete Cooked Data on Uninstall" under Advanced Settings. Recipes, settings, and uploads stay unless it is enabled.
+* **TWEAK:** Replaced Tooltipster with Floating UI tooltip library.
+* **FIX:** Favoriting a recipe updates only the favorites list. Upgrade removes session fields previously stored in user meta.
+* **FIX:** Fixed the [cooked-info] shortcode so both columns stay on one line when the content area is narrow, and its items center below the mobile breakpoint.
+* **FIX:** Stop the [cooked-info] shortcode from allowing script tags in later recipe fields, preventing stored XSS in excerpts, notes, and directions.
+* **FIX:** Fixed the Nutrition Facts bar stopping short under the serving size.
+* **FIX:** Escaped the attachment titles when building the photo gallery HTML.
+* **FIX:** Fixed printing when Disable Public Recipes is enabled.
+* **FIX:** Fixed ingredient and direction lists when upgrading recipes from Cooked 2.
+* **FIX:** Fixed CSV import so it only processes the file from the current upload, and the uploaded file stays private.
+* **FIX:** Fixed bulk ingredient parsing so large pastes stay limited.
+* **FIX:** Fixed the settings and import screens so page titles stay as written.
+* **FIX:** Fixed recipe saving so it only updates recipe posts.
+
+= 1.16.2 =
+* **FIX:** Escape the `[cooked-timer]` description in the `data-desc` attribute to prevent stored XSS ([CVE-2026-77829](https://nvd.nist.gov/vuln/detail/cve-2026-77829)).
+* **NEW:** Added include_ids attribute to cooked-related-recipes shortcode to display related recipes by specific IDs.
+* **FIX:** Fixed a bug where if cooking time is a string a fatal error is thrown.
+
+= 1.16.1 =
+* **FIX:** Fixed the 'Bulk Add' direction functionality when adding a [cooked-timer] or quotes.
+* **TWEAK:** Removed the scroll to top when clicking recipe edit tabs.
+* **FIX:** Fixed an encoding issue with SEO Description field.
+* **FIX:** Fixed a bug with recipe edit tabs on screens under 1440px.
+* **FIX:** Fixed the fullscreen mode not displaying correctly on WYSIWYG fields when in recipe edit.
+* **FIX:** Fixed Contributor+ IDOR/CSRF on recipe migrate and import AJAX reported in Patchstack.
+* **FIX:** Various Plugin Check (PCP) fixes.
+
+= 1.16.0 =
+* **NEW:** Added video clips to recipe direction steps. Attach a video to any direction step using the WordPress Media Library, with square preview thumbnails in the admin and 16:9 responsive video output on the frontend.
+* **TWEAK:** Responsive admin layout improvements.
+* **TWEAK:** Increased direction textarea height.
+* **TWEAK:** Meta box title changed from "Settings" to "Cooked Settings".
+* **NEW:** Dark Mode setting now supports Off, On, and Auto. Auto follows theme dark mode toggles, with dedicated Pixwell compatibility (admin notice and settings tip when Pixwell's dark mode is enabled).
+* **FIX:** Fixed the Recipe Category widget "Hide Empty" option, and Recipe Search widget "Hide Browse" / "Hide Sorting" options not saving.
+* **FIX:** Fixed settings "Save" button alignment.
+* **NEW:** Added a Default Recipe Image option in settings, used as the featured image for recipes that do not have one set.
+* **NEW:** Added a "Show Website Logo" option to the Print View settings. When enabled, the site logo (or site name) appears at the top of the recipe print screen.
+
+= 1.15.0 =
+* **NEW:** Metric/US Customary measurement system switcher. Convert ingredient units between systems with a new toggle alongside the servings switcher. Option available in settings to enable/disable the switcher.
+* **NEW:** Added allergen support. Mark up to 14 major allergens (FDA + EU) on a recipe via a new sidebar meta box. Allergen icons are shown on recipe cards (option available in settings to enable/disable) and can be added to single recipes via `[cooked-info include="allergens"]`.
+* **TWEAK:** Added `[cooked-recipe-card]` documentation in the recipe "Shortcodes" tab.
+* **FIX:** Fix to prevent website from crashing if `[cooked-recipe id="3587"]` shortcode is used in recipe template with the same ID as the recipe.
+* **NEW:** Add a wrapping class to recipe output from the `[cooked-recipe]` shortcode for easier styling.
+* **FIX:** Fixed issue with measurement units not translating in nutrient facts.
+* **FIX:** Fixed invalid recipe schema when servings were left empty, which caused critical errors in Google Search Console. Servings now default to 1 when not set.
+* **FIX:** Fixed recipe queries ignoring the limit, which could load all recipes and cause performance issues on large sites.
+
+= 1.14.0 =
+* **NEW:** Added a new "Add Bulk Ingredients" and "Add Bulk Directions" buttons to the recipe builder.
+* **FIX:** Validated style attribute for the `[cooked-recipe-card]` and `[cooked-categories]` shortcodes.
+* **TWEAK:** Added Ingredient Substitution fields to the migration and imports features.
+* **TWEAK:** Updated the "Apply to All" template update feature to fix potential performance issues with large recipe collections.
+
+= 1.13.0 =
+* **NEW:** Added CSV import functionality for bulk importing recipes from CSV files. Supports all recipe fields including ingredients with substitutions, directions, nutrition data, categories, and tags (thanks to [@mgiannopoulos24](https://github.com/mgiannopoulos24)).
+* **TWEAK:** Simplified the way the `[cooked-related-recipes]` shortcode works.
+* **FIX:** Fixed a bug with the recipe directions and ingredients not being sortable in mobile devices.
+* **FIX:** Fixed a bug when toggling full screen view in recipe fields that use the WP Editor.
+* **FIX:** Fixed bug when changing image under recipe instructions steps where the image thumbnail was not updated with the replaced photo after clicking "Use this image".
+* **FIX:** Fixed styling issue in numbering with recipes with 10+ instructions steps.
+* **NEW:** Added recipe instruction steps counter in the editing view.
+* **FIX:** Fixed a bug with full screen mode not working inside Elementor.
+* **TWEAK:** Other minor improvements and bug fixes.
+
+= 1.12.0 =
+* **NEW:** Added the ability to add ingredients substitutions thanks to @mgiannopoulos24.
+* **NEW:** Added new `[cooked-related-recipes]` shortcode to display related recipes based on categories, cuisines, ingredients, and other factors.
+* **NEW:** Added [Polylang](https://polylang.pro/) & [WPML](https://wpml.org/) plugin support.
+* **TWEAK:** Added `[cooked-next-previous]` shortcode documentation in recipe "Shortcodes" tab.
+
+= 1.11.4 =
+* **FIX:** Addressed the [CVE-2025-68586](https://nvd.nist.gov/vuln/detail/CVE-2025-68586) security vulnerability.
+* **FIX:** Addressed the [CVE-2025-62989](https://nvd.nist.gov/vuln/detail/CVE-2025-62989) security vulnerability.
+
+= 1.11.3 =
+* **NEW:** Added the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp).
+
+= 1.11.2 =
+* **NEW:** Added import for [WP Recipe Maker](https://wordpress.org/plugins/wp-recipe-maker/) recipes.
+* **TWEAK:** Improved author permalink generation and rewrite rules for recipe authors.
+* **TWEAK:** Added transient message handling for guests to support guest recipe submissions.
+* **NEW:** Added developer hooks: `cooked_info_shortcode_output` filter and `cooked_ingredients_shortcode_before`/`cooked_ingredients_shortcode_after` actions for enhanced customization.
+* **TWEAK:** Enhanced admin notices and settings descriptions to clarify required setup.
+* **TWEAK:** Refactored update logic and version tracking.
+* **TWEAK:** Updated version to 1.11.2 across metadata files.
+* **TWEAK:** Also updates translations and documentation.
+* **TWEAK:** Fixed bug with formatting of the post title when submitting a recipe from the front end in other languages (submit a recipe shortcode).
+* **TWEAK:** Various code style and logic improvements for reliability and maintainability.
+
+= 1.11.1 =
+* **FIX:** Fixed a bug when installing and activating the plugin for the first time.
+* **FIX:** Fixed a bug when exporting and importing recipes using the WordPress Importer.
+
+= 1.11.0 =
+* **FIX:** Fixed a bug when users have multiple roles where the WP Editor does not appear in the recipe edit screen.
+* **NEW:** Added the `cooked_format_author_name` developer filter for customizing how author names are displayed via code. View the [Cooked Documentation](https://docs.cooked.pro/docs/author-name/) for more information.
+* **NEW:** Added 'Default Heading Tags' settings option to allow users to choose between `H2`, `H3`, `H4`, `H5`, `H6` or `Div` for the Directions and Ingredients sections.
+* **FIX:** Fixed a couple of PHP related issues.
+* **FIX:** Fixed a bug with the Browse Recipe filters that would not work when the Browse Recipe Page is set as the Homepage.
+* **FIX:** Fixed a bug with default values not loading when introducing a new settings field and the settings page was not saved yet.
+* **TWEAK:** Changed the way the cooked migration is checked for better performance.
+* **TWEAK:** Accessibility improvements throughout the plugin.
+* **TWEAK:** Settings UI improvements.
+
+= 1.10.0 =
+* **TWEAK:** Simplified recipe status options to match standard WordPress statuses (publish, pending, draft, trash) for better performance and plugin compatibility.
+* **TWEAK:** Improved SEO by preventing print pages from being indexed in search engines.
+* **FIX:** Fixed an issue where checkbox settings with default values couldn't be turned off in the settings panel.
+* **NEW:** Added support for profile photos with a new optimized image size specifically for user avatars.
+* **NEW:** Added flexibility to customize heading styles for Directions and Ingredients sections - now you can choose between `H2`, `H3`, `H4`, `H5`, `H6` or regular text.
+* **FIX:** Improved accessibility by adding descriptive titles to recipe direction images.
+* **FIX:** Fixed an issue where recipe notes weren't displaying properly when using the `[cooked-notes]` shortcode with `show_header` option.
+* **FIX:** Fixed an issue where the servings was showing as 0 in the recipe print view.
+* **FIX:** Improved French language support by fixing issues with the built-in translation.
+
+= 1.9.6 =
+* **FIX:** Fixed bug with the recipe search not working with special characters and spaces in the keywords when the pretty URL structure is used.
+* **FIX:** Fixed bug with the recipe schema data not being generated.
+* **TWEAK:** Fixed a memory issue when using the themes Customizer and the recipe card widget.
+
+= 1.9.5 =
+* **FIX:** Resolved an issue with the `preprocess_shortcode` filter that was causing memory problems and plugin crashes, especially when used with Elementor.
+* **FIX:** Enhanced the navigation for recipe categories and tags in the admin dashboard, ensuring the Recipes menu remains expanded.
+* **FIX:** Addressed compatibility issues with PHP v8.1.
+* **FIX:** Corrected a bug affecting the pretty URLs for sorting and searching in the Browse Recipe feature.
+
+= 1.9.4 =
+* **FIX:** Resolved an issue where user profile avatar photos were not displaying at the correct size.
+* **FIX:** Fixed recipe permalinks when the browse recipe page has the same slug as the recipes permalink.
+* **FIX:** Non-existent recipes now display a 404 page instead of redirecting to the browse recipe page.
+
+= 1.9.3 =
+* **FIX:** Fixed issue with the permalink structure specifically for the Browse Recipe page.
+
+= 1.9.2 =
+* **FIX:** Fixed issue with the permalink structure specifically for the Browse Recipe page.
+
+= 1.9.1 =
+* **FIX:** Hotfix for the permalink structure.
+
+= 1.9.0 =
+* **TWEAK:** Updated the Drag & Drop library to the latest version.
+* **FIX:** Fixed issue preventing users from adding or editing links within recipe direction text areas.
+* **NEW:** Added pretty URL's to the Browse Recipe page when searching and filtering recipes.
+* **FIX:** Fixed issue with the recipe search when filters are applied.
+* **FIX:** Fixed a couple of PHP v8.3 compatibility issues.
+* **FIX:** Fixed issue with [Divi Theme Builder](https://www.elegantthemes.com/gallery/divi/) shortcodes not loading.
+* **FIX:** Fixed a bug when installing the plugin for the first time and the settings were not saved yet.
+
+= 1.8.9 =
+* **NEW:** Improved SEO by dynamically updating the canonical URL on the Browse Recipe page to match active category/tag filters. Supports [Rank Math SEO](https://wordpress.org/plugins/seo-by-rank-math/) and [Yoast SEO](https://wordpress.org/plugins/wordpress-seo/).
+* **TWEAK:** Enhanced translation handling to better support custom language files and prevent conflicts.
+* **FIX:** Resolved compatibility issue with Loco Translate plugin that was causing incorrect textdomain loading.
+
+= 1.8.8 =
+* **NEW:** Added option to disable the recipe archive page under Cooked `Settings > General > Advanced Settings`.
+* **NEW:** Added [Rank Math SEO](https://wordpress.org/plugins/seo-by-rank-math/) and [Yoast SEO](https://wordpress.org/plugins/wordpress-seo/) support. Added a custom variable called `cooked_recipe_category` that can be used in the title or description fields.
+* **NEW:** Added `hide_excerpt` Parameter to `[cooked-browse]` shortcode to hide the recipe excerpt.
+* **NEW:** Added Recipes column in the Admin users table to show the number of recipes each user has created.
+* **NEW:** Added post states to the Browse Recipe page. When selected a label will appear in the page list table indicating which page is the Cooked Browse Recipes Page.
+* **TWEAK:** Moved WP Editor Roles option into General settings.
+* **TWEAK:** The Excerpt, Notes and Directions fields will display the WP Editor depending on the 'WP Editor Roles' setting.
+* **TWEAK:** If the "Disable Cooked `<meta>` Tags" setting is enabled, the SEO Description field will be hidden in the recipe edit screen.
+* **FIX:** Added Meta Description to Meta Tags, it uses the SEO Description, Excerpt or Title, in that order.
+* **FIX:** Fixed bug when Disable Cooked `<meta>` Tags is turned on.
+* **FIX:** Fixed bug with schema output where the direction titles were duplicated as 'Step 1'. The section heading logic is removed in favor or labeling each step as Step #.
+* **FIX:** Fixed bug with the recipe print view not displaying the Notes section.
+
+= 1.8.7 =
+* **FIX:** Fixed bug bad recipe data validation causing HTML characters to be sanitized.
+
+= 1.8.6 =
+* **FIX:** Fixed bug with recipe pagination. It now works with Plain and Custom Permalink structures.
+* **FIX:** Fixed bug with the recipe directions text editor not being responsive.
+* **FIX:** Fixed permalink preview in Cooked `Settings > Permalinks`.
+
+= 1.8.5 =
+* **NEW:** Added 4 new measurement options: "Drizzle", "Clove", "Jar", and "Can" to support the Delicious Recipes plugin import.
+* **FIX:** Fixed bug with the recipe gallery not showing Vimeo videos thumbnails.
+* **FIX:** Fixed bug with Cooked settings success message showing on other admin pages.
+* **FIX:** Fixed undefined index error when the Browse Page is not set.
+* **FIX:** Fixed bug with the recipe SEO schema not having a `name` for the recipe directions steps.
+
+= 1.8.4 =
+* **TWEAK:** Updated the look of the Nutrition Facts to conform with the new FDA guidelines on [Changes to the Nutrition Facts Label](https://www.fda.gov/food/food-labeling-nutrition/changes-nutrition-facts-label).
+* **TWEAK:** Updated the Percent Daily Value (`%DV`) to conform with the new FDA guidelines on [Daily Value on the Nutrition and Supplement Facts Labels](https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels).
+* **TWEAK:** Updated the recipe schema to include the nutrition information and updated the `recipeInstructions` property to use the `HowToStep` type for better SEO.
+* **NEW:** Added unique IDs to the recipe directions for the ability to link directly to a recipe step (i.e. https://www.example.com/recipe/my-recipe#cooked-single-direction-step-3).
+* **FIX:** Fixed a bug with the recipe nutrition information not setting values correctly in the admin area.
+* **FIX:** Various bug fixes for the [WP Delicious](https://wordpress.org/plugins/delicious-recipes/) import feature thanks to @Genevsky.
+* **FIX:** Fixed bug with certain links not saving correctly in the recipes Notes field thanks to [@nwm2006](https://profiles.wordpress.org/nwm2006/).
+* **TWEAK:** Fixed bugs with the permissions system.
+* **TWEAK:** Minor improvements to settings page and other areas of the plugin.
+
+= 1.8.3 =
+* **FIX:** Fixed bug when adding new recipe directions in which the WordPress editor was not usable until after saving the recipe.
+
+= 1.8.2 =
+* **FIX:** Fixed bug with the recipe direction not saving correctly.
+* **FIX:** Fixed bug with the tooltips such as in the Recipe Template "Save as Default" button not working when [Smash Balloon Social Photo Feed](https://wordpress.org/plugins/instagram-feed/) plugin is installed.
+* **NEW:** Added the **Notes** feature, a new field to add notes to your recipes. Use the `[cooked-notes]` shortcode to display them.
+* **NEW:** Added the option to import recipes from the [WP Delicious](https://wordpress.org/plugins/delicious-recipes/) plugin.
+
+= 1.8.1 =
+* **FIX:** Persistent Cross-Site Scripting Vulnerability via the Cooked Timer.
+* **FIX:** Fixed text formatting being removed from recipe excerpt.
+* **NEW:** Added TinyMCE WYSIWYG editor to the recipe excerpt and directions fields.
+* **FIX:** Enabled REST API for recipe categories.
+* **FIX:** Fixed permission bug with saving the recipe default template.
+* **FIX:** Fixed bug where in the recipe creation page the author field was previously showing all users.
+
+= 1.8.0 =
+* **NEW:** Added Hands Free Cooking Mode for a more convenient cooking experience.
+* **TWEAK:** Improved pretty URLs for pagination links thanks to [@morvy](https://github.com/morvy).
+* **TWEAK:** Improved the way recipe categories and tags are handled for better site performance.
+* **TWEAK:** Optimized the plugin's performance by streamlining code and improving how external libraries are loaded.
+* **TWEAK:** Updated language files for better international support.
+* **FIX:** Implemented several security enhancements to keep your site safe and secure thanks to @re-alter.
+* **FIX:** Fixed an issue with the recipe gallery editing feature thanks to @re-alter.
+* **FIX:** Improved user permissions system for better control over who can edit recipes and templates thanks to @re-alter.
+* **FIX:** Resolved various bugs related to recipe display and functionality.
+* **FIX:** Fixed an issue with the full-screen mode of the image viewer.
+* **FIX:** Corrected the display of recipe nutrition information.
+
 = 1.7.15.4 =
 * **FIX:** Serving Size Not Changing Ingredients.
 
@@ -32,7 +320,7 @@
 * **FIX:** Fixes an XSS vulnerability with the Serving Size picker.
 
 = 1.7.9 =
-** **NEW:** Added an `inline_browse` option to the `[cooked-browse]` and `[cooked-search]` shortcodes. Ex. `[cooked-browse inline_browse="true"]` This will show the taxonomies inline and not require the "Browse" button being clicked to view them.
+* **NEW:** Added an `inline_browse` option to the `[cooked-browse]` and `[cooked-search]` shortcodes. Ex. `[cooked-browse inline_browse="true"]` This will show the taxonomies inline and not require the "Browse" button being clicked to view them.
 
 = 1.7.8.5 =
 * **FIX:** Fixed an issue with large spaces between the recipe template shortcodes

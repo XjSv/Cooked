@@ -160,7 +160,9 @@ test.beforeAll(() => {
   if (!options.includes('notes')) {
     options.push('notes');
   }
-  const advanced = advancedList(originalSettings).filter((item) => item !== 'disable_public_recipes');
+  const advanced = advancedList(originalSettings).filter(
+    (item) => item !== 'disable_public_recipes' && item !== 'disable_meta_tags'
+  );
   testSettings = {
     ...originalSettings,
     recipe_info_display_options: options,

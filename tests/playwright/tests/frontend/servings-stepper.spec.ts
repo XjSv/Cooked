@@ -95,9 +95,10 @@ test.describe('Servings stepper', () => {
     const { input, plus } = stepper(page);
     await expect(input).toHaveValue('4');
 
+    // Count page loads, not framenavigated: block themes' Interactivity API calls history.replaceState on load.
     let navigations = 0;
-    page.on('framenavigated', (frame) => {
-      if (frame === page.mainFrame()) {
+    page.on('request', (request) => {
+      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
         navigations++;
       }
     });

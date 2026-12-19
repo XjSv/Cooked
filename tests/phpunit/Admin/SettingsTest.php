@@ -1,0 +1,398 @@
+<?php
+
+use PHPUnit\Framework\TestCase;
+
+class SettingsTest extends TestCase {
+
+    public function test_sanitize_settings_cleans_each_field_type() {
+        $clean = Cooked_Settings::sanitize_settings(
+            [
+                'main_color'              => 'red;}</style><script>',
+                'recipe_permalink'        => 'My Recipes//Second Part',
+                'carb_format'             => 'not-an-option',
+                'author_name_format'      => 'first_only',
+                'advanced'                => [ 'disable_meta_tags', 'not_an_option' ],
+            ]
+        );
+
+        $this->assertSame( '#16a780', $clean['main_color'] ); // invalid colour -> default
+        $this->assertSame( 'my-recipes/second-part', $clean['recipe_permalink'] ); // empty parts dropped
+        $this->assertNotSame( 'not-an-option', $clean['carb_format'] );
+        $this->assertSame( 'first_only', $clean['author_name_format'] );
+        $this->assertSame( [ 'disable_meta_tags' ], $clean['advanced'] );
+    }
+
+    public function test_checkbox_settings_stored_as_text_use_the_default() {
+        $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
+        $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = [
+            'advanced'          => '',
+            'unit_conversion'   => '',
+            'recipe_taxonomies' => [],
+        ];
+
+        try {
+            $settings = Cooked_Settings::build_settings();
+
+            $this->assertSame( [], $settings['advanced'] );
+            $this->assertSame( [ 'keep_spoons', 'round_converted', 'density_cups' ], $settings['unit_conversion'] );
+            $this->assertSame( [], $settings['recipe_taxonomies'], 'A saved empty list stays empty.' );
+        } finally {
+            if ( $had_previous ) {
+                $GLOBALS['_cooked_test_options']['cooked_settings'] = $previous;
+            } else {
+                unset( $GLOBALS['_cooked_test_options']['cooked_settings'] );
+            }
+        }
+    }
+
+    public function test_sanitize_settings_preserves_saved_pro_taxonomies_when_unavailable() {
+        $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
+        $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;
+        $taxonomies   = [
+            'cp_recipe_category',
+            'cp_recipe_cuisine',
+            'cp_recipe_cooking_method',
+            'cp_recipe_diet',
+            'cp_recipe_tags',
+        ];
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = [ 'recipe_taxonomies' => $taxonomies ];
+
+        try {
+            $clean = Cooked_Settings::sanitize_settings(
+                [
+                    'recipe_taxonomies' => [
+                        'cp_recipe_category',
+                        'not_a_recipe_taxonomy',
+                    ],
+                ]
+            );
+
+            $this->assertSame( $taxonomies, $clean['recipe_taxonomies'] );
+        } finally {
+            if ( $had_previous ) {
+                $GLOBALS['_cooked_test_options']['cooked_settings'] = $previous;
+            } else {
+                unset( $GLOBALS['_cooked_test_options']['cooked_settings'] );
+            }
+        }
+    }
+
+    public function test_sanitize_settings_does_not_accept_unstored_pro_taxonomies_when_unavailable() {
+        $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
+        $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = [ 'recipe_taxonomies' => [ 'cp_recipe_category' ] ];
+
+        try {
+            $clean = Cooked_Settings::sanitize_settings(
+                [
+                    'recipe_taxonomies' => [
+                        'cp_recipe_category',
+                        'cp_recipe_cuisine',
+                        'not_a_recipe_taxonomy',
+                    ],
+                ]
+            );
+
+            $this->assertSame( [ 'cp_recipe_category' ], $clean['recipe_taxonomies'] );
+        } finally {
+            if ( $had_previous ) {
+                $GLOBALS['_cooked_test_options']['cooked_settings'] = $previous;
+            } else {
+                unset( $GLOBALS['_cooked_test_options']['cooked_settings'] );
+            }
+        }
+    }
+
+    public function test_sanitize_settings_removes_available_pro_taxonomies_when_unticked() {
+        $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
+        $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;
+        $add_cuisine  = function ( $options ) {
+            $options['cp_recipe_cuisine'] = 'Cuisines';
+            return $options;
+        };
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = [
+            'recipe_taxonomies' => [ 'cp_recipe_category', 'cp_recipe_cuisine' ],
+        ];
+        add_filter( 'cooked_taxonomy_options', $add_cuisine );
+
+        try {
+            $clean = Cooked_Settings::sanitize_settings(
+                [
+                    'recipe_taxonomies' => [ 'cp_recipe_category' ],
+                ]
+            );
+
+            $this->assertSame( [ 'cp_recipe_category' ], $clean['recipe_taxonomies'] );
+        } finally {
+            remove_filter( 'cooked_taxonomy_options', $add_cuisine );
+            if ( $had_previous ) {
+                $GLOBALS['_cooked_test_options']['cooked_settings'] = $previous;
+            } else {
+                unset( $GLOBALS['_cooked_test_options']['cooked_settings'] );
+            }
+        }
+    }
+
+    public function test_sanitize_settings_preserves_pro_settings_when_their_fields_are_unavailable() {
+        $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
+        $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;
+        $had_option_page = array_key_exists( 'option_page', $_POST );
+        $previous_option_page = $_POST['option_page'] ?? null;
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = [
+            'pagination_style'                 => 'modern',
+            'recaptcha_site_key'               => 'stored-site-key',
+            'browse_default_cp_recipe_cuisine' => 'greek',
+            'recipe_info_display_options'      => [ 'author', 'rating', 'favorite' ],
+        ];
+        $_POST['option_page'] = 'cooked_settings_group';
+
+        try {
+            $clean = Cooked_Settings::sanitize_settings(
+                [
+                    'recipe_info_display_options' => [ 'author', 'not_a_recipe_toggle' ],
+                    'unregistered_setting'        => 'untrusted-input',
+                ]
+            );
+
+            $this->assertSame( 'modern', $clean['pagination_style'] );
+            $this->assertSame( 'stored-site-key', $clean['recaptcha_site_key'] );
+            $this->assertSame( 'greek', $clean['browse_default_cp_recipe_cuisine'] );
+            $this->assertSame( [ 'author', 'rating', 'favorite' ], $clean['recipe_info_display_options'] );
+            $this->assertArrayNotHasKey( 'unregistered_setting', $clean );
+        } finally {
+            if ( $had_previous ) {
+                $GLOBALS['_cooked_test_options']['cooked_settings'] = $previous;
+            } else {
+                unset( $GLOBALS['_cooked_test_options']['cooked_settings'] );
+            }
+            if ( $had_option_page ) {
+                $_POST['option_page'] = $previous_option_page;
+            } else {
+                unset( $_POST['option_page'] );
+            }
+        }
+    }
+
+    public function test_sanitize_settings_keeps_default_content_from_direct_updates() {
+        $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
+        $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;
+        $had_option_page = array_key_exists( 'option_page', $_POST );
+        $previous_option_page = $_POST['option_page'] ?? null;
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = [ 'default_content' => 'Old template' ];
+        unset( $_POST['option_page'] );
+
+        try {
+            $clean = Cooked_Settings::sanitize_settings( [ 'default_content' => 'New template' ] );
+
+            $this->assertSame( 'New template', $clean['default_content'] );
+        } finally {
+            if ( $had_previous ) {
+                $GLOBALS['_cooked_test_options']['cooked_settings'] = $previous;
+            } else {
+                unset( $GLOBALS['_cooked_test_options']['cooked_settings'] );
+            }
+            if ( $had_option_page ) {
+                $_POST['option_page'] = $previous_option_page;
+            } else {
+                unset( $_POST['option_page'] );
+            }
+        }
+    }
+
+    public function test_tabs_fields_returns_array() {
+        $tabs = Cooked_Settings::tabs_fields();
+        $this->assertIsArray($tabs);
+    }
+
+    public function test_tabs_fields_has_recipe_settings_tab() {
+        $tabs = Cooked_Settings::tabs_fields();
+        $this->assertArrayHasKey('recipe_settings', $tabs);
+    }
+
+    public function test_tabs_fields_recipe_settings_has_fields() {
+        $tabs = Cooked_Settings::tabs_fields();
+        $this->assertArrayHasKey('fields', $tabs['recipe_settings']);
+        $this->assertIsArray($tabs['recipe_settings']['fields']);
+    }
+
+    public function test_tabs_fields_recipe_settings_has_key_fields() {
+        $tabs = Cooked_Settings::tabs_fields();
+        $fields = $tabs['recipe_settings']['fields'];
+        $this->assertArrayHasKey('browse_page', $fields);
+        $this->assertArrayHasKey('recipes_per_page', $fields);
+        $this->assertArrayHasKey('carb_format', $fields);
+        $this->assertArrayHasKey('author_name_format', $fields);
+    }
+
+    public function test_tabs_fields_has_design_tab() {
+        $tabs = Cooked_Settings::tabs_fields();
+        $this->assertArrayHasKey('design', $tabs);
+        $this->assertArrayHasKey('main_color', $tabs['design']['fields']);
+    }
+
+    public function test_tabs_fields_design_has_default_recipe_image() {
+        $tabs = Cooked_Settings::tabs_fields();
+        $field = $tabs['design']['fields']['default_recipe_image'];
+
+        $this->assertSame('image_field', $field['type']);
+        $this->assertSame(0, $field['default']);
+    }
+
+    public function test_tabs_fields_has_permalinks_tab() {
+        $tabs = Cooked_Settings::tabs_fields();
+        $this->assertArrayHasKey('permalinks', $tabs);
+        $this->assertArrayHasKey('recipe_permalink', $tabs['permalinks']['fields']);
+    }
+
+    public function test_tabs_fields_default_values() {
+        $tabs = Cooked_Settings::tabs_fields();
+        $fields = $tabs['recipe_settings']['fields'];
+
+        $this->assertSame(0, $fields['browse_page']['default']);
+        $this->assertSame(9, $fields['recipes_per_page']['default']);
+        $this->assertSame('total', $fields['carb_format']['default']);
+        $this->assertSame('full', $fields['author_name_format']['default']);
+    }
+
+    public function test_unit_conversion_defaults_on() {
+        $tabs = Cooked_Settings::tabs_fields();
+        $field = $tabs['recipe_settings']['fields']['unit_conversion'];
+
+        $this->assertSame('checkboxes', $field['type']);
+        $this->assertSame(
+            [ 'keep_spoons', 'round_converted', 'density_cups' ],
+            $field['default']
+        );
+        $this->assertArrayHasKey('keep_spoons', $field['options']);
+        $this->assertArrayHasKey('round_converted', $field['options']);
+        $this->assertArrayHasKey('density_cups', $field['options']);
+        $this->assertArrayHasKey('enable_measurement_switcher', $tabs['recipe_settings']['fields']['advanced']['options']);
+    }
+
+    public function test_get_returns_array() {
+        $settings = Cooked_Settings::get();
+        $this->assertIsArray($settings);
+    }
+
+    public function test_admin_and_editor_dark_modes_are_separate_per_user_selects() {
+        $tabs = Cooked_Settings::tabs_fields();
+
+        foreach (['admin_dark_mode' => 'cooked_admin_dark_mode', 'editor_dark_mode' => 'cooked_editor_dark_mode'] as $name => $meta_key) {
+            $field = $tabs['design']['fields'][$name];
+            $this->assertSame('user_dark_mode', $field['type']);
+            $this->assertSame($meta_key, $field['meta_key']);
+            $this->assertSame(['off', 'enabled', 'auto'], array_keys($field['options']));
+        }
+    }
+
+    public function test_dark_mode_options_include_auto() {
+        $tabs = Cooked_Settings::tabs_fields();
+        $field = $tabs['design']['fields']['dark_mode'];
+        $options = $field['options'];
+
+        $this->assertSame('select', $field['type']);
+        $this->assertSame('off', $field['default']);
+        $this->assertArrayHasKey('off', $options);
+        $this->assertArrayHasKey('enabled', $options);
+        $this->assertArrayHasKey('auto', $options);
+    }
+
+    public function test_normalize_dark_mode_accepts_legacy_arrays() {
+        $this->assertSame('off', Cooked_Settings::normalize_dark_mode([]));
+        $this->assertSame('enabled', Cooked_Settings::normalize_dark_mode(['enabled']));
+        $this->assertSame('auto', Cooked_Settings::normalize_dark_mode(['auto']));
+        $this->assertSame('auto', Cooked_Settings::normalize_dark_mode(['enabled', 'auto']));
+    }
+
+    public function test_is_rejected_value_by_field_type() {
+        $number = [ 'type' => 'number_field' ];
+        $color  = [ 'type' => 'color_field' ];
+        $select = [ 'type' => 'select', 'options' => [ 'a' => 'A', 'b' => 'B' ] ];
+
+        $this->assertFalse( Cooked_Settings::is_rejected_value( '', $number ), 'empty means default' );
+        $this->assertFalse( Cooked_Settings::is_rejected_value( '750', $number ) );
+        $this->assertTrue( Cooked_Settings::is_rejected_value( 'wide', $number ) );
+        $this->assertTrue( Cooked_Settings::is_rejected_value( '-5', $number ) );
+        $this->assertFalse( Cooked_Settings::is_rejected_value( '#16a780', $color ) );
+        $this->assertTrue( Cooked_Settings::is_rejected_value( '#zzzzzz', $color ) );
+        $this->assertFalse( Cooked_Settings::is_rejected_value( 'b', $select ) );
+        $this->assertTrue( Cooked_Settings::is_rejected_value( 'c', $select ) );
+        $this->assertFalse( Cooked_Settings::is_rejected_value( 'anything', [ 'type' => 'text' ] ) );
+    }
+
+    public function test_rejected_numbers_are_stored_as_the_default() {
+        $sanitize = new ReflectionMethod( Cooked_Settings::class, 'sanitize_field_value' );
+        $sanitize->setAccessible( true );
+        $number = [ 'type' => 'number_field', 'default' => '12' ];
+
+        $this->assertSame( '12', $sanitize->invoke( null, '-5', $number ) );
+        $this->assertSame( '12', $sanitize->invoke( null, '-0.5', $number ) );
+        $this->assertSame( '12', $sanitize->invoke( null, 'wide', $number ) );
+        $this->assertSame( '5', $sanitize->invoke( null, '5', $number ) );
+        $this->assertSame( '0', $sanitize->invoke( null, '0', $number ) );
+        $this->assertSame( '2', $sanitize->invoke( null, '2.5', $number ), 'Decimals are cut, not rejected.' );
+    }
+
+    public function test_rejected_fields_reads_the_reported_settings_errors() {
+        $GLOBALS['_cooked_test_settings_errors'] = [];
+        add_settings_error( 'cooked_settings_group', 'cooked_settings_updated', 'Saved', 'updated' );
+        add_settings_error( 'cooked_settings_group', 'cooked_invalid_main_color', 'Main Color: not valid', 'error' );
+        add_settings_error( 'general', 'cooked_invalid_elsewhere', 'Another group', 'error' );
+
+        $this->assertSame( [ 'main_color' ], Cooked_Settings::rejected_fields() );
+        $GLOBALS['_cooked_test_settings_errors'] = [];
+    }
+
+    public function test_rejected_value_notice_escapes_the_entered_value() {
+        $GLOBALS['_cooked_test_settings_errors'] = [];
+        Cooked_Settings::sanitize_settings( [ 'main_color_hover' => '<img src=x onerror=alert(1)>' ] );
+
+        $errors = get_settings_errors( 'cooked_settings_group' );
+        $GLOBALS['_cooked_test_settings_errors'] = [];
+
+        $this->assertCount( 1, $errors );
+        $this->assertStringContainsString( '&lt;img src=x onerror=alert(1)&gt;', $errors[0]['message'] );
+        $this->assertStringNotContainsString( '<img', $errors[0]['message'] );
+    }
+
+    public function test_redirect_keeps_the_saved_settings_tab() {
+        $_POST['option_page']         = 'cooked_settings_group';
+        $_POST['cooked_settings_tab'] = 'design';
+
+        $location = Cooked_Settings::redirect_to_active_tab(
+            'http://example.com/wp-admin/admin.php?page=cooked_settings&settings-updated=true'
+        );
+
+        unset( $_POST['option_page'], $_POST['cooked_settings_tab'] );
+
+        $this->assertSame(
+            'http://example.com/wp-admin/admin.php?page=cooked_settings&settings-updated=true#design',
+            $location
+        );
+    }
+
+    public function test_redirect_ignores_an_unknown_settings_tab() {
+        $_POST['option_page']         = 'cooked_settings_group';
+        $_POST['cooked_settings_tab'] = 'not-a-tab';
+
+        $location = 'http://example.com/wp-admin/admin.php?page=cooked_settings&settings-updated=true';
+        $result   = Cooked_Settings::redirect_to_active_tab( $location );
+
+        unset( $_POST['option_page'], $_POST['cooked_settings_tab'] );
+
+        $this->assertSame( $location, $result );
+    }
+
+    public function test_redirect_ignores_other_option_pages() {
+        $_POST['option_page']         = 'general';
+        $_POST['cooked_settings_tab'] = 'design';
+
+        $location = 'http://example.com/wp-admin/options-general.php?settings-updated=true';
+        $result   = Cooked_Settings::redirect_to_active_tab( $location );
+
+        unset( $_POST['option_page'], $_POST['cooked_settings_tab'] );
+
+        $this->assertSame( $location, $result );
+    }
+}

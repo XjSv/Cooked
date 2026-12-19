@@ -235,6 +235,8 @@ CORE_SINGULAR = {
     'Total Sugars': 'Sucres totaux',
     'Added Sugars': 'Sucres ajoutés',
     'Fullscreen': 'Plein écran',
+    'Cook Mode': 'Mode cuisine',
+    'A row of details: author, times, difficulty, servings, category, and print and Cook Mode buttons.': 'Une ligne de détails : auteur, temps, difficulté, portions, catégorie, et boutons d’impression et de mode cuisine.',
     'Please confirm that you are ready to import all recipes.': 'Veuillez confirmer que vous êtes prêt à importer toutes les recettes.',
     'Are you sure you want to import recipes from this CSV file?': 'Êtes-vous sûr de vouloir importer des recettes depuis ce fichier CSV ?',
     'recipes imported': 'recettes importées',

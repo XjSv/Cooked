@@ -313,7 +313,7 @@ class Recipes {
      * @return array<int, int>
      */
     private static function without_restricted_matches( $recipe_ids, $search ) {
-        if ( ! $recipe_ids || ! function_exists( 'wc_memberships_user_can' ) ) {
+        if ( ! $recipe_ids || ! self::has_membership_checks() ) {
             return $recipe_ids;
         }
 
@@ -925,7 +925,7 @@ endif;
     }
 
     /**
-     * Hides recipe content restricted by WooCommerce Memberships.
+     * Hides recipe content restricted by a membership plugin.
      *
      * @param string $content Recipe content.
      * @return string
@@ -937,14 +937,26 @@ endif;
     }
 
     /**
-     * Whether WooCommerce Memberships hides a post from the current visitor.
+     * Whether anything on the site can restrict recipes to members.
      *
      * @since 2.0.0
-     * @param \WP_Post|int|null $post Post or post ID.
      * @return bool
      */
-    public static function membership_restricted( $post ) {
-        if ( ! $post || ! function_exists( 'wc_memberships_user_can' ) || ! function_exists( 'wc_memberships_is_post_content_restricted' ) ) {
+    public static function has_membership_checks() {
+        return function_exists( 'wc_memberships_user_can' ) || has_filter( 'cooked_membership_restricted' );
+    }
+
+    /**
+     * Whether a membership plugin hides a post from a user. WooCommerce Memberships is
+     * supported as is, others through the cooked_membership_restricted filter.
+     *
+     * @since 2.0.0
+     * @param \WP_Post|int|null $post    Post or post ID.
+     * @param int|null          $user_id User ID, 0 for a logged-out visitor. Defaults to the current visitor.
+     * @return bool
+     */
+    public static function membership_restricted( $post, $user_id = null ) {
+        if ( ! $post || ! self::has_membership_checks() ) {
             return false;
         }
 
@@ -953,22 +965,52 @@ endif;
             return false;
         }
 
-        if ( is_user_logged_in() ) {
-            return ! wc_memberships_user_can( get_current_user_id(), 'view', [ $post->post_type => $post->ID ] );
+        $user_id    = null === $user_id ? get_current_user_id() : (int) $user_id;
+        $restricted = false;
+
+        if ( function_exists( 'wc_memberships_user_can' ) && function_exists( 'wc_memberships_is_post_content_restricted' ) ) {
+            $restricted = $user_id
+                ? ! wc_memberships_user_can( $user_id, 'view', [ $post->post_type => $post->ID ] )
+                : (bool) wc_memberships_is_post_content_restricted( $post->ID );
         }
 
-        return (bool) wc_memberships_is_post_content_restricted( $post->ID );
+        /**
+         * Filters whether a post is hidden from a user because they are not a member.
+         *
+         * Runs for recipes in lists and searches too, so keep it fast.
+         *
+         * @since 2.0.0
+         * @param bool     $restricted Whether the post is hidden.
+         * @param \WP_Post $post       The post.
+         * @param int      $user_id    The user ID, 0 for a logged-out visitor.
+         */
+        return (bool) apply_filters( 'cooked_membership_restricted', $restricted, $post, $user_id );
     }
 
     /**
-     * The WooCommerce Memberships message shown in place of a restricted post.
+     * The message shown in place of a members-only post.
      *
      * @since 2.0.0
      * @param \WP_Post|int $post Post or post ID.
      * @return string
      */
     public static function membership_message( $post ) {
-        return (string) \WC_Memberships_User_Messages::get_message_html( 'content_restricted', [ 'post' => get_post( $post ) ] );
+        $post = get_post( $post );
+
+        if ( class_exists( 'WC_Memberships_User_Messages' ) ) {
+            $message = (string) \WC_Memberships_User_Messages::get_message_html( 'content_restricted', [ 'post' => $post ] );
+        } else {
+            $message = '<p>' . esc_html__( 'This recipe is for members only.', 'cooked' ) . '</p>';
+        }
+
+        /**
+         * Filters the message shown in place of a members-only post.
+         *
+         * @since 2.0.0
+         * @param string        $message The message HTML.
+         * @param \WP_Post|null $post    The post.
+         */
+        return (string) apply_filters( 'cooked_membership_message', $message, $post );
     }
 
     /**

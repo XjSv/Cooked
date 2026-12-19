@@ -1042,6 +1042,59 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertSame( [ 21 ], $this->search_posts( 'paprika' )['post__in'] );
     }
 
+    public function test_membership_filter_restricts_a_recipe() {
+        $GLOBALS['_cooked_test_current_user_can'] = function () {
+            return false;
+        };
+        $seen = [];
+
+        $this->with_filter(
+            'cooked_membership_restricted',
+            function ( $restricted, $post, $user_id ) use ( &$seen ) {
+                $seen[] = [ $restricted, $post->ID, $user_id ];
+                return 22 === $post->ID && 5 !== $user_id;
+            },
+            function () {
+                $this->assertSame( [ 21 ], $this->search_posts( 'paprika' )['post__in'] );
+                $this->assertFalse( Cooked_Recipes::visitor_can_view( 22 ) );
+                $this->assertFalse( Cooked_Recipes::membership_restricted( 22, 5 ) );
+            }
+        );
+
+        $this->assertContains( [ false, 22, 0 ], $seen );
+        $this->assertContains( [ false, 22, 5 ], $seen );
+        $this->assertTrue( Cooked_Recipes::visitor_can_view( 22 ) );
+    }
+
+    public function test_membership_filter_can_open_a_restricted_recipe() {
+        $GLOBALS['_cooked_test_members_only'] = [ 22 ];
+
+        $this->with_filter(
+            'cooked_membership_restricted',
+            function () {
+                return false;
+            },
+            function () {
+                $this->assertFalse( Cooked_Recipes::membership_restricted( 22 ) );
+            }
+        );
+        $this->assertTrue( Cooked_Recipes::membership_restricted( 22 ) );
+    }
+
+    public function test_membership_message_works_without_woocommerce_memberships() {
+        $this->assertStringContainsString( 'members only', Cooked_Recipes::membership_message( 22 ) );
+
+        $this->with_filter(
+            'cooked_membership_message',
+            function ( $message, $post ) {
+                return 'Join to see recipe ' . $post->ID;
+            },
+            function () {
+                $this->assertSame( 'Join to see recipe 22', Cooked_Recipes::membership_message( 22 ) );
+            }
+        );
+    }
+
     public function test_search_finds_members_only_recipes_by_title() {
         $GLOBALS['_cooked_test_members_only'] = [ 22 ];
         $this->assertSame( [ 21, 22 ], $this->search_posts( 'STEW beef' )['post__in'] );

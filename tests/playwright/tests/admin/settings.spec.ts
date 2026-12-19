@@ -1,7 +1,7 @@
 import { type Page } from '@playwright/test';
 import { test, expect } from '../../utils/fixtures';
 import { gotoSettingsSection, saveSettings } from '../../utils/settings';
-import { getCookedSettings, setCookedSettings } from '../../utils/wp-cli';
+import { getCookedSettings, setCookedSettings, wpCliArgs } from '../../utils/wp-cli';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -42,6 +42,28 @@ test.describe('Cooked settings page', () => {
     await gotoSettingsSection(adminPage, 'recipe_settings');
     await expect(adminPage.locator('select[name="cooked_settings[carb_format]"]')).toHaveValue(next);
     expect(getCookedSettings().carb_format).toBe(next);
+  });
+
+  test('keeps a saved choice that is not in the list', async ({ adminContext }) => {
+    // Stored without the sanitize callback, as if the plugin that adds the choice were inactive now.
+    wpCliArgs([
+      'eval',
+      "remove_all_filters( 'sanitize_option_cooked_settings' ); $s = get_option( 'cooked_settings' ); $s['browse_default_sort'] = 'e2e_missing'; update_option( 'cooked_settings', $s );",
+    ]);
+
+    const adminPage = await adminContext.newPage();
+    await gotoSettingsSection(adminPage, 'recipe_settings');
+    const select = adminPage.locator('select[name="cooked_settings[browse_default_sort]"]');
+    await expect(select).toHaveValue('e2e_missing');
+    await expect(select.locator('option:checked')).toHaveText('e2e_missing (not available)');
+
+    await saveSettings(adminPage);
+    expect(getCookedSettings().browse_default_sort).toBe('e2e_missing');
+
+    await select.selectOption('title_asc');
+    await saveSettings(adminPage);
+    expect(getCookedSettings().browse_default_sort).toBe('title_asc');
+    await expect(select.locator('option[value="e2e_missing"]')).toHaveCount(0);
   });
 
   test('persists a checkbox toggle', async ({ adminContext }) => {

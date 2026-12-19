@@ -174,6 +174,102 @@ class SettingsTest extends TestCase {
         }
     }
 
+    /**
+     * Sanitizes settings as a save of the Settings form, with the given settings stored.
+     */
+    private function save_form( $stored, $submitted ) {
+        $previous_options = $GLOBALS['_cooked_test_options'];
+        $previous_post    = $_POST;
+
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = $stored;
+        $GLOBALS['_cooked_test_settings_errors']            = [];
+        $_POST['option_page']                               = 'cooked_settings_group';
+
+        try {
+            return Cooked_Settings::sanitize_settings( $submitted );
+        } finally {
+            $GLOBALS['_cooked_test_options'] = $previous_options;
+            $_POST                           = $previous_post;
+        }
+    }
+
+    private function render_select( $stored, $options ) {
+        global $_cooked_settings;
+        $previous         = $_cooked_settings;
+        $_cooked_settings = [ 'browse_default_sort' => $stored ];
+
+        ob_start();
+        Cooked_Settings::field_select( 'browse_default_sort', $options );
+        $html = ob_get_clean();
+
+        $_cooked_settings = $previous;
+        return $html;
+    }
+
+    public function test_saving_keeps_a_stored_select_choice_missing_from_the_options() {
+        $clean = $this->save_form( [ 'browse_default_sort' => 'rating_desc' ], [ 'browse_default_sort' => 'rating_desc' ] );
+
+        $this->assertSame( 'rating_desc', $clean['browse_default_sort'] );
+        $this->assertSame( [], Cooked_Settings::rejected_fields() );
+    }
+
+    public function test_saving_can_replace_a_stored_choice_missing_from_the_options() {
+        $clean = $this->save_form( [ 'browse_default_sort' => 'rating_desc' ], [ 'browse_default_sort' => 'title_asc' ] );
+
+        $this->assertSame( 'title_asc', $clean['browse_default_sort'] );
+    }
+
+    public function test_saving_still_rejects_an_unknown_choice_that_is_not_stored() {
+        $clean = $this->save_form( [ 'browse_default_sort' => 'rating_desc' ], [ 'browse_default_sort' => 'made_up' ] );
+
+        $this->assertSame( 'date_desc', $clean['browse_default_sort'] );
+        $GLOBALS['_cooked_test_settings_errors'] = [];
+    }
+
+    public function test_saving_keeps_stored_choices_the_browser_did_not_submit() {
+        $add_fields = function ( $tabs ) {
+            $tabs['engagement']['fields'] = [
+                'cooked_registration' => [
+                    'type'      => 'select',
+                    'read_only' => true,
+                    'default'   => 'enabled',
+                    'options'   => [ 'enabled' => 'Enabled', 'disabled' => 'Disabled' ],
+                ],
+                'sharing_style'       => [
+                    'type'    => 'radio',
+                    'default' => 'a',
+                    'options' => [ 'a' => 'A' ],
+                ],
+            ];
+            return $tabs;
+        };
+        add_filter( 'cooked_settings_tabs_fields', $add_fields );
+
+        try {
+            $clean = $this->save_form( [ 'cooked_registration' => 'disabled', 'sharing_style' => 'custom' ], [] );
+        } finally {
+            remove_filter( 'cooked_settings_tabs_fields', $add_fields );
+        }
+
+        $this->assertSame( 'disabled', $clean['cooked_registration'] );
+        $this->assertSame( 'custom', $clean['sharing_style'] );
+    }
+
+    public function test_select_lists_a_saved_choice_missing_from_the_options() {
+        $html = $this->render_select( 'rating"desc', [ 'date_desc' => 'Newest First' ] );
+
+        $this->assertStringContainsString( '<option value="rating&quot;desc" selected>rating&quot;desc (not available)</option>', $html );
+        $this->assertSame( 1, substr_count( $html, ' selected' ) );
+    }
+
+    public function test_select_adds_no_option_for_a_listed_or_empty_choice() {
+        $options = [ 'date_desc' => 'Newest First' ];
+
+        foreach ( [ 'date_desc', '', 0, '0', false, null ] as $stored ) {
+            $this->assertSame( 1, substr_count( $this->render_select( $stored, $options ), '<option' ) );
+        }
+    }
+
     public function test_sanitize_settings_keeps_default_content_from_direct_updates() {
         $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
         $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;

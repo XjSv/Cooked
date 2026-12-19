@@ -22,6 +22,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 1.0.0
  */
 class Settings {
+    /**
+     * Page selects. Their saved page is always listed while it exists, so a missing one was deleted.
+     */
+    private const PAGE_SETTINGS = [ 'browse_page', 'profile_page' ];
 
     /**
      * Merged settings per blog, without the cooked_get_settings filter.
@@ -248,6 +252,18 @@ class Settings {
     }
 
     /**
+     * Whether a submitted choice is the one already stored.
+     *
+     * @since 2.0.0
+     * @param mixed $value  Submitted value.
+     * @param mixed $stored Stored value.
+     * @return bool
+     */
+    private static function is_stored_choice( $value, $stored ) {
+        return is_scalar( $value ) && is_scalar( $stored ) && (string) $value === (string) $stored;
+    }
+
+    /**
      * Tells the person saving that a value was not kept (shown in the Settings card after the
      * save, the row marked; templates/admin/parts/settings-fields.php). Once per field, though
      * WordPress can run the sanitize callback twice on a first save.
@@ -305,6 +321,8 @@ class Settings {
         $stored             = get_option( 'cooked_settings', [] );
         $stored             = is_array( $stored ) ? $stored : [];
         $known              = [];
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php verifies the settings nonce before sanitization.
+        $from_form = isset( $_POST['option_page'] ) && 'cooked_settings_group' === $_POST['option_page'];
 
         // Process each field.
         foreach ( $cooked_tabs_fields as $tab ) {
@@ -333,6 +351,18 @@ class Settings {
                         }
 
                         $settings[ $field_name ] = $image_id;
+                    } elseif ( in_array( $field['type'], [ 'select', 'radio' ], true ) && isset( $stored[ $field_name ] ) ) {
+                        // Browsers do not submit a disabled select or a radio group with nothing checked.
+                        if ( $from_form && ! isset( $settings[ $field_name ] ) ) {
+                            $settings[ $field_name ] = $stored[ $field_name ];
+                            continue;
+                        }
+
+                        // A stored choice can be missing from the options, e.g. while the plugin that adds it is inactive.
+                        if ( ! in_array( $field_name, self::PAGE_SETTINGS, true ) && self::is_stored_choice( $settings[ $field_name ] ?? null, $stored[ $field_name ] ) ) {
+                            $settings[ $field_name ] = sanitize_text_field( (string) $settings[ $field_name ] );
+                            continue;
+                        }
                     }
 
                     if ( isset( $settings[ $field_name ] ) ) {
@@ -362,8 +392,6 @@ class Settings {
             }
         }
 
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php verifies the settings nonce before sanitization.
-        $from_form = isset( $_POST['option_page'] ) && 'cooked_settings_group' === $_POST['option_page'];
         if ( $from_form ) {
             $settings = array_intersect_key( $settings, $known );
         }
@@ -705,7 +733,7 @@ class Settings {
             $pages_array    = self::pages_array( __( 'Choose a page...', 'cooked' ), __( 'No pages', 'cooked' ) );
             $saved_settings = get_option( 'cooked_settings' );
             // Keep the saved Browse and Profile (Cooked Pro) pages selectable while they exist in any other status (e.g. draft, private).
-            foreach ( [ 'browse_page', 'profile_page' ] as $page_setting ) {
+            foreach ( self::PAGE_SETTINGS as $page_setting ) {
                 $saved_page_id = is_array( $saved_settings ) && ! empty( $saved_settings[ $page_setting ] ) ? absint( $saved_settings[ $page_setting ] ) : 0;
                 if ( $saved_page_id && ! isset( $pages_array[ $saved_page_id ] ) && 'page' === get_post_type( $saved_page_id ) && 'trash' !== get_post_status( $saved_page_id ) ) {
                     $pages_array[ $saved_page_id ] = get_the_title( $saved_page_id ) . ' (ID:' . $saved_page_id . ')';
@@ -1386,6 +1414,8 @@ class Settings {
         global $_cooked_settings;
 
         $is_disabled = '';
+        $current     = isset( $_cooked_settings[ $field_name ] ) && is_scalar( $_cooked_settings[ $field_name ] ) ? (string) $_cooked_settings[ $field_name ] : '';
+        $is_listed   = false;
 
         if ( isset( $field['read_only'] ) && $field['read_only'] ) {
             $is_disabled = ' disabled';
@@ -1394,7 +1424,14 @@ class Settings {
         echo '<p>';
             echo '<select aria-labelledby="' . esc_attr( self::title_id( $field_name ) ) . '"' . esc_attr( $is_disabled ) . ' name="cooked_settings[' . esc_attr( $field_name ) . ']">';
 		foreach ( $options as $value => $name ) {
-			echo '<option value="' . esc_attr( $value ) . '"' . ( isset( $_cooked_settings[ $field_name ] ) && is_scalar( $_cooked_settings[ $field_name ] ) && (string) $_cooked_settings[ $field_name ] === (string) $value ? ' selected' : '' ) . '>' . esc_attr( $name ) . '</option>';
+			$is_selected = isset( $_cooked_settings[ $field_name ] ) && is_scalar( $_cooked_settings[ $field_name ] ) && (string) $value === $current;
+			$is_listed   = $is_listed || $is_selected;
+			echo '<option value="' . esc_attr( $value ) . '"' . ( $is_selected ? ' selected' : '' ) . '>' . esc_attr( $name ) . '</option>';
+		}
+		// Without this option, the browser would submit the first one instead of the saved choice.
+		if ( ! $is_listed && ! in_array( $current, [ '', '0' ], true ) && ! in_array( $field_name, self::PAGE_SETTINGS, true ) ) {
+			/* translators: %s: the saved value of a setting, which is not one of its current options */
+			echo '<option value="' . esc_attr( $current ) . '" selected>' . esc_html( sprintf( __( '%s (not available)', 'cooked' ), $current ) ) . '</option>';
 		}
             echo '</select>';
         echo '</p>';

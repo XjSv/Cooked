@@ -13,6 +13,16 @@ class MeasurementsMatchTest extends TestCase {
             'singular name'        => [ 'teaspoon', 'tsp' ],
             'upper case'           => [ 'CUP', 'cup' ],
             'surrounding spaces'   => [ '  g  ', 'g' ],
+            'tablespoon letter'    => [ 'T', 'tbsp' ],
+            'tablespoon and dot'   => [ 'T.', 'tbsp' ],
+            'teaspoon letter'      => [ 't', 'tsp' ],
+            'gallon letter'        => [ 'G', 'gal' ],
+            'upper case and dot'   => [ 'TBSP.', 'tbsp' ],
+            'capitalised short'    => [ 'Tsp', 'tsp' ],
+            'litre letter'         => [ 'L', 'l' ],
+            'millilitres'          => [ 'mL', 'ml' ],
+            'upper case ML'        => [ 'ML', 'ml' ],
+            'upper case kilos'     => [ 'KG', 'kg' ],
         ];
     }
 

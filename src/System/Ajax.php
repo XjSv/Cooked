@@ -1046,17 +1046,8 @@ class Ajax {
             }
 
             if ( preg_match( $units_pattern, $raw, $match ) ) {
-                $matched_variation = trim( rtrim( $match[1], '.' ) );
-                $matched_lower     = strtolower( $matched_variation );
-
-                foreach ( $variations_map as $variation => $key ) {
-                    if ( strtolower( $variation ) === $matched_lower ) {
-                        $measurement = $key;
-                        break;
-                    }
-                }
-
-                $raw = trim( substr( $raw, strlen( $match[0] ) ) );
+                $measurement = (string) \Cooked_Measurements::match( $match[1], $measurements );
+                $raw         = trim( substr( $raw, strlen( $match[0] ) ) );
             }
 
             $name = trim( $raw );

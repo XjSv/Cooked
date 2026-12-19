@@ -42,6 +42,18 @@ class FunctionsTest extends TestCase {
     }
 
     /**
+     * Test three-digit colours work like their six-digit form.
+     */
+    public function test_short_hex_colors_are_expanded() {
+        $this->assertSame( '0,170,119', Cooked_Functions::hex2rgb( '#0a7' ) );
+        $this->assertSame( Cooked_Functions::accessible_color( '#00aa77' ), Cooked_Functions::accessible_color( '#0a7' ) );
+        $this->assertSame( Cooked_Functions::accessible_color( '#77cc44' ), Cooked_Functions::accessible_color( '#7C4' ) );
+        $this->assertNotSame( '#ffffff', Cooked_Functions::accessible_color( '#fff' ) );
+        $this->assertSame( '#000000', Cooked_Functions::accessible_color( '#000' ) );
+        $this->assertSame( '#ab', Cooked_Functions::accessible_color( '#ab' ) );
+    }
+
+    /**
      * Test hex2rgb converts pure green.
      */
     public function test_hex2rgb_green() {

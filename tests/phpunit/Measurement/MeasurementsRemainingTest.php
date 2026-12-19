@@ -40,7 +40,32 @@ class MeasurementsRemainingTest extends TestCase {
 
     public function test_time_format_iso_over_one_day() {
         $result = Cooked_Measurements::time_format( 1500, 'iso' );
-        $this->assertSame( 'P1DT0H60M', $result );
+        $this->assertSame( 'P1DT1H0M', $result );
+    }
+
+    public static function times_around_a_day_and_an_hour_provider(): array {
+        return [
+            [ 1440, '1 day', 'P1DT0H0M' ],
+            [ 1499, '1 day 59 mins', 'P1DT0H59M' ],
+            [ 1500, '1 day 1 hr', 'P1DT1H0M' ],
+            [ 1501, '1 day 1 hr 1 min', 'P1DT1H1M' ],
+            [ 3000, '2 days 2 hrs', 'P2DT2H0M' ],
+        ];
+    }
+
+    /** @dataProvider times_around_a_day_and_an_hour_provider */
+    public function test_time_format_turns_sixty_leftover_minutes_into_an_hour( int $minutes, string $text, string $iso ) {
+        $this->assertSame( $text, Cooked_Measurements::time_format( $minutes ) );
+        $this->assertSame( $iso, Cooked_Measurements::time_format( $minutes, 'iso' ) );
+    }
+
+    public function test_time_format_closes_its_output_buffer() {
+        foreach ( [ 30, 90, 3000 ] as $minutes ) {
+            foreach ( [ 'default', 'iso' ] as $format ) {
+                Cooked_Measurements::time_format( $minutes, $format );
+                $this->assertSame( $this->ob_level, ob_get_level(), "$minutes $format" );
+            }
+        }
     }
 
     public function test_time_format_iso_zero_minutes() {

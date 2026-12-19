@@ -202,4 +202,18 @@ class AjaxTest extends TestCase {
         $this->assertSame( 500, strlen( $limited[0] ) );
         $this->assertFalse( self::call_private_method( 'limit_bulk_ingredient_lines', [ array_fill( 0, 301, '1 cup flour' ) ] ) );
     }
+
+    public function test_bulk_ingredients_tell_units_that_differ_only_in_case_apart() {
+        $GLOBALS['_cooked_test_logged_in'] = true;
+        $GLOBALS['_cooked_test_json']      = [];
+        $_POST = [ 'nonce' => 'x', 'lines' => [ '2 T sugar', '1 t salt', '1 G milk', '5 g yeast', '2 TBSP. oil', '3 Cups flour', '2 eggs' ] ];
+
+        ( new ReflectionClass( Cooked_Ajax::class ) )->newInstanceWithoutConstructor()->parse_bulk_ingredients();
+        $parsed = $GLOBALS['_cooked_test_json'][0]['data']['parsed'];
+        $_POST  = [];
+        unset( $GLOBALS['_cooked_test_json'] );
+
+        $this->assertSame( [ 'tbsp', 'tsp', 'gal', 'g', 'tbsp', 'cup', '' ], array_column( $parsed, 'measurement' ) );
+        $this->assertSame( [ 'sugar', 'salt', 'milk', 'yeast', 'oil', 'flour', 'eggs' ], array_column( $parsed, 'name' ) );
+    }
 }

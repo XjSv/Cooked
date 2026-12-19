@@ -677,6 +677,7 @@ function wp_die( $message = '', $title = '', $args = [] ) {
     $GLOBALS['_cooked_test_wp_die'][] = [ $message, $title, $args ];
 }
 function wp_send_json( $response, $status_code = null, $flags = 0 ) { $GLOBALS['_cooked_test_json'][] = $response; }
+function wp_send_json_success( $data = null, $status_code = null, $flags = 0 ) { wp_send_json( [ 'success' => true, 'data' => $data ], $status_code, $flags ); }
 function rest_authorization_required_code() { return 401; }
 function current_user_can( $capability, ...$args ) {
     if ( isset( $GLOBALS['_cooked_test_current_user_can'] ) && is_callable( $GLOBALS['_cooked_test_current_user_can'] ) ) {

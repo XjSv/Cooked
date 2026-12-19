@@ -159,13 +159,23 @@ class Functions {
     }
 
     /**
+     * Expands a short hex colour (#0a7) to six digits (#00aa77). Other values are unchanged.
+     *
+     * @param string $hex Colour.
+     * @return string
+     */
+    private static function expand_hex( $hex ) {
+        return (string) preg_replace( '/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i', '#$1$1$2$2$3$3', (string) $hex );
+    }
+
+    /**
      * Converts a hex colour to "r,g,b".
      *
-     * @param string $hex Colour, e.g. #00c086.
+     * @param string $hex Colour, e.g. #00c086 or #0c8.
      * @return string
      */
     public static function hex2rgb( $hex ) {
-        $rgb = sscanf( (string) $hex, '#%02x%02x%02x' );
+        $rgb = sscanf( self::expand_hex( $hex ), '#%02x%02x%02x' );
         // Malformed colours (sscanf() returns null or leaves channels unset) fall back to black.
         if ( ! is_array( $rgb ) || in_array( null, $rgb, true ) ) {
             return '0,0,0';
@@ -182,8 +192,9 @@ class Functions {
      * @return string Hex colour.
      */
     public static function accessible_color( $hex, $ratio = 4.5 ) {
-        if ( ! preg_match( '/^#[0-9a-f]{6}$/i', (string) $hex ) ) {
-            return (string) $hex;
+        $hex = self::expand_hex( $hex );
+        if ( ! preg_match( '/^#[0-9a-f]{6}$/i', $hex ) ) {
+            return $hex;
         }
         $rgb = array_map( 'intval', explode( ',', self::hex2rgb( $hex ) ) );
 
@@ -196,7 +207,7 @@ class Functions {
                 $rgb
             );
             if ( 1.05 / ( self::relative_luminance( $channels ) + 0.05 ) >= $ratio ) {
-                return 0 === $mix ? strtolower( (string) $hex ) : vsprintf( '#%02x%02x%02x', $channels );
+                return 0 === $mix ? strtolower( $hex ) : vsprintf( '#%02x%02x%02x', $channels );
             }
         }
 

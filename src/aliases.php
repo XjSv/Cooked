@@ -61,8 +61,8 @@ if ( ! defined( 'ABSPATH' ) ) {
         ];
 
         foreach ( $aliases as $alias => $class_name ) {
-            // Cli is only defined under WP-CLI.
-            if ( class_exists( $class_name ) ) {
+            // Cli is only defined under WP-CLI, and other code may already use the old name.
+            if ( ! class_exists( $alias, false ) && class_exists( $class_name ) ) {
                 class_alias( $class_name, $alias );
             }
         }

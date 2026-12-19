@@ -27,6 +27,14 @@ class EnqueuesTest extends TestCase {
         $this->assertStringContainsString( '--cooked-main-color-ring:#16a780', $css );
     }
 
+    public function test_the_modified_timer_script_uses_the_plugin_version() {
+        $GLOBALS['_cooked_test_registered_scripts'] = [];
+
+        $this->enqueues->enqueues();
+
+        $this->assertSame( COOKED_VERSION, $GLOBALS['_cooked_test_registered_scripts']['cooked-timer']['ver'] );
+    }
+
     public function test_colors_css_rejects_malformed_values() {
         $css = Cooked_Enqueues::get_colors_css(
             [

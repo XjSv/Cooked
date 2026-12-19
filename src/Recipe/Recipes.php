@@ -482,6 +482,17 @@ class Recipes {
     }
 
     /**
+     * Formerly added the recipe title search to a query. Queries with _cooked_title now get it on their own.
+     *
+     * @deprecated 2.0.0
+     * @param \WP_Query|null $q Query.
+     * @return void
+     */
+    public static function cooked_pre_get_posts( $q = null ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Kept for 1.x callers.
+        _deprecated_function( 'Cooked_Recipes::cooked_pre_get_posts', '2.0.0' );
+    }
+
+    /**
      * Makes a recipe search also match titles.
      *
      * @since 2.0.0

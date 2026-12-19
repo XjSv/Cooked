@@ -344,6 +344,8 @@ class Enqueues {
      */
     public function register_legacy_handles() {
         self::register_tom_select();
+        // The Customizer does not run admin_enqueues().
+        wp_register_style( 'cooked-essentials', COOKED_URL . 'assets/css/essentials.min.css', [], COOKED_VERSION );
         wp_register_style( 'cooked-icons', false, [ 'cooked-essentials' ], COOKED_VERSION );
         wp_register_style( 'cooked-selectize', false, [ 'cooked-tom-select' ], COOKED_VERSION );
         wp_register_style( 'cooked-selectize-custom', false, [ 'cooked-selectize' ], COOKED_VERSION );

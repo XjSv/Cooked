@@ -404,16 +404,23 @@ class Recipes {
             'exact'          => $query->get( 'exact' ),
             'search_columns' => $query->get( 'search_columns' ),
         ];
+
+        // Arguments from other plugins, such as a language, must apply here too.
         $matches = new \WP_Query(
-            array_filter( $options ) + [
-                'post_type'                 => 'cp_recipe',
-                'post_status'               => $query->get( 'post_status' ),
-                's'                         => wp_slash( $text ),
-                'fields'                    => 'ids',
-                'posts_per_page'            => -1,
-                'no_found_rows'             => true,
-                'cooked_membership_checked' => true,
-            ]
+            array_merge(
+                $query->query_vars,
+                [
+                    'post_type'                 => 'cp_recipe',
+                    's'                         => wp_slash( $text ),
+                    'fields'                    => 'ids',
+                    'posts_per_page'            => -1,
+                    'nopaging'                  => true,
+                    'feed'                      => '',
+                    'orderby'                   => 'none',
+                    'no_found_rows'             => true,
+                    'cooked_membership_checked' => true,
+                ]
+            )
         );
 
         // With these options a match can depend on the text even when the title has every word.

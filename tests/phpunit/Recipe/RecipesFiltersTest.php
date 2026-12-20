@@ -1271,6 +1271,35 @@ class RecipesFiltersTest extends FilterTestCase {
         );
     }
 
+    public function test_wordpress_search_check_keeps_the_query_arguments() {
+        $this->restrict_recipe(
+            22,
+            function () {
+                $this->core_search(
+                    [
+                        's'              => 'paprika',
+                        'post_type'      => 'any',
+                        'post_status'    => 'publish',
+                        'lang'           => 'fr',
+                        'feed'           => 'rss2',
+                        'nopaging'       => false,
+                        'posts_per_page' => 10,
+                        'paged'          => 2,
+                    ]
+                );
+                $args = $GLOBALS['_cooked_test_last_query'];
+
+                $this->assertSame( 'fr', $args['lang'] );
+                $this->assertSame( 'publish', $args['post_status'] );
+                $this->assertSame( 'cp_recipe', $args['post_type'] );
+                $this->assertSame( -1, $args['posts_per_page'] );
+                $this->assertTrue( $args['nopaging'] );
+                $this->assertSame( '', $args['feed'] );
+                $this->assertTrue( $args['cooked_membership_checked'] );
+            }
+        );
+    }
+
     public function test_editors_search_members_only_recipes() {
         $GLOBALS['_cooked_test_current_user_can'] = function ( $capability ) {
             return 'edit_others_posts' === $capability;

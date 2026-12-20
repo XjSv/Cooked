@@ -65,11 +65,14 @@ test.describe('Browse page with several forms or lists', () => {
 
   test('a form without a sort menu keeps the default sort', async ({ page }) => {
     setCookedSettings({ ...settings, browse_default_sort: 'title_asc' });
+    // Cooked Pro's tests add a seed recipe of their own on a shared site.
+    const seeded = wpCliArgs(['post', 'list', '--post_type=cp_recipe', '--post_status=publish', '--field=post_title'])
+      .split('\n').filter((title) => title.startsWith('E2E Seed'));
     await page.goto(`/${BROWSE_SLUG}`, { waitUntil: 'networkidle' });
 
     await headerSearch(page).fill('E2E Seed');
     await expect(page).toHaveURL(/\/browse-recipes\/search\/E2E%20Seed\/?$/);
-    await expect(page.locator('[data-cooked-results]')).toHaveAttribute('data-cooked-recipe-count', '4');
+    await expect(page.locator('[data-cooked-results]')).toHaveAttribute('data-cooked-recipe-count', String(seeded.length));
     await expect(titles(page).first()).toHaveText(SEED_RECIPES.beef.title);
     setCookedSettings(settings);
   });

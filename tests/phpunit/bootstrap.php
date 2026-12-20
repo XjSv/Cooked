@@ -785,6 +785,10 @@ function wc_memberships_user_can( $user_id, $action, $target ) {
     return ! wc_memberships_is_post_content_restricted( reset( $target ) );
 }
 function taxonomy_exists( $taxonomy ) { return true; }
+function get_post_types( $args = [] ) { return [ 'post' => 'post', 'page' => 'page', 'cp_recipe' => 'cp_recipe' ]; }
+if ( ! function_exists( 'wp_slash' ) ) {
+    function wp_slash( $value ) { return is_string( $value ) ? addslashes( $value ) : $value; }
+}
 
 function wp_validate_boolean( $value ) {
     if ( is_bool( $value ) ) {

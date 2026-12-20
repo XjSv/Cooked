@@ -334,7 +334,7 @@
 }
 
 #cooked_recipe_settings .recipe-setting-block .cooked-html-block.valid > .cooked-settings-title {
-    color: #0aa780;
+    color: var(--cooked-color-accent-strong);
 }
 
 #cooked_recipe_settings .recipe-setting-block .cooked-html-block.expired,

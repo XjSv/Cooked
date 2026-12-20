@@ -1187,6 +1187,101 @@ class RecipesFiltersTest extends FilterTestCase {
         unset( $GLOBALS['post'] );
     }
 
+    private function restrict_recipe( $recipe_id, $run ) {
+        $GLOBALS['_cooked_test_current_user_can'] = function () {
+            return false;
+        };
+        $this->with_filter(
+            'cooked_membership_restricted',
+            function ( $restricted, $post ) use ( $recipe_id ) {
+                return $recipe_id === $post->ID;
+            },
+            $run
+        );
+    }
+
+    public function test_recipe_text_shown_outside_its_loop_follows_its_own_recipe() {
+        $recipes                         = new Cooked_Recipes();
+        $this->recipe_post()->post_content = 'Text of 22';
+        $GLOBALS['_cooked_test_get_col'] = function ( $query ) {
+            return false !== strpos( $query, "post_content = 'Text of 21'" ) ? [ '21' ] : [];
+        };
+        $render                          = function ( $content ) use ( $recipes ) {
+            return $recipes->recipe_template( Cooked_Recipes::find_content_owners( $content ) );
+        };
+
+        try {
+            $this->restrict_recipe(
+                21,
+                function () use ( $render ) {
+                    $this->assertStringContainsString( 'members only', $render( 'Text of 21' ) );
+                    $this->assertSame( 'Text of 22', $render( 'Text of 22' ) );
+
+                    $GLOBALS['_cooked_test_password_required'] = true;
+                    $this->assertStringContainsString( 'members only', $render( 'Text of 21' ) );
+                    unset( $GLOBALS['_cooked_test_password_required'] );
+
+                    unset( $GLOBALS['post'] );
+                    $this->assertStringContainsString( 'members only', $render( 'Text of 21' ) );
+                }
+            );
+
+            $this->recipe_post()->post_content = 'Text of 22';
+            $this->restrict_recipe(
+                22,
+                function () use ( $render, $recipes ) {
+                    $this->assertSame( 'Text of 21', $render( 'Text of 21' ) );
+                    $this->assertStringContainsString( 'members only', $render( 'Text of 22' ) );
+                    $this->assertStringContainsString( 'members only', $render( 'First page of 22' ) );
+
+                    // A nested the_content call keeps the outer text's owner.
+                    Cooked_Recipes::find_content_owners( 'Text of 21' );
+                    $this->assertStringContainsString( 'members only', $render( 'Text of 22' ) );
+                    $this->assertSame( 'Text of 21', $recipes->recipe_template( 'Text of 21' ) );
+                }
+            );
+        } finally {
+            unset( $GLOBALS['post'], $GLOBALS['_cooked_test_password_required'] );
+        }
+    }
+
+    private function core_search( $vars ) {
+        $GLOBALS['_cooked_test_query_posts'] = [ 21, 22 ];
+
+        return Cooked_Recipes::hide_restricted_matches( ' AND (words) ', new WP_Query( $vars ) );
+    }
+
+    public function test_wordpress_search_leaves_out_members_only_recipes() {
+        $this->assertSame( ' AND (words) ', $this->core_search( [ 's' => 'paprika', 'post_type' => 'cp_recipe' ] ) );
+
+        $this->restrict_recipe(
+            22,
+            function () {
+                $this->assertStringEndsWith( "post_type <> 'cp_recipe' OR wp_posts.ID IN ( 21 ) ) ", $this->core_search( [ 's' => 'paprika', 'post_type' => [ 'post', 'cp_recipe' ] ] ) );
+                $this->assertStringContainsString( 'IN ( 21 )', $this->core_search( [ 's' => 'paprika', 'post_type' => 'any' ] ) );
+                $this->assertSame( ' AND (words) ', $this->core_search( [ 's' => 'paprika', 'post_type' => 'post' ] ) );
+                $this->assertSame( ' AND (words) ', $this->core_search( [ 's' => 'paprika', 'post_type' => 'cp_recipe', 'cooked_membership_checked' => true ] ) );
+
+                $GLOBALS['_cooked_test_get_col'] = function ( $query ) {
+                    return false !== strpos( $query, 'post_title LIKE' ) ? [ '22' ] : [];
+                };
+                $this->assertStringContainsString( 'IN ( 21,22 )', $this->core_search( [ 's' => 'stew', 'post_type' => 'cp_recipe' ] ) );
+                $this->assertStringContainsString( 'IN ( 21 )', $this->core_search( [ 's' => 'stew beef', 'sentence' => '1', 'post_type' => 'cp_recipe' ] ) );
+            }
+        );
+    }
+
+    public function test_editors_search_members_only_recipes() {
+        $GLOBALS['_cooked_test_current_user_can'] = function ( $capability ) {
+            return 'edit_others_posts' === $capability;
+        };
+        $this->restrict_all(
+            function () {
+                $this->assertSame( ' AND (words) ', $this->core_search( [ 's' => 'paprika', 'post_type' => 'cp_recipe' ] ) );
+            }
+        );
+    }
+
     public function test_users_who_can_edit_a_recipe_are_never_restricted() {
         $GLOBALS['_cooked_test_logged_in']        = true;
         $GLOBALS['_cooked_test_current_user_can'] = function ( $capability, ...$args ) {

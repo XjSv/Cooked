@@ -24,10 +24,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Recipes {
 
     /**
+     * Recipes the text in each running the_content filter belongs to, innermost last.
+     *
+     * @var array<int, array<int, int>>
+     */
+    private static $content_owners = [];
+
+    /**
      * Registers the recipe display hooks.
      */
     public function __construct() {
         add_filter( 'cooked_recipe_content_filter', [ &$this, 'vendor_checks' ], 1, 1 );
+        // Before anything changes the text.
+        add_filter( 'the_content', [ __CLASS__, 'find_content_owners' ], 0 );
         add_filter( 'the_content', [ &$this, 'recipe_template' ], 10 );
         // After wp_trim_excerpt(), which makes an excerpt out of the content.
         add_filter( 'get_the_excerpt', [ __CLASS__, 'hide_restricted_excerpt' ], 20, 2 );
@@ -39,6 +48,7 @@ class Recipes {
         add_filter( 'rest_prepare_cp_recipe', [ &$this, 'rest_hide_private_recipe' ], 10, 1 );
         add_action( 'cooked_check_recipe_query', [ &$this, 'check_recipe_query' ], 10 );
         add_filter( 'get_meta_sql', [ &$this, 'search_recipe_titles' ], 10, 6 );
+        add_filter( 'posts_search', [ __CLASS__, 'hide_restricted_matches' ], 20, 2 );
         add_action( 'restrict_manage_posts', [ &$this, 'filter_recipes_by_taxonomy' ], 10 );
 
         add_filter( 'get_canonical_url', [ &$this, 'modify_browse_page_canonical_url' ], 20 );
@@ -136,6 +146,9 @@ class Recipes {
             $pre_search_args                   = $args;
             $pre_search_args['posts_per_page'] = -1;
             $pre_search_args['fields']         = 'ids';
+
+            // The matches are checked below.
+            $pre_search_args['cooked_membership_checked'] = true;
 
             unset( $pre_search_args['meta_query'] );
 
@@ -356,6 +369,65 @@ class Recipes {
         }
 
         return array_values( array_intersect( $recipe_ids, $allowed ) );
+    }
+
+    /**
+     * Leaves members-only recipes out of WordPress's own searches (theme, feeds, REST API),
+     * with the same rules as the recipe search.
+     *
+     * Queries that check their results themselves set cooked_membership_checked.
+     *
+     * @since 2.0.0
+     * @param string    $search Search SQL.
+     * @param \WP_Query $query  Query.
+     * @return string
+     */
+    public static function hide_restricted_matches( $search, $query ) {
+        global $wpdb;
+
+        if ( '' === trim( (string) $search ) || $query->get( 'cooked_membership_checked' ) || ! self::has_membership_checks() ) {
+            return $search;
+        }
+
+        $post_types = array_filter( (array) $query->get( 'post_type' ) );
+        if ( ! $post_types || in_array( 'any', $post_types, true ) ) {
+            $post_types = get_post_types( [ 'exclude_from_search' => false ] );
+        }
+
+        if ( ! in_array( 'cp_recipe', $post_types, true ) || current_user_can( 'edit_others_posts' ) || current_user_can( 'approve_cooked_recipes' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- Cooked capability.
+            return $search;
+        }
+
+        $text    = (string) $query->get( 's' );
+        $options = [
+            'sentence'       => $query->get( 'sentence' ),
+            'exact'          => $query->get( 'exact' ),
+            'search_columns' => $query->get( 'search_columns' ),
+        ];
+        $matches = new \WP_Query(
+            array_filter( $options ) + [
+                'post_type'                 => 'cp_recipe',
+                'post_status'               => $query->get( 'post_status' ),
+                's'                         => wp_slash( $text ),
+                'fields'                    => 'ids',
+                'posts_per_page'            => -1,
+                'no_found_rows'             => true,
+                'cooked_membership_checked' => true,
+            ]
+        );
+
+        // With these options a match can depend on the text even when the title has every word.
+        $title   = array_filter( $options ) ? '' : $text;
+        $ids     = array_map(
+            function ( $id ) {
+                return $id instanceof \WP_Post ? $id->ID : (int) $id;
+            },
+            (array) $matches->posts
+        );
+        $allowed = self::without_restricted_matches( $ids, $title );
+        $allowed = implode( ',', $allowed ? $allowed : [ 0 ] );
+
+        return $search . " AND ( {$wpdb->posts}.post_type <> 'cp_recipe' OR {$wpdb->posts}.ID IN ( {$allowed} ) ) ";
     }
 
     /**
@@ -948,11 +1020,12 @@ endif;
     /**
      * Hides recipe content restricted by a membership plugin.
      *
-     * @param string $content Recipe content.
+     * @param string            $content     Recipe content.
+     * @param \WP_Post|int|null $recipe_post Recipe the content belongs to. Defaults to the current post.
      * @return string
      */
-    public static function vendor_checks( $content ) {
-        global $post;
+    public static function vendor_checks( $content, $recipe_post = null ) {
+        $post = $recipe_post ? $recipe_post : ( $GLOBALS['post'] ?? null );
 
         return self::membership_restricted( $post ) ? self::membership_message( $post ) : $content;
     }
@@ -3005,6 +3078,30 @@ endif;
     }
 
     /**
+     * Notes which recipes a text belongs to when it is not the current post's, for recipe_template().
+     *
+     * Themes and page builders can run the_content on another post's text.
+     *
+     * @since 2.0.0
+     * @param string $content Post content.
+     * @return string Unchanged content.
+     */
+    public static function find_content_owners( $content ) {
+        global $post, $wpdb;
+
+        $owners = [];
+
+        if ( self::has_membership_checks() && '' !== trim( (string) $content ) && ( ! $post instanceof \WP_Post || $post->post_content !== $content ) ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- No API finds posts by their whole content.
+            $owners = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'cp_recipe' AND post_content = %s", $content ) ) );
+        }
+
+        self::$content_owners[] = $owners;
+
+        return $content;
+    }
+
+    /**
      * Replaces single recipe content with the recipe template.
      *
      * @param string $content Post content.
@@ -3013,11 +3110,10 @@ endif;
     public function recipe_template( $content ) {
         global $wp_query, $post, $_cooked_content_unfiltered;
 
-        if ( post_password_required() ) :
-            return $content;
-        endif;
+        $owners            = (array) array_pop( self::$content_owners );
+        $password_required = post_password_required();
 
-        if ( is_singular( 'cp_recipe' ) && is_main_query() && ! $_cooked_content_unfiltered ) :
+        if ( ! $password_required && is_singular( 'cp_recipe' ) && is_main_query() && ! $_cooked_content_unfiltered ) :
             ob_start();
 
             include COOKED_DIR . 'templates/front/recipe.php';
@@ -3027,6 +3123,20 @@ endif;
             $layout_content = isset( $cooked_recipe_layout_content ) ? $cooked_recipe_layout_content : null;
             return shortcode_unautop( apply_filters( 'cooked_recipe_content_filter', $recipe_content, $content, $post->ID, $layout_content ) );
 
+        endif;
+
+        if ( $owners ) :
+            foreach ( $owners as $owner ) :
+                if ( self::membership_restricted( $owner ) ) :
+                    return self::vendor_checks( $content, $owner );
+                endif;
+            endforeach;
+
+            return $content;
+        endif;
+
+        if ( $password_required ) :
+            return $content;
         endif;
 
         // Feeds, the REST API and theme searches show the recipe text saved in the post content.

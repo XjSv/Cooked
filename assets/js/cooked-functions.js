@@ -220,15 +220,17 @@ var cooked_loading = false;
                 return cooked_functions_js_vars.is_browse_page ? lists.find(cookedBrowseSection) || lists[0] || null : null;
             }
 
-            // The search forms that show the state of a list: its own, and those without a list.
+            // The search forms that can show the state of a list: its own first, then those without a list.
             function cookedBrowseSections(doc, results) {
                 var others = Array.from(doc.querySelectorAll(browseResultsSelector)).filter(function(list) {
                     return list !== results;
                 }).map(cookedBrowseSection);
 
-                return Array.from(doc.querySelectorAll('.cooked-recipe-search')).filter(function(section) {
-                    return others.indexOf(section) === -1;
-                });
+                var own = cookedBrowseSection(results);
+
+                return (own ? [own] : []).concat(Array.from(doc.querySelectorAll('.cooked-recipe-search')).filter(function(section) {
+                    return section !== own && others.indexOf(section) === -1;
+                }));
             }
 
             function cookedBrowseForm(element) {
@@ -413,7 +415,10 @@ var cooked_loading = false;
             }
 
             function cookedSyncBrowseControls(results, state, includeFocused) {
-                cookedBrowseSections(document, results).forEach(function(section) {
+                // A form without its own list follows only the list it filters.
+                cookedBrowseSections(document, results).filter(function(section) {
+                    return cookedBrowseResults(section.querySelector('form')) === results;
+                }).forEach(function(section) {
                     section.querySelectorAll('input[name="cooked_category_filter[]"]').forEach(function(input) {
                         input.checked = Boolean(state.categories[input.value]);
                     });

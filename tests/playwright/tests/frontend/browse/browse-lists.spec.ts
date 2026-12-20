@@ -138,6 +138,53 @@ test.describe('Browse page with several forms or lists', () => {
     await expect(lists.nth(1).locator('.cooked-filter-chip')).toHaveCount(0);
   });
 
+  test('a header search follows only the list it filters', async ({ page }) => {
+    const content = wpCliArgs(['post', 'get', browsePageId, '--field=post_content']);
+    wpCliArgs(['post', 'update', browsePageId, `--post_content=${HEADER_SEARCH}\n\n[cooked-browse]\n\n[cooked-browse]`]);
+
+    try {
+      await page.goto(`/${BROWSE_SLUG}`, { waitUntil: 'networkidle' });
+      const lists = page.locator('[data-cooked-results]');
+      const search = (index: number) => browseForms(page).nth(index).locator('.cooked-browse-search');
+
+      await markDocument(page);
+      await search(1).fill(SEED_RECIPES.beef.title);
+      await expect(lists.nth(1)).toHaveAttribute('data-cooked-recipe-count', '1');
+      await expect(headerSearch(page)).toHaveValue('');
+
+      await search(0).fill(SEED_RECIPES.chicken.title);
+      await expect(headerSearch(page)).toHaveValue(SEED_RECIPES.chicken.title);
+      await expect(search(1)).toHaveValue(SEED_RECIPES.beef.title);
+
+      await headerSearch(page).fill(SEED_RECIPES.beef.title);
+      await expect(search(0)).toHaveValue(SEED_RECIPES.beef.title);
+      await expect(lists.first().getByRole('link', { name: SEED_RECIPES.beef.title }).first()).toBeVisible();
+      await expect(markedDocument(page)).toHaveCount(1);
+    } finally {
+      wpCliArgs(['post', 'update', browsePageId, `--post_content=${content}`]);
+    }
+  });
+
+  test('a sort menu in the header does not reset the one of the list', async ({ page }) => {
+    const content = wpCliArgs(['post', 'get', browsePageId, '--field=post_content']);
+    wpCliArgs(['post', 'update', browsePageId, `--post_content=${HEADER_SEARCH.replace(' hide_sorting="true"', '')}\n\n[cooked-browse]`]);
+
+    try {
+      await page.goto(`/${BROWSE_SLUG}`, { waitUntil: 'networkidle' });
+      const sort = browseForms(page).locator('select.cooked-sortby-select');
+
+      await markDocument(page);
+      await sort.selectOption('title_asc', { force: true });
+      await expect(page).toHaveURL(/\/sort\/title_asc\/?$/);
+      await expect(page.locator('[data-cooked-results]')).toHaveAttribute('data-cooked-url', /\/sort\/title_asc$/);
+      await expect(sort).toHaveValue('title_asc');
+      await expect(page.locator('#e2e-header select.cooked-sortby-select')).toHaveValue('title_asc');
+      await expect(markedDocument(page)).toHaveCount(1);
+    } finally {
+      wpCliArgs(['post', 'update', browsePageId, `--post_content=${content}`]);
+    }
+  });
+
   test('changes in two lists at the same time both load', async ({ page }) => {
     const pageId = createPage('E2E Two Lists Together', '[cooked-browse show="2"]\n\n[cooked-browse show="2"]');
     created.push(pageId);

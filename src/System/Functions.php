@@ -43,6 +43,21 @@ class Functions {
     }
 
     /**
+     * A width in pixels or percent for a style attribute. Anything else becomes 100%.
+     *
+     * @since 2.0.0
+     * @param mixed $width Width, such as 300, 300px or 50%.
+     * @return string
+     */
+    public static function css_width( $width ) {
+        if ( ! is_scalar( $width ) || ! $width || ! preg_match( '/^(\d+(?:\.\d+)?|\.\d+)\s*(px|%)?$/i', trim( (string) $width ), $match ) ) {
+            return '100%';
+        }
+
+        return $match[1] . strtolower( $match[2] ?? 'px' );
+    }
+
+    /**
      * Splices an associative array, by key or position, keeping keys.
      *
      * @param array<int|string, mixed>       $input       Array to change, by reference.

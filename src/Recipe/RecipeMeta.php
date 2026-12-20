@@ -298,6 +298,76 @@ class RecipeMeta {
     }
 
     /**
+     * Renders the recipe text that is stored as the post content.
+     *
+     * Shortcodes inside the recipe's own text are left out: they would run as the user who
+     * saves the recipe, and their output would be stored.
+     *
+     * @since 2.0.0
+     * @param string               $template Content with Cooked's shortcodes.
+     * @param array<string, mixed> $settings Recipe settings.
+     * @return string
+     */
+    public static function render_seo_content( $template, $settings ) {
+        global $recipe_settings;
+
+        $previous_recipe_settings = $recipe_settings;
+
+        try {
+            // The shortcodes read this global and fall back to another recipe when it is empty.
+            $recipe_settings = self::without_shortcodes( $settings );
+            return do_shortcode( $template );
+        } finally {
+            $recipe_settings = $previous_recipe_settings;
+        }
+    }
+
+    /**
+     * Removes registered shortcodes from recipe text, except Cooked's timers. An enclosed text stays.
+     *
+     * @since 2.0.0
+     * @param mixed $value Text, or an array of recipe settings.
+     * @return mixed
+     */
+    public static function without_shortcodes( $value ) {
+        global $shortcode_tags;
+
+        if ( is_array( $value ) ) {
+            return array_map( [ __CLASS__, 'without_shortcodes' ], $value );
+        }
+
+        if ( ! is_string( $value ) || ! is_array( $shortcode_tags ) || ! preg_match( '/\[|&#0*91;/', $value ) ) {
+            return $value;
+        }
+
+        $tags = $shortcode_tags;
+        if ( isset( $tags['timer'], $tags['cooked-timer'] ) && $tags['timer'] === $tags['cooked-timer'] ) {
+            unset( $tags['timer'] );
+        }
+        unset( $tags['cooked-timer'] );
+        if ( ! $tags ) {
+            return $value;
+        }
+
+        // Not strip_shortcodes(): it skips the ones inside HTML tags and drops an enclosed text.
+        $names   = implode( '|', array_map( 'preg_quote', array_keys( $tags ), array_fill( 0, count( $tags ), '/' ) ) );
+        $pattern = '/\[\/?(?:' . $names . ')(?![\w-])[^\]]*\]/';
+
+        // Removing a shortcode or a disallowed tag can leave another shortcode, so repeat until nothing changes.
+        for ( $i = 0; $i < 10; $i++ ) {
+            $text = (string) preg_replace( [ '/&#0*91;/', '/&#0*93;/' ], [ '[', ']' ], wp_kses_no_null( $value, [ 'slash_zero' => 'keep' ] ) );
+            $text = false !== strpos( $text, '<' ) ? wp_kses_post( $text ) : $text;
+            $text = (string) preg_replace( $pattern, '', $text );
+            if ( $text === $value ) {
+                return $value;
+            }
+            $value = $text;
+        }
+
+        return str_replace( '[', '(', $value );
+    }
+
+    /**
      * Adds the meta box container.
      *
      * @param string $post_type Current post type.
@@ -414,8 +484,8 @@ class RecipeMeta {
         update_post_meta( $post_id, '_recipe_settings', $recipe_settings );
         $recipe_excerpt = isset( $recipe_settings['excerpt'] ) && $recipe_settings['excerpt'] ? $recipe_settings['excerpt'] : get_the_title( $post_id );
 
-        $seo_content = apply_filters( 'cooked_seo_recipe_content', '<h2>' . wp_kses_post( $recipe_excerpt ) . '</h2><h3>' . __( 'Ingredients', 'cooked' ) . '</h3>[cooked-ingredients checkboxes=false]<h3>' . __( 'Directions', 'cooked' ) . '</h3>[cooked-directions numbers=false]' );
-        $seo_content = do_shortcode( $seo_content );
+        $seo_content = apply_filters( 'cooked_seo_recipe_content', '<h2>' . wp_kses_post( self::without_shortcodes( $recipe_excerpt ) ) . '</h2><h3>' . __( 'Ingredients', 'cooked' ) . '</h3>[cooked-ingredients checkboxes=false]<h3>' . __( 'Directions', 'cooked' ) . '</h3>[cooked-directions numbers=false]' );
+        $seo_content = self::render_seo_content( $seo_content, $recipe_settings );
 
         // Unhook this function so it doesn't loop infinitely.
         remove_action( 'save_post', [ &$this, 'save_recipe_meta_box' ] );

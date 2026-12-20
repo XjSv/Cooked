@@ -445,6 +445,75 @@ class PluginApiFiltersTest extends FilterTestCase {
         $this->assertSame( 8, $last['ID'] );
     }
 
+    private function run_text_shortcodes() {
+        $GLOBALS['shortcode_tags'] = [
+            'poc'                => '__return_empty_string',
+            'cooked-directions'  => '__return_empty_string',
+            'cooked-timer'       => 'cooked_timer',
+        ];
+        $GLOBALS['_cooked_test_do_shortcode'] = function ( $content ) {
+            $directions = array_column( (array) $GLOBALS['recipe_settings']['directions'], 'content' );
+            return str_replace( '[poc]', 'EXECUTED', $content . implode( '|', $directions ) . ( $GLOBALS['recipe_settings']['excerpt'] ?? '' ) );
+        };
+    }
+
+    private function stop_text_shortcodes() {
+        unset( $GLOBALS['shortcode_tags'], $GLOBALS['_cooked_test_do_shortcode'], $GLOBALS['recipe_settings'] );
+    }
+
+    public function test_shortcodes_in_recipe_text_do_not_run_on_save() {
+        $_POST['cooked_recipe_custom_box_nonce'] = 'test_nonce';
+        $_POST['_recipe_settings']               = [
+            'excerpt'    => 'Tasty [poc]',
+            'directions' => [ [ 'content' => 'Boil [poc]pasta[/poc] [cooked-timer minutes=5]5 min[/cooked-timer]' ] ],
+        ];
+        $this->run_text_shortcodes();
+
+        try {
+            ( new Cooked_Recipe_Meta() )->save_recipe_meta_box( 7 );
+            $content = end( $GLOBALS['_cooked_test_updated_posts'] )['post_content'];
+        } finally {
+            $this->stop_text_shortcodes();
+        }
+
+        $this->assertStringNotContainsString( 'EXECUTED', $content );
+        $this->assertStringContainsString( 'Boil pasta [cooked-timer minutes=5]5 min[/cooked-timer]', $content );
+        $this->assertStringContainsString( '[poc]pasta[/poc]', $GLOBALS['_cooked_test_post_meta'][7]['_recipe_settings']['directions'][0]['content'] );
+    }
+
+    public function test_shortcodes_in_recipe_text_do_not_run_on_csv_import() {
+        $this->run_text_shortcodes();
+
+        try {
+            Cooked_CSV_Import::import_recipe(
+                [
+                    'title'      => 'Imported Recipe',
+                    'excerpt'    => 'Tasty [poc]',
+                    'directions' => 'Boil [poc]',
+                ]
+            );
+            $content = end( $GLOBALS['_cooked_test_updated_posts'] )['post_content'];
+        } finally {
+            $this->stop_text_shortcodes();
+        }
+
+        $this->assertStringNotContainsString( 'EXECUTED', $content );
+        $this->assertStringContainsString( 'Boil', $content );
+    }
+
+    public function test_without_shortcodes_also_removes_hidden_ones() {
+        $GLOBALS['shortcode_tags'] = [ 'poc' => '__return_empty_string' ];
+
+        try {
+            foreach ( [ 'a[po[poc]c]', 'a&#91;poc&#93;', 'a&#091;poc]', "a[po\x01c]" ] as $text ) {
+                $this->assertSame( 'a', Cooked_Recipe_Meta::without_shortcodes( $text ) );
+            }
+            $this->assertSame( 'a [optional] [pocket]', Cooked_Recipe_Meta::without_shortcodes( 'a [optional] [pocket]' ) );
+        } finally {
+            unset( $GLOBALS['shortcode_tags'] );
+        }
+    }
+
     public function test_save_recipe_meta_box_skips_non_recipe_posts() {
         $GLOBALS['_cooked_test_posts'][9] = (object) [
             'ID'           => 9,

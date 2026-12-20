@@ -161,10 +161,7 @@ endif;
             $term_link     = get_term_link( $term );
             $term_link     = is_wp_error( $term_link ) ? '' : $term_link;
             $style_class   = ( $style ? ' cooked-recipe-card-' . esc_attr( $style ) : '' );
-            $width         = ( ! $width ? '100%' : $width );
-            $pixel_width   = stristr( $width, 'px', true );
-            $percent_width = stristr( $width, '%', true );
-            $width         = ( $pixel_width ? $pixel_width . 'px' : ( $percent_width ? $percent_width . '%' : ( is_numeric( $width ) ? $width . 'px' : '100%' ) ) );
+            $width         = \Cooked_Functions::css_width( $width );
             $term_name     = apply_filters( 'cooked_term_name', $term->name, $term->term_id, $term->taxonomy );
 
             ob_start();

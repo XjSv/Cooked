@@ -372,7 +372,7 @@ class Ajax {
             // The shortcodes read this global and fall back to another recipe when it is empty.
             $recipe_settings = $new_settings;
             $seo_content     = apply_filters( 'cooked_seo_recipe_content', '[cooked-excerpt]<h2>' . __( 'Ingredients', 'cooked' ) . '</h2>[cooked-ingredients checkboxes=false]<h2>' . __( 'Directions', 'cooked' ) . '</h2>[cooked-directions numbers=false]' );
-            $seo_content     = do_shortcode( $seo_content );
+            $seo_content     = \Cooked_Recipe_Meta::render_seo_content( $seo_content, $new_settings );
 
             $updated = wp_update_post(
                 [

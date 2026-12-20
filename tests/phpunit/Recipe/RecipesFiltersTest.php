@@ -448,6 +448,51 @@ class RecipesFiltersTest extends FilterTestCase {
         }
     }
 
+    public function test_long_search_is_limited_to_ten_words() {
+        $words = array_map(
+            function ( $n ) {
+                return 'word' . $n;
+            },
+            range( 1, 60 )
+        );
+        $GLOBALS['_cooked_test_query_vars']['cooked_search_s'] = implode( ' ', $words );
+
+        Cooked_Recipes::list_view( $this->list_view_atts() );
+        $args = $GLOBALS['recipe_args'];
+
+        $this->assertCount( 10, array_filter( $args['meta_query'], 'is_array' ) );
+        $this->assertSame( implode( ' ', array_slice( $words, 0, 10 ) ), $args['s'] );
+        $this->assertSame( $args['s'], $args['_cooked_title'] );
+    }
+
+    public function test_repeated_search_words_are_looked_up_once() {
+        $GLOBALS['_cooked_test_query_vars']['cooked_search_s'] = ' sweet and sweet chili ';
+
+        Cooked_Recipes::list_view( $this->list_view_atts() );
+        $args = $GLOBALS['recipe_args'];
+
+        $this->assertSame( [ 'sweet', 'and', 'chili' ], array_column( array_filter( $args['meta_query'], 'is_array' ), 'value' ) );
+        $this->assertSame( 'sweet and sweet chili', $args['_cooked_title'] );
+    }
+
+    public function test_filter_terms_are_found_with_at_most_two_queries() {
+        foreach ( [ 5 => 'soup', 6 => '2024', 7 => 'salad' ] as $id => $slug ) {
+            $GLOBALS['_cooked_test_terms'][] = (object) [
+                'term_id'  => $id,
+                'name'     => $slug,
+                'slug'     => $slug,
+                'taxonomy' => 'cp_recipe_category',
+            ];
+        }
+        $GLOBALS['_cooked_test_get_terms_calls'] = 0;
+
+        $ids = Cooked_Recipes::existing_term_ids( 'cp_recipe_category', 'salad, 2024,5,unknown,soup,' . implode( ',', range( 1000, 2500 ) ) );
+
+        $this->assertSame( [ 7, 6, 5 ], $ids );
+        $this->assertSame( 2, $GLOBALS['_cooked_test_get_terms_calls'] );
+        $this->assertSame( [], Cooked_Recipes::existing_term_ids( 'cp_recipe_category', implode( ',', range( 1000, 1099 ) ) . ',soup' ) );
+    }
+
     public function test_cooked_browse_sorting_types_appear_in_search_box() {
         $html = $this->with_filter(
             'cooked_browse_sorting_types',

@@ -98,6 +98,29 @@ class AjaxBatchTest extends FilterTestCase {
         $this->assertSame( [ 'id' => 99 ], $GLOBALS['recipe_settings'] );
     }
 
+    public function test_migration_does_not_run_shortcodes_in_recipe_text() {
+        $this->add_posts( [ 41 ], 'cp_recipe' );
+        add_filter(
+            'cooked_single_recipe_settings',
+            function ( $settings ) {
+                $settings['excerpt'] = 'Tasty [poc]';
+                return $settings;
+            }
+        );
+        $GLOBALS['shortcode_tags']            = [ 'poc' => '__return_empty_string' ];
+        $GLOBALS['_cooked_test_do_shortcode'] = function () {
+            return $GLOBALS['recipe_settings']['excerpt'];
+        };
+
+        try {
+            $this->run_batch( 'migrate_recipes', [ 41 ] );
+        } finally {
+            unset( $GLOBALS['shortcode_tags'], $GLOBALS['_cooked_test_filters']['cooked_single_recipe_settings'] );
+        }
+
+        $this->assertSame( 'Tasty ', $GLOBALS['_cooked_test_updated_posts'][0]['post_content'] );
+    }
+
     public function import_types() {
         return [
             'WP Delicious'    => [ 'delicious_recipes', 'recipe', 'cooked_delicious_recipes_imported' ],

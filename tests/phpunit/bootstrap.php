@@ -170,6 +170,8 @@ function esc_attr( $text ) { return htmlspecialchars( $text ?? '', ENT_QUOTES, '
 function esc_url( $url ) { return filter_var( $url, FILTER_SANITIZE_URL ); }
 function esc_url_raw( $url ) { return filter_var( $url, FILTER_SANITIZE_URL ); }
 function wp_kses_post( $data ) { return $data; }
+function wp_kses_no_null( $content, $options = null ) { return preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $content ); }
+function is_post_publicly_viewable( $post = null ) { return 'publish' === get_post( $post )->post_status; }
 function esc_textarea( $text ) { return htmlspecialchars( $text ?? '', ENT_QUOTES, 'UTF-8' ); }
 function wp_editor( $content, $editor_id, $settings = [] ) {
     echo '<textarea id="' . esc_attr( $editor_id ) . '">' . $content . '</textarea>';
@@ -457,9 +459,16 @@ function get_terms( $args = [], $deprecated = '' ) {
     $taxonomy = is_array( $args ) && isset( $args['taxonomy'] ) ? $args['taxonomy'] : $deprecated;
     $terms = [];
     foreach ( isset( $GLOBALS['_cooked_test_terms'] ) ? $GLOBALS['_cooked_test_terms'] : [] as $term ) {
-        if ( ! $taxonomy || $term->taxonomy === $taxonomy ) {
-            $terms[] = $term;
+        if ( $taxonomy && $term->taxonomy !== $taxonomy ) {
+            continue;
         }
+        if ( ! empty( $args['include'] ) && ! in_array( (int) $term->term_id, $args['include'], true ) ) {
+            continue;
+        }
+        if ( ! empty( $args['slug'] ) && ! in_array( $term->slug, (array) $args['slug'], true ) ) {
+            continue;
+        }
+        $terms[] = $term;
     }
     return $terms;
 }
@@ -610,7 +619,10 @@ function flush_rewrite_rules( $hard = true ) {
  * Additional WP stubs needed by various tests
  */
 function wp_rand( $min = 0, $max = 9999999 ) { return 1234567; }
-function wp_list_pluck( $list, $field ) { return array_map( function ( $item ) use ( $field ) { return is_object( $item ) ? $item->$field : $item[ $field ]; }, $list ); }
+function wp_list_pluck( $list, $field, $index_key = null ) {
+    $values = array_map( function ( $item ) use ( $field ) { return is_object( $item ) ? $item->$field : $item[ $field ]; }, $list );
+    return null === $index_key ? $values : array_combine( wp_list_pluck( $list, $index_key ), $values );
+}
 function wp_unique_id( $prefix = '' ) { static $id = 0; return $prefix . (string) ++$id; }
 function wp_strip_all_tags( $string, $remove_breaks = false ) { return strip_tags( $string ); }
 function wp_specialchars_decode( $string, $quote_style = ENT_QUOTES ) { return htmlspecialchars_decode( $string, $quote_style ); }

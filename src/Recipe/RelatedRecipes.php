@@ -157,7 +157,7 @@ class RelatedRecipes {
     }
 
     /**
-     * Parse include_ids into unique positive IDs, excluding the source recipe.
+     * Parse include_ids into unique IDs of published recipes, excluding the source recipe.
      *
      * @param array<string, mixed> $atts      Shortcode attributes.
      * @param int                  $recipe_id Source recipe ID.
@@ -178,6 +178,10 @@ class RelatedRecipes {
         foreach ( $raw as $id ) {
             $id = absint( $id );
             if ( ! $id || $id === $recipe_id || in_array( $id, $ids, true ) ) {
+                continue;
+            }
+            $included = get_post( $id );
+            if ( ! $included || 'cp_recipe' !== $included->post_type || 'publish' !== $included->post_status ) {
                 continue;
             }
             $ids[] = $id;

@@ -154,4 +154,22 @@ class FunctionsTest extends TestCase {
 
         $this->assertStringNotContainsString( '<script>', $result );
     }
+
+    /** @dataProvider widths */
+    public function test_css_width_allows_only_pixels_and_percent( $width, $expected ) {
+        $this->assertSame( $expected, Cooked_Functions::css_width( $width ) );
+    }
+
+    public static function widths() {
+        return [
+            [ false, '100%' ],
+            [ '300', '300px' ],
+            [ 300, '300px' ],
+            [ '300px', '300px' ],
+            [ '33.5 %', '33.5%' ],
+            [ '20em', '100%' ],
+            [ '100%;position:fixed;z-index:9999;background:red', '100%' ],
+            [ '100%;position:fixed;inset:0;background:red;/*x*/px', '100%' ],
+        ];
+    }
 }

@@ -612,6 +612,10 @@ class Shortcodes {
                     if ( empty( $recipe_settings['gallery']['revslider'] ) ) :
                         return '';
                     endif;
+                    // A bracket or quote would end the shortcode early.
+                    if ( preg_match( '/[\[\]"\'<>&]/', (string) $recipe_settings['gallery']['revslider'] ) ) :
+                        return '';
+                    endif;
                     $revslider_alias = esc_attr( $recipe_settings['gallery']['revslider'] );
                     if ( shortcode_exists( 'sr7' ) ) :
                         $revslider_shortcode = '[sr7 alias="' . $revslider_alias . '"]';
@@ -1858,13 +1862,16 @@ class Shortcodes {
             return '<p class="cooked-related-recipes-error">' . __( 'No recipe found. Please specify a recipe ID using the id attribute, or use this shortcode on a recipe page.', 'cooked' ) . '</p>';
         }
 
-        // Get the source recipe (allow any status to support drafts/pending).
-        $source_recipe = \Cooked_Recipes::get( $recipe_id, true, false, false, false, 'any' );
+        // A recipe that is not published (draft, pending) only for users who can read it.
+        $source_recipe = \Cooked_Recipes::get( $recipe_id, true, false, false, false, current_user_can( 'read_post', $recipe_id ) ? 'any' : 'publish' );
 
         if ( empty( $source_recipe ) ) {
             $error_msg = __( 'Recipe not found.', 'cooked' );
             // Check if it's a different post type.
             $post_check = get_post( $recipe_id );
+            if ( $post_check && ! is_post_publicly_viewable( $post_check ) && ! current_user_can( 'read_post', $recipe_id ) ) {
+                $post_check = null;
+            }
             if ( $post_check && 'cp_recipe' !== $post_check->post_type ) {
                 /* translators: %d: post ID */
                 $error_msg .= ' ' . sprintf( __( 'The specified ID (%d) is not a recipe.', 'cooked' ), $recipe_id );
@@ -1921,9 +1928,10 @@ class Shortcodes {
         echo '<div class="cooked-related-recipes-grid cooked-recipe-grid cooked-columns-' . esc_attr( $columns ) . '">';
 
         foreach ( $recipe_ids as $rid ) {
-            echo '<div class="cooked-recipe">';
-            echo wp_kses_post( (string) \Cooked_Recipes::card( $rid, false, $hide_image, false, $hide_excerpt, $hide_author ) );
-            echo '</div>';
+            $card = \Cooked_Recipes::card( $rid, false, $hide_image, false, $hide_excerpt, $hide_author );
+            if ( $card ) {
+                echo '<div class="cooked-recipe">' . wp_kses_post( $card ) . '</div>';
+            }
         }
 
         echo '</div>';

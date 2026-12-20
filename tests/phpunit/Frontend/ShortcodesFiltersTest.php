@@ -626,6 +626,56 @@ class ShortcodesFiltersTest extends FilterTestCase {
         $this->assertSame( 3587, $seen_id );
     }
 
+    private function seed_hidden_post( $post_id, $type, $status ) {
+        $this->seed_related_recipe( $post_id );
+        $GLOBALS['_cooked_test_posts'][ $post_id ]->post_type   = $type;
+        $GLOBALS['_cooked_test_posts'][ $post_id ]->post_status = $status;
+    }
+
+    public function test_recipe_card_of_a_post_that_is_not_a_published_recipe_is_empty() {
+        // The stub query has no status, so leave the post out of it like WordPress does.
+        $GLOBALS['_cooked_test_posts'] = [];
+
+        $this->assertSame( '', $this->shortcodes->cooked_recipe_card_shortcode( [ 'id' => '77' ] ) );
+    }
+
+    public function test_related_recipes_include_only_published_recipes() {
+        $this->seed_related_recipe( 1 );
+        $this->seed_related_recipe( 8 );
+        $this->seed_hidden_post( 9, 'page', 'private' );
+        $this->seed_hidden_post( 10, 'cp_recipe', 'draft' );
+        $this->seed_hidden_post( 11, 'page', 'publish' );
+
+        $result = Cooked_Related_Recipes::get_related_recipes( 1, [ 'include_ids' => '9,10,8,11', 'limit' => 1 ] );
+
+        $this->assertSame( [ [ 'id' => 8 ] ], $result );
+    }
+
+    public function test_related_recipes_error_does_not_reveal_a_hidden_post() {
+        $GLOBALS['_cooked_test_current_user_can'] = '__return_false';
+        $this->seed_hidden_post( 9, 'page', 'private' );
+        $statuses = [];
+        $html     = $this->shortcodes->cooked_related_recipes_shortcode( [ 'id' => '9' ] );
+        $statuses[] = $GLOBALS['_cooked_test_last_query']['post_status'];
+
+        $GLOBALS['_cooked_test_current_user_can'] = '__return_true';
+        $this->shortcodes->cooked_related_recipes_shortcode( [ 'id' => '12' ] );
+        $statuses[] = $GLOBALS['_cooked_test_last_query']['post_status'];
+
+        $this->assertSame( [ 'publish', 'any' ], $statuses );
+        $this->assertStringNotContainsString( 'is not a recipe', $html );
+    }
+
+    public function test_slider_alias_cannot_start_another_shortcode() {
+        $GLOBALS['_cooked_test_shortcodes']              = [ 'sr7' => true ];
+        $GLOBALS['recipe_settings']['gallery']['type']      = 'revslider';
+        $GLOBALS['recipe_settings']['gallery']['revslider'] = 'x][cooked-recipe id=5]';
+        $this->assertSame( '', $this->shortcodes->cooked_gallery_shortcode( [] ) );
+
+        $GLOBALS['recipe_settings']['gallery']['revslider'] = 'home-slider_2';
+        $this->assertStringContainsString( '[sr7 alias="home-slider_2"]', $this->shortcodes->cooked_gallery_shortcode( [] ) );
+    }
+
     public function test_related_recipes_errors_without_recipe_context() {
         $GLOBALS['post'] = (object) [
             'ID'        => 50,

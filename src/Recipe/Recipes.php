@@ -645,10 +645,7 @@ class Recipes {
     public static function recipe_list( $orderby = 'date', $show = 5, $recipes = false, $width = false, $hide_image = false, $hide_author = false ) {
         global $_cooked_settings;
 
-        $width         = ! $width ? '100%' : $width;
-        $pixel_width   = stristr( $width, 'px', true );
-        $percent_width = stristr( $width, '%', true );
-        $width         = $pixel_width ? $pixel_width . 'px' : ( $percent_width ? $percent_width . '%' : ( is_numeric( $width ) ? $width . 'px' : '100%' ) );
+        $width = \Cooked_Functions::css_width( $width );
 
         $args = [
             'post_type'      => 'cp_recipe',
@@ -717,24 +714,23 @@ endif;
      * @param bool|string                     $hide_excerpt Hide the excerpt.
      * @param bool|string                     $hide_author  Hide the author.
      * @param string|false                    $style        Card style.
-     * @return string|false
+     * @return string|false Card HTML, or an empty string when the recipe is not published.
      */
     public static function card( $rid, $width = false, $hide_image = false, $hide_title = false, $hide_excerpt = false, $hide_author = false, $style = false ) {
         global $_cooked_settings;
 
         $recipe = self::card_settings( $rid );
-        if ( is_array( $rid ) && isset( $recipe['id'] ) ) {
-            $rid = $recipe['id'];
+        if ( empty( $recipe['id'] ) ) {
+            return '';
         }
+
+        $rid         = $recipe['id'];
         $style_class = $style ? ' cooked-recipe-card-' . esc_attr( $style ) : '';
 
         // A password-protected or members-only recipe keeps its excerpt private.
         $hide_excerpt = $hide_excerpt || ! self::visitor_can_view( (int) $rid );
 
-        $width         = ! $width ? '100%' : $width;
-        $pixel_width   = stristr( $width, 'px', true );
-        $percent_width = stristr( $width, '%', true );
-        $width         = $pixel_width ? $pixel_width . 'px' : ( $percent_width ? $percent_width . '%' : ( is_numeric( $width ) ? $width . 'px' : '100%' ) );
+        $width = \Cooked_Functions::css_width( $width );
 
         ob_start();
 
@@ -1276,7 +1272,17 @@ endif;
     }
 
     /**
-     * Term IDs for a browse filter value. Unknown terms are dropped.
+     * Most words one recipe search looks for.
+     */
+    const MAX_SEARCH_WORDS = 10;
+
+    /**
+     * Most terms one browse filter accepts.
+     */
+    const MAX_FILTER_TERMS = 100;
+
+    /**
+     * Term IDs for a browse filter value. Unknown terms are dropped, and so are terms past the limit.
      *
      * @param string     $taxonomy Taxonomy name.
      * @param string|int $raw      Comma-separated term IDs or slugs.
@@ -1287,34 +1293,58 @@ endif;
             return [];
         }
 
+        $not_empty = static function ( $value ) {
+            return '' !== $value;
+        };
+
+        $pieces = array_unique( array_filter( array_map( 'trim', explode( ',', (string) $raw ) ), $not_empty ) );
+        $pieces = array_slice( $pieces, 0, self::MAX_FILTER_TERMS );
+
+        $numbers = array_filter( array_map( 'absint', array_filter( $pieces, 'ctype_digit' ) ) );
+        $by_id   = $numbers ? self::term_slugs( $taxonomy, [ 'include' => array_values( $numbers ) ] ) : [];
+
+        // A number that is not a term ID can still be a slug.
+        $slugs = [];
+        foreach ( $pieces as $piece ) {
+            if ( ! ctype_digit( $piece ) || ! isset( $by_id[ absint( $piece ) ] ) ) {
+                $slugs[] = sanitize_title( $piece );
+            }
+        }
+        $slugs   = array_values( array_unique( array_filter( $slugs, $not_empty ) ) );
+        $by_slug = $slugs ? array_flip( self::term_slugs( $taxonomy, [ 'slug' => $slugs ] ) ) : [];
+
         $ids = [];
-        foreach ( array_map( 'trim', explode( ',', (string) $raw ) ) as $piece ) {
-            if ( '' === $piece ) {
-                continue;
+        foreach ( $pieces as $piece ) {
+            if ( ctype_digit( $piece ) && isset( $by_id[ absint( $piece ) ] ) ) {
+                $ids[] = absint( $piece );
+            } elseif ( isset( $by_slug[ sanitize_title( $piece ) ] ) ) {
+                $ids[] = (int) $by_slug[ sanitize_title( $piece ) ];
             }
-
-            if ( ctype_digit( $piece ) ) {
-                $term_id = absint( $piece );
-                if ( $term_id && term_exists( $term_id, $taxonomy ) ) {
-                    $ids[] = $term_id;
-                    continue;
-                }
-            }
-
-            $slug = sanitize_title( $piece );
-            if ( '' === $slug ) {
-                continue;
-            }
-
-            $found = term_exists( $slug, $taxonomy );
-            if ( ! $found ) {
-                continue;
-            }
-
-            $ids[] = (int) ( is_array( $found ) ? $found['term_id'] : $found );
         }
 
-        return $ids;
+        return array_values( array_unique( $ids ) );
+    }
+
+    /**
+     * Slugs of the matching terms, keyed by term ID.
+     *
+     * @param string               $taxonomy Taxonomy name.
+     * @param array<string, mixed> $args     Term query arguments.
+     * @return array<int, string>
+     */
+    private static function term_slugs( $taxonomy, $args ) {
+        // The same arguments as term_exists(), so language plugins treat both alike.
+        $terms = get_terms(
+            $args + [
+                'taxonomy'               => $taxonomy,
+                'get'                    => 'all',
+                'orderby'                => 'term_id',
+                'update_term_meta_cache' => false,
+                'suppress_filter'        => true,
+            ]
+        );
+
+        return is_array( $terms ) ? wp_list_pluck( $terms, 'slug', 'term_id' ) : [];
     }
 
     /**
@@ -1442,25 +1472,18 @@ endif;
             // Replace duplicate spaces.
             $prep_text = preg_replace( '/\s+/', ' ', $prep_text );
 
-            // Explode into an array of search terms.
-            $words = explode( ' ', (string) $prep_text );
+            // Each word adds a database join, so a longer search uses only the first ones.
+            $words     = array_slice( explode( ' ', trim( (string) $prep_text ) ), 0, self::MAX_SEARCH_WORDS );
+            $prep_text = implode( ' ', $words );
 
-            if ( ! empty( $words ) ) :
-                $meta_query['relation'] = 'AND';
-                foreach ( $words as $word ) :
-                    $meta_query[] = [
-                        'key'     => '_recipe_settings',
-                        'value'   => $word,
-                        'compare' => 'LIKE',
-                    ];
-                endforeach;
-            else :
+            $meta_query = [ 'relation' => 'AND' ];
+            foreach ( array_unique( $words ) as $word ) :
                 $meta_query[] = [
                     'key'     => '_recipe_settings',
-                    'value'   => $text_search,
+                    'value'   => $word,
                     'compare' => 'LIKE',
                 ];
-            endif;
+            endforeach;
             $recipe_args['_cooked_title'] = $prep_text;
             $recipe_args['s']             = $prep_text;
             $recipe_args['meta_query']    = $meta_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Recipe list filters need meta queries.

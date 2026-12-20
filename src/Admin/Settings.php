@@ -321,6 +321,12 @@ class Settings {
         $stored             = get_option( 'cooked_settings', [] );
         $stored             = is_array( $stored ) ? $stored : [];
         $known              = [];
+
+        // Cooked 1.x stored this choice as a checkbox list.
+        if ( isset( $stored['dark_mode'] ) ) {
+            $stored['dark_mode'] = self::normalize_dark_mode( $stored['dark_mode'] );
+        }
+
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php verifies the settings nonce before sanitization.
         $from_form = isset( $_POST['option_page'] ) && 'cooked_settings_group' === $_POST['option_page'];
 
@@ -354,7 +360,9 @@ class Settings {
                     } elseif ( in_array( $field['type'], [ 'select', 'radio' ], true ) && isset( $stored[ $field_name ] ) ) {
                         // Browsers do not submit a disabled select or a radio group with nothing checked.
                         if ( $from_form && ! isset( $settings[ $field_name ] ) ) {
-                            $settings[ $field_name ] = $stored[ $field_name ];
+                            $settings[ $field_name ] = is_scalar( $stored[ $field_name ] )
+                                ? sanitize_text_field( (string) $stored[ $field_name ] )
+                                : ( $field['default'] ?? '' );
                             continue;
                         }
 

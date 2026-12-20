@@ -255,6 +255,23 @@ class SettingsTest extends TestCase {
         $this->assertSame( 'custom', $clean['sharing_style'] );
     }
 
+    public function test_saving_replaces_a_stored_list_with_the_default_when_a_choice_is_not_submitted() {
+        $clean = $this->save_form( [ 'browse_default_sort' => [ 'title_asc' ], 'carb_format' => [] ], [] );
+
+        $this->assertSame( 'date_desc', $clean['browse_default_sort'] );
+        $this->assertSame( 'total', $clean['carb_format'] );
+    }
+
+    public function test_saving_cleans_a_stored_choice_that_is_not_submitted() {
+        $clean = $this->save_form( [ 'browse_default_sort' => '<b>custom</b>' ], [] );
+
+        $this->assertSame( 'custom', $clean['browse_default_sort'] );
+    }
+
+    public function test_saving_keeps_a_legacy_dark_mode_list_that_is_not_submitted() {
+        $this->assertSame( 'enabled', $this->save_form( [ 'dark_mode' => [ 'enabled' ] ], [] )['dark_mode'] );
+    }
+
     public function test_select_lists_a_saved_choice_missing_from_the_options() {
         $html = $this->render_select( 'rating"desc', [ 'date_desc' => 'Newest First' ] );
 

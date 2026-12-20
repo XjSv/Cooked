@@ -116,6 +116,10 @@ function get_option( $option, $default = false ) {
         : $default;
 }
 
+function wp_generate_uuid4() {
+    return uniqid( '', true );
+}
+
 function wp_cache_delete( $key, $group = '' ) {
     return true;
 }
@@ -896,7 +900,39 @@ class Cooked_Test_wpdb {
 
     public function query( $query ) {
         $this->queries[] = $query;
+        if ( preg_match( "/^INSERT IGNORE INTO wp_options .*VALUES \('([^']*)', '([^']*)'/", $query, $match ) ) {
+            return add_option( $match[1], $match[2] ) ? 1 : 0;
+        }
         return true;
+    }
+
+    public function get_var( $query ) {
+        $this->queries[] = $query;
+        return preg_match( "/FROM wp_options WHERE option_name = '([^']*)'/", $query, $match ) ? get_option( $match[1], null ) : null;
+    }
+
+    private function option_matches( $where ) {
+        return isset( $GLOBALS['_cooked_test_options'][ $where['option_name'] ] ) && (string) $GLOBALS['_cooked_test_options'][ $where['option_name'] ] === $where['option_value'];
+    }
+
+    // update() and delete() only know the options table. _cooked_test_before_update runs first, as another request.
+    public function update( $table, $data, $where ) {
+        if ( ! empty( $GLOBALS['_cooked_test_before_update'] ) ) {
+            call_user_func( $GLOBALS['_cooked_test_before_update'] );
+        }
+        if ( ! $this->option_matches( $where ) ) {
+            return 0;
+        }
+        $GLOBALS['_cooked_test_options'][ $where['option_name'] ] = $data['option_value'];
+        return 1;
+    }
+
+    public function delete( $table, $where ) {
+        if ( ! $this->option_matches( $where ) ) {
+            return 0;
+        }
+        unset( $GLOBALS['_cooked_test_options'][ $where['option_name'] ] );
+        return 1;
     }
 
     public function prepare( $query, ...$args ) {

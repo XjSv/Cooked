@@ -164,7 +164,8 @@ class Updates {
             return;
         }
 
-        if ( ! self::acquire_lock() ) {
+        $lock = self::acquire_lock();
+        if ( '' === $lock ) {
             return;
         }
 
@@ -176,7 +177,7 @@ class Updates {
                 self::run_due_updates( $due );
             }
         } finally {
-            delete_option( self::LOCK_OPTION );
+            self::release_lock( $lock );
         }
     }
 
@@ -200,12 +201,7 @@ class Updates {
         }
 
         $pending  = array_diff( self::get_pending_methods(), $attempts['done'] );
-        $runnable = array_filter(
-            $pending,
-            function ( $method ) use ( $attempts ) {
-                return ( $attempts['tries'][ $method ] ?? 0 ) < self::MAX_TRIES;
-            }
-        );
+        $runnable = self::methods_with_tries_left( $pending, $attempts );
 
         if ( ( $pending && ! $runnable ) || time() - $attempts['last'] < HOUR_IN_SECONDS ) {
             return null;
@@ -216,6 +212,22 @@ class Updates {
             'pending'  => $pending,
             'runnable' => $runnable,
         ];
+    }
+
+    /**
+     * Filter out the update methods that were tried MAX_TRIES times.
+     *
+     * @param string[]                                                                                $methods  Update methods.
+     * @param array{target: string, count: int, last: int, done: string[], tries: array<string, int>} $attempts Recorded attempts.
+     * @return string[]
+     */
+    private static function methods_with_tries_left( $methods, $attempts ) {
+        return array_filter(
+            $methods,
+            function ( $method ) use ( $attempts ) {
+                return ( $attempts['tries'][ $method ] ?? 0 ) < self::MAX_TRIES;
+            }
+        );
     }
 
     /**
@@ -261,19 +273,65 @@ class Updates {
     /**
      * Take the update lock. A lock older than LOCK_EXPIRY was left by a request that stopped.
      *
-     * @return bool Whether this request holds the lock.
+     * Uses the database directly, because add_option() overwrites a row that another request
+     * added at the same time, and reports success to both.
+     *
+     * @return string The stored lock value, for release_lock(). Empty when another request holds the lock.
      */
     private static function acquire_lock() {
-        if ( add_option( self::LOCK_OPTION, time(), '', false ) ) {
-            return true;
+        global $wpdb;
+
+        $lock = time() . '|' . wp_generate_uuid4();
+
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The lock must not be cached.
+        $acquired = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", self::LOCK_OPTION, $lock ) );
+
+        if ( ! $acquired ) {
+            $stored = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::LOCK_OPTION ) );
+            if ( time() - (int) $stored < self::LOCK_EXPIRY ) {
+                return '';
+            }
+
+            // Only one request can replace the expired value.
+            $acquired = $wpdb->update(
+                $wpdb->options,
+                [ 'option_value' => $lock ],
+                [
+                    'option_name'  => self::LOCK_OPTION,
+                    'option_value' => $stored,
+                ]
+            );
+        }
+        // phpcs:enable
+
+        if ( ! $acquired ) {
+            return '';
         }
 
-        if ( time() - (int) get_option( self::LOCK_OPTION ) < self::LOCK_EXPIRY ) {
-            return false;
-        }
+        // Another request may have changed these options since this one loaded them.
+        wp_cache_delete( 'alloptions', 'options' );
+        wp_cache_delete( 'notoptions', 'options' );
+        wp_cache_delete( self::ATTEMPTS_OPTION, 'options' );
 
-        delete_option( self::LOCK_OPTION );
-        return add_option( self::LOCK_OPTION, time(), '', false );
+        return $lock;
+    }
+
+    /**
+     * Release the update lock, unless another request took it over.
+     *
+     * @param string $lock Value returned by acquire_lock().
+     * @return void
+     */
+    private static function release_lock( $lock ) {
+        global $wpdb;
+
+        $wpdb->delete( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The lock is not cached.
+            $wpdb->options,
+            [
+                'option_name'  => self::LOCK_OPTION,
+                'option_value' => $lock,
+            ]
+        );
     }
 
     /**
@@ -302,15 +360,11 @@ class Updates {
             return;
         }
 
-        // Retrying while any method has tries left.
-        $retrying = false;
-        foreach ( $attempts['tries'] as $method => $tries ) {
-            if ( $tries < self::MAX_TRIES && ! in_array( $method, $attempts['done'], true ) ) {
-                $retrying = true;
-            }
-        }
+        // A method that was not reached yet has no entry in the tries.
+        self::load_stored_versions();
+        $pending = array_diff( self::get_pending_methods(), $attempts['done'] );
 
-        if ( $retrying ) {
+        if ( ! $pending || self::methods_with_tries_left( $pending, $attempts ) ) {
             /* translators: %d: number of times each update method is tried. */
             $message = __( 'It tries again once an hour, up to %d times. If this message does not go away, check the PHP error log, then deactivate and activate Cooked to try again, or contact Cooked support.', 'cooked' );
         } else {
@@ -485,18 +539,25 @@ class Updates {
             return new \WP_Error( 'cooked_tool_missing', sprintf( __( 'Tool method %s does not exist.', 'cooked' ), $tool_name ) );
         }
 
-        try {
-            call_user_func( $callback );
-        } catch ( \Throwable $e ) {
-            return new \WP_Error( 'cooked_tool_error', $e->getMessage() );
+        $lock = self::acquire_lock();
+        if ( '' === $lock ) {
+            return new \WP_Error( 'cooked_tool_locked', __( 'Cooked is updating its data or running another tool. Try again in a few minutes.', 'cooked' ) );
         }
 
-        // An unfinished update does not need to run this method again.
-        if ( get_option( self::ATTEMPTS_OPTION ) ) {
-            $attempts           = self::get_attempts();
-            $attempts['done'][] = $tool_name;
-            $attempts['last']   = 0;
-            update_option( self::ATTEMPTS_OPTION, $attempts, false );
+        try {
+            call_user_func( $callback );
+
+            // An unfinished update does not need to run this method again.
+            if ( get_option( self::ATTEMPTS_OPTION ) ) {
+                $attempts           = self::get_attempts();
+                $attempts['done'][] = $tool_name;
+                $attempts['last']   = 0;
+                update_option( self::ATTEMPTS_OPTION, $attempts, false );
+            }
+        } catch ( \Throwable $e ) {
+            return new \WP_Error( 'cooked_tool_error', $e->getMessage() );
+        } finally {
+            self::release_lock( $lock );
         }
 
         return true;

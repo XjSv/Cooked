@@ -65,7 +65,7 @@
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "@wordpress/e2e-test-utils-playwright": "^3.4.0",
-    "@wordpress/env": "^12.3.0",
+    "@wordpress/env": "^12.4.1",
     "backstopjs": "^6.3.25",
     "bestzip": "^4.0.5",
     "dotenv": "^18.0.10",

@@ -515,6 +515,10 @@ class WP_Error {
         }
     }
 
+    public function get_error_code() {
+        return $this->errors ? key( $this->errors ) : '';
+    }
+
     public function get_error_message( $code = '' ) {
         $messages = $this->errors ? reset( $this->errors ) : [];
         return $messages ? $messages[0] : '';
@@ -957,8 +961,18 @@ class Cooked_Test_wpdb {
     public $queries = [];
     public $last_error = '';
 
+    // Queries that contain _cooked_test_failing_query fail with a database error.
+    private function fails( $query ) {
+        $failing          = $GLOBALS['_cooked_test_failing_query'] ?? '';
+        $this->last_error = '' !== $failing && false !== strpos( $query, $failing ) ? 'Query failed' : '';
+        return '' !== $this->last_error;
+    }
+
     public function query( $query ) {
         $this->queries[] = $query;
+        if ( $this->fails( $query ) ) {
+            return false;
+        }
         if ( preg_match( "/^INSERT IGNORE INTO wp_options .*VALUES \('([^']*)', '([^']*)'/", $query, $match ) ) {
             return add_option( $match[1], $match[2] ) ? 1 : 0;
         }
@@ -967,6 +981,9 @@ class Cooked_Test_wpdb {
 
     public function get_var( $query ) {
         $this->queries[] = $query;
+        if ( $this->fails( $query ) ) {
+            return null;
+        }
         return preg_match( "/FROM wp_options WHERE option_name = '([^']*)'/", $query, $match ) ? get_option( $match[1], null ) : null;
     }
 
@@ -978,6 +995,9 @@ class Cooked_Test_wpdb {
     public function update( $table, $data, $where ) {
         if ( ! empty( $GLOBALS['_cooked_test_before_update'] ) ) {
             call_user_func( $GLOBALS['_cooked_test_before_update'] );
+        }
+        if ( $this->fails( 'UPDATE ' . $table ) ) {
+            return false;
         }
         if ( ! $this->option_matches( $where ) ) {
             return 0;

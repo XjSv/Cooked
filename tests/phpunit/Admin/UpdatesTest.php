@@ -3,7 +3,7 @@
 class UpdatesTest extends FilterTestCase {
 
     protected function tearDown(): void {
-        unset( $GLOBALS['_cooked_test_locked_options'], $GLOBALS['_cooked_test_locked_users'], $GLOBALS['_cooked_test_update_post_meta_fails'], $GLOBALS['_cooked_test_users'], $GLOBALS['_cooked_test_user_meta'][5], $GLOBALS['_cooked_test_user_meta'][6], $GLOBALS['_cooked_test_post_meta'][7] );
+        unset( $GLOBALS['_cooked_test_failing_query'], $GLOBALS['_cooked_test_locked_options'], $GLOBALS['_cooked_test_locked_users'], $GLOBALS['_cooked_test_update_post_meta_fails'], $GLOBALS['_cooked_test_users'], $GLOBALS['_cooked_test_user_meta'][5], $GLOBALS['_cooked_test_user_meta'][6], $GLOBALS['_cooked_test_post_meta'][7] );
         parent::tearDown();
     }
 
@@ -342,6 +342,34 @@ class UpdatesTest extends FilterTestCase {
         $this->assertFalse( get_option( 'cooked_update_attempts' ) );
     }
 
+    public function test_a_tool_that_is_already_done_does_not_change_the_attempts() {
+        $this->failing_and_working_updates();
+        Cooked_Updates::init();
+        $attempts = get_option( 'cooked_update_attempts' );
+
+        $this->assertTrue( Cooked_Updates::run_tool( 'purge_legacy_related_recipes_cache' ) );
+        $this->assertTrue( Cooked_Updates::run_tool( 'purge_legacy_related_recipes_cache' ) );
+
+        $this->assertSame( [ 'purge_legacy_related_recipes_cache' ], $attempts['done'] );
+        $this->assertSame( $attempts, get_option( 'cooked_update_attempts' ) );
+    }
+
+    public function test_a_tool_does_not_speed_up_the_retries_of_other_methods() {
+        $this->failing_and_working_updates();
+        Cooked_Updates::init();
+        $attempts         = get_option( 'cooked_update_attempts' );
+        $attempts['done'] = [];
+        update_option( 'cooked_update_attempts', $attempts );
+
+        $this->assertTrue( Cooked_Updates::run_tool( 'purge_legacy_related_recipes_cache' ) );
+        Cooked_Updates::init();
+
+        $stored = get_option( 'cooked_update_attempts' );
+        $this->assertSame( [ 'purge_legacy_related_recipes_cache' ], $stored['done'] );
+        $this->assertSame( $attempts['last'], $stored['last'] );
+        $this->assertSame( 1, $stored['tries']['fix_recipe_line_endings'] );
+    }
+
     public function test_activating_again_retries_a_stopped_update() {
         $this->failing_updates();
         $this->fail_until_retries_stop();
@@ -477,6 +505,69 @@ class UpdatesTest extends FilterTestCase {
         $this->assertSame( '5', get_option( 'cooked_related_version' ) );
         $this->assertSame( $attempts, get_option( 'cooked_update_attempts' ) );
         $this->assertSame( $lock, get_option( Cooked_Updates::LOCK_OPTION ) );
+    }
+
+    public function lock_failures() {
+        return [
+            'insert' => [ 'INSERT IGNORE', false ],
+            'read'   => [ 'SELECT option_value', true ],
+            'update' => [ 'UPDATE wp_options', true ],
+        ];
+    }
+
+    private function fail_the_lock( $query, $stale_lock ) {
+        $this->working_purge_update();
+        $GLOBALS['_cooked_test_failing_query'] = $query;
+        if ( $stale_lock ) {
+            $GLOBALS['_cooked_test_options'][ Cooked_Updates::LOCK_OPTION ] = ( time() - Cooked_Updates::LOCK_EXPIRY - 1 ) . '|stopped';
+        }
+    }
+
+    /**
+     * @dataProvider lock_failures
+     */
+    public function test_a_tool_reports_a_database_error_on_the_lock( $query, $stale_lock ) {
+        $this->fail_the_lock( $query, $stale_lock );
+
+        $result = Cooked_Updates::run_tool( 'purge_legacy_related_recipes_cache' );
+
+        $this->assertInstanceOf( WP_Error::class, $result );
+        $this->assertSame( 'cooked_tool_lock_failed', $result->get_error_code() );
+        $this->assertSame( '5', get_option( 'cooked_related_version' ) );
+    }
+
+    /**
+     * @dataProvider lock_failures
+     */
+    public function test_a_database_error_on_the_lock_is_retried_hourly_and_shows_the_notice( $query, $stale_lock ) {
+        $this->fail_the_lock( $query, $stale_lock );
+
+        Cooked_Updates::init();
+        Cooked_Updates::init();
+        $this->assertSame( 1, get_option( 'cooked_update_attempts' )['count'] );
+        $this->assertSame( [], get_option( 'cooked_update_attempts' )['tries'] );
+
+        for ( $i = 1; $i < Cooked_Updates::ATTEMPTS_BEFORE_NOTICE; $i++ ) {
+            $this->let_an_hour_pass();
+            Cooked_Updates::init();
+        }
+        $this->assertStringContainsString( 'notice-error', $this->capture_output( [ 'Cooked_Updates', 'failed_updates_notice' ] ) );
+
+        $GLOBALS['_cooked_test_failing_query'] = '';
+        $this->let_an_hour_pass();
+        Cooked_Updates::init();
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+        $this->assertFalse( get_option( 'cooked_update_attempts' ) );
+    }
+
+    public function test_a_lock_held_by_another_request_is_not_a_failed_attempt() {
+        $this->working_purge_update();
+        $GLOBALS['_cooked_test_options'][ Cooked_Updates::LOCK_OPTION ] = time() . '|other';
+
+        Cooked_Updates::init();
+
+        $this->assertFalse( get_option( 'cooked_update_attempts' ) );
+        $this->assertSame( 'cooked_tool_locked', Cooked_Updates::run_tool( 'purge_legacy_related_recipes_cache' )->get_error_code() );
     }
 
     public function test_a_tool_releases_the_lock() {

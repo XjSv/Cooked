@@ -163,6 +163,10 @@ class Updates {
         }
 
         $lock = self::acquire_lock();
+        if ( null === $lock ) {
+            self::record_lock_failure();
+            return;
+        }
         if ( '' === $lock ) {
             return;
         }
@@ -177,6 +181,28 @@ class Updates {
         } finally {
             self::release_lock( $lock );
         }
+    }
+
+    /**
+     * Count an attempt that failed because the database refused the lock, so it is retried
+     * hourly and the admin notice is shown.
+     *
+     * @return void
+     */
+    private static function record_lock_failure() {
+        self::forget_cached_options();
+        self::load_versions();
+
+        // Nothing is due when another request has just started or finished the updates.
+        $due = self::needs_update() ? self::due_updates() : null;
+        if ( null === $due ) {
+            return;
+        }
+
+        $attempts = $due['attempts'];
+        ++$attempts['count'];
+        $attempts['last'] = time();
+        update_option( self::ATTEMPTS_OPTION, $attempts, false );
     }
 
     /**
@@ -283,7 +309,7 @@ class Updates {
      * Uses the database directly, because add_option() overwrites a row that another request
      * added at the same time, and reports success to both.
      *
-     * @return string The stored lock value, for release_lock(). Empty when another request holds the lock.
+     * @return string|null The stored lock value, for release_lock(). Empty when another request holds the lock, null on a database error.
      */
     private static function acquire_lock() {
         global $wpdb;
@@ -293,8 +319,11 @@ class Updates {
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The lock must not be cached.
         $acquired = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", self::LOCK_OPTION, $lock ) );
 
-        if ( ! $acquired ) {
+        if ( 0 === $acquired ) {
             $stored = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::LOCK_OPTION ) );
+            if ( '' !== $wpdb->last_error ) {
+                return null;
+            }
             if ( time() - (int) $stored < self::LOCK_EXPIRY ) {
                 return '';
             }
@@ -311,16 +340,28 @@ class Updates {
         }
         // phpcs:enable
 
+        if ( false === $acquired ) {
+            return null;
+        }
+
         if ( ! $acquired ) {
             return '';
         }
 
-        // Another request may have changed these options since this one loaded them.
+        self::forget_cached_options();
+
+        return $lock;
+    }
+
+    /**
+     * Forget the cached options that another request may have changed since this one loaded them.
+     *
+     * @return void
+     */
+    private static function forget_cached_options() {
         wp_cache_delete( 'alloptions', 'options' );
         wp_cache_delete( 'notoptions', 'options' );
         wp_cache_delete( self::ATTEMPTS_OPTION, 'options' );
-
-        return $lock;
     }
 
     /**
@@ -553,6 +594,9 @@ class Updates {
         }
 
         $lock = self::acquire_lock();
+        if ( null === $lock ) {
+            return new \WP_Error( 'cooked_tool_lock_failed', __( 'The tool did not run because of a database error. Check the PHP error log, or contact Cooked support.', 'cooked' ) );
+        }
         if ( '' === $lock ) {
             return new \WP_Error( 'cooked_tool_locked', __( 'Cooked is updating its data or running another tool. Try again in a few minutes.', 'cooked' ) );
         }
@@ -562,10 +606,17 @@ class Updates {
 
             // An unfinished update does not need to run this method again.
             if ( get_option( self::ATTEMPTS_OPTION ) ) {
-                $attempts           = self::get_attempts();
-                $attempts['done'][] = $tool_name;
-                $attempts['last']   = 0;
-                update_option( self::ATTEMPTS_OPTION, $attempts, false );
+                self::load_versions();
+                $attempts = self::get_attempts();
+                $pending  = array_diff( self::get_pending_methods(), $attempts['done'] );
+                if ( in_array( $tool_name, $pending, true ) ) {
+                    $attempts['done'][] = $tool_name;
+                    if ( 1 === count( $pending ) ) {
+                        // Nothing is left to run, so the next request can store the versions.
+                        $attempts['last'] = 0;
+                    }
+                    update_option( self::ATTEMPTS_OPTION, $attempts, false );
+                }
             }
         } catch ( \Throwable $e ) {
             return new \WP_Error( 'cooked_tool_error', $e->getMessage() );

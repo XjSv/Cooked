@@ -424,11 +424,7 @@ class Recipes {
         }
 
         $text    = (string) $query->get( 's' );
-        $options = [
-            'sentence'       => $query->get( 'sentence' ),
-            'exact'          => $query->get( 'exact' ),
-            'search_columns' => $query->get( 'search_columns' ),
-        ];
+        $columns = array_filter( (array) $query->get( 'search_columns' ) );
 
         // Arguments from other plugins, such as a language, must apply here too.
         $matches = new \WP_Query(
@@ -449,15 +445,16 @@ class Recipes {
         );
 
         // With these options a match can depend on the text even when the title has every word.
-        $title   = array_filter( $options ) ? '' : $text;
-        $ids     = array_map(
+        $other_match = $query->get( 'sentence' ) || $query->get( 'exact' ) || ( $columns && ! in_array( 'post_title', $columns, true ) );
+        $title       = $other_match ? '' : $text;
+        $ids         = array_map(
             function ( $id ) {
                 return $id instanceof \WP_Post ? $id->ID : (int) $id;
             },
             (array) $matches->posts
         );
-        $allowed = self::without_restricted_matches( $ids, $title );
-        $allowed = implode( ',', $allowed ? $allowed : [ 0 ] );
+        $allowed     = self::without_restricted_matches( $ids, $title );
+        $allowed     = implode( ',', $allowed ? $allowed : [ 0 ] );
 
         return $search . " AND ( {$wpdb->posts}.post_type <> 'cp_recipe' OR {$wpdb->posts}.ID IN ( {$allowed} ) ) ";
     }

@@ -213,7 +213,7 @@ var cooked_loading = false;
             // filters the list on the Browse page; elsewhere it submits normally. A list outside
             // the Browse page loads from its own post or page.
             function cookedBrowseResults(form) {
-                var lists   = Array.from(document.querySelectorAll(browseResultsSelector));
+                var lists   = Array.from((form ? form.ownerDocument : document).querySelectorAll(browseResultsSelector));
                 var section = form ? form.closest('.cooked-recipe-search') : null;
                 var own     = lists.find(function(list) {
                     return section && cookedBrowseSection(list) === section;
@@ -226,16 +226,12 @@ var cooked_loading = false;
                 return cooked_functions_js_vars.is_browse_page ? lists.find(cookedBrowseSection) || lists[0] || null : null;
             }
 
-            // The search forms that can show the state of a list: its own first, then those without a list.
+            // The search forms that show the state of a list: its own first, then those without a list that filter it.
             function cookedBrowseSections(doc, results) {
-                var others = Array.from(doc.querySelectorAll(browseResultsSelector)).filter(function(list) {
-                    return list !== results;
-                }).map(cookedBrowseSection);
-
                 var own = cookedBrowseSection(results);
 
                 return (own ? [own] : []).concat(Array.from(doc.querySelectorAll('.cooked-recipe-search')).filter(function(section) {
-                    return section !== own && others.indexOf(section) === -1;
+                    return section !== own && cookedBrowseResults(section.querySelector('form')) === results;
                 }));
             }
 
@@ -445,10 +441,7 @@ var cooked_loading = false;
             }
 
             function cookedSyncBrowseControls(results, state, includeFocused) {
-                // A form without its own list follows only the list it filters.
-                cookedBrowseSections(document, results).filter(function(section) {
-                    return cookedBrowseResults(section.querySelector('form')) === results;
-                }).forEach(function(section) {
+                cookedBrowseSections(document, results).forEach(function(section) {
                     section.querySelectorAll('input[name="cooked_category_filter[]"]').forEach(function(input) {
                         input.checked = Boolean(state.categories[input.value]);
                     });

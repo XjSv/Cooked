@@ -165,6 +165,32 @@ test.describe('Browse page with several forms or lists', () => {
     }
   });
 
+  test('a search form without its own list does not change the other forms', async ({ page }) => {
+    // The last form is printed with the category of the second list.
+    const pageId = createPage(
+      'E2E Lists And Search',
+      '[cooked-browse category="e2e-bread"]\n\n[cooked-browse category="e2e-breakfast"]\n\n<div id="e2e-footer">[cooked-search]</div>',
+    );
+    created.push(pageId);
+    await page.goto(`/?page_id=${pageId}`, { waitUntil: 'networkidle' });
+    const form = browseForms(page).first();
+    const footer = page.locator('#e2e-footer');
+
+    await expect(form.locator(category('e2e-bread'))).toBeChecked();
+    await expect(footer.locator(category('e2e-breakfast'))).toBeChecked();
+
+    await markDocument(page);
+    // Without a category in the URL, each list goes back to its own.
+    await form.locator('.cooked-browse-select').click();
+    await form.locator(category('e2e-bread')).uncheck();
+    await expect(page.locator('[data-cooked-results]').first()).toHaveAttribute('data-cooked-url', /cooked_browse_sort_by=/);
+
+    await expect(form.locator(category('e2e-bread'))).toBeChecked();
+    await expect(form.locator(category('e2e-breakfast'))).not.toBeChecked();
+    await expect(footer.locator(category('e2e-breakfast'))).toBeChecked();
+    await expect(markedDocument(page)).toHaveCount(1);
+  });
+
   test('a sort menu in the header does not reset the one of the list', async ({ page }) => {
     const content = wpCliArgs(['post', 'get', browsePageId, '--field=post_content']);
     wpCliArgs(['post', 'update', browsePageId, `--post_content=${HEADER_SEARCH.replace(' hide_sorting="true"', '')}\n\n[cooked-browse]`]);

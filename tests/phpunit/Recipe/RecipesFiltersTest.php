@@ -1429,6 +1429,27 @@ class RecipesFiltersTest extends FilterTestCase {
         );
     }
 
+    public function test_wordpress_search_by_column_keeps_title_matches() {
+        $this->restrict_recipe(
+            22,
+            function () {
+                $GLOBALS['_cooked_test_get_col'] = function ( $query ) {
+                    return false !== strpos( $query, "post_title LIKE '%stew%'" ) ? [ '22' ] : [];
+                };
+                $search = function ( $text, $columns, $vars = [] ) {
+                    return $this->core_search( array_merge( [ 's' => $text, 'search_columns' => $columns, 'post_type' => 'cp_recipe' ], $vars ) );
+                };
+
+                $this->assertStringContainsString( 'IN ( 21,22 )', $search( 'stew', [ 'post_title' ] ) );
+                $this->assertStringContainsString( 'IN ( 21,22 )', $search( 'stew', 'post_title' ) );
+                $this->assertStringContainsString( 'IN ( 21,22 )', $search( 'stew', [ 'post_title', 'post_content' ] ) );
+                $this->assertStringContainsString( 'IN ( 21 )', $search( 'paprika', [ 'post_title', 'post_content' ] ) );
+                $this->assertStringContainsString( 'IN ( 21 )', $search( 'stew', [ 'post_content' ] ) );
+                $this->assertStringContainsString( 'IN ( 21 )', $search( 'stew', [ 'post_title' ], [ 'exact' => true ] ) );
+            }
+        );
+    }
+
     public function test_wordpress_search_check_keeps_the_query_arguments() {
         $this->restrict_recipe(
             22,

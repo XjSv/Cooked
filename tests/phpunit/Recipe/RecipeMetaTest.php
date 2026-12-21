@@ -487,6 +487,65 @@ class RecipeMetaTest extends TestCase {
         $this->assertStringContainsString( 'C:\temp', $post['post_content'] );
     }
 
+    private function with_shortcodes( $tags, $run ) {
+        $previous                  = $GLOBALS['shortcode_tags'] ?? null;
+        $GLOBALS['shortcode_tags'] = $tags;
+
+        try {
+            $run();
+        } finally {
+            $GLOBALS['shortcode_tags'] = $previous;
+        }
+    }
+
+    /** @dataProvider shortcode_texts */
+    public function test_shortcodes_are_removed_from_text( $text, $expected ) {
+        $this->with_shortcodes(
+            array_fill_keys( [ 'caption', 'gallery', 'timer', 'cooked-timer' ], '__return_empty_string' ),
+            function () use ( $text, $expected ) {
+                $this->assertSame( $expected, Cooked_Recipe_Meta::without_shortcodes( $text ) );
+                $this->assertSame( [ 'a' => [ $expected ] ], Cooked_Recipe_Meta::without_shortcodes( [ 'a' => [ $text ] ] ) );
+            }
+        );
+    }
+
+    public function shortcode_texts() {
+        return [
+            'plain text'              => [ 'Salt [ ] & pepper', 'Salt [ ] & pepper' ],
+            'number'                  => [ 5, 5 ],
+            'enclosed text'           => [ '[caption id=1]Soup[/caption]', 'Soup' ],
+            'self closing'            => [ 'a[gallery/]b', 'ab' ],
+            'escaped'                 => [ '[[gallery]]', '[]' ],
+            'nested'                  => [ 'a[gal[gallery]lery ids=1]b', 'ab' ],
+            'after a less-than sign'  => [ '3 < [gallery ids=1] 5', '3 <  5' ],
+            'inside an HTML tag'      => [ '<a title="[gallery]">x</a>', '<a title="">x</a>' ],
+            'bracket entities'        => [ '&#91;gallery&#93;', '' ],
+            'padded entities'         => [ '&#091;gallery&#0093;', '' ],
+            'hexadecimal entities'    => [ '&#x5b;gallery&#X05D;', '' ],
+            'entities, not registered' => [ '&#091;late id=1&#093; &#x5B;late]', '(late id=1) (late)' ],
+            'control character'       => [ "[gal\x01lery]", '' ],
+            'nested too deep'         => [ str_repeat( '[gal', 12 ) . '[gallery]' . str_repeat( 'lery]', 12 ), '(gal(gal(gallery]lery]lery]' ],
+            'timer holding a gallery' => [ '[timer minutes=5][gallery][/timer]', '[timer minutes=5][/timer]' ],
+            'longer name'             => [ '[gallery-notes]', '(gallery-notes)' ],
+            'not registered yet'      => [ 'Salt [optional] [late id=1]x[/late]', 'Salt (optional) (late id=1)x(/late)' ],
+            'bracket in an attribute' => [ '[late a=[b] c]', '(late a=(b) c]' ],
+            'inside a timer'          => [ '[timer minutes=5][late][/timer]', '[timer minutes=5](late)[/timer]' ],
+            'name like a timer'       => [ '[timer2]', '(timer2)' ],
+        ];
+    }
+
+    public function test_timer_shortcode_of_another_plugin_is_removed() {
+        $this->with_shortcodes(
+            [
+                'cooked-timer' => '__return_empty_string',
+                'timer'        => '__return_true',
+            ],
+            function () {
+                $this->assertSame( 'a[cooked-timer seconds=5]', Cooked_Recipe_Meta::without_shortcodes( 'a[timer x=1][cooked-timer seconds=5]' ) );
+            }
+        );
+    }
+
     public function test_text_survives_thousands_of_registered_shortcodes() {
         $previous                  = $GLOBALS['shortcode_tags'] ?? null;
         $GLOBALS['shortcode_tags'] = [];

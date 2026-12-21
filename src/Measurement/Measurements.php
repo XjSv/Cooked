@@ -685,7 +685,7 @@ class Measurements {
     }
 
     /**
-     * The number of servings as a number above 0. Uses the first number in a text such as "Serves 4".
+     * The number of servings as a number above 0. Uses the first number in a text such as "Serves 4" or "Serves 1,5".
      *
      * @since 2.0.0
      * @param mixed $servings Servings as stored.
@@ -693,11 +693,11 @@ class Measurements {
      */
     public static function servings_number( $servings ) {
         if ( ! is_numeric( $servings ) ) {
-            $servings = is_string( $servings ) && preg_match( '/\d+(?:\.\d+)?/', $servings, $matches ) ? $matches[0] : 1;
+            $servings = is_string( $servings ) && preg_match( '/\d+(?:[.,]\d+(?![.,]?\d))?|(?<![^\s(])[.,]\d+/', $servings, $matches ) ? ( new self() )->locale_formatted( $matches[0] ) : 1;
         }
 
         $number = (float) $servings;
-        if ( $number <= 0 ) {
+        if ( $number <= 0 || $number >= PHP_INT_MAX ) {
             return 1;
         }
 

@@ -79,7 +79,7 @@ test.describe('Save as Default panel', () => {
         const count = after === 80 ? 10 : 20;
         return after === 40 && fail
           ? route.fulfill({ status: 500, body: 'error' })
-          : route.fulfill(json({ success: true, data: { updated: count, failed: 0, processed: count, last_id: after + 40, has_more: after < 80 } }));
+          : route.fulfill(json({ success: true, data: { updated: count, failed: 0, skipped: 0, processed: count, last_id: after + 40, has_more: after < 80 } }));
       },
     });
     await openPanel(page);
@@ -105,12 +105,27 @@ test.describe('Save as Default panel', () => {
       cooked_save_default: (route) => route.fulfill(json({ success: true })),
       cooked_get_recipe_count: (route) => route.fulfill(json({ success: true, data: { total: 5 } })),
       cooked_save_default_bulk: (route) =>
-        route.fulfill(json({ success: true, data: { updated: 3, failed: 2, processed: 5, last_id: 9, has_more: false } })),
+        route.fulfill(json({ success: true, data: { updated: 3, failed: 2, skipped: 0, processed: 5, last_id: 9, has_more: false } })),
     });
     await openPanel(page);
 
     await page.locator('.cooked-save-default-all').click();
     await expect(page.locator('.cooked-save-default-error')).toContainText('applied to 3 of 5 recipes');
+    await expect(page.locator('.cooked-save-default-all')).not.toHaveText('Applied');
+  });
+
+  test('Apply to All says so when some recipes were skipped', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    await answerTemplateRequests(page, {
+      cooked_save_default: (route) => route.fulfill(json({ success: true })),
+      cooked_get_recipe_count: (route) => route.fulfill(json({ success: true, data: { total: 5 } })),
+      cooked_save_default_bulk: (route) =>
+        route.fulfill(json({ success: true, data: { updated: 4, failed: 0, skipped: 1, processed: 5, last_id: 9, has_more: false } })),
+    });
+    await openPanel(page);
+
+    await page.locator('.cooked-save-default-all').click();
+    await expect(page.locator('.cooked-save-default-error')).toContainText('applied to 4 of 5 recipes. The others have no Cooked recipe data');
     await expect(page.locator('.cooked-save-default-all')).not.toHaveText('Applied');
   });
 

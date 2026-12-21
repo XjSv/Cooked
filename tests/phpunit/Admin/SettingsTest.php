@@ -506,6 +506,49 @@ class SettingsTest extends TestCase {
         $this->assertSame( 0, $clean['default_recipe_image'] );
     }
 
+    public function test_a_partial_update_can_reset_a_setting_with_null() {
+        $clean = $this->save_directly(
+            [ 'carb_format' => 'net', 'main_color' => '#123456', 'unit_conversion' => [ 'keep_spoons' ] ],
+            [ 'carb_format' => null, 'unit_conversion' => null ]
+        );
+
+        $this->assertNull( $clean['carb_format'] );
+        $this->assertSame( [], $clean['unit_conversion'] );
+        $this->assertSame( '#123456', $clean['main_color'] );
+    }
+
+    public function test_only_a_form_with_a_valid_nonce_clears_unticked_checkboxes() {
+        $_POST['option_page']                = 'cooked_settings_group';
+        $_POST['_wpnonce']                   = 'spoofed';
+        $GLOBALS['_cooked_test_valid_nonce'] = 'valid';
+        $stored                              = [ 'unit_conversion' => [ 'keep_spoons' ] ];
+
+        try {
+            $this->assertSame( [ 'keep_spoons' ], $this->save_directly( $stored, [ 'carb_format' => 'net' ] )['unit_conversion'] );
+
+            $_POST['_wpnonce'] = 'valid';
+            $this->assertSame( [], $this->save_directly( $stored, [ 'carb_format' => 'net' ] )['unit_conversion'] );
+        } finally {
+            unset( $_POST['option_page'], $_POST['_wpnonce'], $GLOBALS['_cooked_test_valid_nonce'] );
+        }
+    }
+
+    public function test_a_partial_update_keeps_a_save_made_since_the_request_started() {
+        $GLOBALS['_cooked_test_on_cache_delete'] = function ( $key ) {
+            if ( 'cooked_settings' === $key ) {
+                $GLOBALS['_cooked_test_options']['cooked_settings']['main_color'] = '#654321';
+            }
+        };
+
+        try {
+            $clean = $this->save_directly( [ 'main_color' => '#123456' ], [ 'carb_format' => 'net' ] );
+        } finally {
+            unset( $GLOBALS['_cooked_test_on_cache_delete'] );
+        }
+
+        $this->assertSame( '#654321', $clean['main_color'] );
+    }
+
     public function test_the_form_still_clears_unticked_checkboxes() {
         $this->assertSame( [], $this->save_form( [ 'unit_conversion' => [ 'keep_spoons' ] ], [] )['unit_conversion'] );
     }

@@ -321,6 +321,18 @@ class Settings {
     }
 
     /**
+     * Whether this request submits the Settings form.
+     *
+     * @since 2.0.0
+     * @return bool
+     */
+    private static function is_form_save() {
+        $nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+
+        return isset( $_POST['option_page'] ) && 'cooked_settings_group' === $_POST['option_page'] && wp_verify_nonce( $nonce, 'cooked_settings_group-options' );
+    }
+
+    /**
      * Sanitizes the submitted settings field by field. Outside the Settings form, a setting
      * that is not submitted keeps its stored value.
      *
@@ -329,9 +341,13 @@ class Settings {
      */
     public static function sanitize_settings( $settings ) {
         $cooked_tabs_fields = self::tabs_fields();
-        $stored             = get_option( 'cooked_settings', [] );
-        $stored             = is_array( $stored ) ? $stored : [];
-        $known              = [];
+
+        // Read the option again, so a save made since this request started is kept.
+        wp_cache_delete( 'alloptions', 'options' );
+        wp_cache_delete( 'cooked_settings', 'options' );
+        $stored = get_option( 'cooked_settings', [] );
+        $stored = is_array( $stored ) ? $stored : [];
+        $known  = [];
 
         // Cooked 1.x stored this choice as a checkbox list.
         if ( isset( $stored['dark_mode'] ) ) {
@@ -342,8 +358,7 @@ class Settings {
             return $stored;
         }
 
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php verifies the settings nonce before sanitization.
-        $from_form = isset( $_POST['option_page'] ) && 'cooked_settings_group' === $_POST['option_page'];
+        $from_form = self::is_form_save();
 
         // Process each field.
         foreach ( $cooked_tabs_fields as $tab ) {
@@ -351,7 +366,7 @@ class Settings {
                 foreach ( $tab['fields'] as $field_name => $field ) {
                     $known[ $field_name ] = true;
 
-                    if ( ! $from_form && ! isset( $settings[ $field_name ] ) ) {
+                    if ( ! $from_form && ! array_key_exists( $field_name, $settings ) ) {
                         if ( isset( $stored[ $field_name ] ) ) {
                             $settings[ $field_name ] = $stored[ $field_name ];
                         }
@@ -625,10 +640,8 @@ class Settings {
      * @return mixed
      */
     public static function save_admin_dark_mode( $value ) {
-        // phpcs:disable WordPress.Security.NonceVerification.Missing -- The nonce is verified in the condition below.
-        $nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
-
-        if ( isset( $_POST['option_page'] ) && 'cooked_settings_group' === $_POST['option_page'] && wp_verify_nonce( $nonce, 'cooked_settings_group-options' ) && current_user_can( 'edit_cooked_settings' ) ) {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- is_form_save() verifies the nonce.
+        if ( self::is_form_save() && current_user_can( 'edit_cooked_settings' ) ) {
             foreach ( [ 'cooked_admin_dark_mode', 'cooked_editor_dark_mode' ] as $meta_key ) {
                 if ( isset( $_POST[ $meta_key ] ) ) {
                     update_user_meta( get_current_user_id(), $meta_key, self::normalize_dark_mode( sanitize_key( wp_unslash( $_POST[ $meta_key ] ) ) ) );

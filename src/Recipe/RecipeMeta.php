@@ -502,8 +502,17 @@ class RecipeMeta {
         update_post_meta( $post_id, '_recipe_settings', wp_slash( $recipe_settings ) );
         $recipe_excerpt = isset( $recipe_settings['excerpt'] ) && $recipe_settings['excerpt'] ? $recipe_settings['excerpt'] : get_the_title( $post_id );
 
-        $seo_content = apply_filters( 'cooked_seo_recipe_content', '<h2>' . wp_kses_post( self::without_shortcodes( $recipe_excerpt ) ) . '</h2><h3>' . __( 'Ingredients', 'cooked' ) . '</h3>[cooked-ingredients checkboxes=false]<h3>' . __( 'Directions', 'cooked' ) . '</h3>[cooked-directions numbers=false]' );
-        $seo_content = self::render_seo_content( $seo_content, $recipe_settings );
+        // The settings are saved already, so an error in a shortcode only keeps the old post content.
+        try {
+            $seo_content = apply_filters( 'cooked_seo_recipe_content', '<h2>' . wp_kses_post( self::without_shortcodes( $recipe_excerpt ) ) . '</h2><h3>' . __( 'Ingredients', 'cooked' ) . '</h3>[cooked-ingredients checkboxes=false]<h3>' . __( 'Directions', 'cooked' ) . '</h3>[cooked-directions numbers=false]' );
+            $seo_content = self::render_seo_content( $seo_content, $recipe_settings );
+        } catch ( \Throwable $e ) {
+            $seo_content = null;
+            if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+                error_log( sprintf( 'Cooked: Could not render the post content of recipe %d: %s', $post_id, $e->getMessage() ) );
+            }
+        }
 
         // Unhook this function so it doesn't loop infinitely.
         remove_action( 'save_post', [ &$this, 'save_recipe_meta_box' ] );
@@ -512,7 +521,7 @@ class RecipeMeta {
             // Update the post, which calls save_post again. Integrations such as Elementor can
             // opt out through the cooked_should_update_post_content filter.
             $should_update_content = apply_filters( 'cooked_should_update_post_content', true, $post_id );
-            if ( $should_update_content ) {
+            if ( $should_update_content && null !== $seo_content ) {
                 wp_update_post(
                     [
                         'ID'           => $post_id,

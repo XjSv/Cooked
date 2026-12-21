@@ -131,6 +131,39 @@ test.describe('Migration and import failures', () => {
     expect(sent).toEqual(Array(11).fill(10));
   });
 
+  test('an answer that is not a batch result stops the migration', async ({ adminContext }) => {
+    const pending = evalPhp(`
+      wp_insert_post( [ 'post_type' => 'cp_recipe', 'post_status' => 'publish', 'post_title' => "${CLASSIC_TITLE} Zero" ] );
+      delete_transient( 'cooked_classic_recipes' );
+      echo count( Cooked_Migration::pending_classic_recipes() ) > 0 ? 'yes' : 'no';
+    `);
+    expect(pending).toBe('yes');
+
+    // Both requests are answered here, so nothing is migrated.
+    let list = '0';
+    const page = await adminContext.newPage();
+    page.on('dialog', (dialog) => dialog.accept());
+    await page.route('**/admin-ajax.php', (route) => {
+      const action = new URLSearchParams(route.request().postData() || '').get('action');
+      if (action === 'cooked_get_migrate_ids') {
+        return route.fulfill({ body: list });
+      }
+      return action === 'cooked_migrate_recipes' ? route.fulfill({ body: '0' }) : route.fallback();
+    });
+    await page.goto('/wp-admin/admin.php?page=cooked_settings#migration', { waitUntil: 'networkidle' });
+    const button = page.locator('#cooked-migration-button');
+    const errors = page.locator('.migrate_button .cooked-batch-errors');
+
+    await button.click();
+    await expect(errors).toContainText('list of recipes could not be loaded');
+    await expect(button).toBeEnabled();
+
+    list = '[1,2]';
+    await button.click();
+    await expect(errors).toContainText('stopped after 0 of 2 recipes');
+    await expect(button).toBeEnabled();
+  });
+
   test('with two importers, each button runs its own import', async ({ adminContext }) => {
     const found = evalPhp(`
       $id = wp_insert_post( [ 'post_type' => 'recipe', 'post_status' => 'publish', 'post_title' => '${DELICIOUS_TITLE}' ] );

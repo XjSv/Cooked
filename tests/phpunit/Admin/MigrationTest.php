@@ -21,7 +21,7 @@ class MigrationTest extends FilterTestCase {
     }
 
     protected function tearDown(): void {
-        unset( $GLOBALS['_cooked_test_transients'], $GLOBALS['_cooked_test_query_posts'], $GLOBALS['_cooked_test_posts'][42] );
+        unset( $GLOBALS['_cooked_test_on_query'], $GLOBALS['_cooked_test_transients'], $GLOBALS['_cooked_test_query_posts'], $GLOBALS['_cooked_test_posts'][42] );
         parent::tearDown();
     }
 
@@ -61,5 +61,27 @@ class MigrationTest extends FilterTestCase {
         do_action( 'import_end' );
 
         $this->assertSame( [ 42 ], Cooked_Migration::pending_classic_recipes() );
+    }
+
+    public function test_a_list_stored_during_the_query_is_kept() {
+        $GLOBALS['_cooked_test_query_posts'] = [ 42 ];
+        $GLOBALS['_cooked_test_on_query']    = function () {
+            set_transient( 'cooked_classic_recipes', 'complete', HOUR_IN_SECONDS );
+        };
+
+        $this->assertSame( [], Cooked_Migration::pending_classic_recipes() );
+        $this->assertSame( 'complete', get_transient( 'cooked_classic_recipes' ) );
+    }
+
+    public function test_the_end_of_an_import_replaces_a_list_stored_during_its_query() {
+        new Cooked_Migration();
+        $GLOBALS['_cooked_test_query_posts'] = [ 42 ];
+        $GLOBALS['_cooked_test_on_query']    = function () {
+            set_transient( 'cooked_classic_recipes', 'complete', HOUR_IN_SECONDS );
+        };
+
+        do_action( 'import_end' );
+
+        $this->assertSame( [ 42 ], get_transient( 'cooked_classic_recipes' ) );
     }
 }

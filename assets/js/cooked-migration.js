@@ -35,8 +35,10 @@
                         function (recipe_ids) {
                             if (recipe_ids && recipe_ids.length) {
                                 cooked_migrate_recipes(block, recipe_ids, recipe_ids.length, 0);
-                            } else {
+                            } else if (recipe_ids === false) {
                                 cooked_batch_completed(block);
+                            } else {
+                                cooked_batch_stopped(block, cooked_admin_functions_js_vars.i18n_recipe_list_failed);
                             }
                         },
                         'json'
@@ -141,7 +143,7 @@
                     processData: false,
                     contentType: false,
                     success: function(response) {
-                        if (response.success) {
+                        if (response && response.success) {
                             $_CookedCSVImportProgressText.text(cooked_admin_functions_js_vars.i18n_processing);
                             $_CookedCSVImportProgress.find('.cooked-progress-bar').css({ "width" : "50%" });
 
@@ -154,7 +156,7 @@
                                     nonce: cooked_admin_functions_js_vars.cooked_import_nonce
                                 },
                                 function(processResponse) {
-                                    if (processResponse.success) {
+                                    if (processResponse && processResponse.success) {
                                         $_CookedCSVImportProgress.find('.cooked-progress-bar').css({ "width" : "100%" });
                                         $_CookedCSVImportProgressText.text(processResponse.data.success + ' / ' + processResponse.data.total + ' ' + cooked_admin_functions_js_vars.i18n_recipes_imported);
 
@@ -179,7 +181,7 @@
                                             fileInput.hide();
                                         }, 2000);
                                     } else {
-                                        errorsDiv.html('<p>' + (processResponse.data.message || cooked_admin_functions_js_vars.i18n_import_failed) + '</p>').show();
+                                        errorsDiv.html('<p>' + ((processResponse && processResponse.data && processResponse.data.message) || cooked_admin_functions_js_vars.i18n_import_failed) + '</p>').show();
                                         thisButton.removeClass('disabled').attr('disabled', false);
                                         fileInput.attr('disabled', false);
                                         $_CookedCSVImportProgress.removeClass('cooked-active');
@@ -195,7 +197,7 @@
                                 $_CookedCSVImportProgressText.removeClass('cooked-active');
                             });
                         } else {
-                            errorsDiv.html('<p>' + (response.data.message || cooked_admin_functions_js_vars.i18n_file_upload_failed) + '</p>').show();
+                            errorsDiv.html('<p>' + ((response && response.data && response.data.message) || cooked_admin_functions_js_vars.i18n_file_upload_failed) + '</p>').show();
                             thisButton.removeClass('disabled').attr('disabled', false);
                             fileInput.attr('disabled', false);
                             $_CookedCSVImportProgress.removeClass('cooked-active');
@@ -260,6 +262,11 @@ function cooked_batch_stopped(block, message, count, total_recipes) {
     block.find('input[type="button"]').removeClass('disabled').attr('disabled', false).show();
 }
 
+// WordPress answers "0" when a request is not handled.
+function cooked_is_batch_result(result) {
+    return !!result && Array.isArray(result.remaining);
+}
+
 function cooked_batch_completed(block) {
     block.find('.cooked-progress, .cooked-progress-text, input[type="button"]').hide();
     block.find('h3, p:nth-child(2), ul.cooked-admin-ul, .cooked-import-note').hide();
@@ -270,6 +277,9 @@ function cooked_migrate_recipes(block, recipe_ids, total_recipes, total_failed) 
     var progress_percent = 0;
     var batch = recipe_ids.slice( 0, cooked_batch_size );
     var later_batches = recipe_ids.slice( cooked_batch_size );
+    var stopped = function() {
+        cooked_batch_stopped( block, cooked_admin_functions_js_vars.i18n_migration_stopped, total_recipes - recipe_ids.length, total_recipes );
+    };
 
     if (total_recipes > 0) {
         var progress = block.find( '.cooked-progress' );
@@ -291,6 +301,11 @@ function cooked_migrate_recipes(block, recipe_ids, total_recipes, total_failed) 
                 nonce: cooked_admin_functions_js_vars.cooked_migrate_nonce
             },
             function( result ) {
+                if ( !cooked_is_batch_result( result ) ) {
+                    stopped();
+                    return;
+                }
+
                 total_failed += result.failed;
                 var remaining = result.remaining.concat( later_batches );
 
@@ -337,9 +352,7 @@ function cooked_migrate_recipes(block, recipe_ids, total_recipes, total_failed) 
                 }
             },
             'json'
-        ).fail( function() {
-            cooked_batch_stopped( block, cooked_admin_functions_js_vars.i18n_migration_stopped, total_recipes - recipe_ids.length, total_recipes );
-        } );
+        ).fail( stopped );
     }
 }
 
@@ -362,6 +375,9 @@ function cooked_import_recipes(block, recipe_ids, total_recipes, import_type, to
     var progress_percent = 0;
     var batch = recipe_ids.slice( 0, cooked_batch_size );
     var later_batches = recipe_ids.slice( cooked_batch_size );
+    var stopped = function() {
+        cooked_batch_stopped( block, cooked_admin_functions_js_vars.i18n_import_stopped, total_recipes - recipe_ids.length, total_recipes );
+    };
 
     if (total_recipes > 0) {
         var progress = block.find( '.cooked-progress' );
@@ -385,6 +401,11 @@ function cooked_import_recipes(block, recipe_ids, total_recipes, import_type, to
                 nonce: cooked_admin_functions_js_vars.cooked_import_recipes_nonce
             },
             function (result) {
+                if ( !cooked_is_batch_result( result ) ) {
+                    stopped();
+                    return;
+                }
+
                 total_failed += result.failed;
                 cooked_import_warnings( block.find( '.cooked-import-warnings' ), result.warnings );
                 var remaining = result.remaining.concat( later_batches );
@@ -432,8 +453,6 @@ function cooked_import_recipes(block, recipe_ids, total_recipes, import_type, to
                 }
             },
             'json'
-        ).fail( function() {
-            cooked_batch_stopped( block, cooked_admin_functions_js_vars.i18n_import_stopped, total_recipes - recipe_ids.length, total_recipes );
-        } );
+        ).fail( stopped );
     }
 }

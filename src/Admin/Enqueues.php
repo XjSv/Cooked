@@ -497,6 +497,8 @@ class Enqueues {
                     'i18n_apply_default_failed'            => __( 'The default template was saved, but it was not applied to your recipes. It is safe to try again.', 'cooked' ),
                     /* translators: 1: number of recipes updated, 2: total number of recipes. */
                     'i18n_apply_default_stopped'           => __( 'The template was applied to %1$s of %2$s recipes before it stopped. It is safe to run it again.', 'cooked' ),
+                    /* translators: 1: number of recipes updated, 2: total number of recipes. */
+                    'i18n_apply_default_skipped'           => __( 'The template was applied to %1$s of %2$s recipes. The others have no Cooked recipe data yet: migrate them, or open and save them, then try again.', 'cooked' ),
                     'i18n_confirm_load_default'            => __( 'Are you sure you want to reset this recipe template to the Cooked plugin default?', 'cooked' ),
                     'i18n_confirm_clear_nutrition'         => __( 'Clear every nutrition value for this recipe? Nothing is saved until you update the recipe.', 'cooked' ),
                     /* translators: confirmation for migrating all ### recipes, where ### displays the total number for the migration. */

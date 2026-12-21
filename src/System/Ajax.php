@@ -237,9 +237,8 @@ class Ajax {
         self::require_settings_ajax( 'cooked_migrate_recipes' );
 
         // The cached list may hold recipes that were migrated or deleted since.
-        delete_transient( 'cooked_classic_recipes' );
-        $old_recipes = \Cooked_Migration::pending_classic_recipes();
-        echo ! empty( $old_recipes ) ? wp_json_encode( $old_recipes ) : 'false';
+        $old_recipes = \Cooked_Migration::find_classic_recipes();
+        echo is_array( $old_recipes ) ? wp_json_encode( $old_recipes ) : 'false';
 
         wp_die();
     }
@@ -342,8 +341,7 @@ class Ajax {
         $is_last_batch = empty( $leftover_recipe_ids ) && empty( $_POST['more'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked in require_settings_ajax().
         if ( $is_last_batch ) {
             // Look again for recipes to migrate, so any that were skipped are still offered.
-            delete_transient( 'cooked_classic_recipes' );
-            \Cooked_Migration::get_cooked_classic_recipes();
+            \Cooked_Migration::find_classic_recipes();
         }
 
         self::send_batch_result( $leftover_recipe_ids, $done, $failed );
@@ -578,26 +576,34 @@ class Ajax {
             'fields'         => 'ids',
             'orderby'        => 'ID',
             'order'          => 'ASC',
+            'cooked_bulk'    => true,
         ];
 
-        $after_last_id = function ( $where ) use ( $after_id ) {
+        $after_last_id = function ( $where, $query ) use ( $after_id ) {
             global $wpdb;
-            return $where . $wpdb->prepare( " AND {$wpdb->posts}.ID > %d", $after_id );
+            // Other plugins can run queries of their own during this one.
+            return $query->get( 'cooked_bulk' ) ? $where . $wpdb->prepare( " AND {$wpdb->posts}.ID > %d", $after_id ) : $where;
         };
 
-        add_filter( 'posts_where', $after_last_id );
-        $query = new \WP_Query( $args );
-        remove_filter( 'posts_where', $after_last_id );
+        add_filter( 'posts_where', $after_last_id, 10, 2 );
+        try {
+            $query = new \WP_Query( $args );
+        } finally {
+            remove_filter( 'posts_where', $after_last_id );
+        }
 
         $recipe_ids = (array) $query->posts;
         $updated    = 0;
         $failed     = 0;
+        $skipped    = 0;
 
         foreach ( $recipe_ids as $rid ) {
             $rid             = $rid instanceof \WP_Post ? $rid->ID : (int) $rid;
             $after_id        = $rid;
             $recipe_settings = get_post_meta( $rid, '_recipe_settings', true );
             if ( empty( $recipe_settings ) || ! is_array( $recipe_settings ) ) {
+                // Saving only a template would hide a Cooked Classic recipe from the migration.
+                ++$skipped;
                 continue;
             }
 
@@ -615,6 +621,7 @@ class Ajax {
             [
 				'updated'   => $updated,
 				'failed'    => $failed,
+				'skipped'   => $skipped,
 				'processed' => count( $recipe_ids ),
 				'last_id'   => $after_id,
 				'has_more'  => $query->found_posts > count( $recipe_ids ),

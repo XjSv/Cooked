@@ -28,17 +28,17 @@ class Migration {
      */
     public function __construct() {
         add_action( 'plugins_loaded', [ &$this, 'init' ] );
-        add_action( 'import_end', [ 'Cooked_Migration', 'forget_classic_recipes' ] );
+        add_action( 'import_end', [ 'Cooked_Migration', 'refresh_classic_recipes' ] );
     }
 
     /**
-     * Clears the cached list of Cooked Classic recipes, because an import may have added some.
+     * Updates the cached list of Cooked Classic recipes, because an import may have added some.
      *
      * @since 2.0.0
      * @return void
      */
-    public static function forget_classic_recipes() {
-        delete_transient( 'cooked_classic_recipes' );
+    public static function refresh_classic_recipes() {
+        self::find_classic_recipes();
     }
 
     /**
@@ -160,6 +160,48 @@ class Migration {
      * @return int[]|string Recipe IDs, or 'complete' when there are none.
      */
     public static function get_cooked_classic_recipes() {
+        $stored = self::stored_classic_recipes();
+        if ( $stored ) {
+            return $stored;
+        }
+
+        $classic_recipes = self::query_classic_recipes();
+
+        // A migration or import that ended during the query has stored a newer list.
+        wp_cache_delete( 'notoptions', 'options' );
+        wp_cache_delete( '_transient_cooked_classic_recipes', 'options' );
+        wp_cache_delete( '_transient_timeout_cooked_classic_recipes', 'options' );
+        wp_cache_get( 'cooked_classic_recipes', 'transient', true );
+        $stored = self::stored_classic_recipes();
+        if ( $stored ) {
+            return $stored;
+        }
+
+        set_transient( 'cooked_classic_recipes', $classic_recipes, HOUR_IN_SECONDS );
+
+        return $classic_recipes;
+    }
+
+    /**
+     * Looks again for recipes saved by Cooked Classic, and replaces the cached list.
+     *
+     * @since 2.0.0
+     * @return int[]|string Recipe IDs, or 'complete' when there are none.
+     */
+    public static function find_classic_recipes() {
+        $classic_recipes = self::query_classic_recipes();
+        set_transient( 'cooked_classic_recipes', $classic_recipes, HOUR_IN_SECONDS );
+
+        return $classic_recipes;
+    }
+
+    /**
+     * The cached list of Cooked Classic recipes.
+     *
+     * @since 2.0.0
+     * @return int[]|string|false Recipe IDs, 'complete' when there are none, or false without a valid list.
+     */
+    private static function stored_classic_recipes() {
         $classic_recipes = get_transient( 'cooked_classic_recipes' );
 
         if ( 'complete' === $classic_recipes ) {
@@ -170,6 +212,16 @@ class Migration {
             return array_map( 'intval', $classic_recipes );
         }
 
+        return false;
+    }
+
+    /**
+     * Queries the recipes saved by Cooked Classic.
+     *
+     * @since 2.0.0
+     * @return int[]|string Recipe IDs, or 'complete' when there are none.
+     */
+    private static function query_classic_recipes() {
         $classic_recipes = [];
 
         $args = [
@@ -197,9 +249,6 @@ class Migration {
             }
         }
 
-        $classic_recipes = $classic_recipes ? $classic_recipes : 'complete';
-        set_transient( 'cooked_classic_recipes', $classic_recipes, HOUR_IN_SECONDS );
-
-        return $classic_recipes;
+        return $classic_recipes ? $classic_recipes : 'complete';
     }
 }

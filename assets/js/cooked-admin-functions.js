@@ -325,6 +325,7 @@ var cookedSortableTouchHandler = function(event) {
                                     if (response.data.total > 0) {
                                         cooked_recipe_update_counter = 0;
                                         cooked_recipe_failed_counter = 0;
+                                        cooked_recipe_skipped_counter = 0;
                                         cooked_set_default_template(0, response.data.total, recipe_editor_content, cooked_save_default_bulk_nonce);
                                     } else {
                                         thisButton.text(cooked_admin_functions_js_vars.i18n_applied);
@@ -1504,6 +1505,7 @@ var cookedSortableTouchHandler = function(event) {
 
 var cooked_recipe_update_counter = 0;
 var cooked_recipe_failed_counter = 0;
+var cooked_recipe_skipped_counter = 0;
 
 /**
  * Positions a floating element (tooltip or popover) next to its reference with
@@ -1609,12 +1611,15 @@ function cooked_set_default_template(after_id, total_recipes, content, nonce) {
     var progress = jQuery('#cooked-template-progress');
     var progress_bar = progress.find('.cooked-progress-bar');
     var progress_text = jQuery('#cooked-template-progress-text');
-    var stopped = function() {
+    var incomplete = function(message) {
         cooked_save_default_error(
-            cooked_admin_functions_js_vars.i18n_apply_default_stopped
-                .replace('%1$s', cooked_recipe_update_counter - cooked_recipe_failed_counter)
+            message
+                .replace('%1$s', cooked_recipe_update_counter - cooked_recipe_failed_counter - cooked_recipe_skipped_counter)
                 .replace('%2$s', total_recipes)
         );
+    };
+    var stopped = function() {
+        incomplete(cooked_admin_functions_js_vars.i18n_apply_default_stopped);
     };
 
     if (!progress.hasClass('cooked-active')) {
@@ -1635,6 +1640,7 @@ function cooked_set_default_template(after_id, total_recipes, content, nonce) {
             if (response && response.success) {
                 cooked_recipe_update_counter = Math.min(cooked_recipe_update_counter + response.data.processed, total_recipes);
                 cooked_recipe_failed_counter += response.data.failed;
+                cooked_recipe_skipped_counter += response.data.skipped;
 
                 var progress_percent = Math.round((cooked_recipe_update_counter / total_recipes) * 100);
                 progress_bar.css({ "width" : progress_percent + "%" });
@@ -1644,6 +1650,8 @@ function cooked_set_default_template(after_id, total_recipes, content, nonce) {
                     cooked_set_default_template(response.data.last_id, total_recipes, content, nonce);
                 } else if (cooked_recipe_failed_counter) {
                     stopped();
+                } else if (cooked_recipe_skipped_counter) {
+                    incomplete(cooked_admin_functions_js_vars.i18n_apply_default_skipped);
                 } else {
                     jQuery('.cooked-save-default-all').text(cooked_admin_functions_js_vars.i18n_applied);
                     progress_bar.css({ "width" : "100%" });

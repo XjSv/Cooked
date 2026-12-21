@@ -324,6 +324,24 @@ class RecipeMetaTest extends TestCase {
         }
     }
 
+    public function test_a_shortcode_that_throws_does_not_stop_the_save() {
+        $saved_updates                          = $GLOBALS['_cooked_test_updated_posts'] ?? [];
+        $GLOBALS['_cooked_test_updated_posts']  = [];
+        $GLOBALS['_cooked_test_do_shortcode']   = function () {
+            throw new TypeError( 'Broken shortcode' );
+        };
+
+        try {
+            $saved = $this->save_settings( [ 'excerpt' => 'Old' ], [ 'excerpt' => 'New' ], [] );
+
+            $this->assertSame( 'New', $saved['excerpt'] );
+            $this->assertSame( [ [ 'ID' => 905, 'post_excerpt' => 'New' ] ], $GLOBALS['_cooked_test_updated_posts'] );
+        } finally {
+            unset( $GLOBALS['_cooked_test_do_shortcode'] );
+            $GLOBALS['_cooked_test_updated_posts'] = $saved_updates;
+        }
+    }
+
     public function test_meta_cleanup_strips_double_encoded_img_from_excerpt() {
         $result = Cooked_Recipe_Meta::meta_cleanup( [
             'excerpt' => '&amp;lt;img src=&amp;quot;https://evil.example/px.gif&amp;quot;&amp;gt;',

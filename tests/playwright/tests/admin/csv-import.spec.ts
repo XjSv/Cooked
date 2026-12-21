@@ -13,7 +13,8 @@ const LARGE_CSV_TITLES = [
   'Beef and Broccoli Stir Fry', 'Apple Pie', 'Greek Salad', 'Chicken Noodle Soup'
 ];
 const DOUBLE_IMPORT_TITLE = 'E2E Double Import Recipe';
-const ALL_CSV_TITLES = [...SMALL_CSV_TITLES, ...MEDIUM_CSV_TITLES, ...LARGE_CSV_TITLES, DOUBLE_IMPORT_TITLE];
+const RANGE_TITLE = 'E2E Range <b>Recipe</b>';
+const ALL_CSV_TITLES = [...SMALL_CSV_TITLES, ...MEDIUM_CSV_TITLES, ...LARGE_CSV_TITLES, DOUBLE_IMPORT_TITLE, 'E2E Range Recipe'];
 
 const CSV_TERMS: Record<string, string[]> = {
   cp_recipe_category: ['Breakfast', 'Desserts', 'Main Dishes', 'Salads', 'Soups'],
@@ -179,6 +180,24 @@ test.describe('CSV Import (admin)', () => {
     expect(results.sort()).toEqual([false, true]);
     const count = wpCliArgs(['post', 'list', '--post_type=cp_recipe', '--post_status=draft', `--title=${DOUBLE_IMPORT_TITLE}`, '--format=count']);
     expect(count).toBe('1');
+  });
+
+  test('A range as an amount is listed in the import results', async ({ adminContext }) => {
+    const adminPage = await adminContext.newPage();
+    adminPage.on('dialog', dialog => dialog.accept());
+    await adminPage.goto('/wp-admin/admin.php?page=cooked_import#csv_import', { waitUntil: 'load' });
+    await adminPage.locator('.cooked-admin-ready').waitFor();
+    await adminPage.locator('#cooked-csv-file').setInputFiles({
+      name: 'range.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(`title,ingredients\n${RANGE_TITLE},2-3|cloves|garlic\n`),
+    });
+    await adminPage.click('#cooked-csv-import-button');
+
+    await expect(adminPage.locator('#cooked-csv-import-completed')).toBeVisible({ timeout: 60000 });
+    const warnings = adminPage.locator('#cooked-csv-import-form .cooked-import-warnings');
+    await expect(warnings).toBeVisible();
+    await expect(warnings.locator('li')).toHaveText([`Row 2: ${RANGE_TITLE}: 2-3 garlic`]);
   });
 
   for (const [name, body] of Object.entries({ empty: '', 'whitespace-only': ' \n  \n' })) {

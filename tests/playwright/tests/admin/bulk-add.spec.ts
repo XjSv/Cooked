@@ -168,6 +168,54 @@ test.describe('Bulk Add ingredients preview', () => {
   });
 });
 
+test.describe('Ranges as an amount', () => {
+  test('a pasted range stays in the name and is flagged until it has one amount', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    const { paste, answer } = await openWithHeldParses(page);
+    const rows = page.locator('.cooked-bulk-add-preview-row-ingredient');
+    const amount = rows.nth(0).locator('.cooked-bulk-add-parsed-amount');
+    const warning = page.locator('.cooked-bulk-add-preview-row .cooked-range-warning');
+
+    await paste(['2-3 cloves garlic', '2 cups flour']);
+    await answer(0);
+    await expect(amount).toHaveValue('');
+    await expect(rows.nth(0).locator('.cooked-bulk-add-parsed-name')).toHaveValue('2-3 cloves garlic');
+    await expect(warning).toHaveCount(1);
+    await expect(rows.nth(0).locator('.cooked-range-warning')).toBeVisible();
+
+    await amount.fill('2');
+    await expect(warning).toHaveCount(0);
+    await amount.fill('2–3');
+    await expect(warning).toHaveCount(1);
+
+    await page.locator('.cooked-bulk-add-submit').click();
+    await expect(page.locator('#cooked-ingredients-builder .cooked-range-warning')).toHaveCount(1);
+  });
+
+  test('typing a range in an amount field shows a warning', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    await page.goto('/wp-admin/post-new.php?post_type=cp_recipe', { waitUntil: 'networkidle' });
+    await page.click('#cooked-recipe-tab-ingredients');
+    const block = page.locator('#cooked-ingredients-builder .cooked-ingredient-block:not(.cooked-ingredient-heading)').first();
+    const amount = block.locator('[data-ingredient-part="amount"]');
+    const warning = block.locator('.cooked-range-warning');
+
+    await amount.fill('1-2');
+    await expect(warning).toBeVisible();
+    await expect(amount).toHaveAttribute('aria-describedby', (await warning.getAttribute('id'))!);
+    await amount.fill('1 1/2');
+    await expect(warning).toHaveCount(0);
+    await expect(amount).not.toHaveAttribute('aria-invalid');
+
+    await block.locator('.cooked-show-substitution').click();
+    const substitute = block.locator('[data-substitution-part="amount"]').first();
+    await substitute.fill('1-2');
+    await expect(warning).toBeVisible();
+    await block.locator('.cooked-delete-substitution').first().click();
+    await expect(warning).toHaveCount(0);
+  });
+});
+
 test.describe('Bulk Add directions preview', () => {
   test('adding a line keeps the headings and edits of the other rows', async ({ adminContext }) => {
     const page = await adminContext.newPage();

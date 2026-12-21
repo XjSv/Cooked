@@ -136,7 +136,7 @@ class AjaxBatchTest extends FilterTestCase {
 
         $result = $this->run_batch( 'import_recipes', [ 61, 62 ], [ 'import_type' => $import_type ] );
 
-        $this->assertSame( [ 'remaining' => [], 'done' => 2, 'failed' => 0 ], $result );
+        $this->assertSame( [ 'remaining' => [], 'done' => 2, 'failed' => 0, 'warnings' => [] ], $result );
         $this->assertTrue( get_option( $option ) );
     }
 
@@ -181,5 +181,25 @@ class AjaxBatchTest extends FilterTestCase {
 
         $this->run_batch( 'import_recipes', [ 61 ], [ 'import_type' => 'delicious_recipes', 'more' => '0' ] );
         $this->assertTrue( get_option( 'cooked_delicious_recipes_imported' ) );
+    }
+
+    /**
+     * @dataProvider import_types
+     */
+    public function test_an_import_reports_ingredients_with_a_range_as_amount( $import_type, $post_type ) {
+        $this->add_posts( [ 61, 62 ], $post_type );
+        $GLOBALS['_cooked_test_post_meta'][62] = [
+            'delicious_recipes_metadata' => serialize( [ 'recipeIngredients' => [ [ 'ingredients' => [ [ 'quantity' => '2-3', 'unit' => 'cups', 'ingredient' => 'flour' ], [ 'quantity' => '1', 'ingredient' => 'egg' ] ] ] ] ] ),
+            'wprm_ingredients'           => serialize( [ [ 'name' => 'Dough', 'ingredients' => [ [ 'amount' => '2-3', 'unit' => 'cups', 'name' => 'flour' ], [ 'amount' => '1', 'name' => 'egg' ] ] ] ] ),
+        ];
+
+        try {
+            $result = $this->run_batch( 'import_recipes', [ 61, 62 ], [ 'import_type' => $import_type ] );
+        } finally {
+            unset( $GLOBALS['_cooked_test_post_meta'][62] );
+        }
+
+        $this->assertSame( 2, $result['done'] );
+        $this->assertSame( [ 'Recipe 62: 2-3 flour' ], $result['warnings'] );
     }
 }

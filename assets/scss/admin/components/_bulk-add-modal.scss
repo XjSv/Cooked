@@ -151,6 +151,22 @@
     border-bottom: 0;
 }
 
+.cooked-bulk-add-has-range {
+    flex-wrap: wrap;
+}
+
+.cooked-bulk-add-has-range .cooked-range-warning {
+    flex: 0 0 100%;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #b45309;
+}
+
+.cooked-bulk-add-is-heading .cooked-range-warning {
+    display: none;
+}
+
 .cooked-bulk-add-heading-toggle {
     display: flex;
     align-items: center;

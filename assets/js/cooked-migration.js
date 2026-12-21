@@ -62,6 +62,7 @@
                     thisButton.addClass('disabled').attr('disabled', true);
                     thisButton.hide();
                     block.find('.cooked-batch-errors').hide();
+                    block.find('.cooked-import-warnings').empty().hide();
 
                     var ajax__bulk_import_recipes = $.post(
                         cooked_admin_functions_js_vars.ajax_url,
@@ -166,6 +167,8 @@
                                             errorHtml += '</ul>';
                                             errorsDiv.html(errorHtml).show();
                                         }
+
+                                        cooked_import_warnings($('#cooked-csv-import-form .cooked-import-warnings'), processResponse.data.warnings);
 
                                         // Show success message
                                         setTimeout(function() {
@@ -341,6 +344,20 @@ function cooked_migrate_recipes(block, recipe_ids, total_recipes, total_failed) 
 }
 
 
+// Lists imported ingredients whose amount is a range, after those of the earlier batches.
+function cooked_import_warnings(container, warnings) {
+    if (!warnings || !warnings.length) {
+        return;
+    }
+    if (!container.children().length) {
+        container.append(jQuery('<p>').text(cooked_admin_functions_js_vars.i18n_import_ranges), '<ul>');
+    }
+    warnings.forEach(function(warning) {
+        container.children('ul').append(jQuery('<li>').text(warning));
+    });
+    container.show();
+}
+
 function cooked_import_recipes(block, recipe_ids, total_recipes, import_type, total_failed) {
     var progress_percent = 0;
     var batch = recipe_ids.slice( 0, cooked_batch_size );
@@ -369,6 +386,7 @@ function cooked_import_recipes(block, recipe_ids, total_recipes, import_type, to
             },
             function (result) {
                 total_failed += result.failed;
+                cooked_import_warnings( block.find( '.cooked-import-warnings' ), result.warnings );
                 var remaining = result.remaining.concat( later_batches );
 
                 if (remaining.length) {

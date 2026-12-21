@@ -415,18 +415,19 @@ class Ajax {
      * Sends the result of a migration or import batch.
      *
      * @since 2.0.0
-     * @param int[] $remaining Recipe IDs from the request that did not fit in this batch.
-     * @param int   $done      Recipes completed in this batch.
-     * @param int   $failed    Recipes skipped or failed in this batch.
+     * @param int[]                   $remaining Recipe IDs from the request that did not fit in this batch.
+     * @param int                     $done      Recipes completed in this batch.
+     * @param int                     $failed    Recipes skipped or failed in this batch.
+     * @param array<string, string[]> $extra     Other values to send.
      * @return void
      */
-    private static function send_batch_result( $remaining, $done, $failed ) {
+    private static function send_batch_result( $remaining, $done, $failed, $extra = [] ) {
         wp_send_json(
             [
                 'remaining' => $remaining,
                 'done'      => $done,
                 'failed'    => $failed,
-            ]
+            ] + $extra
         );
     }
 
@@ -451,13 +452,19 @@ class Ajax {
         $leftover_recipe_ids = array_slice( $recipe_ids, $bulk_amount );
         $recipe_ids          = array_slice( $recipe_ids, 0, $bulk_amount );
 
-        $done   = 0;
-        $failed = 0;
+        $done     = 0;
+        $failed   = 0;
+        $warnings = [];
         foreach ( $recipe_ids as $rid ) {
-            if ( self::user_can_edit_post_of_type( $rid, $expected_type ) && self::import_recipe( $rid, $import_type ) ) {
-                ++$done;
-            } else {
+            $ranges = self::user_can_edit_post_of_type( $rid, $expected_type ) ? self::import_recipe( $rid, $import_type ) : false;
+            if ( false === $ranges ) {
                 ++$failed;
+                continue;
+            }
+
+            ++$done;
+            if ( '' !== $ranges ) {
+                $warnings[] = $ranges;
             }
         }
 
@@ -468,7 +475,7 @@ class Ajax {
             update_option( 'delicious_recipes' === $import_type ? 'cooked_delicious_recipes_imported' : 'cooked_wp_recipe_maker_imported', true );
         }
 
-        self::send_batch_result( $leftover_recipe_ids, $done, $failed );
+        self::send_batch_result( $leftover_recipe_ids, $done, $failed, [ 'warnings' => $warnings ] );
     }
 
     /**
@@ -480,12 +487,12 @@ class Ajax {
      * @since 2.0.0
      * @param int    $rid         Source recipe ID.
      * @param string $import_type Importer name.
-     * @return bool Whether the recipe was imported.
+     * @return string|false The ingredients with a range as amount ('' without any), or false when it was not imported.
      */
     private static function import_recipe( $rid, $import_type ) {
         try {
             $result = 'delicious_recipes' === $import_type ? \Cooked_Delicious_Recipes::import_recipe( $rid ) : \Cooked_Recipe_Maker_Recipes::import_recipe( $rid );
-            return $result['status'];
+            return $result['status'] ? (string) ( $result['ranges'] ?? '' ) : false;
         } catch ( \Throwable $e ) {
             self::log_batch_error( $rid, $e );
             return false;
@@ -911,14 +918,15 @@ class Ajax {
         if ( $results['success'] > 0 ) {
             wp_send_json_success(
                 [
-					'message' => sprintf(
+					'message'  => sprintf(
 						/* translators: %d: number of recipes imported */
 						__( 'Successfully imported %d recipe(s).', 'cooked' ),
 						$results['success']
 					),
-					'success' => $results['success'],
-					'total'   => $results['total'],
-					'errors'  => $results['errors'],
+					'success'  => $results['success'],
+					'total'    => $results['total'],
+					'errors'   => $results['errors'],
+					'warnings' => $results['warnings'],
 				]
             );
         } else {
@@ -966,7 +974,8 @@ class Ajax {
     }
 
     /**
-     * Parses Bulk Add lines into ingredients (amount, unit, name).
+     * Parses Bulk Add lines into ingredients (amount, unit, name). A line that starts with a range,
+     * such as "2-3 cloves garlic", stays whole as the name and is marked with `range`.
      *
      * @return void
      */
@@ -1065,11 +1074,21 @@ class Ajax {
                 $raw = str_replace( $symbol, $replacement, $raw );
             }
 
-            // Allow en dash (U+2013) and em dash (U+2014) in amounts like "2–3".
+            // En dash (U+2013) and em dash (U+2014) are for ranges like "2–3".
             $amount_regex = '/^\s*([\d][\s\/\-\d.,\x{2013}\x{2014}]*)\s*/u';
             if ( preg_match( $amount_regex, $raw, $match ) ) {
                 $amount = trim( $match[1] );
                 $raw    = trim( substr( $raw, strlen( $match[0] ) ) );
+            }
+
+            if ( \Cooked_Measurements::is_range( $amount ) ) {
+                $parsed[ $index ] = [
+                    'amount'      => '',
+                    'measurement' => '',
+                    'name'        => $line,
+                    'range'       => true,
+                ];
+                continue;
             }
 
             if ( preg_match( $units_pattern, $raw, $match ) ) {

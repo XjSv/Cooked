@@ -457,6 +457,10 @@ body.cooked-recipe-editor {
             display: block;
         }
 
+        .cooked-ingredient-block > .cooked-range-warning {
+            grid-column: 2 / -1;
+        }
+
         // Substitutes: a stack of tinted "or" lines under the ingredient, fields in its columns
         // and each line's remove button in the actions column; "Add substitute" below them.
         // The "Substitutions:" label stays for screen readers; each line's badge says "or".

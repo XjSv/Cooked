@@ -102,6 +102,41 @@ class Measurements {
     }
 
     /**
+     * Whether an amount is a range such as "2-3", which Cooked does not support.
+     *
+     * @since 2.0.0
+     * @param mixed $amount Amount as entered.
+     * @return bool
+     */
+    public static function is_range( $amount ) {
+        $number = '[\d\x{00BC}-\x{00BE}\x{2150}-\x{215E}]';
+        $amount = is_scalar( $amount ) ? html_entity_decode( (string) $amount, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : '';
+
+        return 1 === preg_match( '/' . $number . '\s*[-\x{2013}\x{2014}]\s*' . $number . '/u', $amount );
+    }
+
+    /**
+     * Describes the ingredients and substitutes of an imported recipe that have a range as amount.
+     *
+     * @since 2.0.0
+     * @param string                           $title       Recipe title.
+     * @param array<int, array<string, mixed>> $ingredients Ingredients.
+     * @return string The title and those ingredients, or '' without any.
+     */
+    public static function range_report( $title, $ingredients ) {
+        $ranges = [];
+        foreach ( $ingredients as $ingredient ) {
+            foreach ( array_merge( [ $ingredient ], \Cooked_Recipes::ingredient_substitutions( $ingredient ) ) as $item ) {
+                if ( isset( $item['amount'] ) && self::is_range( $item['amount'] ) ) {
+                    $ranges[] = trim( $item['amount'] . ' ' . ( isset( $item['name'] ) ? $item['name'] : '' ) );
+                }
+            }
+        }
+
+        return $ranges ? html_entity_decode( $title . ': ' . implode( ', ', $ranges ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : '';
+    }
+
+    /**
      * The measurement units (filterable).
      *
      * @return array<string, array<string, mixed>>

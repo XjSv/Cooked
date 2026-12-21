@@ -252,6 +252,7 @@ class Import {
                 echo '<span class="cooked-progress cooked-import-progress"><span class="cooked-progress-bar"></span></span><span class="cooked-progress-text cooked-import-progress-text">0 / ' . esc_html( $total ) . '</span>';
             echo '</p>';
             echo '<p class="cooked-batch-errors" role="alert" style="display:none; color:#d63638;"></p>';
+            echo '<div class="cooked-import-warnings" role="status" style="display:none;"></div>';
             echo '<p class="cooked-batch-completed cooked-import-completed"><strong>Import Complete!</strong> You can now <a href="' . esc_url( add_query_arg( [ 'page' => 'cooked_import' ], esc_url( admin_url( 'admin.php' ) ) ) ) . '">' . esc_html__( 'reload', 'cooked' ) . '</a> the import screen.</p>';
         }
     }
@@ -313,6 +314,7 @@ class Import {
         echo '</p>';
         echo '<p id="cooked-csv-import-completed" style="display:none;"><strong>' . esc_html__( 'Import Complete!', 'cooked' ) . '</strong> ' . esc_html__( 'You can now', 'cooked' ) . ' <a href="' . esc_url( add_query_arg( [ 'page' => 'cooked_import' ], admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'reload', 'cooked' ) . '</a> ' . esc_html__( 'the import screen or', 'cooked' ) . ' <a href="' . esc_url( admin_url( 'edit.php?post_type=cp_recipe' ) ) . '">' . esc_html__( 'view your recipes', 'cooked' ) . '</a>.</p>';
         echo '<div id="cooked-csv-import-errors" style="display:none; color: #d63638; margin-top: 10px;"></div>';
+        echo '<div class="cooked-import-warnings" role="status" style="display:none;"></div>';
         echo '</form>';
     }
 }

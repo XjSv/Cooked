@@ -80,7 +80,7 @@ class DeliciousRecipes {
      * @since 1.8.2
      * @access public
      * @param int $id Recipe ID to import.
-     * @return array{status: bool, message: string} Whether the recipe was imported, and the error if not.
+     * @return array{status: bool, message: string, ranges?: string} Whether the recipe was imported, the error if not, and the ingredients with a range as amount.
      * @throws \Throwable Any error while the recipe is saved.
      */
     public static function import_recipe( $id ) {
@@ -111,7 +111,7 @@ class DeliciousRecipes {
         }
 
         try {
-            return self::save_recipe_data( $new_recipe_id, $id, $delicious_recipe );
+            return self::save_recipe_data( $new_recipe_id, $id, $delicious_recipe, $post );
         } catch ( \Throwable $e ) {
             // Running the import again would create a second copy next to a half-finished one.
             wp_delete_post( $new_recipe_id, true );
@@ -126,9 +126,10 @@ class DeliciousRecipes {
      * @param int                  $new_recipe_id    New recipe ID.
      * @param int                  $id               Source recipe ID.
      * @param array<string, mixed> $delicious_recipe WP Delicious recipe data.
-     * @return array{status: bool, message: string} Whether the recipe was saved, and the error if not.
+     * @param \WP_Post|null        $post             Source recipe.
+     * @return array{status: bool, message: string, ranges?: string} Whether the recipe was saved, the error if not, and the ingredients with a range as amount.
      */
-    private static function save_recipe_data( $new_recipe_id, $id, $delicious_recipe ) {
+    private static function save_recipe_data( $new_recipe_id, $id, $delicious_recipe, $post ) {
         global $_cooked_settings;
 
         if ( isset( $_cooked_settings['default_content'] ) ) {
@@ -394,6 +395,7 @@ class DeliciousRecipes {
         return [
             'status'  => true,
             'message' => '',
+            'ranges'  => \Cooked_Measurements::range_report( isset( $post->post_title ) ? $post->post_title : '', $new_cp_recipe_meta['ingredients'] ),
         ];
     }
 

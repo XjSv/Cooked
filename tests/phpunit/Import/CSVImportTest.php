@@ -238,4 +238,22 @@ class CSVImportTest extends TestCase {
             unset( $GLOBALS['_cooked_test_post_meta'][1] );
         }
     }
+
+    public function test_import_reports_the_rows_with_a_range_as_amount() {
+        $path = tempnam( sys_get_temp_dir(), 'cooked' );
+        file_put_contents( $path, "title,ingredients\nPlain,2|cup|Flour\nSoup & Bread,2-3|cloves|garlic|1|cup|Milk||1–2|cup|Cream\n" );
+
+        try {
+            $results = Cooked_CSV_Import::import_from_file( $path );
+            $saved   = $GLOBALS['_cooked_test_post_meta'][1]['_recipe_settings']['ingredients'];
+        } finally {
+            unlink( $path );
+            unset( $GLOBALS['_cooked_test_post_meta'][1] );
+        }
+
+        $this->assertSame( 2, $results['success'] );
+        $this->assertSame( [], $results['errors'] );
+        $this->assertSame( [ 'Row 3: Soup & Bread: 2-3 garlic, 1–2 Cream' ], $results['warnings'] );
+        $this->assertSame( '2-3', reset( $saved )['amount'] );
+    }
 }

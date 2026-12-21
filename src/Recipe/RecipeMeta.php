@@ -616,7 +616,7 @@ class RecipeMeta {
                         <div id="cooked-bulk-add-preview-list" class="cooked-bulk-add-preview-list"></div>
                         <p class="cooked-bulk-add-preview-notice cooked-bulk-add-preview-notice-ingredients" role="note">
                             <span class="cooked-bulk-add-preview-notice-mark" aria-hidden="true">*</span>
-                            <span class="cooked-bulk-add-preview-notice-text"><?php echo esc_html__( 'Please review the parsed fields before adding. Automatic parsing may misread amounts—for example, a range written as 2-3 could appear as 23 unless you correct it.', 'cooked' ); ?></span>
+                            <span class="cooked-bulk-add-preview-notice-text"><?php echo esc_html__( 'Please review the parsed fields before adding. Automatic parsing may misread amounts. Ranges such as 2-3 are not supported as an amount and stay in the item name.', 'cooked' ); ?></span>
                         </p>
                     </div>
                 </div>

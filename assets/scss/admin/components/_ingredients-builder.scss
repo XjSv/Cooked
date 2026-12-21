@@ -433,3 +433,15 @@
 #cooked-directions-builder .cooked-direction-block.cooked-direction-heading .cooked-delete-direction {
     top: 14px;
 }
+
+#cooked-ingredients-builder .cooked-range-warning {
+    clear: both;
+    margin: 0;
+    padding: 4px 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #b45309;
+
+    // The row is a grid on phones and in the new editor layout.
+    grid-column: 1 / -1;
+}

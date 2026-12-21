@@ -546,7 +546,9 @@
 
         .cooked-bulk-add-preview-notice-ingredients,
         .cooked-bulk-add-preview-notice-mark,
-        .cooked-bulk-add-preview-notice-text {
+        .cooked-bulk-add-preview-notice-text,
+        .cooked-bulk-add-has-range .cooked-range-warning,
+        #cooked-ingredients-builder .cooked-range-warning {
             color: #f0a542;
         }
 

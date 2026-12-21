@@ -1065,6 +1065,7 @@ var cookedSortableTouchHandler = function(event) {
                     $block.find('.cooked-add-substitution').trigger('focus');
                 }
                 cooked_update_has_substitution($block);
+                cooked_update_range_warning($block);
             });
 
             $_CookedIngredientBuilder.parent().on('click', '.cooked-show-heading-element', function(e) {
@@ -1076,6 +1077,10 @@ var cookedSortableTouchHandler = function(event) {
                 if ( expanded ) {
                     thisParent.find('select[data-ingredient-part="section_heading_element"]').focus();
                 }
+            });
+
+            $_CookedIngredientBuilder.on('input', 'input[data-ingredient-part="amount"], input[data-substitution-part="amount"]', function() {
+                cooked_update_range_warning($(this).closest('.cooked-ingredient-block'));
             });
 
             $_CookedIngredientBuilder.on('keyup change', 'input[data-substitution-part="name"]', function() {
@@ -1742,6 +1747,33 @@ function cooked_update_has_substitution($block) {
     $block.toggleClass('cooked-has-substitution', hasSubstitute);
 }
 
+/** Whether an amount is a range such as "2-3", which is not supported. */
+function cooked_is_amount_range(amount) {
+    return /[\d\u00BC-\u00BE\u2150-\u215E]\s*[-\u2013\u2014]\s*[\d\u00BC-\u00BE\u2150-\u215E]/.test(amount);
+}
+
+/** Shows or removes the warning under an ingredient that has a range as an amount. */
+function cooked_update_range_warning($block) {
+    var $amounts = $block.find('input[data-ingredient-part="amount"], input[data-substitution-part="amount"]'),
+        $ranges = $amounts.filter(function() {
+            return cooked_is_amount_range(this.value);
+        }),
+        $warning = $block.children('.cooked-range-warning');
+
+    $amounts.not($ranges).removeAttr('aria-invalid aria-describedby');
+    if (!$ranges.length) {
+        $warning.remove();
+        return;
+    }
+    if (!$warning.length) {
+        $warning = jQuery('<p class="cooked-range-warning" role="status"></p>')
+            .attr('id', 'cooked-range-warning-' + cooked_get_random_int(10000000, 99999999))
+            .appendTo($block)
+            .text(cooked_admin_functions_js_vars.i18n_range_not_supported);
+    }
+    $ranges.attr({ 'aria-invalid': 'true', 'aria-describedby': $warning.attr('id') });
+}
+
 function cooked_reset_ingredient_builder() {
     var ingredientBlocks = jQuery('.cooked-ingredient-block'),
         total_ingredients_blocks = 0,
@@ -1783,6 +1815,8 @@ function cooked_reset_ingredient_builder() {
                     });
                 });
             }
+
+            cooked_update_range_warning($_this);
         });
 
         if ($_CookedAutoNutritionButton.length) {
@@ -2159,15 +2193,29 @@ function cooked_init_bulk_add($) {
         }
     }
 
+    /** Marks a preview row whose line starts with a range, until it has a single amount. */
+    function updateRowWarning($row) {
+        var amount = $row.find('.cooked-bulk-add-parsed-amount').val().trim(),
+            hasRange = amount ? cooked_is_amount_range(amount) : !!$row.data('range');
+        $row.toggleClass('cooked-bulk-add-has-range', hasRange);
+        if (!hasRange) {
+            $row.children('.cooked-range-warning').remove();
+        } else if (!$row.children('.cooked-range-warning').length) {
+            $('<p class="cooked-range-warning"></p>').text(jsVars.i18n_range_not_supported).appendTo($row);
+        }
+    }
+
     /** Fills the preview rows with the parsed values, except the rows the user has edited. */
     function fillParsedIngredients(parsed) {
         $previewList.find('.cooked-bulk-add-preview-row-ingredient').each(function() {
             var $row = $(this),
                 p = parsed[$row.data('index')];
             if (!p || $row.data('edited')) return;
+            $row.data('range', !!p.range);
             $row.find('.cooked-bulk-add-parsed-amount').val(p.amount);
             $row.find('.cooked-bulk-add-parsed-unit').val(p.measurement);
             $row.find('.cooked-bulk-add-parsed-name').val(p.name);
+            updateRowWarning($row);
         });
     }
 
@@ -2240,7 +2288,9 @@ function cooked_init_bulk_add($) {
     });
 
     $previewList.on('input', '.cooked-bulk-add-parsed-amount, .cooked-bulk-add-parsed-unit, .cooked-bulk-add-parsed-name', function() {
-        $(this).closest('.cooked-bulk-add-preview-row').data('edited', true);
+        var $row = $(this).closest('.cooked-bulk-add-preview-row');
+        $row.data('edited', true);
+        updateRowWarning($row);
     });
 
     $previewList.on('change', 'input[type="checkbox"]', function() {

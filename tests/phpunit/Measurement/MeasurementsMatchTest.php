@@ -57,4 +57,31 @@ class MeasurementsMatchTest extends TestCase {
             Cooked_Measurements::import_ingredient_parts( '3', '', ' ripe bananas ' )
         );
     }
+
+    /**
+     * @dataProvider amounts
+     */
+    public function test_ranges_are_recognized( $amount, $expected ) {
+        $this->assertSame( $expected, Cooked_Measurements::is_range( $amount ) );
+    }
+
+    public function amounts() {
+        return [
+            'hyphen'                  => [ '2-3', true ],
+            'spaces'                  => [ '2 - 3', true ],
+            'en dash'                 => [ '2–3', true ],
+            'em dash'                 => [ '2—3', true ],
+            'encoded dash'            => [ '2&ndash;3', true ],
+            'fractions'               => [ '1/2-1', true ],
+            'fraction characters'     => [ '½–¾', true ],
+            'after a word'            => [ 'about 2-3', true ],
+            'one amount'              => [ '2', false ],
+            'mixed number'            => [ '1 1/2', false ],
+            'dash without a number'   => [ '2-', false ],
+            'size in front of a word' => [ '14-ounce', false ],
+            'empty'                   => [ '', false ],
+            'no amount'               => [ null, false ],
+            'not a text'              => [ [ '2-3' ], false ],
+        ];
+    }
 }

@@ -29,15 +29,16 @@ class CsvImport {
      * Parse and import recipes from CSV file
      *
      * @param string $file_path Path to the CSV file.
-     * @return array<string, mixed> Results with the success count and errors.
+     * @return array<string, mixed> Results with the success count, errors and ingredients with a range as amount.
      */
     public static function import_from_file( $file_path ) {
         global $_cooked_settings;
 
         $results = [
-            'success' => 0,
-            'errors'  => [],
-            'total'   => 0,
+            'success'  => 0,
+            'errors'   => [],
+            'warnings' => [],
+            'total'    => 0,
         ];
 
         if ( ! file_exists( $file_path ) ) {
@@ -113,6 +114,10 @@ class CsvImport {
                 $import_result = self::import_recipe( $data, $row_number );
                 if ( $import_result['success'] ) {
                     ++$results['success'];
+                    if ( '' !== $import_result['ranges'] ) {
+                        /* translators: 1: CSV row number, 2: recipe title and ingredients */
+                        $results['warnings'][] = sprintf( __( 'Row %1$d: %2$s', 'cooked' ), $row_number, $import_result['ranges'] );
+                    }
                 } else {
                     $error_msg = isset( $import_result['error'] ) ? $import_result['error'] : sprintf(
                         /* translators: %d: row number */
@@ -458,6 +463,7 @@ class CsvImport {
         return [
             'success'   => true,
             'recipe_id' => $recipe_id,
+            'ranges'    => \Cooked_Measurements::range_report( $data['title'], $recipe_meta['ingredients'] ?? [] ),
         ];
     }
 

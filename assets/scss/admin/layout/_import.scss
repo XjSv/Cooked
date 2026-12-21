@@ -41,6 +41,12 @@
     padding: 0;
 }
 
+#cooked_import_settings .cooked-import-warnings ul {
+    margin: 0 0 1rem 1.5rem;
+    font-size: 0.9rem;
+    list-style: disc;
+}
+
 #cooked_import_settings .cooked-import-note {
     padding: 12px 16px;
     border-left: 3px solid var(--cooked-color-accent);

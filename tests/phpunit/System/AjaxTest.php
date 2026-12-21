@@ -281,4 +281,22 @@ class AjaxTest extends TestCase {
             unset( $GLOBALS['_cooked_test_do_shortcode'], $GLOBALS['_cooked_test_json'], $GLOBALS['_cooked_test_deleted_posts'], $GLOBALS['_cooked_test_post_meta'][1] );
         }
     }
+
+    public function test_bulk_ingredients_keep_a_range_in_the_name() {
+        $GLOBALS['_cooked_test_logged_in'] = true;
+        $GLOBALS['_cooked_test_json']      = [];
+        $_POST = [ 'nonce' => 'x', 'lines' => [ '2-3 cloves garlic', '2–3 cups flour', '½ - 1 tsp salt', '2 cloves garlic', '2-3' ] ];
+
+        ( new ReflectionClass( Cooked_Ajax::class ) )->newInstanceWithoutConstructor()->parse_bulk_ingredients();
+        $parsed = $GLOBALS['_cooked_test_json'][0]['data']['parsed'];
+        $_POST  = [];
+        unset( $GLOBALS['_cooked_test_json'] );
+
+        $this->assertSame( [ '', '', '', '2', '' ], array_column( $parsed, 'amount' ) );
+        $this->assertSame( [ '', '', '', 'clove', '' ], array_column( $parsed, 'measurement' ) );
+        $this->assertSame( [ '2-3 cloves garlic', '2–3 cups flour', '½ - 1 tsp salt', 'garlic', '2-3' ], array_column( $parsed, 'name' ) );
+        $this->assertSame( [ true, true, true, false, true ], array_map( function ( $row ) {
+            return ! empty( $row['range'] );
+        }, $parsed ) );
+    }
 }

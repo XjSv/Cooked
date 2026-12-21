@@ -47,6 +47,14 @@ class Recipes {
     private static $trimmed_texts = [];
 
     /**
+     * The taxonomies the current recipe list filters by in its own attributes.
+     *
+     * @since 2.0.0
+     * @var string[]
+     */
+    private static $list_taxonomies = [];
+
+    /**
      * Registers the recipe display hooks.
      */
     public function __construct() {
@@ -1454,8 +1462,17 @@ endif;
 
         do_action( 'cooked_check_recipe_query' );
 
+        $list_filters          = self::list_tax_query( $atts );
+        self::$list_taxonomies = array_column( array_filter( $list_filters, [ __CLASS__, 'is_inclusion_clause' ] ), 'taxonomy' );
+        $use_defaults          = ! isset( $atts['browse_defaults'] ) || $atts['browse_defaults'];
+
         if ( isset( $_cooked_settings['recipe_taxonomies'] ) && ! empty( $_cooked_settings['recipe_taxonomies'] ) ) :
             foreach ( $_cooked_settings['recipe_taxonomies'] as $taxonomy ) :
+                // The recipe query also holds the site's defaults, which the list's own filters replace.
+                if ( ( ! $use_defaults || in_array( $taxonomy, self::$list_taxonomies, true ) ) && ! self::is_requested_filter( $taxonomy ) ) :
+                    continue;
+                endif;
+
                 if ( isset( $recipe_query[ $taxonomy ] ) && $recipe_query[ $taxonomy ] ) :
                     $term_ids = self::existing_term_ids( $taxonomy, implode( ',', self::taxonomy_query_terms( $recipe_query[ $taxonomy ] ) ) );
 
@@ -1470,9 +1487,9 @@ endif;
                 endif;
             endforeach;
 
-            if ( empty( $tax_query ) && ! self::default_filters_cleared() ) :
+            if ( empty( $tax_query ) && $use_defaults && ! self::default_filters_cleared() ) :
                 foreach ( $_cooked_settings['recipe_taxonomies'] as $taxonomy ) :
-                    if ( isset( $_cooked_settings[ 'browse_default_' . $taxonomy ] ) && $_cooked_settings[ 'browse_default_' . $taxonomy ] ) :
+                    if ( ! in_array( $taxonomy, self::$list_taxonomies, true ) && ! empty( $_cooked_settings[ 'browse_default_' . $taxonomy ] ) ) :
                         $tax_query['relation'] = 'AND';
                         $tax_query[]           = [
                             'taxonomy' => $taxonomy,
@@ -1484,24 +1501,7 @@ endif;
             endif;
         endif;
 
-        if ( empty( $tax_query ) ) :
-
-            if ( $atts['category'] ) :
-                $terms = self::taxonomy_query_terms( $atts['category'] );
-
-                if ( ! empty( $terms ) ) :
-                    $tax_query['relation'] = 'AND';
-                    $tax_query[]           = [
-                        'taxonomy' => 'cp_recipe_category',
-                        'field'    => self::taxonomy_query_field( $terms ),
-                        'terms'    => $terms,
-                    ];
-                endif;
-            endif;
-
-            $tax_query = apply_filters( 'cooked_tax_query_filter', $tax_query, $atts );
-
-        endif;
+        $tax_query = self::merge_tax_queries( $tax_query, $list_filters );
 
         $sorting_type  = get_query_var( 'cooked_browse_sort_by', isset( $_cooked_settings['browse_default_sort'] ) && $_cooked_settings['browse_default_sort'] ? $_cooked_settings['browse_default_sort'] : 'date_desc' );
         $sorting_type  = sanitize_key( $sorting_type );
@@ -1607,6 +1607,73 @@ endif;
             $recipe_settings = $previous_recipe_settings;
         // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
         }
+    }
+
+    /**
+     * The taxonomy filters a recipe list has in its own attributes.
+     *
+     * @since 2.0.0
+     * @param array<int|string, mixed> $atts List attributes.
+     * @return array<int|string, mixed>
+     */
+    private static function list_tax_query( $atts ) {
+        $tax_query = [];
+        $terms     = ! empty( $atts['category'] ) ? self::taxonomy_query_terms( $atts['category'] ) : [];
+
+        if ( ! empty( $terms ) ) {
+            $tax_query = [
+                'relation' => 'AND',
+                [
+                    'taxonomy' => 'cp_recipe_category',
+                    'field'    => self::taxonomy_query_field( $terms ),
+                    'terms'    => $terms,
+                ],
+            ];
+        }
+
+        return (array) apply_filters( 'cooked_tax_query_filter', $tax_query, $atts );
+    }
+
+    /**
+     * Combines the chosen filters with a list's own. A chosen filter replaces the list's filter of the same taxonomy.
+     *
+     * @since 2.0.0
+     * @param array<int|string, mixed> $chosen       Filters of the visitor and the site's defaults.
+     * @param array<int|string, mixed> $list_filters Filters of the list.
+     * @return array<int|string, mixed>
+     */
+    private static function merge_tax_queries( $chosen, $list_filters ) {
+        if ( empty( $chosen ) || empty( $list_filters ) ) {
+            return $chosen ? $chosen : $list_filters;
+        }
+
+        if ( isset( $list_filters['relation'] ) && 'OR' === strtoupper( $list_filters['relation'] ) ) {
+            $chosen[] = $list_filters;
+
+            return $chosen;
+        }
+
+        unset( $list_filters['relation'] );
+        $chosen_taxonomies = array_column( $chosen, 'taxonomy' );
+
+        foreach ( $list_filters as $clause ) {
+            if ( ! self::is_inclusion_clause( $clause ) || ! in_array( $clause['taxonomy'], $chosen_taxonomies, true ) ) {
+                $chosen[] = $clause;
+            }
+        }
+
+        return $chosen;
+    }
+
+    /**
+     * Whether part of a taxonomy query limits recipes to some terms of a taxonomy.
+     *
+     * @since 2.0.0
+     * @param mixed $clause Part of a taxonomy query.
+     * @return bool
+     */
+    private static function is_inclusion_clause( $clause ) {
+        return is_array( $clause ) && ! empty( $clause['taxonomy'] ) && ( ! isset( $clause['operator'] ) || 'IN' === $clause['operator'] );
     }
 
     /**
@@ -3010,14 +3077,13 @@ endif;
     }
 
     /**
-     * Whether a taxonomy filter comes from the site's defaults or the browse page itself
-     * instead of the visitor.
+     * Whether the visitor chose an existing term of a taxonomy.
      *
      * @since 2.0.0
      * @param string $taxonomy Taxonomy.
      * @return bool
      */
-    private static function is_default_filter( $taxonomy ) {
+    private static function is_requested_filter( $taxonomy ) {
         global $wp_query;
 
         $query     = isset( $wp_query->query ) && is_array( $wp_query->query ) ? $wp_query->query : [];
@@ -3029,7 +3095,19 @@ endif;
             $requested = sanitize_text_field( wp_unslash( (string) $_GET[ $taxonomy ] ) );
         }
 
-        if ( $requested && self::existing_term_ids( $taxonomy, implode( ',', self::taxonomy_query_terms( $requested ) ) ) ) {
+        return $requested && self::existing_term_ids( $taxonomy, implode( ',', self::taxonomy_query_terms( $requested ) ) );
+    }
+
+    /**
+     * Whether a taxonomy filter comes from the site's defaults or the browse page itself
+     * instead of the visitor.
+     *
+     * @since 2.0.0
+     * @param string $taxonomy Taxonomy.
+     * @return bool
+     */
+    private static function is_default_filter( $taxonomy ) {
+        if ( self::is_requested_filter( $taxonomy ) ) {
             return false;
         }
 
@@ -3043,7 +3121,7 @@ endif;
     }
 
     /**
-     * Whether the settings have a default browse filter for a taxonomy that the visitor did not remove.
+     * Whether the settings have a default browse filter for a taxonomy that neither the visitor nor the list replaced.
      *
      * @since 2.0.0
      * @param string $taxonomy Taxonomy.
@@ -3052,7 +3130,7 @@ endif;
     private static function has_default_setting( $taxonomy ) {
         global $_cooked_settings;
 
-        return ! self::default_filters_cleared() && ! empty( $_cooked_settings[ 'browse_default_' . $taxonomy ] );
+        return ! self::default_filters_cleared() && ! in_array( $taxonomy, self::$list_taxonomies, true ) && ! empty( $_cooked_settings[ 'browse_default_' . $taxonomy ] );
     }
 
     /**

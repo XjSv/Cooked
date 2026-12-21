@@ -232,6 +232,38 @@ test.describe('Browse page with several forms or lists', () => {
     await expect(search).toHaveValue('E2E Seed');
   });
 
+  test('a search with a slash is sent in the query string', async ({ page }) => {
+    await page.goto(`/${BROWSE_SLUG}`, { waitUntil: 'networkidle' });
+    const search = browseForms(page).locator('.cooked-browse-search');
+
+    await search.fill('beef/none');
+    await search.press('Enter');
+
+    await expect(page).toHaveURL(/\?cooked_search_s=beef%2Fnone$/);
+    await expect(page).not.toHaveURL(/\/search\//);
+    await expect(titles(page)).toHaveCount(0);
+
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(search).toHaveValue('beef/none');
+    await expect(titles(page)).toHaveCount(0);
+  });
+
+  test('a list category replaces the default category', async ({ page }) => {
+    const breakfast = wpCliArgs(['term', 'get', 'cp_recipe_category', 'e2e-breakfast', '--by=slug', '--field=term_id']);
+    const pageId = createPage('E2E Bread Default', '[cooked-browse category="e2e-bread"]');
+    created.push(pageId);
+
+    try {
+      setCookedSettings({ ...settings, browse_default_cp_recipe_category: breakfast });
+      await page.goto(`/?page_id=${pageId}`, { waitUntil: 'networkidle' });
+      await expect(titles(page).filter({ hasText: SEED_RECIPES.bread.title }).first()).toBeVisible();
+      await expect(page.locator('.cooked-filter-chip')).toHaveAttribute('data-term', 'e2e-bread');
+      await expect(browseForms(page).locator(category('e2e-bread'))).toBeChecked();
+    } finally {
+      setCookedSettings(settings);
+    }
+  });
+
   test('a filter chip without a checkbox updates the list in place', async ({ page }) => {
     const content = wpCliArgs(['post', 'get', browsePageId, '--field=post_content']);
     wpCliArgs(['post', 'update', browsePageId, '--post_content=[cooked-browse hide_browse="true"]']);

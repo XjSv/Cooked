@@ -1631,6 +1631,96 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertStringContainsString( 'data-term="desserts"', $this->filter_markup( [], 'cp_recipe_cuisine' )['chips'] );
     }
 
+    /**
+     * The terms each taxonomy of a recipe list is filtered by. Mains (5) is the default category.
+     */
+    private function list_filters( $atts, $requested = [], $callback = null ) {
+        $term = function ( $id, $slug, $taxonomy ) {
+            return (object) [ 'term_id' => $id, 'name' => ucfirst( $slug ), 'slug' => $slug, 'taxonomy' => $taxonomy, 'parent' => 0 ];
+        };
+        $GLOBALS['_cooked_test_terms'] = [
+            $term( 5, 'mains', 'cp_recipe_category' ),
+            $term( 6, 'desserts', 'cp_recipe_category' ),
+            $term( 7, 'italian', 'cp_recipe_cuisine' ),
+        ];
+        $GLOBALS['_cooked_settings']   = [
+            'recipe_taxonomies'                 => [ 'cp_recipe_category', 'cp_recipe_cuisine' ],
+            'browse_page'                       => 1,
+            'browse_default_cp_recipe_category' => 5,
+        ];
+        $GLOBALS['wp_query']           = (object) [ 'query' => $requested ];
+
+        $recipes = ( new ReflectionClass( 'Cooked_Recipes' ) )->newInstanceWithoutConstructor();
+        add_action( 'cooked_check_recipe_query', [ $recipes, 'check_recipe_query' ] );
+        $list = function () use ( $atts ) {
+            return Cooked_Recipes::list_view( $this->list_view_atts( $atts ) );
+        };
+
+        try {
+            $this->list_html = $callback ? $this->with_filter( 'cooked_tax_query_filter', $callback, $list ) : $list();
+        } finally {
+            remove_action( 'cooked_check_recipe_query', [ $recipes, 'check_recipe_query' ] );
+        }
+
+        return $GLOBALS['recipe_args']['tax_query'] ?? [];
+    }
+
+    private $list_html = '';
+
+    public function test_a_list_category_replaces_the_default_and_stays_with_chosen_filters() {
+        $terms = function ( $tax_query ) {
+            return array_column( $tax_query, 'terms', 'taxonomy' );
+        };
+
+        $this->assertSame( [ 'cp_recipe_category' => [ 5 ] ], $terms( $this->list_filters( [] ) ) );
+
+        $this->assertSame( [ 'cp_recipe_category' => [ 'desserts' ] ], $terms( $this->list_filters( [ 'category' => 'desserts' ] ) ) );
+        $this->assertStringNotContainsString( 'cooked_show_all', $this->list_html );
+
+        $both = $this->list_filters( [ 'category' => 'desserts' ], [ 'cp_recipe_cuisine' => 'italian' ] );
+        $this->assertSame( 'AND', $both['relation'] );
+        $this->assertEquals( [ 'cp_recipe_category' => [ 'desserts' ], 'cp_recipe_cuisine' => [ 7 ] ], $terms( $both ) );
+
+        // The links of other categories still open them on the browse page.
+        $this->assertSame( [ 'cp_recipe_category' => [ 5 ] ], $terms( $this->list_filters( [ 'category' => 'desserts' ], [ 'cp_recipe_category' => 'mains' ] ) ) );
+
+        $this->assertSame( [ 'cp_recipe_category' => [ 'desserts' ] ], $terms( $this->list_filters( [ 'category' => 'desserts' ], [ 'cp_recipe_category' => 'unknown' ] ) ) );
+    }
+
+    public function test_a_list_can_be_shown_without_the_browse_defaults() {
+        $this->assertSame( [], $this->list_filters( [ 'browse_defaults' => false ] ) );
+    }
+
+    public function test_filters_added_by_code_stay_with_chosen_filters() {
+        $exclusion = [ 'taxonomy' => 'cp_recipe_category', 'terms' => [ 6 ], 'operator' => 'NOT IN' ];
+        $tax_query = $this->list_filters(
+            [],
+            [ 'cp_recipe_category' => 'mains' ],
+            function ( $tax_query ) use ( $exclusion ) {
+                $tax_query[] = $exclusion;
+                return $tax_query;
+            }
+        );
+        $this->assertSame( [ 5 ], $tax_query[0]['terms'] );
+        $this->assertSame( $exclusion, $tax_query[1] );
+
+        $either    = [
+            'relation' => 'OR',
+            [ 'taxonomy' => 'cp_recipe_category', 'terms' => [ 6 ] ],
+            [ 'taxonomy' => 'cp_recipe_diet', 'terms' => [ 8 ] ],
+        ];
+        $tax_query = $this->list_filters(
+            [],
+            [ 'cp_recipe_cuisine' => 'italian' ],
+            function () use ( $either ) {
+                return $either;
+            }
+        );
+        $this->assertSame( 'AND', $tax_query['relation'] );
+        $this->assertSame( [ 7 ], $tax_query[0]['terms'] );
+        $this->assertSame( $either, $tax_query[1] );
+    }
+
     public function test_search_options_set_to_false_are_off() {
         $shortcodes = ( new ReflectionClass( 'Cooked_Shortcodes' ) )->newInstanceWithoutConstructor();
         $off        = $shortcodes->cooked_search_shortcode( [ 'compact' => 'false', 'hide_browse' => 'false', 'hide_sorting' => 'false', 'inline_browse' => 'false' ] );

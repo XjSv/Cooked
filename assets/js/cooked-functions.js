@@ -318,7 +318,10 @@ var cooked_loading = false;
                     segments.push(encodeURIComponent(field.prefix) + '/' + safeValue);
                 });
 
-                if (values.search) {
+                // Some servers refuse an encoded slash in the path.
+                var searchInQuery = values.search.indexOf('/') !== -1;
+
+                if (values.search && !searchInQuery) {
                     segments.push('search/' + encodeURIComponent(values.search));
                 }
 
@@ -331,6 +334,10 @@ var cooked_loading = false;
                 var baseUrl = cooked_functions_js_vars.browse_page_url || cooked_functions_js_vars.site_url;
 
                 var browseUrl = (baseUrl + '/' + segments.join('/')).replace(/\/+/g, '/').replace(':/', '://');
+
+                if (searchInQuery) {
+                    browseUrl += (browseUrl.indexOf('?') === -1 ? '?' : '&') + 'cooked_search_s=' + encodeURIComponent(values.search);
+                }
 
                 // The author rewrite rule cannot be combined with the other segments.
                 if (values.author) {

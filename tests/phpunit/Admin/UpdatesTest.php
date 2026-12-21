@@ -683,6 +683,34 @@ class UpdatesTest extends FilterTestCase {
         $this->assertFalse( get_option( 'cooked_related_version' ) );
     }
 
+    public function test_an_option_that_is_only_reported_as_deleted_is_retried() {
+        $GLOBALS['_cooked_test_options']['cooked_related_version'] = '5';
+        $still_stored = function () {
+            $GLOBALS['_cooked_test_options']['cooked_related_version'] = '5';
+        };
+        add_action( 'delete_option_cooked_related_version', $still_stored );
+
+        $this->assert_update_is_retried_until_saved(
+            'purge_legacy_related_recipes_cache',
+            function () use ( $still_stored ) {
+                remove_action( 'delete_option_cooked_related_version', $still_stored );
+            }
+        );
+        $this->assertFalse( get_option( 'cooked_related_version' ) );
+    }
+
+    public function test_an_option_that_cannot_be_checked_after_deleting_is_retried() {
+        $GLOBALS['_cooked_test_options']['cooked_related_version'] = '5';
+        $GLOBALS['_cooked_test_failing_query']                     = "option_name = 'cooked_related_version'";
+
+        $this->assert_update_is_retried_until_saved(
+            'purge_legacy_related_recipes_cache',
+            function () {
+                $GLOBALS['_cooked_test_failing_query'] = '';
+            }
+        );
+    }
+
     public function test_a_recipe_that_is_not_saved_is_retried() {
         $GLOBALS['_cooked_test_get_posts']                         = [ 7 ];
         $GLOBALS['_cooked_test_post_meta'][7]['_recipe_settings'] = [ 'content' => "a\r\nb" ];

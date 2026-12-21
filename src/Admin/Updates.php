@@ -796,8 +796,8 @@ class Updates {
     /**
      * Delete an option and check that its row is gone.
      *
-     * Reads the database, because delete_option() also caches the option as missing when the
-     * query fails.
+     * Always reads the database: delete_option() caches the option as missing when its query
+     * fails, and can return true while the row is still there.
      *
      * @param string $option Option name.
      * @return bool Whether the option is gone.
@@ -805,12 +805,12 @@ class Updates {
     private static function delete_stored_option( $option ) {
         global $wpdb;
 
-        if ( delete_option( $option ) ) {
-            return true;
-        }
+        delete_option( $option );
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The cached value can be wrong here.
-        return null === $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $option ) );
+        $stored = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $option ) );
+
+        return null === $stored && '' === $wpdb->last_error;
     }
 
     /**

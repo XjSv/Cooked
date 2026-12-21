@@ -421,7 +421,8 @@ class Enqueues {
         $load_cooked_admin_assets = false;
 
         foreach ( $cooked_admin_hooks as $hook_slug ) {
-            if ( strpos( $hook, $hook_slug ) || $hook_slug === $hook ) {
+            // A menu page's hook is its parent's name, "_page_" and its slug.
+            if ( $hook_slug === $hook || substr( $hook, -strlen( '_page_' . $hook_slug ) ) === '_page_' . $hook_slug ) {
                 $load_cooked_admin_assets = true;
             }
         }

@@ -23,6 +23,7 @@ $recipe          = $recipe_array;
 
 // A password-protected or members-only recipe keeps its excerpt private.
 $show_excerpt = in_array( 'excerpt', $_cooked_settings['recipe_info_display_options'], true ) && ! empty( $recipe_settings['excerpt'] ) && Cooked_Recipes::visitor_can_view( $recipe['id'] );
+$show_excerpt = $show_excerpt && isset( $args['hide_excerpt'] ) && ! rest_sanitize_boolean( $args['hide_excerpt'] );
 
 if ( is_array( $recipe_classes ) && ! empty( $recipe_classes ) ) {
 	array_walk( $recipe_classes, 'esc_attr' );
@@ -76,9 +77,7 @@ if ( $show_excerpt ) :
         do_action( 'cooked_recipe_grid_before_excerpt', $recipe );
 
 if ( $show_excerpt ) :
-	if ( ( isset( $args['hide_excerpt'] ) && 'true' !== $args['hide_excerpt'] ) ) :
-		echo '<span class="cooked-recipe-card-excerpt">' . wp_kses_post( $recipe_settings['excerpt'] ) . '</span>';
-	endif;
+	echo '<span class="cooked-recipe-card-excerpt">' . wp_kses_post( $recipe_settings['excerpt'] ) . '</span>';
         endif;
 
         do_action( 'cooked_recipe_grid_after_excerpt', $recipe );

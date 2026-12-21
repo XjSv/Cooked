@@ -33,7 +33,7 @@ class Seo {
         global $_cooked_settings;
 
         if ( ! isset( $_cooked_settings['advanced'] ) || ( isset( $_cooked_settings['advanced'] ) && ! in_array( 'disable_schema_output', $_cooked_settings['advanced'], true ) ) ) {
-            $schema_values_json = wp_json_encode( self::schema_values( $recipe ) );
+            $schema_values_json = wp_json_encode( self::schema_values( $recipe ), JSON_HEX_TAG );
 
             $schema_html      = '<script type="application/ld+json">';
                 $schema_html .= $schema_values_json;
@@ -43,6 +43,28 @@ class Seo {
         } else {
             return '';
         }
+    }
+
+    /**
+     * Recipe text without shortcodes, HTML tags and entities.
+     *
+     * @since 2.0.0
+     * @param string $text Text.
+     * @return string
+     */
+    private static function plain_text( $text ) {
+        return self::decode( wp_strip_all_tags( (string) preg_replace( '~(?:\[/?)[^/\]]+/?\]~s', '', $text ) ) );
+    }
+
+    /**
+     * Turns HTML entities into characters: search engines read the schema as plain text.
+     *
+     * @since 2.0.0
+     * @param string $text Text.
+     * @return string
+     */
+    private static function decode( $text ) {
+        return html_entity_decode( (string) $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
     }
 
     /**
@@ -82,8 +104,7 @@ class Seo {
 endif;
                 $ingredient = \Cooked_Recipes::single_ingredient( $ing, false, true );
                 if ( ! empty( $ingredient ) ) :
-                    $ingredient_cleaned = wp_strip_all_tags( (string) preg_replace( '~(?:\[/?)[^/\]]+/?\]~s', '', $ingredient ) );
-                    $ingredients[]      = $ingredient_cleaned;
+                    $ingredients[] = self::plain_text( $ingredient );
                 endif;
             endforeach;
         endif;
@@ -99,8 +120,7 @@ endif;
 
                 $direction = \Cooked_Recipes::single_direction( $dir, false, true );
                 if ( ! empty( $direction ) ) :
-                    $direction_cleaned = wp_strip_all_tags( (string) preg_replace( '~(?:\[/?)[^/\]]+/?\]~s', '', $direction ) );
-                    $image_id          = isset( $dir['image'] ) ? $dir['image'] : false;
+                    $image_id = isset( $dir['image'] ) ? $dir['image'] : false;
 
                     $image = '';
                     if ( $image_id ) :
@@ -112,7 +132,7 @@ endif;
                         '@type' => 'HowToStep',
                         /* translators: %d: step number */
                         'name'  => sprintf( __( 'Step %d', 'cooked' ), $number ),
-                        'text'  => $direction_cleaned,
+                        'text'  => self::plain_text( $direction ),
                         'url'   => get_permalink( $rpost ) . '#cooked-single-direction-step-' . $number,
                         'image' => $image,
                     ];
@@ -127,7 +147,7 @@ endif;
             $categories = get_the_terms( $rpost->ID, 'cp_recipe_category' );
             if ( ! empty( $categories ) && ! is_wp_error( $categories ) ) :
                 $category      = $categories[0];
-                $category_name = $category->name;
+                $category_name = self::decode( $category->name );
             endif;
         endif;
 
@@ -146,14 +166,14 @@ endif;
 
         $description = '';
         if ( ! empty( $recipe['seo_description'] ) ) :
-            $description = wp_strip_all_tags( (string) preg_replace( '~(?:\[/?)[^/\]]+/?\]~s', '', wp_specialchars_decode( $recipe['seo_description'], ENT_QUOTES ) ) );
+            $description = self::plain_text( wp_specialchars_decode( $recipe['seo_description'], ENT_QUOTES ) );
         elseif ( ! empty( $recipe['excerpt'] ) ) :
-            $description = wp_strip_all_tags( (string) preg_replace( '~(?:\[/?)[^/\]]+/?\]~s', '', $recipe['excerpt'] ) );
+            $description = self::plain_text( $recipe['excerpt'] );
         elseif ( ! empty( $recipe['title'] ) ) :
-            $description = $recipe['title'];
+            $description = self::decode( $recipe['title'] );
         endif;
 
-        $servings = isset( $recipe['nutrition']['servings'] ) ? absint( $recipe['nutrition']['servings'] ) : 0;
+        $servings = absint( \Cooked_Measurements::servings_number( $recipe['nutrition']['servings'] ?? 1 ) );
         if ( ! $servings ) {
             $servings = 1;
         }
@@ -164,10 +184,10 @@ endif;
             '@type'              => 'Recipe',
             'author'             => [
                 '@type' => 'Person',
-                'name'  => $recipe_author,
+                'name'  => self::decode( $recipe_author ),
             ],
             'datePublished'      => get_the_date( 'Y-m-d', $rpost ),
-            'name'               => ( isset( $recipe['title'] ) ? $recipe['title'] : '' ),
+            'name'               => ( isset( $recipe['title'] ) ? self::decode( $recipe['title'] ) : '' ),
             'image'              => $recipe_thumbnail,
             'description'        => $description,
             'recipeIngredient'   => $ingredients,

@@ -272,8 +272,8 @@ class CsvImport {
          * Nutrition data
          */
         $recipe_meta['nutrition'] = [];
-        if ( isset( $data['servings'] ) && ! empty( $data['servings'] ) ) {
-            $recipe_meta['nutrition']['servings'] = sanitize_text_field( $data['servings'] );
+        if ( isset( $data['servings'] ) && preg_match( '/[1-9]/', $data['servings'] ) ) {
+            $recipe_meta['nutrition']['servings'] = (string) \Cooked_Measurements::servings_number( sanitize_text_field( $data['servings'] ) );
         }
         if ( isset( $data['calories'] ) && ! empty( $data['calories'] ) ) {
             $recipe_meta['nutrition']['calories'] = intval( $data['calories'] );

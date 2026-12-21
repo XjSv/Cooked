@@ -216,7 +216,7 @@ class RecipeMeta {
 
         $allowed = function ( $id, $type = 'image' ) use ( $stored_ids ) {
             $id = is_scalar( $id ) ? absint( $id ) : 0;
-            return $id && ( in_array( $id, array_map( 'absint', array_filter( $stored_ids[ $type ], 'is_scalar' ) ), true ) || ( wp_attachment_is( $type, $id ) && current_user_can( 'read_post', $id ) ) );
+            return $id && ( in_array( $id, array_map( 'absint', array_filter( $stored_ids[ $type ], 'is_scalar' ) ), true ) || ( ( 'image' === $type ? \Cooked_Functions::attachment_is_image( $id ) : wp_attachment_is( $type, $id ) ) && current_user_can( 'read_post', $id ) ) );
         };
 
         if ( isset( $recipe_settings['gallery']['items'] ) ) {

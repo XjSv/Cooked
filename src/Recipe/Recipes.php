@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Recipes {
 
     /**
-     * Recipes the text in each running the_content filter belongs to, innermost last.
+     * Posts the text in each running the_content filter belongs to, keyed by nesting level.
      *
      * @var array<int, array<int, int>>
      */
@@ -542,7 +542,9 @@ class Recipes {
         // Backwards Compatibility with Cooked 2.x.
         if ( ! isset( $recipe_settings['cooked_version'] ) && $bc ) :
             $c2_recipe_settings = self::get_c2_recipe_meta( $post_id );
-            $recipe_settings    = self::sync_c2_recipe_settings( $c2_recipe_settings, $post_id );
+            if ( ! empty( $c2_recipe_settings ) ) :
+                $recipe_settings = self::sync_c2_recipe_settings( $c2_recipe_settings, $post_id );
+            endif;
         endif;
 
         // Get the author information.
@@ -2338,7 +2340,7 @@ endif;
             }
 		} elseif ( isset( $ing['name'] ) && $ing['name'] ) {
 
-            $default_serving_size = ( isset( $recipe_settings['nutrition']['servings'] ) && $recipe_settings['nutrition']['servings'] ? $recipe_settings['nutrition']['servings'] : 1 );
+            $default_serving_size = \Cooked_Measurements::servings_number( $recipe_settings['nutrition']['servings'] ?? 1 );
             $multiplier           = (float) esc_html( get_query_var( 'servings', $default_serving_size ) );
             $multiplier           = ( ! $multiplier ? $default_serving_size : $multiplier );
 
@@ -2553,7 +2555,7 @@ endif;
                 /* translators: singular and plural "steps" */
                 $step_string = sprintf( __( 'Step %d', 'cooked' ), $step );
 
-                echo '<div id="cooked-single-direction-step-' . esc_attr( (string) $number ) . '" class="cooked-single-direction cooked-direction' . ( $image ? ' cooked-direction-has-image' : '' ) . ( $number ? ' cooked-direction-has-number' . ( $number > 9 ? '-wide' : '' ) : '' ) . '"' . ( $step ? ' data-step="' . esc_attr( $step_string ) . '"' : '' ) . '>';
+                echo '<div id="cooked-single-direction-step-' . esc_attr( (string) ( $step ? $step : $number ) ) . '" class="cooked-single-direction cooked-direction' . ( $image ? ' cooked-direction-has-image' : '' ) . ( $number ? ' cooked-direction-has-number' . ( $number > 9 ? '-wide' : '' ) : '' ) . '"' . ( $step ? ' data-step="' . esc_attr( $step_string ) . '"' : '' ) . '>';
 				if ( $number && ! empty( $atts['checkable'] ) ) {
 					/* translators: %d: step number. */
 					$check_label = sprintf( __( 'Mark step %d as done', 'cooked' ), $number );
@@ -3108,7 +3110,7 @@ endif;
     }
 
     /**
-     * Notes which recipes a text belongs to when it is not the current post's, for recipe_template().
+     * Notes which posts a text belongs to when it is not the current post's, for recipe_template().
      *
      * Themes and page builders can run the_content on another post's text.
      *
@@ -3118,17 +3120,32 @@ endif;
      */
     public static function find_content_owners( $content ) {
         global $post, $wpdb;
+        static $found = [];
 
         $owners = [];
 
         if ( self::has_membership_checks() && '' !== trim( (string) $content ) && ( ! $post instanceof \WP_Post || $post->post_content !== $content ) ) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- No API finds posts by their whole content.
-            $owners = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'cp_recipe' AND post_content = %s", $content ) ) );
+            $key = md5( $content );
+            if ( ! isset( $found[ $key ] ) ) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- No API finds posts by their whole content.
+                $found[ $key ] = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type <> 'revision' AND post_content = %s", $content ) ) );
+            }
+            $owners = $found[ $key ];
         }
 
-        self::$content_owners[] = $owners;
+        self::$content_owners[ self::content_filter_level() ] = $owners;
 
         return $content;
+    }
+
+    /**
+     * How many the_content filters are running inside each other.
+     *
+     * @since 2.0.0
+     * @return int
+     */
+    private static function content_filter_level() {
+        return count( array_keys( (array) ( $GLOBALS['wp_current_filter'] ?? [] ), 'the_content', true ) );
     }
 
     /**
@@ -3140,8 +3157,15 @@ endif;
     public function recipe_template( $content ) {
         global $wp_query, $post, $_cooked_content_unfiltered;
 
-        $owners            = (array) array_pop( self::$content_owners );
+        $level             = self::content_filter_level();
+        $owners            = self::$content_owners[ $level ] ?? [];
         $password_required = post_password_required();
+        unset( self::$content_owners[ $level ] );
+
+        // Text of another page or post, such as a footer or popup, is not part of the recipe.
+        if ( $owners && ! in_array( 'cp_recipe', array_map( 'get_post_type', $owners ), true ) ) :
+            return $content;
+        endif;
 
         if ( ! $password_required && is_singular( 'cp_recipe' ) && is_main_query() && ! $_cooked_content_unfiltered ) :
             ob_start();

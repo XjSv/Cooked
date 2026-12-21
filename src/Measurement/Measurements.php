@@ -632,6 +632,26 @@ class Measurements {
     }
 
     /**
+     * The number of servings as a number above 0. Uses the first number in a text such as "Serves 4".
+     *
+     * @since 2.0.0
+     * @param mixed $servings Servings as stored.
+     * @return float|int Number of servings, 1 when there is none.
+     */
+    public static function servings_number( $servings ) {
+        if ( ! is_numeric( $servings ) ) {
+            $servings = is_string( $servings ) && preg_match( '/\d+(?:\.\d+)?/', $servings, $matches ) ? $matches[0] : 1;
+        }
+
+        $number = (float) $servings;
+        if ( $number <= 0 ) {
+            return 1;
+        }
+
+        return floor( $number ) === $number ? (int) $number : $number;
+    }
+
+    /**
      * Formats an amount as a fraction or a decimal.
      *
      * @param float|int|string $float_amount Amount.

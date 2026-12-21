@@ -106,7 +106,7 @@ $cooked_template_items = [
             'left'    => [ __( 'Details on the left of the row.', 'cooked' ), $cooked_info_values ],
             'right'   => [ __( 'Details on the right of the row.', 'cooked' ), $cooked_info_values ],
         ],
-        'example' => '[cooked-info left="author,difficulty_level" right="print,cook_mode"]',
+        'example' => '[cooked-info left="author,difficulty" right="print,cook_mode"]',
         'names'   => [ __( 'Details', 'cooked' ), (array) $cooked_info_vars ],
     ],
     'cooked-image'       => [

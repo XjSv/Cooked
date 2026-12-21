@@ -263,6 +263,9 @@ function shortcode_atts( $pairs, $atts, $shortcode = '' ) {
 function strip_shortcodes( $content ) {
     return preg_replace( '/\[[^\]]+\]/', '', $content );
 }
+function do_shortcode_tag( $m ) {
+    return call_user_func( $GLOBALS['_cooked_test_shortcode_tag'], $m );
+}
 function shortcode_unautop( $content ) {
     return $content;
 }
@@ -283,6 +286,9 @@ function wp_get_attachment_image( $attachment_id, $size = 'thumbnail', $icon = f
         'icon'          => $icon,
         'attr'          => $attr,
     ];
+    if ( ! wp_attachment_is_image( $attachment_id ) ) {
+        return '';
+    }
     if ( isset( $GLOBALS['_cooked_test_attachment_image_html'] ) ) {
         return $GLOBALS['_cooked_test_attachment_image_html'];
     }
@@ -781,13 +787,16 @@ function get_the_terms( $post_id, $taxonomy ) { return [ (object) [ 'term_id' =>
 function get_avatar( $id_or_email, $size = 96, $default = '', $alt = '' ) { return '<img src="avatar.jpg" />'; }
 function get_avatar_url( $id_or_email, $args = [] ) { return 'http://example.com/avatar.jpg'; }
 function wp_get_attachment_image_src( $attachment_id, $size = 'thumbnail', $icon = false ) {
-    if ( empty( $attachment_id ) ) {
+    if ( ! wp_attachment_is_image( $attachment_id ) ) {
         return false;
     }
     return [ 'http://example.com/img-' . (int) $attachment_id . '.jpg', 900, 900, false ];
 }
 function wp_attachment_is_image( $attachment_id ) {
     return $attachment_id > 0 && ! in_array( (int) $attachment_id, $GLOBALS['_cooked_test_non_images'] ?? [], true );
+}
+function get_post_mime_type( $post = null ) {
+    return $GLOBALS['_cooked_test_mime_types'][ (int) $post ] ?? ( wp_attachment_is_image( $post ) ? 'image/jpeg' : 'application/pdf' );
 }
 function wp_attachment_is( $type, $post = null ) {
     return 'image' === $type ? wp_attachment_is_image( $post ) : in_array( (int) $post, $GLOBALS['_cooked_test_videos'] ?? [], true );

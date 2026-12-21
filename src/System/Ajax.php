@@ -144,7 +144,7 @@ class Ajax {
             array_filter(
                 $ids,
                 function ( $id ) {
-                    return wp_attachment_is_image( $id ) && current_user_can( 'read_post', $id );
+                    return Functions::attachment_is_image( $id ) && current_user_can( 'read_post', $id );
                 }
             )
         );

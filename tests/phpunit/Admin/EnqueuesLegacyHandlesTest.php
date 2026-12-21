@@ -19,4 +19,14 @@ class EnqueuesLegacyHandlesTest extends TestCase {
             }
         }
     }
+
+    public function test_admin_script_stays_off_other_plugins_screens() {
+        $GLOBALS['_cooked_test_localized'] = [];
+
+        foreach ( [ 'toplevel_page_cooked_settings_extra', 'recipes_page_cooked_products', 'plugins.php' ] as $hook ) {
+            ( new Cooked_Admin_Enqueues() )->admin_enqueues( $hook );
+        }
+
+        $this->assertSame( [], $GLOBALS['_cooked_test_localized'] );
+    }
 }

@@ -82,19 +82,20 @@ class Shortcodes {
         add_shortcode( 'cooked-nutrition', [ $this, 'cooked_nutrition_shortcode' ] );
 
         // Add preprocessing filter for shortcodes for Elementor, Divi, and other builders compatibility.
-        add_filter( 'pre_do_shortcode_tag', [ $this, 'preprocess_shortcode' ], 10, 3 );
+        add_filter( 'pre_do_shortcode_tag', [ $this, 'preprocess_shortcode' ], 10, 4 );
     }
 
     /**
-     * Preprocess Shortcode.
+     * Loads the recipe a shortcode shows when nothing else has, and only for that shortcode.
      *
      * @since 1.0.0
-     * @param mixed                        $output The shortcode output.
-     * @param string                       $tag    The shortcode tag.
-     * @param array<string, string>|string $attr   The shortcode attributes.
+     * @param mixed                                                         $output The shortcode output.
+     * @param string                                                        $tag    The shortcode tag.
+     * @param array<string, string>|string                                  $attr   The shortcode attributes.
+     * @param array{string, string, string, string, string, string, string} $m The shortcode's regular expression match.
      * @return mixed
      */
-    public function preprocess_shortcode( $output, $tag, $attr ) {
+    public function preprocess_shortcode( $output, $tag, $attr, $m ) {
         // Tags to skip.
         $skip_tags = [
             'cooked-search',
@@ -121,45 +122,49 @@ class Shortcodes {
             return $output;
         }
 
-        global $recipe_settings, $post;
+        global $recipe, $recipe_settings, $post;
 
         $post_id        = isset( $post->ID ) ? (int) $post->ID : 0;
         $is_recipe_post = $post_id && 'cp_recipe' === get_post_type( $post_id );
+        $is_recipe_tag  = in_array( $tag, self::RECIPE_ONLY_TAGS, true );
+        $loaded         = null;
 
-        // If recipe settings are empty, try to get them.
-        if ( empty( $recipe_settings ) && ! is_front_page() ) {
-            // Try to get recipe settings from current post.
-            if ( $is_recipe_post ) {
-                $recipe_settings = \Cooked_Recipes::get( $post_id, true );
-            }
+        // A recipe that is not published only shows its own shortcodes, in a preview.
+        $requested_id = $is_recipe_tag && is_array( $attr ) && isset( $attr['id'] ) ? absint( $attr['id'] ) : 0;
+        $current_id   = ! empty( $recipe_settings['id'] ) ? (int) $recipe_settings['id'] : $post_id;
 
-            // If still empty and we have a specific recipe ID in attributes, try to get them.
-            if ( empty( $recipe_settings ) && isset( $attr['id'] ) ) {
-                $recipe_settings = \Cooked_Recipes::get( intval( $attr['id'] ), true );
-            }
-
-            // In a page builder, outside a recipe, the first recipe found is used as a sample.
-            if ( empty( $recipe_settings ) && ! $is_recipe_post && current_user_can( 'edit_cooked_recipes' ) ) {
-                $recipe_settings = \Cooked_Recipes::get(
-                    [
-                        'post_type'      => 'cp_recipe',
-                        'post_status'    => 'publish',
-                        'posts_per_page' => 1,
-                        'orderby'        => 'name',
-                        'order'          => 'ASC',
-                        'has_password'   => false,
-                    ],
-                    true
-                );
-            }
-
-            if ( empty( $recipe_settings ) && ! $is_recipe_post && in_array( $tag, self::RECIPE_ONLY_TAGS, true ) ) {
+        if ( $requested_id && $requested_id !== $current_id ) {
+            $loaded = self::published_recipe( $requested_id );
+            if ( ! $loaded ) {
                 return '';
+            }
+        } elseif ( empty( $recipe_settings ) ) {
+            if ( $is_recipe_post ) {
+                $loaded = self::published_recipe( $post_id );
+            } elseif ( ! is_front_page() ) {
+                // In a page builder, outside a recipe, the first recipe found is used as a sample.
+                $loaded = current_user_can( 'edit_cooked_recipes' ) ? self::sample_recipe() : null;
+
+                if ( ! $loaded && $is_recipe_tag ) {
+                    return '';
+                }
+            }
+        }
+
+        // The next shortcode may be for another recipe, for example in a page builder's list.
+        if ( $loaded ) {
+            $previous        = [ $recipe, $recipe_settings, $post ];
+            $recipe_settings = $loaded;
+
+            try {
+                return do_shortcode_tag( $m );
+            } finally {
+                list( $recipe, $recipe_settings, $post ) = $previous; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Puts back the post the shortcode started with.
             }
         }
 
         // The title stays visible, as WordPress does for protected posts.
-        if ( 'cooked-title' === $tag || ! in_array( $tag, self::RECIPE_ONLY_TAGS, true ) ) {
+        if ( 'cooked-title' === $tag || ! $is_recipe_tag ) {
             return $output;
         }
 
@@ -169,6 +174,47 @@ class Shortcodes {
         }
 
         return \Cooked_Recipes::visitor_can_view( $recipe_id ) ? $output : '';
+    }
+
+    /**
+     * A published recipe's settings.
+     *
+     * @since 2.0.0
+     * @param int $recipe_id Recipe ID.
+     * @return array<string, mixed>|null
+     */
+    private static function published_recipe( $recipe_id ) {
+        if ( 'cp_recipe' !== get_post_type( $recipe_id ) || 'publish' !== get_post_status( $recipe_id ) ) {
+            return null;
+        }
+
+        return array_merge( (array) \Cooked_Recipes::get_settings( $recipe_id ), [ 'id' => $recipe_id ] );
+    }
+
+    /**
+     * The first published recipe by name.
+     *
+     * @since 2.0.0
+     * @return array<string, mixed>|null
+     */
+    private static function sample_recipe() {
+        global $post;
+
+        $current_post = $post;
+        $sample       = \Cooked_Recipes::get(
+            [
+                'post_type'      => 'cp_recipe',
+                'post_status'    => 'publish',
+                'posts_per_page' => 1,
+                'orderby'        => 'name',
+                'order'          => 'ASC',
+                'has_password'   => false,
+            ],
+            true
+        );
+        $post         = $current_post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The query resets it to the main query's post.
+
+        return $sample ? $sample : null;
     }
 
     /**
@@ -841,12 +887,18 @@ class Shortcodes {
 
         $gallery_items = ! empty( $recipe_settings['gallery']['items'] ) ? apply_filters( 'cooked_gallery_items_output', $recipe_settings['gallery']['items'] ) : [];
         foreach ( (array) $gallery_items as $item ) {
-            if ( ! wp_attachment_is_image( $item ) ) {
+            if ( ! \Cooked_Functions::attachment_is_image( $item ) ) {
                 continue;
             }
             $full = wp_get_attachment_image_src( $item, 'full' );
-            if ( ! is_array( $full ) || empty( $full[0] ) ) {
+            $full = is_array( $full ) ? $full : [ wp_get_attachment_url( $item ), 0, 0 ];
+            if ( empty( $full[0] ) ) {
                 continue;
+            }
+            // WordPress does not know the size of an SVG, and the full-screen view needs one.
+            if ( empty( $full[1] ) || empty( $full[2] ) ) {
+                $full[1] = 1600;
+                $full[2] = 1200;
             }
             $slides[] = [
                 'type'    => 'image',
@@ -883,10 +935,9 @@ class Shortcodes {
             } else {
                 $html .= '>';
                 $html .= '<a class="cooked-gallery-image" href="' . esc_url( $slide['full'][0] ) . '" data-pswp-width="' . absint( $slide['full'][1] ) . '" data-pswp-height="' . absint( $slide['full'][2] ) . '" data-caption="' . esc_attr( $slide['caption'] ) . '">';
-                $html .= wp_get_attachment_image(
+                $html .= \Cooked_Functions::attachment_image(
                     $slide['id'],
                     [ 900, 900 ],
-                    false,
                     [
 						'alt'     => $slide['caption'],
 						'loading' => 0 === $index ? 'eager' : 'lazy',
@@ -917,10 +968,9 @@ class Shortcodes {
                 /* translators: %d: slide number. */
                 $html .= '<button type="button" class="cooked-gallery-nav-item" data-slide="' . (int) $index . '" aria-label="' . esc_attr( sprintf( __( 'Go to slide %d', 'cooked' ), $index + 1 ) ) . '">';
                 if ( 'thumbs' === $nav ) {
-                    $html .= 'image' === $slide['type'] ? wp_get_attachment_image(
+                    $html .= 'image' === $slide['type'] ? \Cooked_Functions::attachment_image(
                         $slide['id'],
                         'thumbnail',
-                        false,
                         [
 							'alt'     => '',
 							'loading' => 'lazy',
@@ -1253,7 +1303,7 @@ class Shortcodes {
         global $_cooked_settings;
 
         if ( in_array( 'servings', $_cooked_settings['recipe_info_display_options'], true ) ) {
-            $servings = isset( $recipe['nutrition']['servings'] ) && $recipe['nutrition']['servings'] ? $recipe['nutrition']['servings'] : 1;
+            $servings = \Cooked_Measurements::servings_number( $recipe['nutrition']['servings'] ?? 1 );
             \Cooked_Recipes::serving_size_switcher( $servings );
             \Cooked_Recipes::measurement_system_switcher();
         }
@@ -1270,7 +1320,7 @@ class Shortcodes {
         global $_cooked_settings;
 
         if ( in_array( 'servings', $_cooked_settings['recipe_info_display_options'], true ) ) {
-            $servings = isset( $recipe['nutrition']['servings'] ) && $recipe['nutrition']['servings'] ? $recipe['nutrition']['servings'] : 1;
+            $servings = \Cooked_Measurements::servings_number( $recipe['nutrition']['servings'] ?? 1 );
             \Cooked_Recipes::servings_toggle( $servings );
         }
     }
@@ -1784,11 +1834,9 @@ class Shortcodes {
 
         $main = [];
         foreach ( (array) ( $fields['main'] ?? [] ) as $slug => $field ) {
-            if ( '' === $value( $slug ) ) {
-                continue;
+            if ( '' !== $value( $slug ) ) {
+                $main[] = $row( $slug, $field, 0 );
             }
-
-            $main[] = $row( $slug, $field, 0 );
 
             foreach ( (array) ( $field['subs'] ?? [] ) as $sub_slug => $sub_field ) {
                 if ( '' === $value( $sub_slug ) ) {
@@ -1883,7 +1931,7 @@ class Shortcodes {
         }
 
         // Find related recipes (on-demand query: taxonomies OR + orderby rand, no cache).
-        $related_recipes = \Cooked_Related_Recipes::get_related_recipes( $recipe_id, $atts );
+        $related_recipes = \Cooked_Related_Recipes::find_related_recipes( $source_recipe, $atts );
 
         if ( empty( $related_recipes ) ) {
             $empty_msg = __( 'No related recipes found.', 'cooked' );

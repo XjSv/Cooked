@@ -24,6 +24,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Functions {
 
     /**
+     * A changelog's release heading, "= x.y.z =" on its own line.
+     */
+    private const CHANGELOG_HEADING = '/^= (.+?) =[ \t]*(?=\r?$)/m';
+
+    /**
      * Guest message ID
      *
      * @var string|false
@@ -184,6 +189,48 @@ class Functions {
     }
 
     /**
+     * Whether an attachment is an image, including types WordPress does not resize, such as SVG.
+     *
+     * @since 2.0.0
+     * @param int|string $attachment_id Attachment ID.
+     * @return bool
+     */
+    public static function attachment_is_image( $attachment_id ) {
+        $attachment_id = (int) $attachment_id;
+
+        return wp_attachment_is_image( $attachment_id ) || 0 === strpos( (string) get_post_mime_type( $attachment_id ), 'image/' );
+    }
+
+    /**
+     * An image tag for an attachment, also for images WordPress has no sizes for, such as SVG.
+     *
+     * @since 2.0.0
+     * @param int|string            $attachment_id Attachment ID.
+     * @param string|array<int,int> $size          Image size.
+     * @param array<string, string> $attr          Image attributes.
+     * @return string
+     */
+    public static function attachment_image( $attachment_id, $size, $attr = [] ) {
+        $attachment_id = (int) $attachment_id;
+        $image         = wp_get_attachment_image( $attachment_id, $size, false, $attr );
+        if ( $image || ! self::attachment_is_image( $attachment_id ) ) {
+            return $image;
+        }
+
+        $url = wp_get_attachment_url( $attachment_id );
+        if ( ! $url ) {
+            return '';
+        }
+
+        $html = '<img src="' . esc_url( $url ) . '"';
+        foreach ( array_merge( [ 'alt' => '' ], $attr ) as $name => $value ) {
+            $html .= ' ' . esc_attr( $name ) . '="' . esc_attr( $value ) . '"';
+        }
+
+        return $html . '>';
+    }
+
+    /**
      * Converts a hex colour to "r,g,b".
      *
      * @param string $hex Colour, e.g. #00c086 or #0c8.
@@ -261,13 +308,13 @@ class Functions {
         }
         // Name the release the entries below belong to (the newest "= x.y.z =" heading), not
         // the installed plugin version, which may not have a changelog entry yet.
-        $version = preg_match( '/= (.*?) =/', $readme, $matches ) ? $matches[1] : COOKED_VERSION;
+        $version = preg_match( self::CHANGELOG_HEADING, $readme, $matches ) ? $matches[1] : COOKED_VERSION;
         /* translators: a title for the "What's new in Cooked?" section. */
         $whats_new_title = '<h4>' . ( $title ? esc_html( $title ) : apply_filters( 'cooked_whats_new_title', sprintf( __( "What's new in %s?", 'cooked' ), 'Cooked ' . $version ) ) ) . '</h4>';
-        $readme          = (string) preg_replace( '/= (.*?) =/', $whats_new_title, $readme );
+        $readme          = (string) preg_replace( self::CHANGELOG_HEADING, $whats_new_title, $readme );
         $readme          = self::changelog_entries_html( $readme );
         $readme          = explode( $whats_new_title, $readme );
-        $readme          = $whats_new_title . $readme[1];
+        $readme          = $whats_new_title . ( $readme[1] ?? $readme[0] );
 
         return $readme;
     }
@@ -283,7 +330,7 @@ class Functions {
     public static function parse_readme_full_changelog( $readme_url = false ) {
         $readme = self::readme_changelog_section( $readme_url );
         $readme = (string) preg_replace_callback(
-            '/= (.*?) =/',
+            self::CHANGELOG_HEADING,
             function ( $matches ) {
                 /* translators: %s: a version number, e.g. 1.16.2 */
                 return '<h4 class="cooked-changelog-version">' . sprintf( esc_html__( 'Version %s', 'cooked' ), $matches[1] ) . '</h4>';
@@ -323,7 +370,7 @@ class Functions {
         $readme = make_clickable( $readme );
         $readme = (string) preg_replace( '/`(.*?)`/', '<code>\\1</code>', $readme );
         $readme = (string) preg_replace( '/\*\*(.*?)\*\*/', '<strong>\\1</strong>', $readme );
-        $readme = (string) preg_replace( '/\*(.*?)\*/', '<em>\\1</em>', $readme );
+        $readme = (string) preg_replace( '/\*(\S(?:[^*\n]*\S)?)\*/', '<em>\\1</em>', $readme );
         $readme = explode( '== Changelog ==', $readme );
 
         return isset( $readme[1] ) ? $readme[1] : $readme[0];
@@ -340,7 +387,7 @@ class Functions {
      * @return string
      */
     private static function changelog_entries_html( $readme ) {
-        $readme = (string) preg_replace( '/\*+(.*)?/i', "<ul class='cooked-whatsnew-list'><li>$1</li></ul>", $readme );
+        $readme = (string) preg_replace( '/^[ \t]*\*+(.*)/m', "<ul class='cooked-whatsnew-list'><li>$1</li></ul>", $readme );
         $readme = (string) preg_replace( "/(\<\/ul\>\n(.*)\<ul class=\'cooked-whatsnew-list\'\>*)+/", '', $readme );
 
         return (string) preg_replace_callback(

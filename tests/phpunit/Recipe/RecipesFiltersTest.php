@@ -1281,12 +1281,14 @@ class RecipesFiltersTest extends FilterTestCase {
 
                     // A nested the_content call keeps the outer text's owner.
                     Cooked_Recipes::find_content_owners( 'Text of 21' );
+                    $GLOBALS['wp_current_filter'] = [ 'the_content' ];
                     $this->assertStringContainsString( 'members only', $render( 'Text of 22' ) );
+                    unset( $GLOBALS['wp_current_filter'] );
                     $this->assertSame( 'Text of 21', $recipes->recipe_template( 'Text of 21' ) );
                 }
             );
         } finally {
-            unset( $GLOBALS['post'], $GLOBALS['_cooked_test_password_required'] );
+            unset( $GLOBALS['post'], $GLOBALS['_cooked_test_password_required'], $GLOBALS['wp_current_filter'] );
         }
     }
 

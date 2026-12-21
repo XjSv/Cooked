@@ -82,19 +82,19 @@ class ShortcodesFiltersTest extends FilterTestCase {
         $GLOBALS['recipe'] = null;
 
         foreach ( [ 'ingredients', 'directions', 'excerpt', 'notes', 'gallery', 'image', 'info', 'nutrition' ] as $name ) {
-            $this->assertSame( '', $this->shortcodes->preprocess_shortcode( false, 'cooked-' . $name, [] ), $name );
+            $this->assertSame( '', $this->shortcodes->preprocess_shortcode( false, 'cooked-' . $name, [], [] ), $name );
         }
 
-        $this->assertFalse( $this->shortcodes->preprocess_shortcode( false, 'cooked-title', [] ) );
+        $this->assertFalse( $this->shortcodes->preprocess_shortcode( false, 'cooked-title', [], [] ) );
 
         $GLOBALS['recipe'] = [ 'id' => 1 ];
-        $this->assertFalse( $this->shortcodes->preprocess_shortcode( false, 'cooked-info', [] ), 'Recipe cards keep their info bar.' );
-        $this->assertSame( '', $this->shortcodes->preprocess_shortcode( false, 'cooked-ingredients', [] ) );
+        $this->assertFalse( $this->shortcodes->preprocess_shortcode( false, 'cooked-info', [], [] ), 'Recipe cards keep their info bar.' );
+        $this->assertSame( '', $this->shortcodes->preprocess_shortcode( false, 'cooked-ingredients', [], [] ) );
 
         $GLOBALS['_cooked_test_current_user_can'] = function () {
             return true;
         };
-        $this->assertFalse( $this->shortcodes->preprocess_shortcode( false, 'cooked-ingredients', [] ), 'Users who can edit the recipe see it.' );
+        $this->assertFalse( $this->shortcodes->preprocess_shortcode( false, 'cooked-ingredients', [], [] ), 'Users who can edit the recipe see it.' );
 
         unset( $GLOBALS['_cooked_test_current_user_can'], $GLOBALS['recipe'] );
     }
@@ -652,13 +652,15 @@ class ShortcodesFiltersTest extends FilterTestCase {
     }
 
     public function test_related_recipes_error_does_not_reveal_a_hidden_post() {
-        $GLOBALS['_cooked_test_current_user_can'] = '__return_false';
+        $GLOBALS['_cooked_test_current_user_can'] = function () {
+            return false;
+        };
         $this->seed_hidden_post( 9, 'page', 'private' );
         $statuses = [];
         $html     = $this->shortcodes->cooked_related_recipes_shortcode( [ 'id' => '9' ] );
         $statuses[] = $GLOBALS['_cooked_test_last_query']['post_status'];
 
-        $GLOBALS['_cooked_test_current_user_can'] = '__return_true';
+        unset( $GLOBALS['_cooked_test_current_user_can'] );
         $this->shortcodes->cooked_related_recipes_shortcode( [ 'id' => '12' ] );
         $statuses[] = $GLOBALS['_cooked_test_last_query']['post_status'];
 

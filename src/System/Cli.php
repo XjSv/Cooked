@@ -61,6 +61,9 @@ class Cli {
      *
      *     wp cooked tools list
      *
+     * @subcommand list
+     * @alias list_tools
+     *
      * @return void
      */
     public function list_tools() {

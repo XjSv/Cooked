@@ -177,24 +177,51 @@ class PostTypes {
     }
 
     /**
+     * Returns the category whose title and meta tags the current page gets, if there is one.
+     *
+     * Only the browse page and the category's own archive show a category. Any other page can
+     * carry the query var too.
+     *
+     * @return \WP_Term|false
+     */
+    private static function meta_tags_category() {
+        global $_cooked_settings, $wp_query;
+
+        if ( ! empty( $_cooked_settings['advanced'] ) && in_array( 'disable_meta_tags', $_cooked_settings['advanced'], true ) ) {
+            return false;
+        }
+
+        if ( ! isset( $wp_query->query['cp_recipe_category'] ) || ! taxonomy_exists( 'cp_recipe_category' ) || ! term_exists( $wp_query->query['cp_recipe_category'], 'cp_recipe_category' ) ) {
+            return false;
+        }
+
+        $browse_page_id = \Cooked_Multilingual::get_browse_page_id();
+
+        if ( ! ( $browse_page_id && is_page( $browse_page_id ) ) && ! is_tax( 'cp_recipe_category' ) ) {
+            return false;
+        }
+
+        $cooked_term = get_term_by( 'slug', $wp_query->query['cp_recipe_category'], 'cp_recipe_category' );
+
+        return $cooked_term && $cooked_term->name ? $cooked_term : false;
+    }
+
+    /**
      * Prints Open Graph and description meta tags for recipes.
      *
      * @return void
      */
     public static function cooked_meta_tags() {
-        global $_cooked_settings, $wp_query;
+        global $_cooked_settings;
 
         if ( isset( $_cooked_settings['advanced'] ) && ! empty( $_cooked_settings['advanced'] ) && in_array( 'disable_meta_tags', $_cooked_settings['advanced'], true ) ) {
             return;
         }
 
-        $cooked_term = false;
-        if ( isset( $wp_query->query['cp_recipe_category'] ) && taxonomy_exists( 'cp_recipe_category' ) && term_exists( $wp_query->query['cp_recipe_category'], 'cp_recipe_category' ) ) {
-            $cooked_term = get_term_by( 'slug', $wp_query->query['cp_recipe_category'], 'cp_recipe_category' );
-        }
+        $cooked_term = self::meta_tags_category();
 
         // Browse page.
-        if ( $cooked_term && $cooked_term->name ) {
+        if ( $cooked_term ) {
             ?><title><?php echo esc_html( $cooked_term->name ) . ' / ' . esc_html( get_bloginfo( 'name' ) ); ?></title>
             <meta name="description" content="<?php echo esc_attr( $cooked_term->description ); ?>">
             <meta property="og:title" content="<?php echo esc_attr( $cooked_term->name ); ?>">
@@ -331,8 +358,7 @@ class PostTypes {
      * @return void
      */
     public function remove_default_title_tag() {
-        global $wp_query;
-        if ( isset( $wp_query->query['cp_recipe_category'] ) && taxonomy_exists( 'cp_recipe_category' ) && term_exists( $wp_query->query['cp_recipe_category'], 'cp_recipe_category' ) ) {
+        if ( self::meta_tags_category() ) {
             remove_action( 'wp_head', '_wp_render_title_tag', 1 );
         }
     }

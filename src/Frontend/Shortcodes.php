@@ -1486,18 +1486,10 @@ class Shortcodes {
                     $category_list      = get_the_term_list( $recipe_settings['id'], 'cp_recipe_category', '<span class="cooked-taxonomy cooked-category"><strong class="cooked-meta-title">' . __( 'Category', 'cooked' ) . '</strong>', ', ', '</span>' );
                     $recipe_terms_list .= is_string( $category_list ) ? $category_list : '';
                 else :
-                    $_recipe_terms_array    = [];
-                    $recipe_terms_list     .= '<span class="cooked-taxonomy cooked-category"><strong class="cooked-meta-title">' . __( 'Category', 'cooked' ) . '</strong>';
-                        $recipe_terms_array = wp_get_object_terms( $recipe_settings['id'], 'cp_recipe_category' );
-					if ( ! empty( $recipe_terms_array ) ) :
-						if ( ! is_wp_error( $recipe_terms_array ) ) :
-							foreach ( $recipe_terms_array as $recipe_term ) :
-								$_recipe_terms_array[] = esc_html( $recipe_term->name );
-                                endforeach;
-                            endif;
-                        endif;
-                        $recipe_terms_list .= implode( ', ', $_recipe_terms_array );
-                    $recipe_terms_list     .= '</span>';
+                    $recipe_terms = wp_get_object_terms( $recipe_settings['id'], 'cp_recipe_category' );
+                    if ( ! empty( $recipe_terms ) && ! is_wp_error( $recipe_terms ) ) :
+                        $recipe_terms_list .= '<span class="cooked-taxonomy cooked-category"><strong class="cooked-meta-title">' . __( 'Category', 'cooked' ) . '</strong>' . implode( ', ', array_map( 'esc_html', wp_list_pluck( $recipe_terms, 'name' ) ) ) . '</span>';
+                    endif;
                 endif;
             endif;
 

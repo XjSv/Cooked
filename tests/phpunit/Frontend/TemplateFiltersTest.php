@@ -247,4 +247,61 @@ class TemplateFiltersTest extends FilterTestCase {
         };
         $this->assertStringNotContainsString( 'Search text', $this->excerpt_outputs()['meta'] );
     }
+
+    public static function category_meta_tags_provider() {
+        return [
+            'browse page'        => [ true, '', [], true ],
+            'category archive'   => [ false, 'cp_recipe_category', [], true ],
+            'another page'       => [ false, '', [], false ],
+            'meta tags disabled' => [ true, '', [ 'disable_meta_tags' ], false ],
+        ];
+    }
+
+    /** @dataProvider category_meta_tags_provider */
+    public function test_category_title_replaces_the_default_title_only_where_the_category_is_shown( $is_browse_page, $archive, $advanced, $expected ) {
+        $GLOBALS['_cooked_settings']['browse_page'] = 12;
+        $GLOBALS['_cooked_settings']['advanced']    = $advanced;
+        $GLOBALS['_cooked_test_is_page']            = $is_browse_page;
+        $GLOBALS['_cooked_test_is_tax']             = $archive;
+        $GLOBALS['wp_query']                        = (object) [ 'query' => [ 'cp_recipe_category' => 'soups' ] ];
+        $GLOBALS['_cooked_test_terms']              = [
+            (object) [
+                'term_id'     => 3,
+                'name'        => 'Soups',
+                'slug'        => 'soups',
+                'taxonomy'    => 'cp_recipe_category',
+                'description' => '',
+            ],
+        ];
+
+        $post_types = ( new ReflectionClass( Cooked_Post_Types::class ) )->newInstanceWithoutConstructor();
+        add_action( 'wp_head', '_wp_render_title_tag', 1 );
+        $post_types->remove_default_title_tag();
+        $html = $this->capture_output( [ 'Cooked_Post_Types', 'cooked_meta_tags' ] );
+        unset( $GLOBALS['_cooked_test_is_tax'], $GLOBALS['_cooked_test_terms'], $GLOBALS['wp_query'] );
+
+        $this->assertSame( $expected, false !== strpos( $html, '<title>Soups / ' ) );
+        $this->assertSame( $expected, false !== strpos( $html, 'content="Soups"' ) );
+        $this->assertSame( $expected, empty( $GLOBALS['_cooked_test_actions']['wp_head'][1] ) );
+    }
+
+    public function test_unlinked_category_is_left_out_when_the_recipe_has_none() {
+        $GLOBALS['_cooked_settings']['recipe_info_display_options'] = [ 'taxonomies' ];
+        $GLOBALS['_cooked_settings']['recipe_taxonomies']           = [ 'cp_recipe_category' ];
+        $GLOBALS['recipe_settings']                                 = [ 'id' => 1 ];
+        $GLOBALS['_cooked_settings']['advanced']                    = [ 'disable_public_recipes' ];
+
+        $shortcodes = ( new ReflectionClass( Cooked_Shortcodes::class ) )->newInstanceWithoutConstructor();
+        $render     = function () use ( $shortcodes ) {
+            $shortcodes->cooked_info_taxonomies();
+        };
+
+        $empty = $this->capture_output( $render );
+        $GLOBALS['_cooked_test_object_terms']['1:cp_recipe_category'] = [ (object) [ 'name' => 'Soups' ], (object) [ 'name' => 'Fish & Chips' ] ];
+        $filled = $this->capture_output( $render );
+        unset( $GLOBALS['_cooked_test_object_terms'], $GLOBALS['clickable'], $GLOBALS['recipe_settings'] );
+
+        $this->assertSame( '', trim( $empty ) );
+        $this->assertStringContainsString( '</strong>Soups, Fish &amp; Chips</span>', $filled );
+    }
 }

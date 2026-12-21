@@ -102,7 +102,7 @@ $cooked_template_items = [
         'code'    => '[cooked-info]',
         'options' => [
             'include' => [ __( 'Show only these details.', 'cooked' ), $cooked_info_values ],
-            'exclude' => [ __( 'Show every detail but these.', 'cooked' ), $cooked_info_values ],
+            'exclude' => [ __( 'Show every detail but these.', 'cooked' ), $cooked_info_values ], // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- A shortcode attribute, not a query argument.
             'left'    => [ __( 'Details on the left of the row.', 'cooked' ), $cooked_info_values ],
             'right'   => [ __( 'Details on the right of the row.', 'cooked' ), $cooked_info_values ],
         ],

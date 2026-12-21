@@ -19,36 +19,36 @@ defined( 'ABSPATH' ) || exit;
         <h3 class="cooked-settings-title"><?php esc_html_e( 'Recipe Gallery Type', 'cooked' ); ?></h3>
         <select id="cooked_gallery_type" name="_recipe_settings[gallery][type]">
             <?php
-            foreach ( $cooked_gallery_types as $slug => $gtype ) :
-                echo '<option value="' . esc_attr( $slug ) . '"' . ( isset( $recipe_settings['gallery']['type'] ) && $recipe_settings['gallery']['type'] === $slug ? ' selected' : '' ) . '>' . esc_attr( $gtype['title'] ) . '</option>';
+            foreach ( $cooked_gallery_types as $cooked_slug => $cooked_gtype ) :
+                echo '<option value="' . esc_attr( $cooked_slug ) . '"' . ( isset( $recipe_settings['gallery']['type'] ) && $recipe_settings['gallery']['type'] === $cooked_slug ? ' selected' : '' ) . '>' . esc_attr( $cooked_gtype['title'] ) . '</option>';
             endforeach;
             ?>
         </select>
     </div>
 
     <?php
-    foreach ( $cooked_gallery_types as $slug => $gtype ) :
-        if ( 'cooked' === $slug ) :
+    foreach ( $cooked_gallery_types as $cooked_slug => $cooked_gtype ) :
+        if ( 'cooked' === $cooked_slug ) :
             continue;
         endif;
         ?>
-        <div class="recipe-setting-block cooked-conditional-hidden" data-condition="cooked_gallery_type" data-value="<?php echo esc_attr( $slug ); ?>">
-            <h3 class="cooked-settings-title"><?php echo esc_html( $gtype['title'] ); ?></h3>
-            <?php if ( ! empty( $gtype['posts'] ) ) : ?>
-                <select id="cooked_gallery_type" name="_recipe_settings[gallery][<?php echo esc_attr( $slug ); ?>]">
+        <div class="recipe-setting-block cooked-conditional-hidden" data-condition="cooked_gallery_type" data-value="<?php echo esc_attr( $cooked_slug ); ?>">
+            <h3 class="cooked-settings-title"><?php echo esc_html( $cooked_gtype['title'] ); ?></h3>
+            <?php if ( ! empty( $cooked_gtype['posts'] ) ) : ?>
+                <select id="cooked_gallery_type" name="_recipe_settings[gallery][<?php echo esc_attr( $cooked_slug ); ?>]">
                     <option value=""><?php esc_html_e( 'Choose one...', 'cooked' ); ?></option>
                     <?php
-                    foreach ( $gtype['posts'] as $gid => $g ) :
-                        echo '<option value="' . esc_attr( $gid ) . '"' . ( isset( $recipe_settings['gallery'][ $slug ] ) && (string) $recipe_settings['gallery'][ $slug ] === (string) $gid ? ' selected' : '' ) . '>' . esc_attr( $g ) . '</option>';
+                    foreach ( $cooked_gtype['posts'] as $cooked_gid => $cooked_g ) :
+                        echo '<option value="' . esc_attr( $cooked_gid ) . '"' . ( isset( $recipe_settings['gallery'][ $cooked_slug ] ) && (string) $recipe_settings['gallery'][ $cooked_slug ] === (string) $cooked_gid ? ' selected' : '' ) . '>' . esc_attr( $cooked_g ) . '</option>';
                     endforeach;
                     ?>
                 </select>
                 <?php
             else :
-                $stored_gallery_id = isset( $recipe_settings['gallery'][ $slug ] ) ? $recipe_settings['gallery'][ $slug ] : '';
-                if ( is_scalar( $stored_gallery_id ) && '' !== $stored_gallery_id ) :
+                $cooked_stored_gallery_id = isset( $recipe_settings['gallery'][ $cooked_slug ] ) ? $recipe_settings['gallery'][ $cooked_slug ] : '';
+                if ( is_scalar( $cooked_stored_gallery_id ) && '' !== $cooked_stored_gallery_id ) :
                     ?>
-                    <input type="hidden" name="_recipe_settings[gallery][<?php echo esc_attr( $slug ); ?>]" value="<?php echo esc_attr( $stored_gallery_id ); ?>" />
+                    <input type="hidden" name="_recipe_settings[gallery][<?php echo esc_attr( $cooked_slug ); ?>]" value="<?php echo esc_attr( $cooked_stored_gallery_id ); ?>" />
                 <?php endif; ?>
                 <p>
                 <?php
@@ -56,7 +56,7 @@ defined( 'ABSPATH' ) || exit;
                     sprintf(
                         /* translators: %s: gallery or slider plugin name */
                         __( 'Nothing to choose yet. Create one in %s, then return here and select it.', 'cooked' ),
-                        $gtype['title']
+                        $cooked_gtype['title']
                     )
                 );
                 ?>
@@ -89,13 +89,13 @@ defined( 'ABSPATH' ) || exit;
         <div id="cooked-recipe-image-gallery" class="cooked-clearfix">
         <?php
 
-            $gallery_items = ( isset( $recipe_settings['gallery']['items'] ) && ! empty( $recipe_settings['gallery']['items'] ) ? $recipe_settings['gallery']['items'] : array() );
-        if ( ! empty( $gallery_items ) ) :
-            foreach ( $gallery_items as $g_item ) :
-                $image_thumb = Cooked_Functions::attachment_image( $g_item, 'thumbnail' );
-                $image_title = get_the_title( $g_item );
+            $cooked_gallery_items = ( isset( $recipe_settings['gallery']['items'] ) && ! empty( $recipe_settings['gallery']['items'] ) ? $recipe_settings['gallery']['items'] : array() );
+        if ( ! empty( $cooked_gallery_items ) ) :
+            foreach ( $cooked_gallery_items as $cooked_g_item ) :
+                $cooked_image_thumb = Cooked_Functions::attachment_image( $cooked_g_item, 'thumbnail' );
+                $cooked_image_title = get_the_title( $cooked_g_item );
 
-                echo '<div data-attachment-id="' . esc_attr( $g_item ) . '" class="cooked-recipe-gallery-item">' . wp_kses_post( $image_thumb ) . '<span class="cooked-gallery-item-title">' . esc_html( $image_title ) . '</span><input type="hidden" name="_recipe_settings[gallery][items][]" value="' . esc_attr( $g_item ) . '" /><button type="button" data-attachment-id="' . esc_attr( $g_item ) . '" class="cooked-gallery-edit-button" aria-label="' . esc_attr__( 'Change image', 'cooked' ) . '"><i class="cooked-icon cooked-icon-pencil" aria-hidden="true"></i></button><button type="button" class="remove-image-button" aria-label="' . esc_attr__( 'Remove image', 'cooked' ) . '"><i class="cooked-icon cooked-icon-times" aria-hidden="true"></i></button></div>';
+                echo '<div data-attachment-id="' . esc_attr( $cooked_g_item ) . '" class="cooked-recipe-gallery-item">' . wp_kses_post( $cooked_image_thumb ) . '<span class="cooked-gallery-item-title">' . esc_html( $cooked_image_title ) . '</span><input type="hidden" name="_recipe_settings[gallery][items][]" value="' . esc_attr( $cooked_g_item ) . '" /><button type="button" data-attachment-id="' . esc_attr( $cooked_g_item ) . '" class="cooked-gallery-edit-button" aria-label="' . esc_attr__( 'Change image', 'cooked' ) . '"><i class="cooked-icon cooked-icon-pencil" aria-hidden="true"></i></button><button type="button" class="remove-image-button" aria-label="' . esc_attr__( 'Remove image', 'cooked' ) . '"><i class="cooked-icon cooked-icon-times" aria-hidden="true"></i></button></div>';
 
                 endforeach;
             endif;

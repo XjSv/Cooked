@@ -62,7 +62,7 @@ defined( 'ABSPATH' ) || exit;
                         <p class="cooked-bm-10">
 
                             <?php
-                            $available_cooked_info_vars = apply_filters(
+                            $cooked_available_cooked_info_vars = apply_filters(
                                 'cooked_available_info_vars',
                                 [
                                     'author'     => __( 'Author', 'cooked' ),
@@ -79,8 +79,8 @@ defined( 'ABSPATH' ) || exit;
                                 ]
                             );
 
-                            foreach ( $available_cooked_info_vars as $var => $name ) :
-                                echo '<strong>' . esc_html( $var ) . '</strong> (' . esc_html( $name ) . ')<br>';
+                            foreach ( $cooked_available_cooked_info_vars as $cooked_var => $cooked_name ) :
+                                echo '<strong>' . esc_html( $cooked_var ) . '</strong> (' . esc_html( $cooked_name ) . ')<br>';
                             endforeach;
                             ?>
 

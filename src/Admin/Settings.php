@@ -146,8 +146,8 @@ class Settings {
     public static function init() {
         global $_cooked_settings, $list_id_counter;
 
-        $list_id_counter  = 0;
-        $_cooked_settings = \Cooked_Settings::get();
+        $list_id_counter  = 0; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
+        $_cooked_settings = \Cooked_Settings::get(); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
         register_setting( 'cooked_settings_group', 'cooked_settings', [ 'sanitize_callback' => [ 'Cooked_Settings', 'sanitize_settings' ] ] );
         register_setting( 'cooked_settings_group', 'cooked_settings_saved', [ 'sanitize_callback' => [ 'Cooked_Settings', 'sanitize_saved_flag' ] ] );
     }
@@ -504,7 +504,7 @@ class Settings {
      */
     public static function reset() {
         global $_cooked_settings;
-        $_cooked_settings = \Cooked_Settings::get();
+        $_cooked_settings = \Cooked_Settings::get(); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
     }
 
     /**

@@ -86,6 +86,7 @@ class RecipeCard extends \WP_Widget {
         if ( empty( $recipe_list ) ) :
             global $wpdb;
 
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached in a transient below.
             $rows        = $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = %s AND post_status = %s ORDER BY post_date DESC", 'cp_recipe', 'publish' ) );
             $recipe_list = [];
 

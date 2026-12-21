@@ -80,7 +80,7 @@ class Recipes {
         global $_cooked_settings;
 
         if ( empty( $_cooked_settings ) ) {
-            $_cooked_settings = \Cooked_Settings::get();
+            $_cooked_settings = \Cooked_Settings::get(); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
         }
 
         $default_image_id = isset( $_cooked_settings['default_recipe_image'] ) ? absint( $_cooked_settings['default_recipe_image'] ) : 0;
@@ -487,7 +487,7 @@ class Recipes {
 
         $ids = implode( ',', array_map( 'intval', $recipe_ids ) );
 
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL -- Values are prepared or cast above.
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Values are prepared or cast above.
         $guest_matches = $wpdb->get_col(
             "SELECT guest.ID FROM (
                 SELECT {$wpdb->posts}.ID, ( {$title_match} ) AS title_match, {$settings} AS settings
@@ -497,7 +497,7 @@ class Recipes {
             ) AS guest
             WHERE NOT ( {$match} )"
         );
-        // phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         // A cooked_query_where_filter clause can break this query, and then nothing tells the guest matches apart.
         if ( $wpdb->last_error ) {
@@ -569,7 +569,7 @@ class Recipes {
         if ( ! isset( $recipe_query['cp_recipe_category'] ) ) :
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only browse category filter.
             $requested_category                 = isset( $_GET['cp_recipe_category'] ) ? absint( wp_unslash( $_GET['cp_recipe_category'] ) ) : 0;
-            $recipe_query['cp_recipe_category'] = $requested_category ? $requested_category : ( ! self::default_filters_cleared() && ! empty( $_cooked_settings['browse_default_cp_recipe_category'] ) ? $_cooked_settings['browse_default_cp_recipe_category'] : false );
+            $recipe_query['cp_recipe_category'] = $requested_category ? $requested_category : ( ! self::default_filters_cleared() && ! empty( $_cooked_settings['browse_default_cp_recipe_category'] ) ? $_cooked_settings['browse_default_cp_recipe_category'] : false ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
         endif;
     }
 
@@ -874,7 +874,7 @@ endif;
 
         self::$checking_embed = true;
         try {
-            $rendered = apply_filters( 'the_content', $page->post_content );
+            $rendered = apply_filters( 'the_content', $page->post_content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core hook.
         } finally {
             self::$checking_embed = false;
         }
@@ -1359,6 +1359,7 @@ endif;
         global $wp_query, $recipe_query, $atts, $_cooked_settings, $recipes, $recipe_args, $current_recipe_page, $recipe, $recipe_settings;
 
         // Get the attributes for this view.
+        // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public globals shared with Cooked Pro and theme templates.
         $atts = array_change_key_case( (array) $list_atts, CASE_LOWER );
 
         $ls_method = 'list_style_grid';
@@ -1464,7 +1465,7 @@ endif;
 
         if ( isset( $atts['exclude'] ) && $atts['exclude'] ) :
             $exclude                     = explode( ',', str_replace( ' ', '', $atts['exclude'] ) );
-            $recipe_args['post__not_in'] = $exclude;
+            $recipe_args['post__not_in'] = $exclude; // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Set by the exclude attribute.
         endif;
 
         if ( $text_search ) :
@@ -1539,6 +1540,7 @@ endif;
             }
             $recipe          = $previous_recipe;
             $recipe_settings = $previous_recipe_settings;
+        // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
         }
     }
 
@@ -1754,7 +1756,7 @@ endif;
             return '';
         }
         global $recipe_settings;
-        $recipe_settings = $settings;
+        $recipe_settings = $settings; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
         $markup          = '<div id="cooked-fsm-' . $recipe_id . '" class="cooked-fsm" data-recipe-id="' . $recipe_id . '">';
         $markup         .= do_shortcode( self::fsm_content() );
         $markup         .= '<div class="cooked-fsm-top">' . esc_html( $settings['title'] ) . '<a href="#" class="cooked-close-fsm"><i class="cooked-icon cooked-icon-close"></i></a></div>';
@@ -2600,7 +2602,7 @@ endif;
     public static function recipe_search_box( $options = false ) {
         global $_cooked_settings, $recipe_args, $tax_col_count, $active_taxonomy;
 
-        $tax_col_count          = 0;
+        $tax_col_count          = 0; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
         $selected_terms         = [];
         $selected_category_ids  = [];
         $selected_filter_count  = 0;
@@ -2638,7 +2640,7 @@ endif;
                 }
 
                 if ( ! isset( $active_taxonomy ) ) {
-                    $active_taxonomy = $term_objects[0]->name;
+                    $active_taxonomy = $term_objects[0]->name; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
                 }
             endforeach;
 

@@ -14,6 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public globals shared with Cooked Pro and theme templates.
+
 /**
  * Shortcodes Class
  *
@@ -157,7 +159,7 @@ class Shortcodes {
             $recipe_settings = $loaded;
 
             try {
-                return do_shortcode_tag( $m );
+                return do_shortcode_tag( $m ); // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- Runs the matched shortcode again with its recipe loaded; do_shortcode() would parse it a second time.
             } finally {
                 list( $recipe, $recipe_settings, $post ) = $previous; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Puts back the post the shortcode started with.
             }
@@ -338,7 +340,7 @@ class Shortcodes {
 					'compact'       => false,
 					'hide_browse'   => false,
 					'hide_sorting'  => false,
-					'exclude'       => false,
+					'exclude'       => false, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- A shortcode attribute, not a query argument.
 					'inline_browse' => false,
 					'hide_excerpt'  => false,
 				]
@@ -1051,7 +1053,7 @@ class Shortcodes {
 				'left'    => false,
 				'right'   => false,
 				'include' => false,
-				'exclude' => false,
+				'exclude' => false, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- A shortcode attribute, not a query argument.
 			],
             (array) $atts
         );

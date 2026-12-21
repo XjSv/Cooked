@@ -368,7 +368,7 @@ final class Plugin {
      * @return bool
      */
     private static function is_plugin_active( $plugin ) {
-        $active = apply_filters( 'active_plugins', get_option( 'active_plugins', [] ) );
+        $active = apply_filters( 'active_plugins', get_option( 'active_plugins', [] ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WordPress core hook.
         if ( is_array( $active ) && in_array( $plugin, $active, true ) ) {
             return true;
         }

@@ -3,7 +3,7 @@
  * Recipe editor: the Nutrition Facts label preview, filled in from the Nutrition tab's fields by
  * init_nutrition_facts() (cooked-admin-functions.js). Shared by both layouts' Nutrition tab.
  *
- * Expects $_nutrition_facts (Cooked_Measurements::nutrition_facts()) from the including template.
+ * Expects $cooked_nutrition_groups (Cooked_Measurements::nutrition_facts()) from the including template.
  *
  * @package     Cooked
  * @subpackage  Admin
@@ -22,14 +22,14 @@ $cooked_nut_classic = isset( $_cooked_settings['nutrition_style'] ) && 'classic'
 
     <ul class="cooked-nut-servings">
         <?php
-        $nutrition_facts = $_nutrition_facts['top'];
-        foreach ( $nutrition_facts as $slug => $nf ) :
-            if ( 'serving_size' === $slug ) :
-                echo '<li class="cooked-serving-size"><strong>' . esc_html( $nf['name'] ) . '</strong> ';
-                    echo '<ul class="cooked-right"><li><strong class="cooked-nut-label" data-labeltype="' . esc_attr( $slug ) . '">___</strong></li></ul>';
+        $cooked_nutrition_facts = $cooked_nutrition_groups['top'];
+        foreach ( $cooked_nutrition_facts as $cooked_slug => $cooked_nf ) :
+            if ( 'serving_size' === $cooked_slug ) :
+                echo '<li class="cooked-serving-size"><strong>' . esc_html( $cooked_nf['name'] ) . '</strong> ';
+                    echo '<ul class="cooked-right"><li><strong class="cooked-nut-label" data-labeltype="' . esc_attr( $cooked_slug ) . '">___</strong></li></ul>';
                 echo '</li>';
             else :
-                echo '<li class="cooked-nut-servings-count"><strong class="cooked-nut-label" data-labeltype="' . esc_attr( $slug ) . '">___</strong> ' . esc_html( strtolower( $nf['name'] ) ) . '</li>';
+                echo '<li class="cooked-nut-servings-count"><strong class="cooked-nut-label" data-labeltype="' . esc_attr( $cooked_slug ) . '">___</strong> ' . esc_html( strtolower( $cooked_nf['name'] ) ) . '</li>';
             endif;
         endforeach;
         ?>
@@ -41,10 +41,10 @@ $cooked_nut_classic = isset( $_cooked_settings['nutrition_style'] ) && 'classic'
         <li><strong class="cooked-nut-heading"><?php esc_html_e( 'Amount per serving', 'cooked' ); ?></strong></li>
 
         <?php
-        $nutrition_facts = $_nutrition_facts['mid'];
-        foreach ( $nutrition_facts as $slug => $nf ) :
-            echo '<li class="cooked-calories no-after"><strong>' . esc_html( $nf['name'] ) . '</strong> ';
-                echo '<ul class="cooked-right"><li><strong class="cooked-nut-label" data-labeltype="' . esc_attr( $slug ) . '">___</strong></li></ul>';
+        $cooked_nutrition_facts = $cooked_nutrition_groups['mid'];
+        foreach ( $cooked_nutrition_facts as $cooked_slug => $cooked_nf ) :
+            echo '<li class="cooked-calories no-after"><strong>' . esc_html( $cooked_nf['name'] ) . '</strong> ';
+                echo '<ul class="cooked-right"><li><strong class="cooked-nut-label" data-labeltype="' . esc_attr( $cooked_slug ) . '">___</strong></li></ul>';
             echo '</li>';
         endforeach;
         ?>
@@ -53,30 +53,30 @@ $cooked_nut_classic = isset( $_cooked_settings['nutrition_style'] ) && 'classic'
         <li class="cooked-nut-no-border"><strong class="cooked-nut-heading cooked-nut-right"><?php esc_html_e( '% Daily Value *', 'cooked' ); ?></strong></li>
 
         <?php
-        $nutrition_facts = $_nutrition_facts['main'];
-        $nut_loops       = 0;
+        $cooked_nutrition_facts = $cooked_nutrition_groups['main'];
+        $cooked_nut_loops       = 0;
 
-        foreach ( $nutrition_facts as $slug => $nf ) :
+        foreach ( $cooked_nutrition_facts as $cooked_slug => $cooked_nf ) :
             echo '<li>';
-            echo '<strong>' . esc_html( $nf['name'] ) . '</strong> <strong class="cooked-nut-label" data-labeltype="' . esc_html( $slug ) . '">___</strong>' . ( isset( $nf['measurement'] ) ? '<strong class="cooked-nut-label" data-labeltype="' . esc_html( $slug ) . '_measurement">' . esc_html( $nf['measurement'] ) . '</strong>' : '' );
-            echo ( isset( $nf['pdv'] ) ? '<strong class="cooked-nut-right"><span class="cooked-nut-percent" data-pdv="' . esc_attr( $nf['pdv'] ) . '" data-labeltype="' . esc_html( $slug ) . '">0</span>%</strong>' : '' );
+            echo '<strong>' . esc_html( $cooked_nf['name'] ) . '</strong> <strong class="cooked-nut-label" data-labeltype="' . esc_html( $cooked_slug ) . '">___</strong>' . ( isset( $cooked_nf['measurement'] ) ? '<strong class="cooked-nut-label" data-labeltype="' . esc_html( $cooked_slug ) . '_measurement">' . esc_html( $cooked_nf['measurement'] ) . '</strong>' : '' );
+            echo ( isset( $cooked_nf['pdv'] ) ? '<strong class="cooked-nut-right"><span class="cooked-nut-percent" data-pdv="' . esc_attr( $cooked_nf['pdv'] ) . '" data-labeltype="' . esc_html( $cooked_slug ) . '">0</span>%</strong>' : '' );
 
-            if ( isset( $nf['subs'] ) ) :
-                foreach ( $nf['subs'] as $sub_slug => $sub_nf ) :
+            if ( isset( $cooked_nf['subs'] ) ) :
+                foreach ( $cooked_nf['subs'] as $cooked_sub_slug => $cooked_sub_nf ) :
                     echo '<ul>';
-                    if ( 'trans_fat' === $sub_slug ) :
+                    if ( 'trans_fat' === $cooked_sub_slug ) :
                         echo '<li>';
-                            echo wp_kses_post( $sub_nf['nutrition_info_name'] ) . ' <strong class="cooked-nut-label" data-labeltype="' . esc_attr( $sub_slug ) . '">___</strong>' . ( isset( $sub_nf['measurement'] ) ? '<strong class="cooked-nut-label" data-labeltype="' . esc_attr( $sub_slug ) . '_measurement">' . esc_html( $sub_nf['measurement'] ) . '</strong>' : '' );
+                            echo wp_kses_post( $cooked_sub_nf['nutrition_info_name'] ) . ' <strong class="cooked-nut-label" data-labeltype="' . esc_attr( $cooked_sub_slug ) . '">___</strong>' . ( isset( $cooked_sub_nf['measurement'] ) ? '<strong class="cooked-nut-label" data-labeltype="' . esc_attr( $cooked_sub_slug ) . '_measurement">' . esc_html( $cooked_sub_nf['measurement'] ) . '</strong>' : '' );
                         echo '</li>';
-                        elseif ( 'added_sugars' === $sub_slug ) :
+                        elseif ( 'added_sugars' === $cooked_sub_slug ) :
                             echo '<li class="cooked-nut-indent">';
-                                echo esc_html__( 'Includes', 'cooked' ) . ' <strong class="cooked-nut-label" data-labeltype="' . esc_attr( $sub_slug ) . '">___</strong>' . ( isset( $sub_nf['measurement'] ) ? '<strong class="cooked-nut-label" data-labeltype="' . esc_attr( $sub_slug ) . '_measurement">' . esc_html( $sub_nf['measurement'] ) . '</strong>' : '' ) . ' ' . esc_html( $sub_nf['name'] );
-                                echo ( isset( $sub_nf['pdv'] ) ? '<strong class="cooked-nut-right"><span class="cooked-nut-percent" data-pdv="' . esc_attr( $sub_nf['pdv'] ) . '" data-labeltype="' . esc_attr( $sub_slug ) . '">0</span>%</strong>' : '' );
+                                echo esc_html__( 'Includes', 'cooked' ) . ' <strong class="cooked-nut-label" data-labeltype="' . esc_attr( $cooked_sub_slug ) . '">___</strong>' . ( isset( $cooked_sub_nf['measurement'] ) ? '<strong class="cooked-nut-label" data-labeltype="' . esc_attr( $cooked_sub_slug ) . '_measurement">' . esc_html( $cooked_sub_nf['measurement'] ) . '</strong>' : '' ) . ' ' . esc_html( $cooked_sub_nf['name'] );
+                                echo ( isset( $cooked_sub_nf['pdv'] ) ? '<strong class="cooked-nut-right"><span class="cooked-nut-percent" data-pdv="' . esc_attr( $cooked_sub_nf['pdv'] ) . '" data-labeltype="' . esc_attr( $cooked_sub_slug ) . '">0</span>%</strong>' : '' );
                             echo '</li>';
                         else :
                             echo '<li>';
-                            echo esc_html( $sub_nf['name'] ) . ' <strong class="cooked-nut-label" data-labeltype="' . esc_attr( $sub_slug ) . '">___</strong>' . ( isset( $sub_nf['measurement'] ) ? '<strong class="cooked-nut-label" data-labeltype="' . esc_attr( $sub_slug ) . '_measurement">' . esc_html( $sub_nf['measurement'] ) . '</strong>' : '' );
-                            echo ( isset( $sub_nf['pdv'] ) ? '<strong class="cooked-nut-right"><span class="cooked-nut-percent" data-pdv="' . esc_attr( $sub_nf['pdv'] ) . '" data-labeltype="' . esc_attr( $sub_slug ) . '">0</span>%</strong>' : '' );
+                            echo esc_html( $cooked_sub_nf['name'] ) . ' <strong class="cooked-nut-label" data-labeltype="' . esc_attr( $cooked_sub_slug ) . '">___</strong>' . ( isset( $cooked_sub_nf['measurement'] ) ? '<strong class="cooked-nut-label" data-labeltype="' . esc_attr( $cooked_sub_slug ) . '_measurement">' . esc_html( $cooked_sub_nf['measurement'] ) . '</strong>' : '' );
+                            echo ( isset( $cooked_sub_nf['pdv'] ) ? '<strong class="cooked-nut-right"><span class="cooked-nut-percent" data-pdv="' . esc_attr( $cooked_sub_nf['pdv'] ) . '" data-labeltype="' . esc_attr( $cooked_sub_slug ) . '">0</span>%</strong>' : '' );
                             echo '</li>';
                         endif;
                                                 echo '</ul>';
@@ -91,11 +91,11 @@ $cooked_nut_classic = isset( $_cooked_settings['nutrition_style'] ) && 'classic'
 
     <ul class="cooked-nut-bottom cooked-clearfix">
         <?php
-        $nutrition_facts = $_nutrition_facts['bottom'];
-        foreach ( $nutrition_facts as $slug => $nf ) :
+        $cooked_nutrition_facts = $cooked_nutrition_groups['bottom'];
+        foreach ( $cooked_nutrition_facts as $cooked_slug => $cooked_nf ) :
             echo '<li>';
-                echo esc_html( $nf['name'] ) . ' <strong class="cooked-nut-label" data-labeltype="' . esc_attr( $slug ) . '">___</strong>' . ( isset( $nf['measurement'] ) ? '<strong class="cooked-nut-label" data-labeltype="' . esc_attr( $slug ) . '_measurement">' . esc_html( $nf['measurement'] ) . '</strong>' : '' );
-                echo ( isset( $nf['pdv'] ) ? '<strong class="cooked-nut-right"><span class="cooked-nut-percent" data-pdv="' . esc_attr( $nf['pdv'] ) . '" data-labeltype="' . esc_attr( $slug ) . '">0</span>%</strong>' : '' );
+                echo esc_html( $cooked_nf['name'] ) . ' <strong class="cooked-nut-label" data-labeltype="' . esc_attr( $cooked_slug ) . '">___</strong>' . ( isset( $cooked_nf['measurement'] ) ? '<strong class="cooked-nut-label" data-labeltype="' . esc_attr( $cooked_slug ) . '_measurement">' . esc_html( $cooked_nf['measurement'] ) . '</strong>' : '' );
+                echo ( isset( $cooked_nf['pdv'] ) ? '<strong class="cooked-nut-right"><span class="cooked-nut-percent" data-pdv="' . esc_attr( $cooked_nf['pdv'] ) . '" data-labeltype="' . esc_attr( $cooked_slug ) . '">0</span>%</strong>' : '' );
             echo '</li>';
         endforeach;
         ?>

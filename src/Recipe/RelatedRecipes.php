@@ -120,7 +120,7 @@ class RelatedRecipes {
                 $query_args = [
                     'post_type'      => 'cp_recipe',
                     'post_status'    => 'publish',
-                    'post__not_in'   => array_merge( [ $recipe_id ], $include_ids ),
+                    'post__not_in'   => array_merge( [ $recipe_id ], $include_ids ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Small list: this recipe and the ones already picked.
                     'posts_per_page' => $remaining,
                     'orderby'        => 'rand',
                     'fields'         => 'ids',

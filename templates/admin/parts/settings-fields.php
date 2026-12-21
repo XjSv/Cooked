@@ -16,82 +16,82 @@ defined( 'ABSPATH' ) || exit;
 
 global $_cooked_settings;
 
-$stacked_types = [ 'html', 'permalink_field', 'migrate_button', 'misc_button' ];
+$cooked_stacked_types = [ 'html', 'permalink_field', 'migrate_button', 'misc_button' ];
 // Settings whose value was not kept on the last save: their rows are marked.
-$rejected_fields = Cooked_Settings::rejected_fields();
+$cooked_rejected_fields = Cooked_Settings::rejected_fields();
 
-foreach ( $cooked_settings_tabs_fields as $tab_slug => $tab ) :
-    echo '<div id="cooked-settings-tab-content-' . esc_attr( $tab_slug ) . '" class="cooked-settings-tab-content">';
+foreach ( $cooked_settings_tabs_fields as $cooked_tab_slug => $tab ) :
+    echo '<div id="cooked-settings-tab-content-' . esc_attr( $cooked_tab_slug ) . '" class="cooked-settings-tab-content">';
 
-    foreach ( $tab['fields'] as $name => $field ) :
+    foreach ( $tab['fields'] as $cooked_name => $cooked_field ) :
 
         // A nonce is a hidden input: no row of its own.
-        if ( isset( $field['type'] ) && 'nonce' === $field['type'] ) :
-            $cooked_settings->field_nonce( $name );
+        if ( isset( $cooked_field['type'] ) && 'nonce' === $cooked_field['type'] ) :
+            $cooked_settings->field_nonce( $cooked_name );
             continue;
         endif;
 
-        $notitle                 = false;
-        $conditional_requirement = '';
-        $has_desc                = isset( $field['desc'] ) && $field['desc'] && empty( $field['desc_in_field'] );
+        $cooked_notitle                 = false;
+        $cooked_conditional_requirement = '';
+        $cooked_has_desc                = isset( $cooked_field['desc'] ) && $cooked_field['desc'] && empty( $cooked_field['desc_in_field'] );
 
-        $class         = ( isset( $field['class'] ) ? ' ' . $field['class'] : '' );
-        $current_val   = ( isset( $_cooked_settings[ $name ] ) ? $_cooked_settings[ $name ] : null );
-        $field_type    = 'field_' . esc_attr( $field['type'] );
-        $field_hook    = 'cooked_settings_field_' . sanitize_key( $field['type'] );
-        $has_renderer  = method_exists( $cooked_settings, $field_type );
-        $field_options = ( isset( $field['options'] ) ? $field['options'] : false );
-        $field_options = ( ! $field_options ? ( isset( $field['placeholder'] ) ? $field['placeholder'] : $field_options ) : $field_options );
-        $color         = ( isset( $field['color'] ) && $field['color'] ? $field['color'] : false );
+        $cooked_class         = ( isset( $cooked_field['class'] ) ? ' ' . $cooked_field['class'] : '' );
+        $cooked_current_val   = ( isset( $_cooked_settings[ $cooked_name ] ) ? $_cooked_settings[ $cooked_name ] : null );
+        $cooked_field_type    = 'field_' . esc_attr( $cooked_field['type'] );
+        $cooked_field_hook    = 'cooked_settings_field_' . sanitize_key( $cooked_field['type'] );
+        $cooked_has_renderer  = method_exists( $cooked_settings, $cooked_field_type );
+        $cooked_field_options = ( isset( $cooked_field['options'] ) ? $cooked_field['options'] : false );
+        $cooked_field_options = ( ! $cooked_field_options ? ( isset( $cooked_field['placeholder'] ) ? $cooked_field['placeholder'] : $cooked_field_options ) : $cooked_field_options );
+        $cooked_color         = ( isset( $cooked_field['color'] ) && $cooked_field['color'] ? $cooked_field['color'] : false );
 
         // Types without a field_*() renderer are drawn by whatever hooks their action.
-        if ( $has_renderer || has_action( $field_hook ) ) :
+        if ( $cooked_has_renderer || has_action( $cooked_field_hook ) ) :
 
-            if ( 'misc_button' === $field['type'] ) :
-                $notitle       = true;
-                $field_options = ( isset( $field['title'] ) ? $field['title'] : false );
+            if ( 'misc_button' === $cooked_field['type'] ) :
+                $cooked_notitle       = true;
+                $cooked_field_options = ( isset( $cooked_field['title'] ) ? $cooked_field['title'] : false );
                 endif;
 
-            if ( isset( $field['conditional_requirement'] ) && $field['conditional_requirement'] ) :
-                if ( is_array( $field['conditional_requirement'] ) ) :
-                    $conditional_requirement = ' data-cooked-condition="' . esc_attr( implode( ' ', $field['conditional_requirement'] ) ) . '"';
+            if ( isset( $cooked_field['conditional_requirement'] ) && $cooked_field['conditional_requirement'] ) :
+                if ( is_array( $cooked_field['conditional_requirement'] ) ) :
+                    $cooked_conditional_requirement = ' data-cooked-condition="' . esc_attr( implode( ' ', $cooked_field['conditional_requirement'] ) ) . '"';
                     else :
-                        $conditional_requirement = ' data-cooked-condition="' . esc_attr( $field['conditional_requirement'] ) . '"';
+                        $cooked_conditional_requirement = ' data-cooked-condition="' . esc_attr( $cooked_field['conditional_requirement'] ) . '"';
                     endif;
                 endif;
 
             // Long and grouped fields read better on one full-width row; short fields
             // pair the heading with its control.
-            $is_stacked = $notitle
-                || in_array( $field['type'], $stacked_types, true )
-                || ( in_array( $field['type'], [ 'checkboxes', 'radio' ], true ) && is_array( $field_options ) && count( $field_options ) > 2 );
+            $cooked_is_stacked = $cooked_notitle
+                || in_array( $cooked_field['type'], $cooked_stacked_types, true )
+                || ( in_array( $cooked_field['type'], [ 'checkboxes', 'radio' ], true ) && is_array( $cooked_field_options ) && count( $cooked_field_options ) > 2 );
 
-            echo '<div' . wp_kses( $conditional_requirement, array() ) . ' class="recipe-setting-block cooked-setting-row ' . esc_attr( $field['type'] ) . ( $is_stacked ? ' is-stacked' : '' ) . ( in_array( $name, $rejected_fields, true ) ? ' has-error' : '' ) . esc_attr( $class ) . '">';
+            echo '<div' . wp_kses( $cooked_conditional_requirement, array() ) . ' class="recipe-setting-block cooked-setting-row ' . esc_attr( $cooked_field['type'] ) . ( $cooked_is_stacked ? ' is-stacked' : '' ) . ( in_array( $cooked_name, $cooked_rejected_fields, true ) ? ' has-error' : '' ) . esc_attr( $cooked_class ) . '">';
             // The grid lives on an inner wrapper: conditional fields toggle the row's display.
             echo '<div class="cooked-setting-row-inner">';
-            if ( ! $notitle || $has_desc ) :
+            if ( ! $cooked_notitle || $cooked_has_desc ) :
                 echo '<div class="cooked-setting-head">';
-                echo ( ! $notitle ? '<h3 class="cooked-settings-title" id="' . esc_attr( Cooked_Settings::title_id( $name ) ) . '">' . wp_kses_post( $field['title'] ) . '</h3>' : '' );
-                echo ( $has_desc ? '<div class="cooked-settings-desc">' . wp_kses_post( $field['desc'] ) . '</div>' : '' );
+                echo ( ! $cooked_notitle ? '<h3 class="cooked-settings-title" id="' . esc_attr( Cooked_Settings::title_id( $cooked_name ) ) . '">' . wp_kses_post( $cooked_field['title'] ) . '</h3>' : '' );
+                echo ( $cooked_has_desc ? '<div class="cooked-settings-desc">' . wp_kses_post( $cooked_field['desc'] ) . '</div>' : '' );
                 echo '</div>';
             endif;
             echo '<div class="cooked-setting-control">';
-            if ( $has_renderer ) :
-                $cooked_settings->$field_type( $name, $field_options, $color, $field );
+            if ( $cooked_has_renderer ) :
+                $cooked_settings->$cooked_field_type( $cooked_name, $cooked_field_options, $cooked_color, $cooked_field );
                 // Optional extra output under the control (e.g. Admin Screens' Compare button).
-                if ( ! empty( $field['after_control'] ) && is_callable( $field['after_control'] ) ) :
-                    call_user_func( $field['after_control'], $name, $field );
+                if ( ! empty( $cooked_field['after_control'] ) && is_callable( $cooked_field['after_control'] ) ) :
+                    call_user_func( $cooked_field['after_control'], $cooked_name, $cooked_field );
                 endif;
             else :
                 /**
                  * Renders a settings field of a type Cooked has no renderer for.
                  *
                  * @since 2.0.0
-                 * @param string               $name        Setting key.
-                 * @param array<string, mixed> $field       Field definition.
-                 * @param mixed                $current_val Saved value, or null.
+                 * @param string               $cooked_name        Setting key.
+                 * @param array<string, mixed> $cooked_field       Field definition.
+                 * @param mixed                $cooked_current_val Saved value, or null.
                  */
-                do_action( $field_hook, $name, $field, $current_val );
+                do_action( $cooked_field_hook, $cooked_name, $cooked_field, $cooked_current_val ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Always starts with cooked_.
             endif;
             echo '</div>';
             echo '</div>';

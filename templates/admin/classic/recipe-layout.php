@@ -42,8 +42,8 @@ global $_cooked_settings;
 <?php endif; ?>
 
 <?php do_action( 'cooked_recipe_meta_before_fields', $recipe_settings ); ?>
-<?php $nonce = wp_create_nonce( 'cooked_save_default' ); ?>
-<?php $nonce_bulk = wp_create_nonce( 'cooked_save_default_bulk' ); ?>
+<?php $cooked_nonce = wp_create_nonce( 'cooked_save_default' ); ?>
+<?php $cooked_nonce_bulk = wp_create_nonce( 'cooked_save_default_bulk' ); ?>
 
 <div class="recipe-setting-block">
 
@@ -52,7 +52,7 @@ global $_cooked_settings;
         <div id="cooked-save-default-panel" class="cooked-save-default-panel" hidden>
             <strong class="cooked-tooltip-heading"><?php esc_html_e( 'Default Recipe Template', 'cooked' ); ?></strong>
             <p><?php esc_html_e( 'Choose from the options below to use this layout as the default for new recipes or for all recipes.', 'cooked' ); ?></p>
-            <span class="cooked-tooltip-buttons"><a href="#" class="cooked-save-default-new button" data-nonce="<?php echo esc_attr( $nonce ); ?>"><?php esc_html_e( 'Save as Default', 'cooked' ); ?></a><a href="#" class="cooked-save-default-all button-primary" data-nonce="<?php echo esc_attr( $nonce ); ?>" data-bulk-nonce="<?php echo esc_attr( $nonce_bulk ); ?>"><?php esc_html_e( 'Apply to All', 'cooked' ); ?></a></span>
+            <span class="cooked-tooltip-buttons"><a href="#" class="cooked-save-default-new button" data-nonce="<?php echo esc_attr( $cooked_nonce ); ?>"><?php esc_html_e( 'Save as Default', 'cooked' ); ?></a><a href="#" class="cooked-save-default-all button-primary" data-nonce="<?php echo esc_attr( $cooked_nonce ); ?>" data-bulk-nonce="<?php echo esc_attr( $cooked_nonce_bulk ); ?>"><?php esc_html_e( 'Apply to All', 'cooked' ); ?></a></span>
             <span id="cooked-template-progress" class="cooked-progress"><span class="cooked-progress-bar"></span></span>
             <span id="cooked-template-progress-text" class="cooked-progress-text">0 / 0</span>
             <p class="cooked-save-default-error" role="alert" hidden></p>
@@ -60,10 +60,10 @@ global $_cooked_settings;
     <?php endif; ?>
 
     <div class="recipe-setting-block cooked-bm-30">
-        <?php $recipe_content = isset( $recipe_settings['content'] ) ? wp_specialchars_decode( $recipe_settings['content'] ) : ( isset( $_cooked_settings['default_content'] ) ? wp_unslash( wp_specialchars_decode( $_cooked_settings['default_content'] ) ) : Cooked_Recipes::default_content() ); ?>
+        <?php $cooked_recipe_content = isset( $recipe_settings['content'] ) ? wp_specialchars_decode( $recipe_settings['content'] ) : ( isset( $_cooked_settings['default_content'] ) ? wp_unslash( wp_specialchars_decode( $_cooked_settings['default_content'] ) ) : Cooked_Recipes::default_content() ); ?>
         <?php
         wp_editor(
-            $recipe_content,
+            $cooked_recipe_content,
             '_recipe_settings_content',
             [
                 'teeny'         => false,
@@ -81,10 +81,10 @@ global $_cooked_settings;
         <h3 class="cooked-settings-title"><?php esc_html_e( 'Recipe Excerpt', 'cooked' ); ?><span class="cooked-tooltip cooked-tooltip-icon" data-tooltip="<?php echo esc_attr( '<strong class="cooked-tooltip-heading">' . esc_html__( 'Recipe Excerpt', 'cooked' ) . '</strong>' . esc_html__( 'The excerpt is used on recipe listing templates, where the full recipe should not be displayed.', 'cooked' ) ); ?>" data-positions="top"><i class="cooked-icon cooked-icon-question"></i></span></h3>
         <p>
             <?php if ( $wp_editor_roles_allowed ) : ?>
-                <?php $recipe_excerpt = isset( $recipe_settings['excerpt'] ) ? wp_specialchars_decode( $recipe_settings['excerpt'] ) : ''; ?>
+                <?php $cooked_recipe_excerpt = isset( $recipe_settings['excerpt'] ) ? wp_specialchars_decode( $recipe_settings['excerpt'] ) : ''; ?>
                 <?php
                 wp_editor(
-                    $recipe_excerpt,
+                    $cooked_recipe_excerpt,
                     '_recipe_settings_excerpt',
                     [
                         'teeny'         => true,
@@ -113,15 +113,15 @@ global $_cooked_settings;
     <div class="recipe-setting-block">
         <div class="cooked-clearfix">
 
-            <?php $difficulty_levels = Cooked_Recipes::difficulty_levels(); ?>
+            <?php $cooked_difficulty_levels = Cooked_Recipes::difficulty_levels(); ?>
 
             <div class="cooked-setting-column-15">
                 <h3 class="cooked-settings-title"><?php esc_html_e( 'Difficulty Level', 'cooked' ); ?></h3>
                 <select name="_recipe_settings[difficulty_level]">
                     <option value="0">--</option>
                     <?php
-                    foreach ( $difficulty_levels as $level => $name ) :
-                        echo '<option value="' . esc_attr( $level ) . '"' . ( isset( $recipe_settings['difficulty_level'] ) && (string) $recipe_settings['difficulty_level'] === (string) $level ? ' selected' : '' ) . '>' . esc_html( $name ) . '</option>';
+                    foreach ( $cooked_difficulty_levels as $cooked_level => $cooked_name ) :
+                        echo '<option value="' . esc_attr( $cooked_level ) . '"' . ( isset( $recipe_settings['difficulty_level'] ) && (string) $recipe_settings['difficulty_level'] === (string) $cooked_level ? ' selected' : '' ) . '>' . esc_html( $cooked_name ) . '</option>';
                     endforeach;
                     ?>
                 </select>
@@ -152,10 +152,10 @@ global $_cooked_settings;
     <div class="recipe-setting-block cooked-bm-30">
     <h3 class="cooked-settings-title"><?php esc_html_e( 'Recipe Notes', 'cooked' ); ?><span class="cooked-tooltip cooked-tooltip-icon" data-tooltip="<?php echo esc_attr( '<strong class="cooked-tooltip-heading">' . esc_html__( 'Recipe Notes', 'cooked' ) . '</strong>' . esc_html__( 'The notes are displayed in the recipe.', 'cooked' ) ); ?>" data-positions="top"><i class="cooked-icon cooked-icon-question"></i></span></h3>
         <?php if ( $wp_editor_roles_allowed ) : ?>
-            <?php $recipe_notes = isset( $recipe_settings['notes'] ) ? wp_specialchars_decode( $recipe_settings['notes'] ) : ''; ?>
+            <?php $cooked_recipe_notes = isset( $recipe_settings['notes'] ) ? wp_specialchars_decode( $recipe_settings['notes'] ) : ''; ?>
             <?php
                 wp_editor(
-                    $recipe_notes,
+                    $cooked_recipe_notes,
                     '_recipe_settings_notes',
                     [
                         'teeny'         => false,

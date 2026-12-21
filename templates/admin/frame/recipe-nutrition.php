@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$_nutrition_facts = Cooked_Measurements::nutrition_facts();
+$cooked_nutrition_groups = Cooked_Measurements::nutrition_facts();
 
 // The label's groups, as sections: top and mid together; groups added through the
 // cooked_nutrition_facts filter go with the vitamins and minerals.
@@ -33,7 +33,7 @@ $cooked_nutrition_sections = [
     'vitamins'  => [
         'title'  => __( 'Vitamins & minerals', 'cooked' ),
         'desc'   => __( 'Amounts per serving; the label works out the % Daily Value.', 'cooked' ),
-        'groups' => array_values( array_diff( array_keys( (array) $_nutrition_facts ), [ 'top', 'mid', 'main' ] ) ),
+        'groups' => array_values( array_diff( array_keys( (array) $cooked_nutrition_groups ), [ 'top', 'mid', 'main' ] ) ),
     ],
 ];
 
@@ -69,8 +69,8 @@ $cooked_nutrition_field = function ( $slug, $nf ) use ( $recipe_settings ) {
                 <?php
                 $cooked_section_facts = [];
                 foreach ( $cooked_section['groups'] as $cooked_group ) {
-                    if ( ! empty( $_nutrition_facts[ $cooked_group ] ) ) {
-                        $cooked_section_facts += (array) $_nutrition_facts[ $cooked_group ];
+                    if ( ! empty( $cooked_nutrition_groups[ $cooked_group ] ) ) {
+                        $cooked_section_facts += (array) $cooked_nutrition_groups[ $cooked_group ];
                     }
                 }
                 if ( empty( $cooked_section_facts ) ) {

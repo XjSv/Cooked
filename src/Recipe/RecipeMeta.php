@@ -14,6 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public globals shared with Cooked Pro and theme templates.
+
 /**
  * RecipeMeta Class
  *
@@ -66,7 +68,7 @@ class RecipeMeta {
     public static function post_types() {
         return (array) apply_filters(
             'cooked_recipe_metabox_post_types',
-            apply_filters( 'cp_recipe_metabox_post_types', [ 'cp_recipe' ] )
+            apply_filters( 'cp_recipe_metabox_post_types', [ 'cp_recipe' ] ) // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Legacy public hook.
         );
     }
 

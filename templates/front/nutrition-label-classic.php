@@ -99,7 +99,10 @@ $cooked_nut_row_content = function ( $row, $level ) use ( $cooked_nut_amount, $c
                     echo '<div class="cooked-nut-row" role="listitem">' . $cooked_nut_row_content( $cooked_nut_row, $cooked_nut_level ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
                     $cooked_nut_depth = $cooked_nut_level;
                 }
-                echo '</div>' . str_repeat( '</div></div>', max( 0, $cooked_nut_depth ) );
+                echo '</div>';
+                for ( ; $cooked_nut_depth > 0; $cooked_nut_depth-- ) {
+                    echo '</div></div>';
+                }
                 ?>
             </div>
         <?php endif; ?>

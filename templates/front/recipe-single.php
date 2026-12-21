@@ -9,21 +9,23 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public globals shared with Cooked Pro and theme templates.
+
 global $recipe, $recipe_settings, $recipe_classes, $_cooked_settings;
 
 if ( ! is_array( $recipe ) ) {
 	return false;
 }
 
-$recipe_array    = $recipe;
-$recipe_post     = get_post( $recipe['id'] );
-$recipe_settings = Cooked_Recipes::card_settings( $recipe );
-$recipe_classes  = ! $recipe_classes ? apply_filters( 'cooked_single_recipe_classes', [ 'cooked-recipe', 'has-post-thumbnail' ], $recipe ) : apply_filters( 'cooked_single_recipe_classes', $recipe_classes, $recipe );
-$recipe          = $recipe_array;
+$cooked_recipe_array = $recipe;
+$cooked_recipe_post  = get_post( $recipe['id'] );
+$recipe_settings     = Cooked_Recipes::card_settings( $recipe );
+$recipe_classes      = ! $recipe_classes ? apply_filters( 'cooked_single_recipe_classes', [ 'cooked-recipe', 'has-post-thumbnail' ], $recipe ) : apply_filters( 'cooked_single_recipe_classes', $recipe_classes, $recipe );
+$recipe              = $cooked_recipe_array;
 
 // A password-protected or members-only recipe keeps its excerpt private.
-$show_excerpt = in_array( 'excerpt', $_cooked_settings['recipe_info_display_options'], true ) && ! empty( $recipe_settings['excerpt'] ) && Cooked_Recipes::visitor_can_view( $recipe['id'] );
-$show_excerpt = $show_excerpt && isset( $args['hide_excerpt'] ) && ! rest_sanitize_boolean( $args['hide_excerpt'] );
+$cooked_show_excerpt = in_array( 'excerpt', $_cooked_settings['recipe_info_display_options'], true ) && ! empty( $recipe_settings['excerpt'] ) && Cooked_Recipes::visitor_can_view( $recipe['id'] );
+$cooked_show_excerpt = $cooked_show_excerpt && isset( $args['hide_excerpt'] ) && ! rest_sanitize_boolean( $args['hide_excerpt'] );
 
 if ( is_array( $recipe_classes ) && ! empty( $recipe_classes ) ) {
 	array_walk( $recipe_classes, 'esc_attr' );
@@ -52,31 +54,31 @@ echo '<article class="' . esc_attr( implode( ' ', $recipe_classes ) ) . ' cooked
         do_action( 'cooked_recipe_grid_after_name', $recipe );
 
 // A recipe whose author no longer exists (or never had one) shows no byline.
-$show_author = in_array( 'author', $_cooked_settings['recipe_info_display_options'], true ) && ! empty( $recipe['author']['name'] );
+$cooked_show_author = in_array( 'author', $_cooked_settings['recipe_info_display_options'], true ) && ! empty( $recipe['author']['name'] );
 
-if ( $show_author && ! $show_excerpt ) :
+if ( $cooked_show_author && ! $cooked_show_excerpt ) :
 	echo '<span class="cooked-recipe-card-sep"></span>';
         endif;
 
         do_action( 'cooked_recipe_grid_before_author', $recipe );
 
-if ( $show_author ) :
+if ( $cooked_show_author ) :
 	echo '<span class="cooked-recipe-card-author">';
-		$author = $recipe['author'];
+		$cooked_author = $recipe['author'];
 		/* translators: referring to the author (ex: By John Smith) */
-		echo wp_kses_post( sprintf( __( 'By %s', 'cooked' ), '<strong>' . esc_html( $author['name'] ) . '</strong>' ) );
+		echo wp_kses_post( sprintf( __( 'By %s', 'cooked' ), '<strong>' . esc_html( $cooked_author['name'] ) . '</strong>' ) );
 	echo '</span>';
         endif;
 
         do_action( 'cooked_recipe_grid_after_author', $recipe );
 
-if ( $show_excerpt ) :
+if ( $cooked_show_excerpt ) :
 	echo '<span class="cooked-recipe-card-sep"></span>';
         endif;
 
         do_action( 'cooked_recipe_grid_before_excerpt', $recipe );
 
-if ( $show_excerpt ) :
+if ( $cooked_show_excerpt ) :
 	echo '<span class="cooked-recipe-card-excerpt">' . wp_kses_post( $recipe_settings['excerpt'] ) . '</span>';
         endif;
 

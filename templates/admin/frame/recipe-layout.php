@@ -89,8 +89,8 @@ $cooked_times = [
                 <?php $cooked_tooltip( __( 'Recipe Template', 'cooked' ), __( 'Using the built-in recipe shortcodes found on the "Shortcodes" tab, you can create the layout of your recipe below. Use the "Save as Default" button to save your template.', 'cooked' ) ); ?>
             </div>
             <?php if ( current_user_can( 'edit_cooked_default_template' ) ) : ?>
-                <?php $nonce = wp_create_nonce( 'cooked_save_default' ); ?>
-                <?php $nonce_bulk = wp_create_nonce( 'cooked_save_default_bulk' ); ?>
+                <?php $cooked_nonce = wp_create_nonce( 'cooked_save_default' ); ?>
+                <?php $cooked_nonce_bulk = wp_create_nonce( 'cooked_save_default_bulk' ); ?>
                 <div class="cooked-recipe-section-actions">
                     <button type="button" class="button cooked-layout-load-default"><?php esc_html_e( 'Reset', 'cooked' ); ?></button>
                     <button type="button" class="button cooked-layout-save-default" aria-expanded="false" aria-controls="cooked-save-default-panel"><?php esc_html_e( 'Save as Default', 'cooked' ); ?></button>
@@ -102,7 +102,7 @@ $cooked_times = [
             <div id="cooked-save-default-panel" class="cooked-save-default-panel" hidden>
                 <strong class="cooked-tooltip-heading"><?php esc_html_e( 'Default Recipe Template', 'cooked' ); ?></strong>
                 <p><?php esc_html_e( 'Choose from the options below to use this layout as the default for new recipes or for all recipes.', 'cooked' ); ?></p>
-                <span class="cooked-tooltip-buttons"><button type="button" class="cooked-save-default-new button" data-nonce="<?php echo esc_attr( $nonce ); ?>"><?php esc_html_e( 'Save as Default', 'cooked' ); ?></button><button type="button" class="cooked-save-default-all button button-primary" data-nonce="<?php echo esc_attr( $nonce ); ?>" data-bulk-nonce="<?php echo esc_attr( $nonce_bulk ); ?>"><?php esc_html_e( 'Apply to All', 'cooked' ); ?></button></span>
+                <span class="cooked-tooltip-buttons"><button type="button" class="cooked-save-default-new button" data-nonce="<?php echo esc_attr( $cooked_nonce ); ?>"><?php esc_html_e( 'Save as Default', 'cooked' ); ?></button><button type="button" class="cooked-save-default-all button button-primary" data-nonce="<?php echo esc_attr( $cooked_nonce ); ?>" data-bulk-nonce="<?php echo esc_attr( $cooked_nonce_bulk ); ?>"><?php esc_html_e( 'Apply to All', 'cooked' ); ?></button></span>
                 <span id="cooked-template-progress" class="cooked-progress"><span class="cooked-progress-bar"></span></span>
                 <span id="cooked-template-progress-text" class="cooked-progress-text">0 / 0</span>
                 <p class="cooked-save-default-error" role="alert" hidden></p>
@@ -111,9 +111,9 @@ $cooked_times = [
 
         <div class="cooked-recipe-editor-field">
             <?php
-            $recipe_content = isset( $recipe_settings['content'] ) ? wp_specialchars_decode( $recipe_settings['content'] ) : ( isset( $_cooked_settings['default_content'] ) ? wp_unslash( wp_specialchars_decode( $_cooked_settings['default_content'] ) ) : Cooked_Recipes::default_content() );
+            $cooked_recipe_content = isset( $recipe_settings['content'] ) ? wp_specialchars_decode( $recipe_settings['content'] ) : ( isset( $_cooked_settings['default_content'] ) ? wp_unslash( wp_specialchars_decode( $_cooked_settings['default_content'] ) ) : Cooked_Recipes::default_content() );
             wp_editor(
-                $recipe_content,
+                $cooked_recipe_content,
                 '_recipe_settings_content',
                 [
                     'teeny'         => false,
@@ -140,8 +140,8 @@ $cooked_times = [
                 <select id="cooked-difficulty-level" name="_recipe_settings[difficulty_level]">
                     <option value="0">--</option>
                     <?php
-                    foreach ( Cooked_Recipes::difficulty_levels() as $level => $name ) :
-                        echo '<option value="' . esc_attr( $level ) . '"' . ( isset( $recipe_settings['difficulty_level'] ) && (string) $recipe_settings['difficulty_level'] === (string) $level ? ' selected' : '' ) . '>' . esc_html( $name ) . '</option>';
+                    foreach ( Cooked_Recipes::difficulty_levels() as $cooked_level => $cooked_name ) :
+                        echo '<option value="' . esc_attr( $cooked_level ) . '"' . ( isset( $recipe_settings['difficulty_level'] ) && (string) $recipe_settings['difficulty_level'] === (string) $cooked_level ? ' selected' : '' ) . '>' . esc_html( $cooked_name ) . '</option>';
                     endforeach;
                     ?>
                 </select>

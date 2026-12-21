@@ -20,37 +20,37 @@ defined( 'ABSPATH' ) || exit;
         <div class="cooked-setting-column-12">
 
             <?php
-            $_nutrition_facts = Cooked_Measurements::nutrition_facts();
+            $cooked_nutrition_groups = Cooked_Measurements::nutrition_facts();
 
-            $nut_loops = 0;
-            foreach ( $_nutrition_facts as $nutrition_facts ) :
-                foreach ( $nutrition_facts as $slug => $nf ) :
+            $cooked_nut_loops = 0;
+            foreach ( $cooked_nutrition_groups as $cooked_nutrition_facts ) :
+                foreach ( $cooked_nutrition_facts as $cooked_slug => $cooked_nf ) :
 
-                    ++$nut_loops;
-                    if ( 1 === $nut_loops ) :
+                    ++$cooked_nut_loops;
+                    if ( 1 === $cooked_nut_loops ) :
                                     echo '<p class="cooked-measurement-inputs">';
 endif;
                     echo '<span class="cooked-measurement-column">';
-                        echo '<label for="' . esc_attr( $slug ) . '" class="cooked-nutrition-label">' . esc_html( $nf['name'] ) . '</label>';
-                        echo '<input type="' . esc_attr( $nf['type'] ) . '"' . ( 'number' === $nf['type'] ? ' step="any"' : '' ) . ' placeholder="--" name="_recipe_settings[nutrition][' . esc_attr( $slug ) . ']" id="' . esc_attr( $slug ) . '" value="' . ( isset( $recipe_settings['nutrition'][ $slug ] ) ? esc_attr( $recipe_settings['nutrition'][ $slug ] ) : '' ) . '" />';
+                        echo '<label for="' . esc_attr( $cooked_slug ) . '" class="cooked-nutrition-label">' . esc_html( $cooked_nf['name'] ) . '</label>';
+                        echo '<input type="' . esc_attr( $cooked_nf['type'] ) . '"' . ( 'number' === $cooked_nf['type'] ? ' step="any"' : '' ) . ' placeholder="--" name="_recipe_settings[nutrition][' . esc_attr( $cooked_slug ) . ']" id="' . esc_attr( $cooked_slug ) . '" value="' . ( isset( $recipe_settings['nutrition'][ $cooked_slug ] ) ? esc_attr( $recipe_settings['nutrition'][ $cooked_slug ] ) : '' ) . '" />';
                     echo '</span>';
-                    if ( 2 === $nut_loops ) :
+                    if ( 2 === $cooked_nut_loops ) :
                                     echo '</p>';
-                                    $nut_loops = 0;
+                                    $cooked_nut_loops = 0;
 endif;
-                    if ( isset( $nf['subs'] ) ) :
-                        foreach ( $nf['subs'] as $sub_slug => $sub_nf ) :
-                            ++$nut_loops;
-                            if ( 1 === $nut_loops ) :
+                    if ( isset( $cooked_nf['subs'] ) ) :
+                        foreach ( $cooked_nf['subs'] as $cooked_sub_slug => $cooked_sub_nf ) :
+                            ++$cooked_nut_loops;
+                            if ( 1 === $cooked_nut_loops ) :
                                             echo '<p class="cooked-measurement-inputs">';
 endif;
                             echo '<span class="cooked-measurement-column">';
-                                echo '<label for="' . esc_attr( $sub_slug ) . '" class="cooked-nutrition-label">' . esc_html( $sub_nf['name'] ) . '</label>';
-                                echo '<input type="' . esc_attr( $sub_nf['type'] ) . '"' . ( 'number' === $nf['type'] ? ' step="any"' : '' ) . ' placeholder="--" name="_recipe_settings[nutrition][' . esc_attr( $sub_slug ) . ']" id="' . esc_attr( $sub_slug ) . '" value="' . ( isset( $recipe_settings['nutrition'][ $sub_slug ] ) ? esc_attr( $recipe_settings['nutrition'][ $sub_slug ] ) : '' ) . '" />';
+                                echo '<label for="' . esc_attr( $cooked_sub_slug ) . '" class="cooked-nutrition-label">' . esc_html( $cooked_sub_nf['name'] ) . '</label>';
+                                echo '<input type="' . esc_attr( $cooked_sub_nf['type'] ) . '"' . ( 'number' === $cooked_nf['type'] ? ' step="any"' : '' ) . ' placeholder="--" name="_recipe_settings[nutrition][' . esc_attr( $cooked_sub_slug ) . ']" id="' . esc_attr( $cooked_sub_slug ) . '" value="' . ( isset( $recipe_settings['nutrition'][ $cooked_sub_slug ] ) ? esc_attr( $recipe_settings['nutrition'][ $cooked_sub_slug ] ) : '' ) . '" />';
                             echo '</span>';
-                            if ( 2 === $nut_loops ) :
+                            if ( 2 === $cooked_nut_loops ) :
                                             echo '</p>';
-                                            $nut_loops = 0;
+                                            $cooked_nut_loops = 0;
 endif;
                         endforeach;
                     endif;

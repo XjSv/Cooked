@@ -72,7 +72,7 @@ class Multilingual {
             return pll_current_language();
         } elseif ( self::is_wpml_active() ) {
             // WPML support.
-            return apply_filters( 'wpml_current_language', null );
+            return apply_filters( 'wpml_current_language', null ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML hook.
         }
         return false;
     }
@@ -151,7 +151,7 @@ class Multilingual {
             }
         } elseif ( self::is_wpml_active() ) {
             // WPML translations (only if Polylang is not active).
-            $languages = apply_filters( 'wpml_active_languages', null );
+            $languages = apply_filters( 'wpml_active_languages', null ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML hook.
             if ( is_array( $languages ) ) {
                 foreach ( $languages as $lang_code => $lang_data ) {
                     $translated_id = icl_object_id( $default_page_id, 'page', false, $lang_code );
@@ -215,7 +215,7 @@ class Multilingual {
             }
         } elseif ( self::is_wpml_active() ) {
             // Check WPML translations (only if Polylang is not active).
-            $languages = apply_filters( 'wpml_active_languages', null );
+            $languages = apply_filters( 'wpml_active_languages', null ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML hook.
             if ( is_array( $languages ) ) {
                 foreach ( $languages as $lang_code => $lang_data ) {
                     $translated_id = icl_object_id( $default_page_id, 'page', false, $lang_code );

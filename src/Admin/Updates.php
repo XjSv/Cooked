@@ -704,6 +704,7 @@ class Updates {
     private static function purge_legacy_related_recipes_cache() {
         global $wpdb;
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup.
         $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_cooked_related_%' OR option_name LIKE '_transient_timeout_cooked_related_%'" );
         delete_option( 'cooked_related_version' );
         delete_option( 'cooked_related_calculation_last' );

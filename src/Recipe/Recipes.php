@@ -31,11 +31,20 @@ class Recipes {
     private static $content_owners = [];
 
     /**
+     * The texts that wp_trim_words() shortened, keyed by a hash of the result.
+     *
+     * @since 2.0.0
+     * @var array<string, array<string, string>>
+     */
+    private static $trimmed_texts = [];
+
+    /**
      * Registers the recipe display hooks.
      */
     public function __construct() {
         add_filter( 'cooked_recipe_content_filter', [ &$this, 'vendor_checks' ], 1, 1 );
         // Before anything changes the text.
+        add_filter( 'wp_trim_words', [ __CLASS__, 'remember_trimmed_text' ], PHP_INT_MAX, 4 );
         add_filter( 'the_content', [ __CLASS__, 'find_content_owners' ], 0 );
         add_filter( 'the_content', [ &$this, 'recipe_template' ], 10 );
         // After wp_trim_excerpt(), which makes an excerpt out of the content.
@@ -3160,32 +3169,89 @@ endif;
     }
 
     /**
+     * Remembers the full text of a trimmed one, for find_content_owners().
+     *
+     * @since 2.0.0
+     * @param string $text          Trimmed text.
+     * @param int    $num_words     Number of words.
+     * @param string $more          Text added at the end.
+     * @param string $original_text Text before it was trimmed.
+     * @return string Unchanged text.
+     */
+    public static function remember_trimmed_text( $text, $num_words, $more, $original_text ) {
+        if ( $text !== $original_text && is_string( $text ) && is_string( $original_text ) && self::has_membership_checks() ) {
+            self::$trimmed_texts[ md5( trim( $text ) ) ][ md5( $original_text ) ] = $original_text;
+        }
+
+        return $text;
+    }
+
+    /**
      * Notes which posts a text belongs to when it is not the current post's, for recipe_template().
      *
-     * Themes and page builders can run the_content on another post's text.
+     * Themes and page builders can run the_content on another post's text, or on a part of it.
      *
      * @since 2.0.0
      * @param string $content Post content.
      * @return string Unchanged content.
      */
     public static function find_content_owners( $content ) {
+        $owners = [];
+        $text   = trim( (string) $content );
+
+        if ( '' !== $text && self::has_membership_checks() ) {
+            foreach ( self::$trimmed_texts[ md5( $text ) ] ?? [ (string) $content ] as $full_text ) {
+                $owners = array_merge( $owners, self::other_posts_with_text( $full_text ) );
+            }
+        }
+
+        self::$content_owners[ self::content_filter_level() ] = array_values( array_unique( $owners ) );
+
+        return $content;
+    }
+
+    /**
+     * Finds the posts a text comes from, unless it is part of the current post.
+     *
+     * @since 2.0.0
+     * @param string $text Post content, or a part of it.
+     * @return int[] Recipe IDs. IDs of other posts when no recipe has the text and it would be replaced by the current recipe.
+     */
+    private static function other_posts_with_text( $text ) {
         global $post, $wpdb;
         static $found = [];
 
-        $owners = [];
+        $part = trim( $text );
 
-        if ( self::has_membership_checks() && '' !== trim( (string) $content ) && ( ! $post instanceof \WP_Post || $post->post_content !== $content ) ) {
-            $key = md5( $content );
-            if ( ! isset( $found[ $key ] ) ) {
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- No API finds posts by their whole content.
-                $found[ $key ] = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type <> 'revision' AND post_content = %s", $content ) ) );
-            }
-            $owners = $found[ $key ];
+        if ( '' === $part || ( $post instanceof \WP_Post && false !== strpos( (string) $post->post_content, $part ) ) ) {
+            return [];
         }
 
-        self::$content_owners[ self::content_filter_level() ] = $owners;
+        // A few words can be in any recipe, so a short text has to be the whole content.
+        $is_short = strlen( trim( wp_strip_all_tags( $part ) ) ) < 20;
+        $value    = $is_short ? $text : '%' . $wpdb->esc_like( $part ) . '%';
+        $types    = [ "post_type = 'cp_recipe'" ];
 
-        return $content;
+        // Only a recipe replaces the text of other posts. This lookup cannot use an index.
+        if ( is_singular( 'cp_recipe' ) || ( $post instanceof \WP_Post && 'cp_recipe' === $post->post_type ) ) {
+            $types[] = "post_type NOT IN ( 'cp_recipe', 'revision' )";
+        }
+
+        foreach ( $types as $type ) {
+            $key = md5( $type . $value );
+
+            if ( ! isset( $found[ $key ] ) ) {
+                $where = $type . ' AND post_content ' . ( $is_short ? '= %s' : 'LIKE BINARY %s' );
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- No API finds posts by their content; $where holds only the fixed text above.
+                $found[ $key ] = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE {$where}", $value ) ) );
+            }
+
+            if ( $found[ $key ] ) {
+                return $found[ $key ];
+            }
+        }
+
+        return [];
     }
 
     /**
@@ -3217,7 +3283,10 @@ endif;
             return $content;
         endif;
 
-        if ( ! $password_required && is_singular( 'cp_recipe' ) && is_main_query() && ! $_cooked_content_unfiltered ) :
+        // Text of another recipe is not replaced by this one.
+        $is_own_text = ! $owners || ( $post instanceof \WP_Post && in_array( $post->ID, $owners, true ) );
+
+        if ( $is_own_text && ! $password_required && is_singular( 'cp_recipe' ) && is_main_query() && ! $_cooked_content_unfiltered ) :
             ob_start();
 
             include COOKED_DIR . 'templates/front/recipe.php';
@@ -3230,13 +3299,7 @@ endif;
         endif;
 
         if ( $owners ) :
-            foreach ( $owners as $owner ) :
-                if ( self::membership_restricted( $owner ) ) :
-                    return self::vendor_checks( $content, $owner );
-                endif;
-            endforeach;
-
-            return $content;
+            return self::content_of_owners( $content, $owners );
         endif;
 
         if ( $password_required ) :
@@ -3247,6 +3310,37 @@ endif;
         if ( $post instanceof \WP_Post && 'cp_recipe' === $post->post_type ) :
             return self::vendor_checks( $content );
         endif;
+
+        return $content;
+    }
+
+    /**
+     * Text of other recipes, or what the visitor sees instead.
+     *
+     * @since 2.0.0
+     * @param string $content Recipe text.
+     * @param int[]  $owners  IDs of the recipes that have this text.
+     * @return string
+     */
+    private static function content_of_owners( $content, $owners ) {
+        // A copy that is a draft or in the trash does not hide the text of a published recipe.
+        foreach ( $owners as $owner ) {
+            if ( 'publish' === get_post_status( $owner ) && self::visitor_can_view( $owner ) ) {
+                return $content;
+            }
+        }
+
+        foreach ( $owners as $owner ) {
+            if ( self::membership_restricted( $owner ) ) {
+                return self::membership_message( $owner );
+            }
+        }
+
+        foreach ( $owners as $owner ) {
+            if ( post_password_required( $owner ) && ! current_user_can( 'edit_post', $owner ) ) {
+                return get_the_password_form( $owner );
+            }
+        }
 
         return $content;
     }

@@ -756,7 +756,12 @@ function is_main_query() { return ! isset( $GLOBALS['_cooked_test_is_main_query'
 if ( ! function_exists( 'get_the_password_form' ) ) {
     function get_the_password_form( $post = 0 ) { return '<form class="post-password-form"><input name="post_password" type="password"></form>'; }
 }
-function post_password_required( $post = null ) { return ! empty( $GLOBALS['_cooked_test_password_required'] ); }
+// _cooked_test_password_required can be a list of post IDs.
+function post_password_required( $post = null ) {
+    $required = $GLOBALS['_cooked_test_password_required'] ?? false;
+    $post     = is_array( $required ) ? get_post( $post ) : null;
+    return is_array( $required ) ? $post && in_array( $post->ID, $required, true ) : ! empty( $required );
+}
 if ( ! function_exists( 'get_queried_object_id' ) ) {
     function get_queried_object_id() { return isset( $GLOBALS['_cooked_test_queried_object_id'] ) ? (int) $GLOBALS['_cooked_test_queried_object_id'] : 0; }
 }

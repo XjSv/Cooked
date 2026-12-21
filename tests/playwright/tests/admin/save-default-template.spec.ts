@@ -123,4 +123,45 @@ test.describe('Save as Default panel', () => {
     await expect(apply).not.toHaveClass(/disabled/);
     expect(bulk).toBe(0);
   });
+
+  test('Load Default changes the editor only with a template', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    let answer = { body: '-1' };
+    let answered = 0;
+    await answerTemplateRequests(page, {
+      cooked_load_default: (route) => {
+        answered += 1;
+        return route.fulfill(answer);
+      },
+    });
+    page.on('dialog', (dialog) => dialog.accept());
+    await page.goto('/wp-admin/post-new.php?post_type=cp_recipe', { waitUntil: 'networkidle' });
+    const editorContent = () => page.evaluate(() => {
+      const editor = window.tinyMCE ? window.tinyMCE.get('_recipe_settings_content') : null;
+      return editor ? editor.getContent() : (document.getElementById('_recipe_settings_content') as HTMLTextAreaElement).value;
+    });
+    const loadDefault = async () => {
+      const count = answered;
+      await page.locator('.cooked-layout-load-default').click();
+      await expect.poll(() => answered).toBe(count + 1);
+      await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 200)));
+    };
+    const before = await editorContent();
+    expect(before).not.toBe('');
+
+    await loadDefault();
+    expect(await editorContent()).toBe(before);
+
+    answer = json({ success: true, data: { content: '<p>E2E default template</p>' } });
+    await loadDefault();
+    expect(await editorContent()).toContain('E2E default template');
+
+    await page.unroute('**/admin-ajax.php');
+    const response = page.waitForResponse((res) => (res.request().postData() || '').includes('action=cooked_load_default'));
+    await page.locator('.cooked-layout-load-default').click();
+    expect((await (await response).json()).success).toBe(true);
+    await expect.poll(editorContent).not.toContain('E2E default template');
+    expect(await editorContent()).not.toBe('');
+  });
 });
+

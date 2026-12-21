@@ -119,6 +119,41 @@ test.describe('Bulk Add ingredients preview', () => {
     await expect(rows.nth(2).locator('.cooked-bulk-add-heading-toggle input')).toBeChecked();
   });
 
+  test('adding a line keeps the edits and headings of the other rows', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    const { paste, answer } = await openWithHeldParses(page);
+    const rows = page.locator('.cooked-bulk-add-preview-row-ingredient');
+
+    await paste(['2 cups flour', '3 cups sugar', 'Dough']);
+    await answer(0);
+    await rows.nth(0).locator('.cooked-bulk-add-parsed-name').fill('rye flour');
+    await rows.nth(2).locator('.cooked-bulk-add-heading-toggle input').check();
+
+    await paste(['2 cups flour', '3 cups sugar', 'Dough', '1 egg']);
+    await answer(1);
+
+    await expect(rows).toHaveCount(4);
+    await expect(rows.nth(0).locator('.cooked-bulk-add-parsed-name')).toHaveValue('rye flour');
+    await expect(rows.nth(2).locator('.cooked-bulk-add-heading-toggle input')).toBeChecked();
+    await expect(rows.nth(3).locator('.cooked-bulk-add-parsed-amount')).toHaveValue('1');
+  });
+
+  test('the ingredients can be added only once they are parsed', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    const { paste, answer } = await openWithHeldParses(page);
+    const submit = page.locator('.cooked-bulk-add-submit');
+
+    await paste(['2 cups flour']);
+    await expect(submit).toBeDisabled();
+    await answer(0);
+    await expect(submit).toBeEnabled();
+
+    await paste(['2 cups flour', '1 egg']);
+    await expect(submit).toBeDisabled();
+    await answer(1, true);
+    await expect(submit).toBeEnabled();
+  });
+
   test('an answer for a closed window does not fill the next one', async ({ adminContext }) => {
     const page = await adminContext.newPage();
     const { paste, answer } = await openWithHeldParses(page);
@@ -130,5 +165,26 @@ test.describe('Bulk Add ingredients preview', () => {
 
     await expect(page.locator('.cooked-bulk-add-preview-row-ingredient')).toHaveCount(0);
     await expect(page.locator('.cooked-bulk-add-submit')).toBeDisabled();
+  });
+});
+
+test.describe('Bulk Add directions preview', () => {
+  test('adding a line keeps the headings and edits of the other rows', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    await page.goto('/wp-admin/post-new.php?post_type=cp_recipe', { waitUntil: 'networkidle' });
+    await page.click('#cooked-recipe-tab-directions');
+    await page.locator('.cooked-bulk-add-button[data-type="directions"]').click();
+    const rows = page.locator('.cooked-bulk-add-preview-row');
+    const textarea = page.locator('#cooked-bulk-add-textarea');
+
+    await textarea.fill('Prepare\nMix the flour');
+    await rows.nth(0).locator('.cooked-bulk-add-heading-toggle input').check();
+    await rows.nth(1).locator('.cooked-bulk-add-preview-text').fill('Mix the flour well');
+    await textarea.fill('Prepare\nMix the flour\nBake');
+
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(0).locator('.cooked-bulk-add-heading-toggle input')).toBeChecked();
+    await expect(rows.nth(1).locator('.cooked-bulk-add-preview-text')).toHaveValue('Mix the flour well');
+    await expect(rows.nth(2).locator('.cooked-bulk-add-preview-text')).toHaveValue('Bake');
   });
 });

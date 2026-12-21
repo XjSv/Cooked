@@ -30,20 +30,22 @@ function setSwitcherDisabled(disabled: boolean): void {
   setCookedSettings({ ...originalSettings, advanced, recipe_info_display_options: options });
 }
 
-function createRecipe(): number {
+const DEFAULT_CONTENT = '<div style="height:1500px"></div><p>[cooked-info left="servings"]</p><p>[cooked-ingredients]</p><div style="height:1500px"></div>';
+
+function createRecipe(title = recipeTitle, slug = recipeSlug, content = DEFAULT_CONTENT): number {
   const php = `
     $recipe_id = wp_insert_post(array(
       'post_type' => 'cp_recipe',
       'post_status' => 'publish',
-      'post_title' => ${JSON.stringify(recipeTitle)},
-      'post_name' => ${JSON.stringify(recipeSlug)},
+      'post_title' => ${JSON.stringify(title)},
+      'post_name' => ${JSON.stringify(slug)},
     ), true);
     if (is_wp_error($recipe_id)) {
       WP_CLI::error($recipe_id->get_error_message());
     }
     update_post_meta($recipe_id, '_recipe_settings', array(
       'cooked_version' => '1.0.0',
-      'content' => '<div style="height:1500px"></div><p>[cooked-info left="servings"]</p><p>[cooked-ingredients]</p><div style="height:1500px"></div>',
+      'content' => ${JSON.stringify(content)},
       'nutrition' => array('servings' => 4),
       'ingredients' => array(
         array(
@@ -128,6 +130,25 @@ test.describe('Servings stepper', () => {
 
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before - 50);
     await expect(stepper(page).plus).toBeFocused();
+  });
+
+  test('restores focus on the stepper that was used when the page has several', async ({ page }) => {
+    setSwitcherDisabled(false);
+    const twoStepperId = createRecipe(`${recipeTitle} Two`, `${recipeSlug}-two`, '<p>[cooked-info left="servings"]</p><div style="height:1500px"></div><p>[cooked-info left="servings"]</p><div style="height:1500px"></div>');
+
+    try {
+      await page.goto(new URL(wpCliArgs(['post', 'get', String(twoStepperId), '--field=url'])).pathname, { waitUntil: 'domcontentloaded' });
+      const second = page.locator('.cooked-servings-stepper').nth(1).locator('.cooked-servings-step[data-step="1"]');
+      await expect(page.locator('.cooked-servings-stepper')).toHaveCount(2);
+
+      await second.click();
+      await page.waitForURL(/[?&]servings=5\b/);
+      await page.waitForLoadState('domcontentloaded');
+
+      await expect(second).toBeFocused();
+    } finally {
+      deletePost(twoStepperId);
+    }
   });
 
   test('a typed value reloads on Enter and is clamped to at least 1', async ({ page }) => {

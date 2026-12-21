@@ -72,9 +72,11 @@ var cooked_loading = false;
             window.sessionStorage.removeItem(servingsRestoreKey);
         } catch (err) {}
 
+        // A page can show several recipes, so the restore names the control by its position.
         $('.cooked-servings-toggle').on('change', '.cooked-servings-toggle-changer', function() {
+            var index = $('.cooked-servings-toggle').index($(this).closest('.cooked-servings-toggle'));
             try {
-                window.sessionStorage.setItem(servingsRestoreKey, JSON.stringify({ y: window.scrollY, focus: 'toggle' }));
+                window.sessionStorage.setItem(servingsRestoreKey, JSON.stringify({ y: window.scrollY, focus: 'toggle', index: index }));
             } catch (err) {}
             var value = $(this).val();
             var url = new URL(window.location.href);
@@ -88,14 +90,14 @@ var cooked_loading = false;
 
         if (servingsRestore && servingsRestore.focus === 'toggle') {
             window.scrollTo(0, servingsRestore.y || 0);
-            var $toggleChecked = $('.cooked-servings-toggle-changer:checked').first();
+            var $toggleChecked = $('.cooked-servings-toggle').eq(servingsRestore.index || 0).find('.cooked-servings-toggle-changer:checked').first();
             if ($toggleChecked.length) {
                 $toggleChecked[0].focus({ preventScroll: true });
             }
             servingsRestore = null;
         }
 
-        $('.cooked-servings-stepper').each(function() {
+        $('.cooked-servings-stepper').each(function(stepperIndex) {
             var $stepper = $(this);
             var $input = $stepper.find('.cooked-servings-changer');
             var $minus = $stepper.find('.cooked-servings-step[data-step="-1"]');
@@ -112,7 +114,7 @@ var cooked_loading = false;
                 }
                 timer = setTimeout(function() {
                     try {
-                        window.sessionStorage.setItem(servingsRestoreKey, JSON.stringify({ y: window.scrollY, focus: focusTarget }));
+                        window.sessionStorage.setItem(servingsRestoreKey, JSON.stringify({ y: window.scrollY, focus: focusTarget, index: stepperIndex }));
                     } catch (err) {}
                     var url = new URL(window.location.href);
                     url.searchParams.set('servings', value);
@@ -149,15 +151,18 @@ var cooked_loading = false;
 
             $input.on('change', commitTyped);
 
-            if (servingsRestore) {
-                window.scrollTo(0, servingsRestore.y || 0);
+            if (servingsRestore && (servingsRestore.index || 0) === stepperIndex) {
                 var $focus = servingsRestore.focus === 'plus' ? $plus : (servingsRestore.focus === 'minus' ? $minus : $());
                 if ($focus.length && !$focus.prop('disabled')) {
                     $focus[0].focus({ preventScroll: true });
                 }
-                servingsRestore = null;
             }
         });
+
+        if (servingsRestore) {
+            window.scrollTo(0, servingsRestore.y || 0);
+            servingsRestore = null;
+        }
 
         /****   4b. Measurement System Switcher   ****/
 
@@ -205,7 +210,8 @@ var cooked_loading = false;
             }
 
             // The list a form filters. A form without its own list (e.g. in the theme header) only
-            // filters the list on the Browse page; elsewhere it submits normally.
+            // filters the list on the Browse page; elsewhere it submits normally. A list outside
+            // the Browse page loads from its own post or page.
             function cookedBrowseResults(form) {
                 var lists   = Array.from(document.querySelectorAll(browseResultsSelector));
                 var section = form ? form.closest('.cooked-recipe-search') : null;
@@ -214,7 +220,7 @@ var cooked_loading = false;
                 });
 
                 if (own) {
-                    return own;
+                    return cooked_functions_js_vars.is_browse_page || cooked_functions_js_vars.page_url ? own : null;
                 }
 
                 return cooked_functions_js_vars.is_browse_page ? lists.find(cookedBrowseSection) || lists[0] || null : null;
@@ -247,7 +253,24 @@ var cooked_loading = false;
                     .join(',');
             }
 
+            // The URL of the current post or page with the form's fields, for a list outside the Browse page.
+            function cookedPageUrl(form) {
+                var pageUrl = new URL(cooked_functions_js_vars.page_url, window.location.origin);
+
+                new FormData(form).forEach(function(value, key) {
+                    if ('page_id' !== key && '' !== value) {
+                        pageUrl.searchParams.append(key, value);
+                    }
+                });
+
+                return pageUrl.toString();
+            }
+
             function cookedBrowseUrl(form) {
+                if (!cooked_functions_js_vars.is_browse_page) {
+                    return cookedPageUrl(form);
+                }
+
                 var $form      = $(form);
                 var categories = $form.find('input[name="cooked_category_filter[]"]:checked').map(function() {
                     return this.value;
@@ -715,9 +738,18 @@ var cooked_loading = false;
                 cookedRequestBrowse(form, cookedBrowseUrl(form), 'push');
             });
 
+            // A taxonomy without checkboxes keeps its terms in a hidden field, as a comma-separated list.
+            function cookedHiddenTerms(input) {
+                return input.value.split(',').map(function(value) {
+                    return value.trim();
+                }).filter(Boolean);
+            }
+
             $('body').on('click', '[data-cooked-filter-chip]', function(e) {
-                var field = this.getAttribute('data-field') || this.getAttribute('data-taxonomy');
-                var term  = this.getAttribute('data-term');
+                var field    = this.getAttribute('data-field') || this.getAttribute('data-taxonomy');
+                var taxonomy = this.getAttribute('data-taxonomy') || field;
+                var term     = this.getAttribute('data-term');
+                var termId   = this.getAttribute('data-term-id');
 
                 if (!field || !term) {
                     return;
@@ -725,7 +757,15 @@ var cooked_loading = false;
 
                 var results = this.closest(browseResultsSelector);
                 var inputs  = cookedBrowseSections(document, results).map(function(section) {
-                    return section.querySelector('form input[name="' + field + '[]"][value="' + term + '"]');
+                    var checkbox = Array.from(section.querySelectorAll('form input[name="' + field + '[]"]')).find(function(candidate) {
+                        return candidate.value === term;
+                    });
+
+                    return checkbox || Array.from(section.querySelectorAll('form input[type="hidden"][name="' + taxonomy + '"]')).find(function(candidate) {
+                        return cookedHiddenTerms(candidate).some(function(value) {
+                            return value === term || value === termId;
+                        });
+                    });
                 }).filter(Boolean);
                 var input   = inputs.find(function(candidate) {
                     return cookedBrowseSection(results) === candidate.closest('.cooked-recipe-search');
@@ -737,7 +777,14 @@ var cooked_loading = false;
                 }
 
                 e.preventDefault();
-                input.checked = false;
+
+                if ('hidden' === input.type) {
+                    input.value = cookedHiddenTerms(input).filter(function(value) {
+                        return value !== term && value !== termId;
+                    }).join(',');
+                } else {
+                    input.checked = false;
+                }
 
                 cookedRequestBrowse(form, cookedBrowseUrl(form), 'push');
             });
@@ -1008,12 +1055,15 @@ var cooked_loading = false;
             timerObj.on( 'click', '.cooked-timer-play', function(e) {
                 e.preventDefault();
                 parentBlock.removeClass('cooked-paused cooked-complete');
+                // Resuming a running timer would start a second interval.
+                timerObj.trigger('pause');
                 timerObj.trigger('resume');
             });
 
             timerObj.on( 'click', '.cooked-timer-reset', function(e) {
                 e.preventDefault();
                 parentBlock.removeClass('cooked-paused cooked-complete');
+                timerObj.trigger('pause');
                 timerObj.remove();
                 $( '#' + thisTimerID ).append('<div class="cooked-timer-obj" data-seconds-left="' + secondsLeft + '"></div>');
                 var newTimer = $( '#' + thisTimerID ).find( '.cooked-timer-obj' );
@@ -1023,6 +1073,7 @@ var cooked_loading = false;
             // Rebind, since a reset calls this function again on the same block.
             parentBlock.off( 'click.cookedTimerClose', '.cooked-timer-close' ).on( 'click.cookedTimerClose', '.cooked-timer-close', function(e) {
                 e.preventDefault();
+                parentBlock.find('.cooked-timer-obj').trigger('pause');
 
                 if ( $('#cooked-timers-wrap').find('.cooked-timer-block').length == 1 ){
                     $('#cooked-timers-wrap').removeClass('cooked-visible');

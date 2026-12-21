@@ -193,20 +193,64 @@ test.describe('Browse page with several forms or lists', () => {
 
     await markDocument(page);
     // In one step, so the second change falls within the typing delay of the first.
-    await page.evaluate((selector) => {
+    // The lists show two recipes each, so the search names the seed recipe.
+    await page.evaluate(({ selector, query }) => {
       const forms = document.querySelectorAll('.cooked-recipe-search:not(.cooked-search-compact)');
       const search = forms[0].querySelector<HTMLInputElement>('.cooked-browse-search')!;
-      search.value = 'beef';
+      search.value = query;
       search.dispatchEvent(new Event('input', { bubbles: true }));
       forms[1].querySelector<HTMLInputElement>(selector)!.click();
-    }, category('e2e-bread'));
+    }, { selector: category('e2e-bread'), query: SEED_RECIPES.beef.title });
 
     await expect(lists.first().getByRole('link', { name: SEED_RECIPES.beef.title }).first()).toBeVisible();
     await expect(lists.nth(1).locator('.cooked-filter-chip')).toHaveCount(1);
     await expect(page.locator('[data-cooked-results][aria-busy="true"]')).toHaveCount(0);
-    await expect(browseForms(page).first().locator('.cooked-browse-search')).toHaveValue('beef');
+    await expect(browseForms(page).first().locator('.cooked-browse-search')).toHaveValue(SEED_RECIPES.beef.title);
     await expect(browseForms(page).nth(1).locator(category('e2e-bread'))).toBeChecked();
     await expect(markedDocument(page)).toHaveCount(1);
+  });
+
+  test('a list on another page keeps its own options and URL', async ({ page }) => {
+    const pageId = createPage('E2E Bread List', '[cooked-browse category="e2e-bread"]');
+    created.push(pageId);
+    const slug = wpCliArgs(['post', 'get', pageId, '--field=post_name']);
+    await page.goto(`/${slug}/`, { waitUntil: 'networkidle' });
+
+    await markDocument(page);
+    const search = browseForms(page).locator('.cooked-browse-search');
+    await search.fill('E2E Seed');
+    await search.press('Enter');
+
+    await expect(page).toHaveURL(new RegExp(`/${slug}/?\\?.*cooked_search_s=E2E`));
+    await expect(titles(page).filter({ hasText: SEED_RECIPES.bread.title }).first()).toBeVisible();
+    await expect(titles(page).filter({ hasText: SEED_RECIPES.beef.title })).toHaveCount(0);
+    await expect(markedDocument(page)).toHaveCount(1);
+
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(titles(page).filter({ hasText: SEED_RECIPES.bread.title }).first()).toBeVisible();
+    await expect(titles(page).filter({ hasText: SEED_RECIPES.beef.title })).toHaveCount(0);
+    await expect(search).toHaveValue('E2E Seed');
+  });
+
+  test('a filter chip without a checkbox updates the list in place', async ({ page }) => {
+    const content = wpCliArgs(['post', 'get', browsePageId, '--field=post_content']);
+    wpCliArgs(['post', 'update', browsePageId, '--post_content=[cooked-browse hide_browse="true"]']);
+
+    try {
+      await page.goto(`/${BROWSE_SLUG}/recipe-category/e2e-bread/`, { waitUntil: 'networkidle' });
+      const chip = page.locator('[data-cooked-filter-chip][data-term="e2e-bread"]');
+      await expect(chip).toHaveCount(1);
+      await expect(page.locator('.cooked-recipe-search input[type="hidden"][name="cp_recipe_category"]')).toHaveCount(1);
+
+      await markDocument(page);
+      await chip.click();
+
+      await expect(chip).toHaveCount(0);
+      await expect(page).not.toHaveURL(/recipe-category/);
+      await expect(markedDocument(page)).toHaveCount(1);
+    } finally {
+      wpCliArgs(['post', 'update', browsePageId, `--post_content=${content}`]);
+    }
   });
 
   test('a failed load does not replace a newer search', async ({ page }) => {

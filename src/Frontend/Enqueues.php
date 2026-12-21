@@ -59,6 +59,7 @@ class Enqueues {
             'browse_page'                => $browse_page_id,
             'browse_page_url'            => untrailingslashit( $browse_page_url ),
             'is_browse_page'             => $browse_page_id && get_queried_object_id() === $browse_page_id,
+            'page_url'                   => self::list_page_url(),
             'front_page'                 => get_option( 'page_on_front' ),
             'browse_recipes_slug'        => $browse_recipes_slug,
             'recipe_category_slug'       => ! isset( $_cooked_settings['recipe_category_permalink'] ) ? 'recipe-category' : $_cooked_settings['recipe_category_permalink'],
@@ -218,6 +219,26 @@ class Enqueues {
         _deprecated_function( 'Cooked_Enqueues::compress_css', '2.0.0' );
 
         return self::strip_css_whitespace( $css );
+    }
+
+    /**
+     * The URL that reloads a recipe list on the current post or page, or '' elsewhere.
+     *
+     * @return string
+     */
+    public static function list_page_url() {
+        if ( ! is_singular() ) {
+            return '';
+        }
+
+        $id = get_queried_object_id();
+
+        // A static front page needs its ID: with other query vars, the home URL shows the posts instead.
+        if ( 'page' === get_option( 'show_on_front' ) && (int) get_option( 'page_on_front' ) === $id ) {
+            return add_query_arg( [ 'page_id' => $id ], home_url( '/' ) );
+        }
+
+        return (string) get_permalink( $id );
     }
 
     /**

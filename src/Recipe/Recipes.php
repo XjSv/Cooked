@@ -3097,7 +3097,7 @@ endif;
                     wp_strip_all_tags( $name )
                 );
 
-                $chips .= '<a class="cooked-filter-chip" href="' . esc_url( $remove_url ) . '"' . ( $entry['is_default'] ? '' : ' data-cooked-filter-chip' ) . ' data-taxonomy="' . esc_attr( $entry['taxonomy'] ) . '" data-field="' . esc_attr( self::taxonomy_filter_field( $entry['taxonomy'] ) ) . '" data-term="' . esc_attr( $term->slug ) . '" aria-label="' . esc_attr( $aria_label ) . '">';
+                $chips .= '<a class="cooked-filter-chip" href="' . esc_url( $remove_url ) . '"' . ( $entry['is_default'] ? '' : ' data-cooked-filter-chip' ) . ' data-taxonomy="' . esc_attr( $entry['taxonomy'] ) . '" data-field="' . esc_attr( self::taxonomy_filter_field( $entry['taxonomy'] ) ) . '" data-term="' . esc_attr( $term->slug ) . '" data-term-id="' . esc_attr( (string) $term->term_id ) . '" aria-label="' . esc_attr( $aria_label ) . '">';
                 $chips .= '<span class="cooked-filter-chip-label">' . wp_kses_post( $name ) . '</span>';
                 $chips .= '<i class="cooked-icon cooked-icon-close" aria-hidden="true"></i>';
                 $chips .= '</a>';

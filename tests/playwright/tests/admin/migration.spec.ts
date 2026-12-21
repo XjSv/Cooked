@@ -83,6 +83,52 @@ test.describe('Migration and import failures', () => {
     expect(evalPhp(`echo get_transient( 'cooked_classic_recipes' );`)).toBe('complete');
   });
 
+  test('a migration run again starts its time estimate afresh', async ({ adminContext }) => {
+    const pending = evalPhp(`
+      for ( $i = 1; $i <= 2; $i++ ) {
+        wp_insert_post( [ 'post_type' => 'cp_recipe', 'post_status' => 'publish', 'post_title' => "${CLASSIC_TITLE} ETA $i" ] );
+      }
+      delete_transient( 'cooked_classic_recipes' );
+      echo count( Cooked_Migration::pending_classic_recipes() );
+    `);
+    test.skip(pending !== '2', 'the site has Cooked Classic recipes of its own');
+
+    // Both requests are answered here, so nothing is migrated.
+    const ids = Array.from({ length: 200 }, (_, index) => index + 1);
+    let batches = 0;
+    let failAfter = 10;
+    const page = await adminContext.newPage();
+    page.on('dialog', (dialog) => dialog.accept());
+    await page.route('**/admin-ajax.php', (route) => {
+      const data = new URLSearchParams(route.request().postData() || '');
+      if (data.get('action') === 'cooked_get_migrate_ids') {
+        batches = 0;
+        return route.fulfill({ contentType: 'application/json', body: JSON.stringify(ids) });
+      }
+      if (data.get('action') === 'cooked_migrate_recipes') {
+        batches += 1;
+        if (batches > failAfter) {
+          return route.fulfill({ status: 500, body: 'error' });
+        }
+        const remaining = (JSON.parse(data.get('recipe_ids') || '[]') as number[]).slice(10);
+        return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ failed: 0, remaining }) });
+      }
+      return route.fallback();
+    });
+    await page.goto('/wp-admin/admin.php?page=cooked_settings#migration', { waitUntil: 'networkidle' });
+    const button = page.locator('#cooked-migration-button');
+    const errors = page.locator('.migrate_button .cooked-batch-errors');
+    const progressText = page.locator('.migrate_button .cooked-progress-text');
+
+    await button.click();
+    await expect(errors).toContainText('stopped after 100 of 200 recipes');
+
+    failAfter = 1;
+    await button.click();
+    await expect(errors).toContainText('stopped after 10 of 200 recipes');
+    expect(await progressText.textContent()).toBe('10 / 200');
+  });
+
   test('with two importers, each button runs its own import', async ({ adminContext }) => {
     const found = evalPhp(`
       $id = wp_insert_post( [ 'post_type' => 'recipe', 'post_status' => 'publish', 'post_title' => '${DELICIOUS_TITLE}' ] );

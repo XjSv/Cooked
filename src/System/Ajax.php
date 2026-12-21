@@ -613,27 +613,24 @@ class Ajax {
     }
 
     /**
-     * Sends the default recipe template.
+     * Sends the default recipe template, or the plugin's own when none was saved.
      *
      * @return void
      */
     public function load_default() {
         global $_cooked_settings;
 
-        check_ajax_referer( 'cooked_load_default', 'nonce' );
-        if ( ! current_user_can( 'edit_cooked_recipes' ) ) {
-            wp_die();
+        if ( ! check_ajax_referer( 'cooked_load_default', 'nonce', false ) || ! current_user_can( 'edit_cooked_recipes' ) ) {
+            wp_send_json_error();
         }
 
-        if ( isset( $_cooked_settings['default_content'] ) ) {
-            $default_content = wp_unslash( $_cooked_settings['default_content'] );
-        } else {
+        $default_content = isset( $_cooked_settings['default_content'] ) ? wp_unslash( $_cooked_settings['default_content'] ) : '';
+
+        if ( '' === trim( (string) $default_content ) ) {
             $default_content = \Cooked_Recipes::default_content();
         }
 
-        echo wp_kses_post( $default_content );
-
-        wp_die();
+        wp_send_json_success( [ 'content' => wp_kses_post( $default_content ) ] );
     }
 
     /**

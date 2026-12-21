@@ -1487,6 +1487,16 @@ class RecipesFiltersTest extends FilterTestCase {
         }
     }
 
+    public function test_a_cuisine_chip_names_the_term_of_the_hidden_field() {
+        $GLOBALS['_cooked_settings'] = [ 'recipe_taxonomies' => [ 'cp_recipe_cuisine' ], 'browse_page' => 1 ];
+        $GLOBALS['_cooked_test_queried_object_id'] = 1;
+
+        $markup = $this->filter_markup( [ 'cp_recipe_cuisine' => 'desserts' ], 'cp_recipe_cuisine' );
+
+        $this->assertStringContainsString( '<input type="hidden" name="cp_recipe_cuisine" value="5">', $markup['form'] );
+        $this->assertStringContainsString( 'data-term-id="5"', $markup['chips'] );
+    }
+
     public function test_browse_page_shortcode_filters_are_not_offered_for_removal() {
         $GLOBALS['_cooked_settings'] = [ 'recipe_taxonomies' => [ 'cp_recipe_cuisine' ], 'browse_page' => 1 ];
 

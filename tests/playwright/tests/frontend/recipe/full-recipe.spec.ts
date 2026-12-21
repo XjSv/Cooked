@@ -129,6 +129,66 @@ test.describe('Full recipe (anonymous user)', () => {
     });
   });
 
+  test('a timer stops counting when it is paused, reset or closed', async ({ page }) => {
+    await page.addInitScript(() => {
+      const state = window as unknown as { alarms: number };
+      state.alarms = 0;
+      HTMLMediaElement.prototype.play = () => {
+        state.alarms++;
+        return Promise.resolve();
+      };
+    });
+    await openRecipe(page);
+    await page.clock.install();
+
+    // Counts the intervals still running, on top of the fake clock.
+    await page.evaluate(() => {
+      const state = window as unknown as { intervals: Set<unknown> };
+      const setInterval = window.setInterval.bind(window);
+      const clearInterval = window.clearInterval.bind(window);
+      state.intervals = new Set();
+      window.setInterval = ((handler: TimerHandler, timeout?: number) => {
+        const id = setInterval(handler, timeout);
+        state.intervals.add(id);
+        return id;
+      }) as typeof window.setInterval;
+      window.clearInterval = (id?: number) => {
+        state.intervals.delete(id);
+        clearInterval(id);
+      };
+    });
+
+    const alarms = () => page.evaluate(() => (window as unknown as { alarms: number }).alarms);
+    const running = () => page.evaluate(() => (window as unknown as { intervals: Set<unknown> }).intervals.size);
+    const timer = page.locator('#cooked-timers-wrap .cooked-timer-block').first();
+
+    await page.locator('.cooked-recipe-directions .cooked-timer a').first().click();
+
+    await test.step('play while running, then pause', async () => {
+      await timer.locator('.cooked-timer-play').evaluate((button: HTMLElement) => button.click());
+      await timer.locator('.cooked-timer-pause').click();
+      expect(await running()).toBe(0);
+      await page.clock.runFor(120000);
+      expect(await alarms()).toBe(0);
+    });
+
+    await test.step('reset while running', async () => {
+      await timer.locator('.cooked-timer-play').click();
+      await page.clock.runFor(5000);
+      await timer.locator('.cooked-timer-reset').click();
+      expect(await running()).toBe(0);
+    });
+
+    await test.step('close while running', async () => {
+      await timer.locator('.cooked-timer-play').click();
+      await page.clock.runFor(5000);
+      await timer.locator('.cooked-timer-close').click();
+      await expect(page.locator('#cooked-timers-wrap .cooked-timer-block')).toHaveCount(0);
+      expect(await running()).toBe(0);
+      expect(await alarms()).toBe(0);
+    });
+  });
+
   test('full-screen mode opens and closes', async ({ page }) => {
     await openRecipe(page);
     await page.locator('.cooked-fsm-button').first().click();

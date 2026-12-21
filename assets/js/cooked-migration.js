@@ -21,6 +21,7 @@
                     confirm_migrate = confirm(cooked_admin_functions_js_vars.i18n_confirm_migrate_recipes);
 
                 if (confirm_migrate && !thisButton.hasClass('disabled')) {
+                    progressIterations = 0;
                     thisButton.addClass('disabled').attr('disabled', true);
                     thisButton.hide();
                     block.find('.cooked-batch-errors').hide();
@@ -57,6 +58,7 @@
                     confirm_import = confirm(cooked_admin_functions_js_vars.i18n_confirm_import_recipes);
 
                 if (confirm_import && !thisButton.hasClass('disabled')) {
+                    progressIterations = 0;
                     thisButton.addClass('disabled').attr('disabled', true);
                     thisButton.hide();
                     block.find('.cooked-batch-errors').hide();

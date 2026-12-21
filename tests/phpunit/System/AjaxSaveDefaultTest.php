@@ -73,4 +73,39 @@ class AjaxSaveDefaultTest extends FilterTestCase {
         $this->assertFalse( $answer['success'] );
         $this->assertSame( [ 'default_content' => 'Old' ], get_option( 'cooked_settings' ) );
     }
+
+    private function load_default() {
+        $ajax = ( new ReflectionClass( 'Cooked_Ajax' ) )->newInstanceWithoutConstructor();
+        try {
+            $ajax->load_default();
+        } catch ( RuntimeException $e ) {
+            $this->assertSame( 'wp_send_json_error', $e->getMessage() );
+        }
+        return end( $GLOBALS['_cooked_test_json'] );
+    }
+
+    public function test_loading_sends_the_saved_template() {
+        $GLOBALS['_cooked_settings'] = [ 'default_content' => '<p>Saved</p>' ];
+
+        $this->assertSame( [ 'success' => true, 'data' => [ 'content' => '<p>Saved</p>' ] ], $this->load_default() );
+    }
+
+    public function test_loading_an_empty_template_sends_the_plugin_default() {
+        $GLOBALS['_cooked_settings'] = [ 'default_content' => " \n" ];
+
+        $answer = $this->load_default();
+
+        $this->assertTrue( $answer['success'] );
+        $this->assertSame( wp_kses_post( Cooked_Recipes::default_content() ), $answer['data']['content'] );
+        $this->assertNotSame( '', trim( $answer['data']['content'] ) );
+    }
+
+    public function test_a_refused_load_answers_with_an_error() {
+        $GLOBALS['_cooked_settings']              = [ 'default_content' => '<p>Saved</p>' ];
+        $GLOBALS['_cooked_test_current_user_can'] = function () {
+            return false;
+        };
+
+        $this->assertFalse( $this->load_default()['success'] );
+    }
 }

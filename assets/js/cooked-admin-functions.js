@@ -398,15 +398,18 @@ var cookedSortableTouchHandler = function(event) {
                             nonce: cooked_admin_functions_js_vars.cooked_load_default_nonce
                         },
                         function (result) {
-                            if ( recipe_editor === null ) {
-                                recipe_editor_textarea.val( result );
-                            } else {
-                                recipe_editor_textarea.val( result );
-                                recipe_editor.setContent( result );
+                            var content = result && result.success && result.data ? result.data.content : '';
+
+                            // A failed request leaves the editor as it is.
+                            if ( content ) {
+                                recipe_editor_textarea.val( content );
+                                if ( recipe_editor !== null ) {
+                                    recipe_editor.setContent( content );
+                                }
                             }
 
                             thisContainer.find('.button, .button-primary').removeClass('disabled');
-                        }).fail(function(result) {
+                        }, 'json').fail(function(result) {
                             thisContainer.find('.button, .button-primary').removeClass('disabled');
                         });
                 }
@@ -2063,9 +2066,30 @@ function cooked_init_bulk_add($) {
         return $('<span>').text(str).html();
     }
 
+    /** Detaches the preview rows, grouped by the line each was built from, so a rebuild can keep their edits. */
+    function takePreviewRows() {
+        var rows = Object.create(null);
+        $previewList.children('.cooked-bulk-add-preview-row').detach().each(function() {
+            var line = $(this).data('cookedLine');
+            (rows[line] = rows[line] || []).push($(this));
+        });
+        $previewList.empty();
+        return rows;
+    }
+
+    /** Returns an unused row built from the same line, moved to the given position, or null. */
+    function reusePreviewRow(rows, line, index) {
+        var $row = rows[line] && rows[line].length ? rows[line].shift() : null;
+        if ($row) {
+            $row.attr('data-index', index).data('index', index);
+            $row.find('[data-index]').attr('data-index', index);
+        }
+        return $row;
+    }
+
     /** Renders bulk directions preview rows from parsed lines. */
     function renderDirectionsPreview(lines) {
-        $previewList.empty();
+        var rows = takePreviewRows();
         if (!lines.length) {
             $preview.attr('data-bulk-type', '');
             $preview.hide();
@@ -2077,26 +2101,28 @@ function cooked_init_bulk_add($) {
         $submitBtn.removeAttr('disabled');
 
         for (var i = 0; i < lines.length; i++) {
-            var $row = $('<div class="cooked-bulk-add-preview-row"></div>');
-            var $cb = $('<label class="cooked-bulk-add-heading-toggle"><input type="checkbox" data-index="' + i + '" /><span>' + jsVars.i18n_bulk_add_section_heading + '</span></label>');
-            var $text = $('<input type="text" class="cooked-bulk-add-preview-text" data-index="' + i + '" />').val(lines[i]);
-            $row.append($cb).append($text);
+            var $row = reusePreviewRow(rows, lines[i], i);
+            if (!$row) {
+                $row = $('<div class="cooked-bulk-add-preview-row"></div>').data('cookedLine', lines[i]);
+                var $cb = $('<label class="cooked-bulk-add-heading-toggle"><input type="checkbox" data-index="' + i + '" /><span>' + jsVars.i18n_bulk_add_section_heading + '</span></label>');
+                var $text = $('<input type="text" class="cooked-bulk-add-preview-text" data-index="' + i + '" />').val(lines[i]);
+                $row.append($cb).append($text);
+            }
             $previewList.append($row);
         }
     }
 
-    /** Renders bulk ingredients preview rows, with the whole line as the name until it is parsed. */
+    /** Renders bulk ingredients preview rows, with the whole line as the name until it is parsed. Submitting waits for the parse. */
     function renderIngredientsPreview(lines) {
-        $previewList.empty();
+        var rows = takePreviewRows();
+        $submitBtn.attr('disabled', 'disabled');
         if (!lines.length) {
             $preview.attr('data-bulk-type', '');
             $preview.hide();
-            $submitBtn.attr('disabled', 'disabled');
             return;
         }
         $preview.attr('data-bulk-type', 'ingredients');
         $preview.show();
-        $submitBtn.removeAttr('disabled');
 
         if (!$previewList.find('.cooked-bulk-add-preview-header').length) {
             $previewList.prepend(
@@ -2110,7 +2136,12 @@ function cooked_init_bulk_add($) {
         }
 
         for (var i = 0; i < lines.length; i++) {
-            var $row = $('<div class="cooked-bulk-add-preview-row cooked-bulk-add-preview-row-ingredient" data-index="' + i + '"></div>');
+            var $row = reusePreviewRow(rows, lines[i], i);
+            if ($row) {
+                $previewList.append($row);
+                continue;
+            }
+            $row = $('<div class="cooked-bulk-add-preview-row cooked-bulk-add-preview-row-ingredient" data-index="' + i + '"></div>').data('cookedLine', lines[i]);
             var $cb = $('<label class="cooked-bulk-add-heading-toggle"><input type="checkbox" data-index="' + i + '" /><span>' + jsVars.i18n_bulk_add_section_heading + '</span></label>');
             var $headingWrap = $('<div class="cooked-bulk-add-heading-line-wrap"></div>');
             var $headingLbl = $('<span class="cooked-bulk-add-heading-line-label"></span>').text(jsVars.i18n_bulk_add_heading_line_label);
@@ -2155,9 +2186,11 @@ function cooked_init_bulk_add($) {
             if (response.success && response.data && response.data.parsed) {
                 fillParsedIngredients(response.data.parsed);
             }
+            $submitBtn.removeAttr('disabled');
         }).fail(function() {
             if (textKey !== lastParsedText) return;
             $spinner.hide();
+            $submitBtn.removeAttr('disabled');
         });
     }
 

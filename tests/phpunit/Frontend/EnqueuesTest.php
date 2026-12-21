@@ -12,6 +12,30 @@ class EnqueuesTest extends TestCase {
 
     protected function tearDown(): void {
         update_option( 'cooked_settings', [] );
+        unset( $GLOBALS['_cooked_test_is_singular'], $GLOBALS['_cooked_test_queried_object_id'] );
+        unset( $GLOBALS['_cooked_test_options']['show_on_front'], $GLOBALS['_cooked_test_options']['page_on_front'] );
+    }
+
+    public function test_a_list_outside_a_post_or_page_has_no_page_url() {
+        $GLOBALS['_cooked_test_queried_object_id'] = 12;
+
+        $this->assertSame( '', Cooked_Enqueues::list_page_url() );
+    }
+
+    public function test_a_list_on_a_page_reloads_from_that_page() {
+        $GLOBALS['_cooked_test_is_singular']       = true;
+        $GLOBALS['_cooked_test_queried_object_id'] = 12;
+
+        $this->assertSame( 'http://example.com/recipe/12/', Cooked_Enqueues::list_page_url() );
+    }
+
+    public function test_a_list_on_the_static_front_page_keeps_the_page_id() {
+        $GLOBALS['_cooked_test_is_singular']              = true;
+        $GLOBALS['_cooked_test_queried_object_id']        = 12;
+        $GLOBALS['_cooked_test_options']['show_on_front'] = 'page';
+        $GLOBALS['_cooked_test_options']['page_on_front'] = '12';
+
+        $this->assertSame( 'http://example.com/?page_id=12', Cooked_Enqueues::list_page_url() );
     }
 
     public function test_colors_css_uses_the_accessible_main_colors() {

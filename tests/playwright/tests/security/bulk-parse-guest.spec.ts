@@ -88,7 +88,7 @@ test.describe('Bulk ingredient parse', () => {
     const page = await adminContext.newPage();
     await page.goto('/wp-admin/post-new.php?post_type=cp_recipe', { waitUntil: 'load' });
     const nonce = await page.evaluate(() => {
-      const vars = (window as { cooked_admin_functions_js_vars?: { cooked_bulk_add_nonce?: string } }).cooked_admin_functions_js_vars;
+      const vars = (window as { cooked_bulk_add_js_vars?: { cooked_bulk_add_nonce?: string } }).cooked_bulk_add_js_vars;
       return vars?.cooked_bulk_add_nonce || '';
     });
     expect(nonce).not.toBe('');

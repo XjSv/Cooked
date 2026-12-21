@@ -299,4 +299,24 @@ class AjaxTest extends TestCase {
             return ! empty( $row['range'] );
         }, $parsed ) );
     }
+
+    public function test_bulk_ingredients_read_every_fraction_symbol() {
+        $fractions = [ '¼' => '1/4', '½' => '1/2', '¾' => '3/4', '⅓' => '1/3', '⅔' => '2/3', '⅕' => '1/5', '⅖' => '2/5', '⅗' => '3/5', '⅘' => '4/5', '⅙' => '1/6', '⅚' => '5/6', '⅛' => '1/8', '⅜' => '3/8', '⅝' => '5/8', '⅞' => '7/8' ];
+        $lines     = [];
+        $expected  = [];
+        foreach ( $fractions as $symbol => $fraction ) {
+            array_push( $lines, $symbol . ' cup milk', '1' . $symbol . ' cups milk' );
+            array_push( $expected, $fraction, '1 ' . $fraction );
+        }
+        $GLOBALS['_cooked_test_logged_in'] = true;
+        $GLOBALS['_cooked_test_json']      = [];
+        $_POST                             = [ 'nonce' => 'x', 'lines' => $lines ];
+
+        ( new ReflectionClass( Cooked_Ajax::class ) )->newInstanceWithoutConstructor()->parse_bulk_ingredients();
+        $parsed = $GLOBALS['_cooked_test_json'][0]['data']['parsed'];
+        $_POST  = [];
+        unset( $GLOBALS['_cooked_test_json'] );
+
+        $this->assertSame( $expected, array_column( $parsed, 'amount' ) );
+    }
 }

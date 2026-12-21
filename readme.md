@@ -138,7 +138,7 @@ assets/scss/
     base/  layout/  components/                     admin partials
 ```
 
-JavaScript lives in `assets/js/`; `bun run build` minifies `cooked-functions.js`, `cooked-admin-functions.js` and `cooked-migration.js`.
+JavaScript lives in `assets/js/`; `bun run build` minifies `cooked-functions.js`, `cooked-bulk-add.js`, `cooked-admin-functions.js` and `cooked-migration.js`.
 
 ``` bash
 bun run build   # one-off build

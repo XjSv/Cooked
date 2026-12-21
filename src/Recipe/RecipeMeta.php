@@ -597,6 +597,39 @@ class RecipeMeta {
     }
 
     /**
+     * Registers the script of the Bulk Add modal, shared with Cooked Pro's submit form.
+     *
+     * @since 2.0.0
+     * @return void
+     */
+    public static function register_bulk_add_script() {
+        $min = COOKED_DEV ? '' : '.min';
+
+        wp_register_script( 'cooked-bulk-add', COOKED_URL . 'assets/js/cooked-bulk-add' . $min . '.js', [ 'jquery' ], COOKED_VERSION, true );
+        wp_localize_script(
+            'cooked-bulk-add',
+            'cooked_bulk_add_js_vars',
+            [
+                'ajax_url'                              => admin_url( 'admin-ajax.php' ),
+                'cooked_bulk_add_nonce'                 => wp_create_nonce( 'cooked_bulk_add' ),
+                'i18n_range_not_supported'              => __( 'Ranges are not supported as an amount. Enter one amount (e.g. 2) and put the range in the item name.', 'cooked' ),
+                'i18n_bulk_add_ingredients'             => __( 'Bulk Add Ingredients', 'cooked' ),
+                'i18n_bulk_add_directions'              => __( 'Bulk Add Directions', 'cooked' ),
+                'i18n_bulk_add_placeholder_ingredients' => __( "2 cups flour\n1 tsp salt\n1/2 cup sugar\n3 large eggs", 'cooked' ),
+                'i18n_bulk_add_placeholder_directions'  => __( "Preheat oven to 350°F.\nMix dry ingredients together.\nAdd wet ingredients and stir.", 'cooked' ),
+                'i18n_bulk_add_section_heading'         => __( 'Section heading', 'cooked' ),
+                'i18n_bulk_add_parsing'                 => __( 'Parsing...', 'cooked' ),
+                'i18n_bulk_add_submit_ingredients'      => __( 'Add Ingredients', 'cooked' ),
+                'i18n_bulk_add_submit_directions'       => __( 'Add Directions', 'cooked' ),
+                'i18n_bulk_add_amount'                  => __( 'Amount', 'cooked' ),
+                'i18n_bulk_add_unit'                    => __( 'Measurement', 'cooked' ),
+                'i18n_bulk_add_name'                    => __( 'Item', 'cooked' ),
+                'i18n_bulk_add_heading_line_label'      => __( 'Heading text', 'cooked' ),
+            ]
+        );
+    }
+
+    /**
      * Prints the Bulk Add modal for ingredients and directions.
      *
      * @return void

@@ -930,7 +930,7 @@ class Measurements {
      *
      * @return array<string, mixed>
      */
-    public function get_fraction_array() {
+    public static function get_fraction_array() {
         $fractions_a = [
             [ '⅛', '&#8539;', '&#215B;', '&frac18;' ],
             [ '⅙', '&#8537;', '&#x2159;', '&frac16;' ],

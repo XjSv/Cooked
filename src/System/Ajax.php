@@ -1032,6 +1032,12 @@ class Ajax {
 
         $units_pattern = '/^(' . implode( '|', $escaped ) . ')\.?(?:\s*([,;:])\s*|\s+)/iu';
 
+        $fractions    = \Cooked_Measurements::get_fraction_array();
+        $fraction_map = [];
+        foreach ( $fractions['fractions_a'] as $key => $symbols ) {
+            $fraction_map[ $symbols[0] ] = $fractions['fractions_b'][ $key ];
+        }
+
         $parsed = [];
 
         foreach ( $lines as $index => $line ) {
@@ -1056,23 +1062,6 @@ class Ajax {
 
             $raw = str_replace( "\xE2\x81\x84", '/', $raw );
 
-            $fraction_map = [
-                "\xC2\xBC"     => '1/4',
-				"\xC2\xBD"     => '1/2',
-				"\xC2\xBE"     => '3/4',
-                "\xE2\x85\x93" => '1/3',
-				"\xE2\x85\x94" => '2/3',
-                "\xE2\x85\x95" => '1/5',
-				"\xE2\x85\x96" => '2/5',
-                "\xE2\x85\x97" => '3/5',
-				"\xE2\x85\x98" => '4/5',
-                "\xE2\x85\x99" => '1/6',
-				"\xE2\x85\x9A" => '5/6',
-                "\xE2\x85\x9B" => '1/8',
-				"\xE2\x85\x9C" => '3/8',
-                "\xE2\x85\x9D" => '5/8',
-				"\xE2\x85\x9E" => '7/8',
-            ];
             // "1½" must become "1 1/2", not "11/2".
             foreach ( $fraction_map as $symbol => $replacement ) {
                 $raw = (string) preg_replace( '/(\d)' . preg_quote( $symbol, '/' ) . '/u', '$1 ' . $replacement, $raw );

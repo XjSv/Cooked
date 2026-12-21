@@ -19,9 +19,8 @@ if ( ! in_array( 'delete_cooked_data_on_uninstall', $cooked_advanced, true ) ) {
 	return;
 }
 
-// Delete all plugin options.
+// Delete all plugin options, except the settings (see the end of this file).
 $cooked_options = [
-	'cooked_settings',
 	'cooked_settings_saved',
 	'cooked_version',
 	'cooked_settings_version',
@@ -111,11 +110,11 @@ $cooked_upload_dir = wp_upload_dir();
 $cooked_dirs       = ( is_array( $cooked_upload_dir ) && ! empty( $cooked_upload_dir['basedir'] ) ) ? [ $cooked_upload_dir['basedir'] . '/cooked', $cooked_upload_dir['basedir'] . '/cooked-imports' ] : [];
 
 foreach ( $cooked_dirs as $cooked_dir ) {
-	if ( ! is_dir( $cooked_dir ) ) {
+	if ( ! is_dir( $cooked_dir ) || ! is_readable( $cooked_dir ) ) {
 		continue;
 	}
 	$cooked_it    = new RecursiveDirectoryIterator( $cooked_dir, RecursiveDirectoryIterator::SKIP_DOTS );
-	$cooked_files = new RecursiveIteratorIterator( $cooked_it, RecursiveIteratorIterator::CHILD_FIRST );
+	$cooked_files = new RecursiveIteratorIterator( $cooked_it, RecursiveIteratorIterator::CHILD_FIRST, RecursiveIteratorIterator::CATCH_GET_CHILD );
 	foreach ( $cooked_files as $cooked_file ) {
 		if ( $cooked_file->isDir() ) {
 			rmdir( $cooked_file->getRealPath() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
@@ -125,3 +124,6 @@ foreach ( $cooked_dirs as $cooked_dir ) {
 	}
 	rmdir( $cooked_dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
 }
+
+// Deleted last: they hold the choice to delete the data, so an interrupted uninstall can run again.
+delete_option( 'cooked_settings' );

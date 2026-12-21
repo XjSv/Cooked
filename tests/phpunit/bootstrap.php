@@ -136,7 +136,11 @@ function get_current_blog_id() {
     return isset( $GLOBALS['_cooked_test_blog_id'] ) ? (int) $GLOBALS['_cooked_test_blog_id'] : 1;
 }
 
+// Options in _cooked_test_locked_options cannot be written or deleted, as when the query fails.
 function update_option( $option, $value, $autoload = null ) {
+    if ( in_array( $option, $GLOBALS['_cooked_test_locked_options'] ?? [], true ) ) {
+        return false;
+    }
     $old = isset( $GLOBALS['_cooked_test_options'][ $option ] )
         ? $GLOBALS['_cooked_test_options'][ $option ]
         : false;
@@ -156,6 +160,9 @@ function add_option( $option, $value = '', $deprecated = '', $autoload = 'yes' )
 }
 
 function delete_option( $option ) {
+    if ( in_array( $option, $GLOBALS['_cooked_test_locked_options'] ?? [], true ) || ! isset( $GLOBALS['_cooked_test_options'][ $option ] ) ) {
+        return false;
+    }
     unset( $GLOBALS['_cooked_test_options'][ $option ] );
     do_action( "delete_option_{$option}", $option );
     return true;
@@ -388,6 +395,7 @@ function set_transient( $transient, $value, $expiration = 0 ) {
     if ( isset( $GLOBALS['_cooked_test_transients'] ) && is_array( $GLOBALS['_cooked_test_transients'] ) ) {
         $GLOBALS['_cooked_test_transients'][ $transient ] = $value;
         $GLOBALS['_cooked_test_transient_sets'][] = $transient;
+        $GLOBALS['_cooked_test_transient_expirations'][ $transient ] = $expiration;
     }
     return true;
 }
@@ -646,6 +654,9 @@ function get_user_meta( $user_id, $key = '', $single = false ) {
     return $key === 'cooked_user_meta' ? [] : '';
 }
 function update_user_meta( $user_id, $meta_key, $meta_value, $prev_value = '' ) {
+    if ( in_array( $user_id, $GLOBALS['_cooked_test_locked_users'] ?? [], true ) ) {
+        return false;
+    }
     $GLOBALS['_cooked_test_user_meta'][ $user_id ][ $meta_key ] = $meta_value;
     return true;
 }
@@ -655,6 +666,9 @@ function get_posts( $args = [] ) {
     return isset( $GLOBALS['_cooked_test_get_posts'] ) ? $GLOBALS['_cooked_test_get_posts'] : [];
 }
 function wp_delete_post( $postid = 0, $force_delete = false ) {
+    if ( ! empty( $GLOBALS['_cooked_test_delete_post_throws'] ) ) {
+        throw new RuntimeException( 'Interrupted' );
+    }
     $GLOBALS['_cooked_test_deleted_posts'][] = (int) $postid;
     return true;
 }

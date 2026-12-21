@@ -2,6 +2,11 @@
 
 class UpdatesTest extends FilterTestCase {
 
+    protected function tearDown(): void {
+        unset( $GLOBALS['_cooked_test_locked_options'], $GLOBALS['_cooked_test_locked_users'], $GLOBALS['_cooked_test_update_post_meta_fails'], $GLOBALS['_cooked_test_users'], $GLOBALS['_cooked_test_user_meta'][5], $GLOBALS['_cooked_test_user_meta'][6], $GLOBALS['_cooked_test_post_meta'][7] );
+        parent::tearDown();
+    }
+
     public function test_get_runnable_tools_returns_array() {
         $tools = Cooked_Updates::get_runnable_tools();
         $this->assertIsArray($tools);
@@ -547,5 +552,118 @@ class UpdatesTest extends FilterTestCase {
         Cooked_Updates::init();
 
         $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+    }
+
+    private function update_with( $method ) {
+        $GLOBALS['_cooked_test_options']['cooked_settings_saved']   = true;
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = '1.0.0';
+        add_filter(
+            'cooked_version_updates',
+            function () use ( $method ) {
+                return [ '1.17.0' => [ $method ] ];
+            }
+        );
+    }
+
+    private function assert_update_is_retried_until_saved( $method, $unlock ) {
+        $this->update_with( $method );
+
+        Cooked_Updates::init();
+        $this->assertSame( '1.0.0', get_option( 'cooked_settings_version' ) );
+        $this->assertSame( [], get_option( 'cooked_update_attempts' )['done'] );
+        $this->assertInstanceOf( WP_Error::class, Cooked_Updates::run_tool( $method ) );
+
+        $unlock();
+        $this->let_an_hour_pass();
+        Cooked_Updates::init();
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+    }
+
+    public function test_an_option_that_is_not_deleted_is_retried() {
+        $GLOBALS['_cooked_test_options']['cooked_related_version'] = '5';
+        $GLOBALS['_cooked_test_locked_options']                    = [ 'cooked_related_version' ];
+
+        $this->assert_update_is_retried_until_saved(
+            'purge_legacy_related_recipes_cache',
+            function () {
+                $GLOBALS['_cooked_test_locked_options'] = [];
+            }
+        );
+        $this->assertFalse( get_option( 'cooked_related_version' ) );
+    }
+
+    public function test_a_recipe_that_is_not_saved_is_retried() {
+        $GLOBALS['_cooked_test_get_posts']                         = [ 7 ];
+        $GLOBALS['_cooked_test_post_meta'][7]['_recipe_settings'] = [ 'content' => "a\r\nb" ];
+        $GLOBALS['_cooked_test_update_post_meta_fails']            = true;
+
+        $this->assert_update_is_retried_until_saved(
+            'fix_recipe_line_endings',
+            function () {
+                $GLOBALS['_cooked_test_update_post_meta_fails'] = false;
+            }
+        );
+        $this->assertSame( "a\nb", get_post_meta( 7, '_recipe_settings', true )['content'] );
+    }
+
+    public function user_meta_updates() {
+        return [
+            [ 'remove_recipes_from_cooked_user_meta' ],
+            [ 'remove_session_keys_from_cooked_user_meta' ],
+        ];
+    }
+
+    /**
+     * @dataProvider user_meta_updates
+     */
+    public function test_a_user_that_is_not_saved_is_retried( $method ) {
+        $GLOBALS['_cooked_test_users']        = [ 5, 6 ];
+        $GLOBALS['_cooked_test_locked_users'] = [ 5 ];
+        foreach ( [ 5, 6 ] as $user_id ) {
+            $GLOBALS['_cooked_test_user_meta'][ $user_id ]['cooked_user_meta'] = [ 'recipes' => [ 1 ], 'favorites' => [ 2 ] ];
+        }
+
+        $this->assert_update_is_retried_until_saved(
+            $method,
+            function () {
+                // The user after the one that failed was still saved.
+                $this->assertSame( [ 'favorites' => [ 2 ] ], get_user_meta( 6, 'cooked_user_meta', true ) );
+                $GLOBALS['_cooked_test_locked_users'] = [];
+            }
+        );
+        $this->assertSame( [ 'favorites' => [ 2 ] ], get_user_meta( 5, 'cooked_user_meta', true ) );
+    }
+
+    public function test_a_version_that_is_not_saved_is_retried_hourly() {
+        $this->working_purge_update();
+        $GLOBALS['_cooked_test_locked_options'] = [ 'cooked_settings_version' ];
+
+        Cooked_Updates::init();
+        Cooked_Updates::init();
+        $this->assertSame( 1, get_option( 'cooked_update_attempts' )['count'] );
+
+        $GLOBALS['_cooked_test_locked_options'] = [];
+        $this->let_an_hour_pass();
+        Cooked_Updates::init();
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+        $this->assertFalse( get_option( 'cooked_update_attempts' ) );
+    }
+
+    public function test_updates_do_not_run_when_the_attempt_cannot_be_saved() {
+        $this->working_purge_update();
+        $GLOBALS['_cooked_test_locked_options'] = [ 'cooked_update_attempts' ];
+
+        Cooked_Updates::init();
+
+        $this->assertSame( '5', get_option( 'cooked_related_version' ) );
+        $this->assertFalse( get_option( Cooked_Updates::LOCK_OPTION ) );
+    }
+
+    public function test_no_notice_once_the_versions_are_stored() {
+        $GLOBALS['_cooked_test_options']['cooked_settings_version']     = COOKED_VERSION;
+        $GLOBALS['_cooked_test_options']['cooked_pro_settings_version'] = defined( 'COOKED_PRO_VERSION' ) ? COOKED_PRO_VERSION : '';
+        $GLOBALS['_cooked_test_options']['cooked_update_attempts']      = [ 'count' => 3 ];
+
+        $this->assertSame( '', $this->capture_output( [ 'Cooked_Updates', 'failed_updates_notice' ] ) );
     }
 }

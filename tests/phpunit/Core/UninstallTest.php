@@ -16,7 +16,7 @@ class UninstallTest extends FilterTestCase {
     }
 
     protected function tearDown(): void {
-        unset( $GLOBALS['_cooked_test_upload_dir'] );
+        unset( $GLOBALS['_cooked_test_upload_dir'], $GLOBALS['_cooked_test_delete_post_throws'] );
         foreach ( $this->temp_dirs as $dir ) {
             $this->remove_dir( $dir );
         }
@@ -84,6 +84,28 @@ class UninstallTest extends FilterTestCase {
         $this->assertSame( 'user', $deleted['meta_type'] );
         $this->assertSame( 'cooked_user_meta', $deleted['meta_key'] );
         $this->assertTrue( $deleted['delete_all'] );
+    }
+
+    public function test_an_interrupted_uninstall_can_run_again() {
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = [
+            'advanced' => [ 'delete_cooked_data_on_uninstall' ],
+        ];
+        $GLOBALS['_cooked_test_get_posts']           = [ 42 ];
+        $GLOBALS['_cooked_test_delete_post_throws'] = true;
+        $this->use_temp_upload();
+
+        try {
+            include COOKED_DIR . 'uninstall.php';
+            $this->fail( 'The uninstall was not interrupted.' );
+        } catch ( RuntimeException $e ) {
+            $this->assertSame( 'Interrupted', $e->getMessage() );
+        }
+
+        $GLOBALS['_cooked_test_delete_post_throws'] = false;
+        include COOKED_DIR . 'uninstall.php';
+
+        $this->assertSame( [ 42 ], $GLOBALS['_cooked_test_deleted_posts'] );
+        $this->assertArrayNotHasKey( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
     }
 
     private function use_temp_upload() {

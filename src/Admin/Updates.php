@@ -101,9 +101,7 @@ class Updates {
      * @return void
      */
     public static function init() {
-        self::$current_version     = COOKED_VERSION;
-        self::$current_pro_version = defined( 'COOKED_PRO_VERSION' ) ? COOKED_PRO_VERSION : null;
-        self::load_stored_versions();
+        self::load_versions();
 
         // Only run updates if version has changed.
         if ( self::needs_update() ) {
@@ -171,7 +169,7 @@ class Updates {
 
         try {
             // Checked again under the lock, because another request may have finished the updates meanwhile.
-            self::load_stored_versions();
+            self::load_versions();
             $due = self::needs_update() ? self::due_updates() : null;
             if ( null !== $due ) {
                 self::run_due_updates( $due );
@@ -245,7 +243,10 @@ class Updates {
         // Saved before running, so an attempt that ends in a fatal error or timeout also counts.
         ++$attempts['count'];
         $attempts['last'] = time();
-        update_option( self::ATTEMPTS_OPTION, $attempts, false );
+        if ( ! update_option( self::ATTEMPTS_OPTION, $attempts, false ) ) {
+            // Without a saved attempt, the updates would run again on every request.
+            return;
+        }
 
         // Run version-specific updates.
         $attempts = self::run_version_updates( $due['runnable'], $attempts );
@@ -256,13 +257,19 @@ class Updates {
             return;
         }
 
-        delete_option( self::ATTEMPTS_OPTION );
-
         // Update both version numbers.
         update_option( 'cooked_settings_version', self::$current_version );
         if ( defined( 'COOKED_PRO_VERSION' ) ) {
             update_option( 'cooked_pro_settings_version', self::$current_pro_version );
         }
+
+        // The attempts stay until the versions are stored, so a failed write is retried hourly.
+        self::load_versions();
+        if ( self::needs_update() ) {
+            return;
+        }
+
+        delete_option( self::ATTEMPTS_OPTION );
 
         if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
             // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
@@ -335,11 +342,13 @@ class Updates {
     }
 
     /**
-     * Read the stored versions that the update compares with the plugin versions.
+     * Read the plugin versions and the stored versions that the update compares.
      *
      * @return void
      */
-    private static function load_stored_versions() {
+    private static function load_versions() {
+        self::$current_version      = COOKED_VERSION;
+        self::$current_pro_version  = defined( 'COOKED_PRO_VERSION' ) ? COOKED_PRO_VERSION : null;
         self::$previous_version     = get_option( 'cooked_settings_version', '1.0.0' );
         self::$previous_pro_version = get_option( 'cooked_pro_settings_version', '1.0.0' );
     }
@@ -360,8 +369,12 @@ class Updates {
             return;
         }
 
+        self::load_versions();
+        if ( ! self::needs_update() ) {
+            return;
+        }
+
         // A method that was not reached yet has no entry in the tries.
-        self::load_stored_versions();
         $pending = array_diff( self::get_pending_methods(), $attempts['done'] );
 
         if ( ! $pending || self::methods_with_tries_left( $pending, $attempts ) ) {
@@ -606,6 +619,7 @@ class Updates {
      * Fix line endings in existing recipes to prevent WordPress exporter/importer issues
      *
      * @since 1.11.2
+     * @throws \RuntimeException When a recipe could not be saved.
      * @return void
      */
     private static function fix_recipe_line_endings() {
@@ -624,6 +638,7 @@ class Updates {
         }
 
         $updated_count   = 0;
+        $failed_count    = 0;
         $cache_suspended = wp_suspend_cache_addition();
         wp_suspend_cache_addition( true );
 
@@ -679,8 +694,11 @@ class Updates {
 
                 // Update the recipe if changes were made.
                 if ( $needs_update ) {
-                    update_post_meta( $recipe_id, '_recipe_settings', wp_slash( $recipe_settings ) );
-                    ++$updated_count;
+                    if ( update_post_meta( $recipe_id, '_recipe_settings', wp_slash( $recipe_settings ) ) ) {
+                        ++$updated_count;
+                    } else {
+                        ++$failed_count;
+                    }
                 }
             }
         } finally {
@@ -692,6 +710,10 @@ class Updates {
             // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
             error_log( sprintf( 'Cooked: Fixed line endings in %d recipes for WordPress exporter/importer compatibility.', $updated_count ) );
         }
+
+        if ( $failed_count > 0 ) {
+            throw new \RuntimeException( sprintf( 'Could not save %d recipe(s).', (int) $failed_count ) );
+        }
     }
 
     /**
@@ -699,15 +721,20 @@ class Updates {
      * One-time cleanup when moving to on-demand related recipes with no cache.
      *
      * @since 1.13.0
+     * @throws \RuntimeException When the cache could not be deleted.
      * @return void
      */
     private static function purge_legacy_related_recipes_cache() {
         global $wpdb;
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup.
-        $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_cooked_related_%' OR option_name LIKE '_transient_timeout_cooked_related_%'" );
-        delete_option( 'cooked_related_version' );
-        delete_option( 'cooked_related_calculation_last' );
+        $deleted = false !== $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_cooked_related_%' OR option_name LIKE '_transient_timeout_cooked_related_%'" );
+        $deleted = self::delete_stored_option( 'cooked_related_version' ) && $deleted;
+        $deleted = self::delete_stored_option( 'cooked_related_calculation_last' ) && $deleted;
+
+        if ( ! $deleted ) {
+            throw new \RuntimeException( 'Could not delete the legacy related recipes cache.' );
+        }
 
         if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
             // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
@@ -716,10 +743,31 @@ class Updates {
     }
 
     /**
+     * Delete an option and check that its row is gone.
+     *
+     * Reads the database, because delete_option() also caches the option as missing when the
+     * query fails.
+     *
+     * @param string $option Option name.
+     * @return bool Whether the option is gone.
+     */
+    private static function delete_stored_option( $option ) {
+        global $wpdb;
+
+        if ( delete_option( $option ) ) {
+            return true;
+        }
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The cached value can be wrong here.
+        return null === $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $option ) );
+    }
+
+    /**
      * Remove legacy 'recipes' key from cooked_user_meta for all users.
      * Recipes must not be stored in user meta.
      *
      * @since 1.13.0
+     * @throws \RuntimeException When a user could not be saved.
      * @return void
      */
     private static function remove_recipes_from_cooked_user_meta() {
@@ -735,6 +783,7 @@ class Updates {
         }
 
         $updated_count = 0;
+        $failed_count  = 0;
 
         foreach ( $user_ids as $user_id ) {
             $meta = get_user_meta( $user_id, 'cooked_user_meta', true );
@@ -744,13 +793,20 @@ class Updates {
             }
 
             unset( $meta['recipes'] );
-            update_user_meta( $user_id, 'cooked_user_meta', $meta );
-            ++$updated_count;
+            if ( update_user_meta( $user_id, 'cooked_user_meta', $meta ) ) {
+                ++$updated_count;
+            } else {
+                ++$failed_count;
+            }
         }
 
         if ( $updated_count > 0 && defined( 'WP_DEBUG' ) && WP_DEBUG ) {
             // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
             error_log( sprintf( 'Cooked: Removed legacy recipes key from %d user(s) cooked_user_meta.', $updated_count ) );
+        }
+
+        if ( $failed_count > 0 ) {
+            throw new \RuntimeException( sprintf( 'Could not save %d user(s).', (int) $failed_count ) );
         }
     }
 
@@ -758,6 +814,7 @@ class Updates {
      * Remove session fields previously written into cooked_user_meta.
      *
      * @since 1.17.0
+     * @throws \RuntimeException When a user could not be saved.
      * @return void
      */
     private static function remove_session_keys_from_cooked_user_meta() {
@@ -774,6 +831,7 @@ class Updates {
 
         $session_keys  = \Cooked_Users::session_meta_keys();
         $updated_count = 0;
+        $failed_count  = 0;
 
         foreach ( $user_ids as $user_id ) {
             $meta = get_user_meta( $user_id, 'cooked_user_meta', true );
@@ -782,13 +840,20 @@ class Updates {
                 continue;
             }
 
-            \Cooked_Users::update_meta( $user_id, $meta );
-            ++$updated_count;
+            if ( update_user_meta( $user_id, 'cooked_user_meta', array_diff_key( $meta, array_flip( $session_keys ) ) ) ) {
+                ++$updated_count;
+            } else {
+                ++$failed_count;
+            }
         }
 
         if ( $updated_count > 0 && defined( 'WP_DEBUG' ) && WP_DEBUG ) {
             // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
             error_log( sprintf( 'Cooked: Removed session fields from %d user(s) cooked_user_meta.', $updated_count ) );
+        }
+
+        if ( $failed_count > 0 ) {
+            throw new \RuntimeException( sprintf( 'Could not save %d user(s).', (int) $failed_count ) );
         }
     }
 

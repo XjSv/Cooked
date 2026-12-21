@@ -28,6 +28,17 @@ class Migration {
      */
     public function __construct() {
         add_action( 'plugins_loaded', [ &$this, 'init' ] );
+        add_action( 'import_end', [ 'Cooked_Migration', 'forget_classic_recipes' ] );
+    }
+
+    /**
+     * Clears the cached list of Cooked Classic recipes, because an import may have added some.
+     *
+     * @since 2.0.0
+     * @return void
+     */
+    public static function forget_classic_recipes() {
+        delete_transient( 'cooked_classic_recipes' );
     }
 
     /**
@@ -155,48 +166,40 @@ class Migration {
             return 'complete';
         }
 
-        if ( is_array( $classic_recipes ) && ! empty( $classic_recipes ) ) {
-            return $classic_recipes;
+        if ( is_array( $classic_recipes ) && $classic_recipes && array_filter( $classic_recipes, 'is_numeric' ) === $classic_recipes ) {
+            return array_map( 'intval', $classic_recipes );
         }
 
-        if ( empty( $classic_recipes ) ) {
+        $classic_recipes = [];
 
-            $classic_recipes = [];
-
-            $args = [
-                'post_type'      => 'cp_recipe',
-                'posts_per_page' => -1,
-                'post_status'    => 'any',
-                'fields'         => 'ids',
-                // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-                'meta_query'     => [
-                    'settings_clause' => [
-                        'key'     => '_recipe_settings',
-                        'compare' => 'NOT EXISTS',
-                    ],
+        $args = [
+            'post_type'      => 'cp_recipe',
+            'posts_per_page' => -1,
+            'post_status'    => 'any',
+            'fields'         => 'ids',
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+            'meta_query'     => [
+                'settings_clause' => [
+                    'key'     => '_recipe_settings',
+                    'compare' => 'NOT EXISTS',
                 ],
-            ];
+            ],
+        ];
 
-            $_recipes = \Cooked_Recipes::get( $args, false, true );
+        $_recipes = \Cooked_Recipes::get( $args, false, true );
 
-            if ( ! empty( $_recipes ) ) {
-                foreach ( $_recipes as $rid ) {
-                    $recipe_settings = \Cooked_Recipes::get_settings( $rid, false );
-                    if ( ! isset( $recipe_settings['cooked_version'] ) ) {
-                        $classic_recipes[] = $rid;
-                    }
+        if ( ! empty( $_recipes ) ) {
+            foreach ( $_recipes as $rid ) {
+                $recipe_settings = \Cooked_Recipes::get_settings( $rid, false );
+                if ( ! isset( $recipe_settings['cooked_version'] ) ) {
+                    $classic_recipes[] = $rid;
                 }
-            } else {
-                $classic_recipes = [];
             }
         }
 
-        if ( empty( $classic_recipes ) ) {
-            set_transient( 'cooked_classic_recipes', 'complete', 60 * 60 * 24 * 7 );
-            return 'complete';
-        } else {
-            set_transient( 'cooked_classic_recipes', $classic_recipes, 60 * 60 );
-            return $classic_recipes;
-        }
+        $classic_recipes = $classic_recipes ? $classic_recipes : 'complete';
+        set_transient( 'cooked_classic_recipes', $classic_recipes, HOUR_IN_SECONDS );
+
+        return $classic_recipes;
     }
 }

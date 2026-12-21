@@ -31,6 +31,14 @@ class Recipes {
     private static $content_owners = [];
 
     /**
+     * Whether the text in each running the_content filter is not the queried recipe's, keyed by nesting level.
+     *
+     * @since 2.0.0
+     * @var array<int, bool>
+     */
+    private static $is_other_text = [];
+
+    /**
      * The texts that wp_trim_words() shortened, keyed by a hash of the result.
      *
      * @since 2.0.0
@@ -3199,15 +3207,36 @@ endif;
         $owners = [];
         $text   = trim( (string) $content );
 
-        if ( '' !== $text && self::has_membership_checks() ) {
+        // In the loop, a changed text of the recipe can only be told from another post's by a lookup.
+        if ( '' !== $text && ( self::has_membership_checks() || ( is_singular( 'cp_recipe' ) && in_the_loop() ) ) ) {
             foreach ( self::$trimmed_texts[ md5( $text ) ] ?? [ (string) $content ] as $full_text ) {
                 $owners = array_merge( $owners, self::other_posts_with_text( $full_text ) );
             }
         }
 
-        self::$content_owners[ self::content_filter_level() ] = array_values( array_unique( $owners ) );
+        $level                          = self::content_filter_level();
+        self::$content_owners[ $level ] = array_values( array_unique( $owners ) );
+        self::$is_other_text[ $level ]  = ! self::is_queried_recipe_text( $text );
 
         return $content;
+    }
+
+    /**
+     * Whether a text is shown as the content of the recipe page's own recipe.
+     *
+     * @since 2.0.0
+     * @param string $text Trimmed post content.
+     * @return bool
+     */
+    private static function is_queried_recipe_text( $text ) {
+        global $post;
+
+        if ( ! $post instanceof \WP_Post || (int) get_queried_object_id() !== (int) $post->ID ) {
+            return false;
+        }
+
+        // Page builders can show the content outside the loop.
+        return in_the_loop() || trim( (string) $post->post_content ) === $text;
     }
 
     /**
@@ -3275,16 +3304,17 @@ endif;
 
         $level             = self::content_filter_level();
         $owners            = self::$content_owners[ $level ] ?? [];
+        $is_other_text     = self::$is_other_text[ $level ] ?? false;
         $password_required = post_password_required();
-        unset( self::$content_owners[ $level ] );
+        unset( self::$content_owners[ $level ], self::$is_other_text[ $level ] );
 
         // Text of another page or post, such as a footer or popup, is not part of the recipe.
         if ( $owners && ! in_array( 'cp_recipe', array_map( 'get_post_type', $owners ), true ) ) :
             return $content;
         endif;
 
-        // Text of another recipe is not replaced by this one.
-        $is_own_text = ! $owners || ( $post instanceof \WP_Post && in_array( $post->ID, $owners, true ) );
+        // Only the recipe's own text is replaced.
+        $is_own_text = ! $is_other_text && ( ! $owners || ( $post instanceof \WP_Post && in_array( $post->ID, $owners, true ) ) );
 
         if ( $is_own_text && ! $password_required && is_singular( 'cp_recipe' ) && is_main_query() && ! $_cooked_content_unfiltered ) :
             ob_start();

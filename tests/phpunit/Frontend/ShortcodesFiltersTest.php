@@ -651,6 +651,21 @@ class ShortcodesFiltersTest extends FilterTestCase {
         $this->assertSame( [ [ 'id' => 8 ] ], $result );
     }
 
+    public function test_related_recipes_of_an_unpublished_recipe_only_for_its_readers() {
+        $statuses = [];
+
+        foreach ( [ true, false ] as $can_read ) {
+            $GLOBALS['_cooked_test_current_user_can'] = function () use ( $can_read ) {
+                return $can_read;
+            };
+            Cooked_Related_Recipes::get_related_recipes( 12, [] );
+            $statuses[] = $GLOBALS['_cooked_test_last_query']['post_status'];
+        }
+
+        unset( $GLOBALS['_cooked_test_current_user_can'] );
+        $this->assertSame( [ 'any', 'publish' ], $statuses );
+    }
+
     public function test_related_recipes_error_does_not_reveal_a_hidden_post() {
         $GLOBALS['_cooked_test_current_user_can'] = function () {
             return false;

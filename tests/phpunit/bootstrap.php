@@ -752,6 +752,7 @@ function get_bloginfo( $show = '', $filter = 'raw' ) { return 'Test Site'; }
 function is_tax( $taxonomy = '', $term = '' ) { return isset( $GLOBALS['_cooked_test_is_tax'] ) && $GLOBALS['_cooked_test_is_tax'] === $taxonomy; }
 function is_singular( $post_types = '' ) { return ! empty( $GLOBALS['_cooked_test_is_singular'] ); }
 function is_feed() { return ! empty( $GLOBALS['_cooked_test_is_feed'] ); }
+function in_the_loop() { return ! isset( $GLOBALS['_cooked_test_in_the_loop'] ) || $GLOBALS['_cooked_test_in_the_loop']; }
 function is_main_query() { return ! isset( $GLOBALS['_cooked_test_is_main_query'] ) || $GLOBALS['_cooked_test_is_main_query']; }
 if ( ! function_exists( 'get_the_password_form' ) ) {
     function get_the_password_form( $post = 0 ) { return '<form class="post-password-form"><input name="post_password" type="password"></form>'; }

@@ -66,7 +66,8 @@ class RelatedRecipes {
      * @return array<int, array{id: int}>
      */
     public static function get_related_recipes( $recipe_id, $atts ) {
-        $source_recipe = \Cooked_Recipes::get( $recipe_id, true );
+        // A recipe that is not published (draft, pending) only for users who can read it.
+        $source_recipe = \Cooked_Recipes::get( $recipe_id, true, false, false, false, current_user_can( 'read_post', $recipe_id ) ? 'any' : 'publish' );
         if ( empty( $source_recipe ) ) {
             return [];
         }

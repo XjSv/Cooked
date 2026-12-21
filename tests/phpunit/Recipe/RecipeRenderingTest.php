@@ -33,6 +33,8 @@ class RecipeRenderingTest extends FilterTestCase {
             $GLOBALS['_cooked_test_mime_types'],
             $GLOBALS['_cooked_test_get_col'],
             $GLOBALS['_cooked_test_is_singular'],
+            $GLOBALS['_cooked_test_in_the_loop'],
+            $GLOBALS['_cooked_test_queried_object_id'],
             $GLOBALS['_cooked_test_members_only'],
             $GLOBALS['_cooked_test_password_required'],
             $GLOBALS['wp_embed']
@@ -383,8 +385,20 @@ class RecipeRenderingTest extends FilterTestCase {
         $text            = 'The text of the other recipe.';
         $GLOBALS['post'] = $this->seed( 72, [], [ 'post_content' => 'The text of the recipe on the page.' ] );
         $this->seed( 73, [], [ 'post_content' => $text ] );
-        $GLOBALS['_cooked_test_is_singular'] = true;
-        $GLOBALS['wp_embed']                 = new class() {
+        $this->on_recipe_page( 72 );
+
+        $this->as_visitor( [] );
+        $this->assertSame( $text, $this->render_text( $text ) );
+        $this->assertStringNotContainsString( 'The text of the recipe on the page.', $this->render_text( 'The text of the recipe on the page.' ) );
+
+        $this->as_visitor( [ 73 ] );
+        $this->assertStringContainsString( 'members only', $this->render_text( $text ) );
+    }
+
+    private function on_recipe_page( $recipe_id ) {
+        $GLOBALS['_cooked_test_is_singular']       = true;
+        $GLOBALS['_cooked_test_queried_object_id'] = $recipe_id;
+        $GLOBALS['wp_embed']                       = new class() {
             public function autoembed( $content ) {
                 return $content;
             }
@@ -393,13 +407,37 @@ class RecipeRenderingTest extends FilterTestCase {
                 return $content;
             }
         };
+    }
 
+    public function test_only_the_recipe_text_is_replaced_on_a_recipe_page() {
+        $own             = 'The text of the recipe on the page.';
+        $page            = 'The text of a page shown in the footer.';
+        $other           = 'The text of another recipe in a list.';
+        $GLOBALS['post'] = $this->seed( 74, [], [ 'post_content' => $own ] );
+        $this->seed( 75, [], [ 'post_type' => 'page', 'post_content' => $page ] );
+        $this->seed( 76, [], [ 'post_content' => $other ] );
+        $this->on_recipe_page( 74 );
         $this->as_visitor( [] );
-        $this->assertSame( $text, $this->render_text( $text ) );
-        $this->assertStringNotContainsString( 'The text of the recipe on the page.', $this->render_text( 'The text of the recipe on the page.' ) );
 
-        $this->as_visitor( [ 73 ] );
-        $this->assertStringContainsString( 'members only', $this->render_text( $text ) );
+        foreach ( [ true, false ] as $in_the_loop ) {
+            $GLOBALS['_cooked_test_in_the_loop'] = $in_the_loop;
+            $this->assertSame( $page, $this->render_text( $page ) );
+            $this->assertSame( $other, $this->render_text( $other ) );
+            $this->assertStringNotContainsString( $own, $this->render_text( $own ) );
+        }
+
+        // Outside the loop, a text that no post has is not the recipe's either.
+        $this->assertSame( 'Popup text', $this->render_text( 'Popup text' ) );
+        $this->assertSame( '', $this->render_text( '' ) );
+
+        // In the loop, a changed or empty text still gives the recipe.
+        $GLOBALS['_cooked_test_in_the_loop'] = true;
+        $this->assertNotSame( 'Changed text', $this->render_text( 'Changed text' ) );
+        $this->assertNotSame( '', $this->render_text( '' ) );
+
+        // A second loop on the page.
+        $GLOBALS['post'] = $GLOBALS['_cooked_test_posts'][76];
+        $this->assertSame( $other, $this->render_text( $other ) );
     }
 
     public function test_schema_has_characters_instead_of_entities() {

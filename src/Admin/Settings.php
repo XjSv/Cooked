@@ -178,7 +178,7 @@ class Settings {
 
         switch ( $field['type'] ) {
             case 'checkboxes':
-                $value = array_map( 'strval', (array) $value );
+                $value = array_map( 'strval', array_filter( (array) $value, 'is_scalar' ) );
                 return null === $options ? array_values( array_map( 'sanitize_text_field', $value ) ) : array_values(
                     array_filter(
                         $value,
@@ -193,7 +193,10 @@ class Settings {
 
             case 'select':
             case 'radio':
-                $value = is_scalar( $value ) ? (string) $value : '';
+                if ( ! is_scalar( $value ) ) {
+                    return $default;
+                }
+                $value = trim( (string) $value );
                 if ( null !== $options && '' !== $value && ! array_key_exists( $value, $options ) ) {
                     return $default;
                 }
@@ -201,10 +204,16 @@ class Settings {
 
             case 'number_field':
                 // Stored as a string, like the defaults and existing data.
-                return is_numeric( $value ) && (float) $value >= 0 ? (string) absint( $value ) : $default;
+                $value = is_scalar( $value ) ? trim( (string) $value ) : '';
+                if ( ! is_numeric( $value ) || (float) $value < 0 ) {
+                    return $default;
+                }
+                $number = (float) $value;
+                // PHP 7 writes the decimal point of the current locale.
+                return floor( $number ) === $number ? (string) absint( $value ) : str_replace( ',', '.', (string) $number );
 
             case 'color_field':
-                $color = sanitize_hex_color( is_string( $value ) ? $value : '' );
+                $color = sanitize_hex_color( is_string( $value ) ? trim( $value ) : '' );
                 return $color ? $color : $default;
 
             case 'permalink_field':
@@ -276,7 +285,8 @@ class Settings {
      */
     private static function report_rejected_value( $field_name, $field, $value ) {
         static $reported = [];
-        if ( isset( $reported[ $field_name ] ) ) {
+        // add_settings_error() is only loaded in the admin.
+        if ( isset( $reported[ $field_name ] ) || ! function_exists( 'add_settings_error' ) ) {
             return;
         }
         $reported[ $field_name ] = true;
@@ -311,9 +321,10 @@ class Settings {
     }
 
     /**
-     * Sanitizes the submitted settings field by field.
+     * Sanitizes the submitted settings field by field. Outside the Settings form, a setting
+     * that is not submitted keeps its stored value.
      *
-     * @param array<string, mixed> $settings Submitted settings.
+     * @param mixed $settings Submitted settings.
      * @return array<string, mixed>
      */
     public static function sanitize_settings( $settings ) {
@@ -327,6 +338,10 @@ class Settings {
             $stored['dark_mode'] = self::normalize_dark_mode( $stored['dark_mode'] );
         }
 
+        if ( ! is_array( $settings ) ) {
+            return $stored;
+        }
+
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php verifies the settings nonce before sanitization.
         $from_form = isset( $_POST['option_page'] ) && 'cooked_settings_group' === $_POST['option_page'];
 
@@ -335,6 +350,13 @@ class Settings {
             if ( isset( $tab['fields'] ) && ! empty( $tab['fields'] ) ) {
                 foreach ( $tab['fields'] as $field_name => $field ) {
                     $known[ $field_name ] = true;
+
+                    if ( ! $from_form && ! isset( $settings[ $field_name ] ) ) {
+                        if ( isset( $stored[ $field_name ] ) ) {
+                            $settings[ $field_name ] = $stored[ $field_name ];
+                        }
+                        continue;
+                    }
 
                     // Handle checkbox fields specifically.
                     if ( 'checkboxes' === $field['type'] ) {
@@ -350,7 +372,7 @@ class Settings {
                             );
                         }
                     } elseif ( 'image_field' === $field['type'] ) {
-                        $image_id = isset( $settings[ $field_name ] ) ? absint( $settings[ $field_name ] ) : 0;
+                        $image_id = isset( $settings[ $field_name ] ) && is_scalar( $settings[ $field_name ] ) ? absint( $settings[ $field_name ] ) : 0;
 
                         if ( $image_id && ! wp_attachment_is_image( $image_id ) ) {
                             $image_id = 0;
@@ -386,7 +408,7 @@ class Settings {
                             && isset( $stored[ $field_name ] )
                             && is_array( $stored[ $field_name ] )
                         ) {
-                            foreach ( array_map( 'strval', $stored[ $field_name ] ) as $saved ) {
+                            foreach ( array_map( 'strval', array_filter( $stored[ $field_name ], 'is_scalar' ) ) as $saved ) {
                                 if ( ! array_key_exists( $saved, $field['options'] ) ) {
                                     $settings[ $field_name ][] = $saved;
                                 }

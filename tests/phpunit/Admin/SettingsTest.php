@@ -444,7 +444,101 @@ class SettingsTest extends TestCase {
         $this->assertSame( '12', $sanitize->invoke( null, 'wide', $number ) );
         $this->assertSame( '5', $sanitize->invoke( null, '5', $number ) );
         $this->assertSame( '0', $sanitize->invoke( null, '0', $number ) );
-        $this->assertSame( '2', $sanitize->invoke( null, '2.5', $number ), 'Decimals are cut, not rejected.' );
+        $this->assertSame( '2.5', $sanitize->invoke( null, '2.5', $number ), 'The input accepts decimals.' );
+        $this->assertSame( '0.5', $sanitize->invoke( null, ' .50 ', $number ) );
+        $this->assertSame( '750', $sanitize->invoke( null, ' 750 ', $number ) );
+        $this->assertSame( '12', $sanitize->invoke( null, [ '5' ], $number ) );
+    }
+
+    public function test_padded_values_are_kept() {
+        $clean = $this->save_form(
+            [],
+            [
+                'carb_format' => ' net ',
+                'main_color'  => ' #123456 ',
+            ]
+        );
+
+        $this->assertSame( 'net', $clean['carb_format'] );
+        $this->assertSame( '#123456', $clean['main_color'] );
+        $this->assertSame( [], Cooked_Settings::rejected_fields() );
+    }
+
+    /**
+     * Sanitizes settings as a direct update_option() call, with the given settings stored.
+     */
+    private function save_directly( $stored, $submitted ) {
+        $previous_options = $GLOBALS['_cooked_test_options'];
+
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = $stored;
+
+        try {
+            return Cooked_Settings::sanitize_settings( $submitted );
+        } finally {
+            $GLOBALS['_cooked_test_options'] = $previous_options;
+        }
+    }
+
+    public function test_a_partial_update_keeps_the_stored_settings() {
+        $stored = [
+            'unit_conversion'      => [ 'keep_spoons' ],
+            'recipe_taxonomies'    => [ 'cp_recipe_category' ],
+            'default_recipe_image' => 55,
+            'carb_format'          => 'net',
+            'main_color'           => '#123456',
+        ];
+        $clean  = $this->save_directly( $stored, [ 'author_name_format' => 'first_only' ] );
+
+        $this->assertSame( 'first_only', $clean['author_name_format'] );
+        foreach ( $stored as $name => $value ) {
+            $this->assertSame( $value, $clean[ $name ], $name );
+        }
+        $this->assertArrayNotHasKey( 'advanced', $clean, 'A setting that was never saved keeps using its default.' );
+    }
+
+    public function test_a_partial_update_can_still_clear_a_list_and_an_image() {
+        $clean = $this->save_directly(
+            [ 'unit_conversion' => [ 'keep_spoons' ], 'default_recipe_image' => 55 ],
+            [ 'unit_conversion' => [], 'default_recipe_image' => 0 ]
+        );
+
+        $this->assertSame( [], $clean['unit_conversion'] );
+        $this->assertSame( 0, $clean['default_recipe_image'] );
+    }
+
+    public function test_the_form_still_clears_unticked_checkboxes() {
+        $this->assertSame( [], $this->save_form( [ 'unit_conversion' => [ 'keep_spoons' ] ], [] )['unit_conversion'] );
+    }
+
+    /**
+     * @dataProvider settings_that_are_not_a_list
+     */
+    public function test_settings_that_are_not_a_list_keep_the_stored_ones( $submitted ) {
+        $stored = [ 'unit_conversion' => [ 'keep_spoons' ], 'main_color' => '#123456' ];
+
+        $this->assertSame( $stored, $this->save_form( $stored, $submitted ) );
+        $this->assertSame( [], $this->save_directly( 'broken', $submitted ) );
+    }
+
+    public function settings_that_are_not_a_list() {
+        return [ [ 'text' ], [ '' ], [ null ], [ false ], [ 5 ] ];
+    }
+
+    public function test_nested_lists_are_not_saved_as_text() {
+        $clean = $this->save_form(
+            [ 'unit_conversion' => [ [ 'old' ], 'custom' ] ],
+            [
+                'unit_conversion'      => [ [ 'keep_spoons' ], 'density_cups' ],
+                'carb_format'          => [ 'net' ],
+                'main_color'           => [ '#123456' ],
+                'default_recipe_image' => [ 55 ],
+            ]
+        );
+
+        $this->assertSame( [ 'density_cups', 'custom' ], $clean['unit_conversion'] );
+        $this->assertSame( 'total', $clean['carb_format'] );
+        $this->assertSame( '#16a780', $clean['main_color'] );
+        $this->assertSame( 0, $clean['default_recipe_image'] );
     }
 
     public function test_rejected_fields_reads_the_reported_settings_errors() {

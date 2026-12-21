@@ -596,8 +596,9 @@ class Measurements {
         $fractions = self::get_fraction_array();
 
         foreach ( $fractions['fractions_a'] as $key => $f ) :
-            $amount = str_replace( $f, $fractions['fractions_b'][ $key ], $amount );
+            $amount = str_replace( $f, ' ' . $fractions['fractions_b'][ $key ], $amount );
         endforeach;
+        $amount = trim( (string) preg_replace( '/ +/', ' ', $amount ) );
 
         $amount_parts = explode( ' ', $amount );
         if ( isset( $amount_parts[1] ) ) :
@@ -614,21 +615,38 @@ class Measurements {
     }
 
     /**
-     * Formats a decimal amount for the site's locale.
+     * Turns the numbers in an amount into plain decimals, e.g. 1.250,5 into 1250.5.
+     *
+     * The site's thousands separator only counts as one when it groups three digits.
      *
      * @param mixed $amount Amount.
-     * @return float|int|string
+     * @return string
      */
     public function locale_formatted( $amount ) {
         global $wp_locale;
 
-        if ( isset( $wp_locale ) ) {
-            $amount = str_replace( $wp_locale->number_format['decimal_point'], '.', str_replace( $wp_locale->number_format['thousands_sep'], '', $amount ) );
-        } else {
-            $amount = str_replace( ',', '', $amount );
-        }
+        $thousands = isset( $wp_locale ) ? $wp_locale->number_format['thousands_sep'] : ',';
 
-        return $amount;
+        return (string) preg_replace_callback(
+            '/[\d.,]+/',
+            static function ( $matches ) use ( $thousands ) {
+                $number = rtrim( $matches[0], '.,' );
+                $last   = max( (int) strrpos( $number, '.' ), (int) strrpos( $number, ',' ) );
+                if ( ! strpbrk( $number, '.,' ) ) {
+                    return $number;
+                }
+
+                $separator = $number[ $last ];
+                $repeated  = substr_count( $number, $separator ) > 1;
+                $grouped   = $separator === $thousands && preg_match( '/^[1-9]\d{0,2}[.,]\d{3}$/', $number );
+                if ( $repeated || $grouped ) {
+                    return str_replace( [ '.', ',' ], '', $number );
+                }
+
+                return str_replace( [ '.', ',' ], '', substr( $number, 0, $last ) ) . '.' . substr( $number, $last + 1 );
+            },
+            (string) $amount
+        );
     }
 
     /**
@@ -656,9 +674,10 @@ class Measurements {
      *
      * @param float|int|string $float_amount Amount.
      * @param string           $format       fraction or decimal.
+     * @param bool             $exact        Keep fractions with a denominator up to 16, for amounts shown as typed.
      * @return float|int|string|null
      */
-    public function format_amount( $float_amount = 0, $format = 'fraction' ) {
+    public function format_amount( $float_amount = 0, $format = 'fraction', $exact = false ) {
         if ( 'decimal' === $format ) :
             $amount = $float_amount ? number_format_i18n( floatval( $float_amount ), 2 ) : 0;
         else :
@@ -667,14 +686,17 @@ class Measurements {
                 $float_parts[0] = (string) preg_replace( '/[^0-9\/\.]/', '', $float_parts[0] );
                 $float_parts[1] = (string) preg_replace( '/[^0-9\/\.]/', '', $float_parts[1] );
                 $decimal_part   = (float) $float_amount - (float) $float_parts[0];
-                if ( $decimal_part > 0.075 ) :
-                    $fraction          = self::float2rat( $decimal_part );
-                    $fraction          = self::fraction_cleaner( $fraction );
+                $fraction       = $exact ? self::exact_fraction( $decimal_part ) : '';
+                if ( ! $fraction && $decimal_part > 0.075 ) :
+                    $fraction = self::fraction_cleaner( self::float2rat( $decimal_part ) );
+                endif;
+                if ( '1' === $fraction ) :
+                    $amount = (string) ( (int) $float_parts[0] + 1 );
+                elseif ( $fraction ) :
                     $allowed_fractions = self::get_fraction_array();
-                    foreach ( $allowed_fractions['fractions_b'] as $key => $f ) :
-                        $fraction = str_replace( $f, $allowed_fractions['fractions_c'][ $key ], (string) $fraction );
-                    endforeach;
-                    $amount = ( $float_parts[0] ? $float_parts[0] . ' ' . $fraction : $fraction );
+                    $key               = array_search( $fraction, $allowed_fractions['fractions_b'], true );
+                    $fraction          = false !== $key ? $allowed_fractions['fractions_c'][ $key ] : $fraction;
+                    $amount            = ( $float_parts[0] ? $float_parts[0] . ' ' . $fraction : $fraction );
                 else :
                     $amount = preg_replace( '/[^0-9\/\.]/', '', $float_parts[0] );
                 endif;
@@ -759,10 +781,27 @@ class Measurements {
     }
 
     /**
-     * Rounds a fraction to the nearest common kitchen fraction.
+     * The fraction for a decimal below 1, when its denominator is 16 or less.
      *
-     * @param string $fraction Fraction, e.g. 0.33.
-     * @return float|int|string|void
+     * @param float $decimal Decimal.
+     * @return string The fraction in its lowest terms, or ''.
+     */
+    private function exact_fraction( $decimal ) {
+        for ( $denominator = 2; $denominator <= 16; $denominator++ ) {
+            $numerator = (int) round( $decimal * $denominator );
+            if ( $numerator > 0 && $numerator < $denominator && abs( $decimal - $numerator / $denominator ) < 1.e-6 ) {
+                return "$numerator/$denominator";
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Rounds a fraction to the nearest common kitchen fraction, or to 1.
+     *
+     * @param string $fraction Fraction, e.g. 33/100.
+     * @return float|int|string
      */
     public function fraction_cleaner( $fraction ) {
         $fraction_parts = explode( '/', (string) $fraction );
@@ -772,29 +811,26 @@ class Measurements {
         $decimal = (float) $fraction_parts[0] / (float) $fraction_parts[1];
 
         if ( $decimal < 1 ) :
-            $decimal_array   = [ 0.125, 0.166, 0.200, 0.250, 0.333, 0.500, 0.666, 0.750, 0.875 ];
-            $closest_decimal = self::get_closest_decimal( $decimal, $decimal_array );
+            $fractions = [
+                '1/8' => 0.125,
+                '1/6' => 1 / 6,
+                '1/5' => 0.2,
+                '1/4' => 0.25,
+                '1/3' => 1 / 3,
+                '3/8' => 0.375,
+                '2/5' => 0.4,
+                '1/2' => 0.5,
+                '3/5' => 0.6,
+                '5/8' => 0.625,
+                '2/3' => 2 / 3,
+                '3/4' => 0.75,
+                '4/5' => 0.8,
+                '5/6' => 5 / 6,
+                '7/8' => 0.875,
+                '1'   => 1,
+            ];
 
-            switch ( $closest_decimal ) :
-                case 0.125:
-                    return '1/8';
-                case 0.166:
-                    return '1/6';
-                case 0.200:
-                    return '1/5';
-                case 0.250:
-                    return '1/4';
-                case 0.333:
-                    return '1/3';
-                case 0.500:
-                    return '1/2';
-                case 0.666:
-                    return '2/3';
-                case 0.750:
-                    return '3/4';
-                case 0.875:
-                    return '7/8';
-            endswitch;
+            return (string) array_search( self::get_closest_decimal( $decimal, $fractions ), $fractions, true );
         else :
             return self::calculate( $decimal, 'fraction' );
         endif;
@@ -866,10 +902,15 @@ class Measurements {
             [ '⅕', '&#8533;', '&#x2155;', '&frac15;' ],
             [ '¼', '&#188;', '&#xBC;', '&frac14;' ],
             [ '⅓', '&#8531;', '&#2153;', '&frac13;' ],
+            [ '⅜', '&#8540;', '&#x215C;', '&frac38;' ],
+            [ '⅖', '&#8534;', '&#x2156;', '&frac25;' ],
             [ '½', '&#189;', '&#xBD;', '&frac12;' ],
+            [ '⅗', '&#8535;', '&#x2157;', '&frac35;' ],
             [ '⅔', '&#8532;', '&#2154;', '&frac23;' ],
             [ '⅝', '&#8541;', '&#x215D;', '&frac58;' ],
             [ '¾', '&#190;', '&#xBE;', '&frac34;' ],
+            [ '⅘', '&#8536;', '&#x2158;', '&frac45;' ],
+            [ '⅚', '&#8538;', '&#x215A;', '&frac56;' ],
             [ '⅞', '&#8542;', '&#215E;', '&frac78;' ],
         ];
 
@@ -879,10 +920,15 @@ class Measurements {
             '1/5',
             '1/4',
             '1/3',
+            '3/8',
+            '2/5',
             '1/2',
+            '3/5',
             '2/3',
             '5/8',
             '3/4',
+            '4/5',
+            '5/6',
             '7/8',
         ];
 
@@ -892,10 +938,15 @@ class Measurements {
             '&#8533;',
             '&#188;',
             '&#8531;',
+            '&#8540;',
+            '&#8534;',
             '&#189;',
+            '&#8535;',
             '&#8532;',
             '&#8541;',
             '&#190;',
+            '&#8536;',
+            '&#8538;',
             '&#8542;',
         ];
 

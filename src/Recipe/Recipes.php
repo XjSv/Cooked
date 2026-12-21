@@ -2357,7 +2357,7 @@ endif;
 				$amount       = (string) $Cooked_Measurements->cleanup_amount( $amount );
 				$format       = ( strpos( $amount, '/' ) === false ? ( strpos( $amount, '.' ) !== false || strpos( $amount, ',' ) !== false ? 'decimal' : 'fraction' ) : 'fraction' );
 				$float_amount = $Cooked_Measurements->calculate( $amount, 'decimal' );
-				$amount       = $Cooked_Measurements->format_amount( $float_amount, $format );
+				$amount       = $Cooked_Measurements->format_amount( $float_amount, $format, true );
 			} else {
 				$amount       = ( isset( $ing['amount'] ) && $ing['amount'] ? esc_html( $ing['amount'] ) : false );
 				$amount       = (string) $Cooked_Measurements->cleanup_amount( $amount );
@@ -2394,7 +2394,7 @@ endif;
                 $sub_float_amount = $Cooked_Measurements->calculate( $sub_amount, 'decimal' );
 
                 if ( 1.0 === (float) $multiplier ) {
-                    $sub_amount = $Cooked_Measurements->format_amount( $sub_float_amount, $sub_format );
+                    $sub_amount = $Cooked_Measurements->format_amount( $sub_float_amount, $sub_format, true );
                 } elseif ( $sub_float_amount ) {
                     $sub_float_amount = (float) $sub_float_amount * $multiplier;
                     $sub_amount       = $Cooked_Measurements->format_amount( $sub_float_amount, $sub_format );

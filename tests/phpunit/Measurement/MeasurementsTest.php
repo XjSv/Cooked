@@ -245,7 +245,7 @@ class MeasurementsTest extends TestCase {
      */
     public function test_get_fraction_array_fractions_b_values() {
         $result = $this->measurements->get_fraction_array();
-        $expected = [ '1/8', '1/6', '1/5', '1/4', '1/3', '1/2', '2/3', '5/8', '3/4', '7/8' ];
+        $expected = [ '1/8', '1/6', '1/5', '1/4', '1/3', '3/8', '2/5', '1/2', '3/5', '2/3', '5/8', '3/4', '4/5', '5/6', '7/8' ];
 
         $this->assertSame( $expected, $result['fractions_b'] );
     }

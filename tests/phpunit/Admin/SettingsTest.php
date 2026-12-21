@@ -533,22 +533,6 @@ class SettingsTest extends TestCase {
         }
     }
 
-    public function test_a_partial_update_keeps_a_save_made_since_the_request_started() {
-        $GLOBALS['_cooked_test_on_cache_delete'] = function ( $key ) {
-            if ( 'cooked_settings' === $key ) {
-                $GLOBALS['_cooked_test_options']['cooked_settings']['main_color'] = '#654321';
-            }
-        };
-
-        try {
-            $clean = $this->save_directly( [ 'main_color' => '#123456' ], [ 'carb_format' => 'net' ] );
-        } finally {
-            unset( $GLOBALS['_cooked_test_on_cache_delete'] );
-        }
-
-        $this->assertSame( '#654321', $clean['main_color'] );
-    }
-
     public function test_the_form_still_clears_unticked_checkboxes() {
         $this->assertSame( [], $this->save_form( [ 'unit_conversion' => [ 'keep_spoons' ] ], [] )['unit_conversion'] );
     }

@@ -644,9 +644,6 @@ class Ajax {
             wp_send_json_error( [ 'message' => __( 'No default content provided.', 'cooked' ) ] );
         }
 
-        // Read the option again, so a save made since this request started is kept.
-        wp_cache_delete( 'alloptions', 'options' );
-        wp_cache_delete( 'cooked_settings', 'options' );
         $settings                    = \Cooked_Settings::build_settings();
         $settings['default_content'] = wp_kses_post( wp_unslash( $_POST['default_content'] ) );
         update_option( 'cooked_settings', $settings );

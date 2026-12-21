@@ -75,9 +75,9 @@ class Updates {
     const MAX_TRIES = 5;
 
     /**
-     * Option holding the lock of a running update, so one request runs the updates at a time.
+     * Name of the lock that lets one request run the updates at a time. Stored in the option "cooked_update.lock".
      */
-    const LOCK_OPTION = 'cooked_update_lock';
+    const LOCK_NAME = 'cooked_update';
 
     /**
      * Seconds after which a lock left by a request that stopped is ignored.
@@ -162,12 +162,7 @@ class Updates {
             return;
         }
 
-        $lock = self::acquire_lock();
-        if ( null === $lock ) {
-            self::record_lock_failure();
-            return;
-        }
-        if ( '' === $lock ) {
+        if ( ! self::acquire_lock() ) {
             return;
         }
 
@@ -179,30 +174,8 @@ class Updates {
                 self::run_due_updates( $due );
             }
         } finally {
-            self::release_lock( $lock );
+            self::release_lock();
         }
-    }
-
-    /**
-     * Count an attempt that failed because the database refused the lock, so it is retried
-     * hourly and the admin notice is shown.
-     *
-     * @return void
-     */
-    private static function record_lock_failure() {
-        self::forget_cached_options();
-        self::load_versions();
-
-        // Nothing is due when another request has just started or finished the updates.
-        $due = self::needs_update() ? self::due_updates() : null;
-        if ( null === $due ) {
-            return;
-        }
-
-        $attempts = $due['attempts'];
-        ++$attempts['count'];
-        $attempts['last'] = time();
-        update_option( self::ATTEMPTS_OPTION, $attempts, false );
     }
 
     /**
@@ -304,82 +277,33 @@ class Updates {
     }
 
     /**
-     * Take the update lock. A lock older than LOCK_EXPIRY was left by a request that stopped.
+     * Take the update lock, and forget the cached options that another request may have changed.
      *
-     * Uses the database directly, because add_option() overwrites a row that another request
-     * added at the same time, and reports success to both.
-     *
-     * @return string|null The stored lock value, for release_lock(). Empty when another request holds the lock, null on a database error.
+     * @return bool False when another request holds the lock.
      */
     private static function acquire_lock() {
-        global $wpdb;
-
-        $lock = time() . '|' . wp_generate_uuid4();
-
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The lock must not be cached.
-        $acquired = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", self::LOCK_OPTION, $lock ) );
-
-        if ( 0 === $acquired ) {
-            $stored = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::LOCK_OPTION ) );
-            if ( '' !== $wpdb->last_error ) {
-                return null;
-            }
-            if ( time() - (int) $stored < self::LOCK_EXPIRY ) {
-                return '';
-            }
-
-            // Only one request can replace the expired value.
-            $acquired = $wpdb->update(
-                $wpdb->options,
-                [ 'option_value' => $lock ],
-                [
-                    'option_name'  => self::LOCK_OPTION,
-                    'option_value' => $stored,
-                ]
-            );
-        }
-        // phpcs:enable
-
-        if ( false === $acquired ) {
-            return null;
+        if ( ! class_exists( 'WP_Upgrader' ) ) {
+            require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
         }
 
-        if ( ! $acquired ) {
-            return '';
+        if ( ! \WP_Upgrader::create_lock( self::LOCK_NAME, self::LOCK_EXPIRY ) ) {
+            return false;
         }
 
-        self::forget_cached_options();
-
-        return $lock;
-    }
-
-    /**
-     * Forget the cached options that another request may have changed since this one loaded them.
-     *
-     * @return void
-     */
-    private static function forget_cached_options() {
         wp_cache_delete( 'alloptions', 'options' );
         wp_cache_delete( 'notoptions', 'options' );
         wp_cache_delete( self::ATTEMPTS_OPTION, 'options' );
+
+        return true;
     }
 
     /**
-     * Release the update lock, unless another request took it over.
+     * Release the update lock.
      *
-     * @param string $lock Value returned by acquire_lock().
      * @return void
      */
-    private static function release_lock( $lock ) {
-        global $wpdb;
-
-        $wpdb->delete( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The lock is not cached.
-            $wpdb->options,
-            [
-                'option_name'  => self::LOCK_OPTION,
-                'option_value' => $lock,
-            ]
-        );
+    private static function release_lock() {
+        \WP_Upgrader::release_lock( self::LOCK_NAME );
     }
 
     /**
@@ -593,11 +517,7 @@ class Updates {
             return new \WP_Error( 'cooked_tool_missing', sprintf( __( 'Tool method %s does not exist.', 'cooked' ), $tool_name ) );
         }
 
-        $lock = self::acquire_lock();
-        if ( null === $lock ) {
-            return new \WP_Error( 'cooked_tool_lock_failed', __( 'The tool did not run because of a database error. Check the PHP error log, or contact Cooked support.', 'cooked' ) );
-        }
-        if ( '' === $lock ) {
+        if ( ! self::acquire_lock() ) {
             return new \WP_Error( 'cooked_tool_locked', __( 'Cooked is updating its data or running another tool. Try again in a few minutes.', 'cooked' ) );
         }
 
@@ -621,7 +541,7 @@ class Updates {
         } catch ( \Throwable $e ) {
             return new \WP_Error( 'cooked_tool_error', $e->getMessage() );
         } finally {
-            self::release_lock( $lock );
+            self::release_lock();
         }
 
         return true;
@@ -772,45 +692,20 @@ class Updates {
      * One-time cleanup when moving to on-demand related recipes with no cache.
      *
      * @since 1.13.0
-     * @throws \RuntimeException When the cache could not be deleted.
      * @return void
      */
     private static function purge_legacy_related_recipes_cache() {
         global $wpdb;
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup.
-        $deleted = false !== $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_cooked_related_%' OR option_name LIKE '_transient_timeout_cooked_related_%'" );
-        $deleted = self::delete_stored_option( 'cooked_related_version' ) && $deleted;
-        $deleted = self::delete_stored_option( 'cooked_related_calculation_last' ) && $deleted;
-
-        if ( ! $deleted ) {
-            throw new \RuntimeException( 'Could not delete the legacy related recipes cache.' );
-        }
+        $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_cooked_related_%' OR option_name LIKE '_transient_timeout_cooked_related_%'" );
+        delete_option( 'cooked_related_version' );
+        delete_option( 'cooked_related_calculation_last' );
 
         if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
             // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
             error_log( 'Cooked: Purged legacy related-recipes cache and options.' );
         }
-    }
-
-    /**
-     * Delete an option and check that its row is gone.
-     *
-     * Always reads the database: delete_option() caches the option as missing when its query
-     * fails, and can return true while the row is still there.
-     *
-     * @param string $option Option name.
-     * @return bool Whether the option is gone.
-     */
-    private static function delete_stored_option( $option ) {
-        global $wpdb;
-
-        delete_option( $option );
-
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The cached value can be wrong here.
-        $stored = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $option ) );
-
-        return null === $stored && '' === $wpdb->last_error;
     }
 
     /**

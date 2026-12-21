@@ -116,18 +116,11 @@ function get_option( $option, $default = false ) {
         : $default;
 }
 
-function wp_generate_uuid4() {
-    return uniqid( '', true );
-}
-
 function wp_cache_get( $key, $group = '', $force = false, &$found = null ) {
     return false;
 }
 
 function wp_cache_delete( $key, $group = '' ) {
-    if ( isset( $GLOBALS['_cooked_test_on_cache_delete'] ) ) {
-        call_user_func( $GLOBALS['_cooked_test_on_cache_delete'], $key, $group );
-    }
     return true;
 }
 
@@ -961,57 +954,14 @@ class Cooked_Test_wpdb {
     public $queries = [];
     public $last_error = '';
 
-    // Queries that contain _cooked_test_failing_query fail with a database error.
-    private function fails( $query ) {
-        $failing          = $GLOBALS['_cooked_test_failing_query'] ?? '';
-        $this->last_error = '' !== $failing && false !== strpos( $query, $failing ) ? 'Query failed' : '';
-        return '' !== $this->last_error;
-    }
-
     public function query( $query ) {
         $this->queries[] = $query;
-        if ( $this->fails( $query ) ) {
-            return false;
-        }
-        if ( preg_match( "/^INSERT IGNORE INTO wp_options .*VALUES \('([^']*)', '([^']*)'/", $query, $match ) ) {
-            return add_option( $match[1], $match[2] ) ? 1 : 0;
-        }
         return true;
     }
 
     public function get_var( $query ) {
         $this->queries[] = $query;
-        if ( $this->fails( $query ) ) {
-            return null;
-        }
-        return preg_match( "/FROM wp_options WHERE option_name = '([^']*)'/", $query, $match ) ? get_option( $match[1], null ) : null;
-    }
-
-    private function option_matches( $where ) {
-        return isset( $GLOBALS['_cooked_test_options'][ $where['option_name'] ] ) && (string) $GLOBALS['_cooked_test_options'][ $where['option_name'] ] === $where['option_value'];
-    }
-
-    // update() and delete() only know the options table. _cooked_test_before_update runs first, as another request.
-    public function update( $table, $data, $where ) {
-        if ( ! empty( $GLOBALS['_cooked_test_before_update'] ) ) {
-            call_user_func( $GLOBALS['_cooked_test_before_update'] );
-        }
-        if ( $this->fails( 'UPDATE ' . $table ) ) {
-            return false;
-        }
-        if ( ! $this->option_matches( $where ) ) {
-            return 0;
-        }
-        $GLOBALS['_cooked_test_options'][ $where['option_name'] ] = $data['option_value'];
-        return 1;
-    }
-
-    public function delete( $table, $where ) {
-        if ( ! $this->option_matches( $where ) ) {
-            return 0;
-        }
-        unset( $GLOBALS['_cooked_test_options'][ $where['option_name'] ] );
-        return 1;
+        return null;
     }
 
     public function prepare( $query, ...$args ) {
@@ -1036,6 +986,20 @@ class Cooked_Test_wpdb {
     }
 }
 $GLOBALS['wpdb'] = new Cooked_Test_wpdb();
+
+class WP_Upgrader {
+    public static function create_lock( $lock_name, $release_timeout = null ) {
+        $stored = get_option( $lock_name . '.lock' );
+        if ( $stored && $stored > time() - ( $release_timeout ?: HOUR_IN_SECONDS ) ) {
+            return false;
+        }
+        return update_option( $lock_name . '.lock', time() );
+    }
+
+    public static function release_lock( $lock_name ) {
+        return delete_option( $lock_name . '.lock' );
+    }
+}
 
 class WP_Widget {
     public $id_base;

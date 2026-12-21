@@ -342,9 +342,6 @@ class Settings {
     public static function sanitize_settings( $settings ) {
         $cooked_tabs_fields = self::tabs_fields();
 
-        // Read the option again, so a save made since this request started is kept.
-        wp_cache_delete( 'alloptions', 'options' );
-        wp_cache_delete( 'cooked_settings', 'options' );
         $stored = get_option( 'cooked_settings', [] );
         $stored = is_array( $stored ) ? $stored : [];
         $known  = [];

@@ -465,6 +465,40 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertSame( $args['s'], $args['_cooked_title'] );
     }
 
+    /**
+     * @dataProvider searched_texts
+     */
+    public function test_search_uses_the_text_as_typed( $typed, $text, $words ) {
+        $GLOBALS['_cooked_test_query_vars']['cooked_search_s'] = $typed;
+
+        Cooked_Recipes::list_view( $this->list_view_atts() );
+        $args = $GLOBALS['recipe_args'];
+
+        $this->assertSame( $text, $args['s'] );
+        $this->assertSame( $text, $args['_cooked_title'] );
+        $this->assertSame( $words, array_column( array_filter( $args['meta_query'], 'is_array' ), 'value' ) );
+    }
+
+    public function searched_texts() {
+        return [
+            'pretty URL'     => [ "shepherd's pie", "shepherd's pie", [ "shepherd's", 'pie' ] ],
+            'encoded'        => [ 'shepherd%27s+pie', "shepherd's pie", [ "shepherd's", 'pie' ] ],
+            'query string'   => [ "s\\'mores", "s'mores", [ "s'mores" ] ],
+            'double quotes'  => [ '12" "deep" pizza', '12 deep pizza', [ '12', 'deep', 'pizza' ] ],
+            'angle brackets' => [ '<30 minutes > fast', '30 minutes fast', [ '30', 'minutes', 'fast' ] ],
+            'ampersand'      => [ 'mac & cheese', 'mac & cheese', [ 'mac', '&', 'cheese' ] ],
+        ];
+    }
+
+    public function test_search_without_any_words_is_no_search() {
+        $GLOBALS['_cooked_test_query_vars']['cooked_search_s'] = ' "+" ';
+
+        Cooked_Recipes::list_view( $this->list_view_atts() );
+
+        $this->assertArrayNotHasKey( 's', $GLOBALS['recipe_args'] );
+        $this->assertArrayNotHasKey( 'meta_query', $GLOBALS['recipe_args'] );
+    }
+
     public function test_repeated_search_words_are_looked_up_once() {
         $GLOBALS['_cooked_test_query_vars']['cooked_search_s'] = ' sweet and sweet chili ';
 
@@ -1174,6 +1208,83 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertSame( [ 21 ], $checked );
     }
 
+    private function use_membership_rules( $rules ) {
+        $GLOBALS['_cooked_test_wc_memberships'] = new class( $rules ) {
+            private $rules;
+
+            public function __construct( $rules ) {
+                $this->rules = $rules;
+            }
+
+            public function get_rules_instance() {
+                return $this;
+            }
+
+            public function get_rules( $args ) {
+                return [ 'rule_type' => 'content_restriction' ] === $args ? $this->rules : false;
+            }
+        };
+    }
+
+    private function membership_rule( $type, $name ) {
+        return new class( $type, $name ) {
+            private $type;
+            private $name;
+
+            public function __construct( $type, $name ) {
+                $this->type = $type;
+                $this->name = $name;
+            }
+
+            public function get_content_type() {
+                return $this->type;
+            }
+
+            public function get_content_type_name() {
+                return $this->name;
+            }
+        };
+    }
+
+    public function test_search_finds_every_recipe_when_no_membership_rule_covers_recipes() {
+        $extra = [];
+        foreach ( range( 101, 1300 ) as $id ) {
+            $extra[] = (object) [ 'ID' => $id, 'post_title' => 'Recipe', 'post_type' => 'cp_recipe', 'post_password' => '', 'post_author' => '2' ];
+        }
+
+        foreach ( [ [], [ $this->membership_rule( 'post_type', 'post' ) ] ] as $rules ) {
+            $this->use_membership_rules( $rules );
+            $this->assertCount( 1202, $this->search_posts( 'paprika', [], null, $extra )['post__in'] );
+            $this->assertSame( ' AND x', Cooked_Recipes::hide_restricted_matches( ' AND x', new WP_Query( [ 's' => 'paprika', 'post_type' => 'cp_recipe' ] ) ) );
+        }
+
+        $this->use_membership_rules( [ $this->membership_rule( 'post_type', 'cp_recipe' ) ] );
+        $this->assertCount( 1000, $this->search_posts( 'paprika', [], null, $extra )['post__in'] );
+    }
+
+    public function test_search_checks_recipes_when_a_membership_rule_may_cover_them() {
+        $GLOBALS['_cooked_test_members_only'] = [ 22 ];
+
+        $may_cover = [
+            'no answer'      => false,
+            'unknown rule'   => [ (object) [] ],
+            'recipe rule'    => [ $this->membership_rule( 'post_type', 'post' ), $this->membership_rule( 'post_type', 'cp_recipe' ) ],
+            'taxonomy rule'  => [ $this->membership_rule( 'taxonomy', 'cp_recipe_category' ) ],
+        ];
+        foreach ( $may_cover as $name => $rules ) {
+            $this->use_membership_rules( $rules );
+            $this->assertSame( [ 21 ], $this->search_posts( 'paprika' )['post__in'], $name );
+        }
+
+        // Another plugin can restrict recipes without any rule.
+        $this->use_membership_rules( [] );
+        $this->restrict_all(
+            function () {
+                $this->assertSame( [ 0 ], $this->search_posts( 'paprika' )['post__in'] );
+            }
+        );
+    }
+
     public function test_search_drops_settings_matches_when_the_guest_query_fails() {
         $GLOBALS['wpdb']->last_error = "Unknown column 'mt1.meta_value'";
         try {
@@ -1497,6 +1608,15 @@ class RecipesFiltersTest extends FilterTestCase {
 
         $this->assertStringContainsString( '<input type="hidden" name="cp_recipe_cuisine" value="5">', $markup['form'] );
         $this->assertStringContainsString( 'data-term-id="5"', $markup['chips'] );
+    }
+
+    public function test_a_chip_link_keeps_the_searched_text() {
+        $GLOBALS['_cooked_settings'] = [ 'recipe_taxonomies' => [ 'cp_recipe_category' ], 'browse_page' => 1 ];
+
+        $GLOBALS['_cooked_test_query_vars']['cooked_search_s'] = "mom\\'s mac & cheese";
+
+        $chips = $this->filter_markup( [ 'cooked_category_filter' => [ 'desserts' ] ] )['chips'];
+        $this->assertStringContainsString( 'cooked_search_s=mom%27s%20mac%20%26%20cheese"', $chips );
     }
 
     public function test_browse_page_shortcode_filters_are_not_offered_for_removal() {

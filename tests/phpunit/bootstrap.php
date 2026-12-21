@@ -218,6 +218,7 @@ function get_settings_errors( $setting = '' ) {
 }
 function sanitize_hex_color( $color ) { if ( '' === $color ) { return ''; } return preg_match( '|^#([A-Fa-f0-9]{3}){1,2}$|', $color ) ? $color : null; }
 function is_serialized( $data ) { return is_string( $data ) && ( 'N;' === trim( $data ) || (bool) preg_match( '/^[aOsbidC]:/', trim( $data ) ) ); }
+function wp_check_invalid_utf8( $text, $strip = false ) { return 1 === preg_match( '/^./us', $text ) ? $text : ''; }
 function wp_unslash( $value ) { return is_array( $value ) ? array_map( 'wp_unslash', $value ) : ( is_string( $value ) ? stripslashes( $value ) : $value ); }
 function rest_sanitize_boolean( $value ) {
     if ( is_bool( $value ) ) {
@@ -366,7 +367,7 @@ function get_query_var( $var, $default = '' ) {
 }
 function add_query_arg( $args, $url = '' ) {
     if ( is_array( $args ) ) {
-        $query = http_build_query( $args );
+        $query = urldecode( http_build_query( $args ) ); // WordPress does not encode the values.
         return $url . ( strpos( $url, '?' ) === false ? '?' : '&' ) . $query;
     }
     return $url;
@@ -806,6 +807,10 @@ function _prime_post_caches( $ids, $update_term_cache = true, $update_meta_cache
 // WooCommerce Memberships: the posts in _cooked_test_members_only are restricted for everyone.
 function wc_memberships_is_post_content_restricted( $post_id ) {
     return in_array( (int) $post_id, $GLOBALS['_cooked_test_members_only'] ?? [], true );
+}
+function has_filter( $hook ) { return ! empty( $GLOBALS['_cooked_test_filters'][ $hook ] ); }
+function wc_memberships() {
+    return $GLOBALS['_cooked_test_wc_memberships'] ?? null;
 }
 function wc_memberships_user_can( $user_id, $action, $target ) {
     return ! wc_memberships_is_post_content_restricted( reset( $target ) );

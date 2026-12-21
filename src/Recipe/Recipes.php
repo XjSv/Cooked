@@ -328,7 +328,7 @@ class Recipes {
      * @return array<int, int>
      */
     private static function without_restricted_matches( $recipe_ids, $search ) {
-        if ( ! $recipe_ids || ! self::has_membership_checks() ) {
+        if ( ! $recipe_ids || ! self::search_needs_membership_checks() ) {
             return $recipe_ids;
         }
 
@@ -385,7 +385,7 @@ class Recipes {
     public static function hide_restricted_matches( $search, $query ) {
         global $wpdb;
 
-        if ( '' === trim( (string) $search ) || $query->get( 'cooked_membership_checked' ) || ! self::has_membership_checks() ) {
+        if ( '' === trim( (string) $search ) || $query->get( 'cooked_membership_checked' ) || ! self::search_needs_membership_checks() ) {
             return $search;
         }
 
@@ -581,6 +581,17 @@ class Recipes {
      */
     public static function default_filters_cleared() {
         return ! empty( $_GET['cooked_show_all'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only browse filter flag.
+    }
+
+    /**
+     * The text searched for on the browse page, as typed. Escape it before output.
+     *
+     * @since 2.0.0
+     * @return string
+     */
+    private static function searched_text() {
+        // Values from a query string are slashed, those from a pretty URL are not.
+        return wp_check_invalid_utf8( wp_unslash( urldecode( (string) get_query_var( 'cooked_search_s', '' ) ) ) );
     }
 
     /**
@@ -1046,6 +1057,45 @@ endif;
     }
 
     /**
+     * Whether a search has to check its recipes for membership. False when WooCommerce Memberships
+     * has no content restriction rule that can apply to recipes and nothing else restricts them.
+     *
+     * @since 2.0.0
+     * @return bool
+     */
+    public static function search_needs_membership_checks() {
+        if ( ! self::has_membership_checks() ) {
+            return false;
+        }
+
+        if ( has_filter( 'cooked_membership_restricted' ) || ! function_exists( 'wc_memberships' ) ) {
+            return true;
+        }
+
+        $plugin = wc_memberships();
+        $rules  = is_object( $plugin ) && method_exists( $plugin, 'get_rules_instance' ) ? $plugin->get_rules_instance() : null;
+        $rules  = is_object( $rules ) && method_exists( $rules, 'get_rules' ) ? $rules->get_rules( [ 'rule_type' => 'content_restriction' ] ) : null;
+
+        // Without a clear answer, every recipe is checked.
+        if ( ! is_array( $rules ) ) {
+            return true;
+        }
+
+        foreach ( $rules as $rule ) {
+            if ( ! is_object( $rule ) || ! method_exists( $rule, 'get_content_type' ) || ! method_exists( $rule, 'get_content_type_name' ) ) {
+                return true;
+            }
+
+            // Taxonomy rules can apply to recipes too.
+            if ( 'post_type' !== $rule->get_content_type() || 'cp_recipe' === $rule->get_content_type_name() ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Whether a membership plugin hides a post from a user. WooCommerce Memberships is
      * supported as is, others through the cooked_membership_restricted filter. Users who can
      * edit the post always see it.
@@ -1440,9 +1490,7 @@ endif;
         $sorting_type  = sanitize_key( $sorting_type );
         $sorting_types = array_pad( explode( '_', $sorting_type ), 2, 'desc' );
 
-        $text_search         = get_query_var( 'cooked_search_s', '' );
-        $text_search         = urldecode( $text_search );
-        $text_search         = esc_html( $text_search );
+        $text_search         = self::searched_text();
         $recipes_per_page    = ( $atts['show'] ? $atts['show'] : ( isset( $_cooked_settings['recipes_per_page'] ) && $_cooked_settings['recipes_per_page'] ? $_cooked_settings['recipes_per_page'] : get_option( 'posts_per_page' ) ) );
         $current_recipe_page = \Cooked_Recipes::current_page();
 
@@ -1468,15 +1516,15 @@ endif;
             $recipe_args['post__not_in'] = $exclude; // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Set by the exclude attribute.
         endif;
 
-        if ( $text_search ) :
-            // Treat plus signs, commas and semicolons as spaces.
-            $prep_text = str_replace( [ '+', ',', ';' ], ' ', $text_search );
+        // Treat plus signs, commas, semicolons, double quotes and angle brackets as spaces.
+        $prep_text = str_replace( [ '+', ',', ';', '"', '<', '>' ], ' ', $text_search );
 
-            // Replace duplicate spaces.
-            $prep_text = preg_replace( '/\s+/', ' ', $prep_text );
+        // Replace duplicate spaces.
+        $prep_text = trim( (string) preg_replace( '/\s+/', ' ', $prep_text ) );
 
+        if ( $prep_text ) :
             // Each word adds a database join, so a longer search uses only the first ones.
-            $words     = array_slice( explode( ' ', trim( (string) $prep_text ) ), 0, self::MAX_SEARCH_WORDS );
+            $words     = array_slice( explode( ' ', $prep_text ), 0, self::MAX_SEARCH_WORDS );
             $prep_text = implode( ' ', $words );
 
             $meta_query = [ 'relation' => 'AND' ];
@@ -3047,7 +3095,7 @@ endif;
             return '';
         }
 
-        $search = \Cooked_Functions::sanitize_text_field( urldecode( (string) get_query_var( 'cooked_search_s', '' ) ) );
+        $search = self::searched_text();
         $sort   = sanitize_key( get_query_var( 'cooked_browse_sort_by', '' ) );
         $author = sanitize_key( get_query_var( 'recipe_author', '' ) );
         $chips  = '';
@@ -3078,7 +3126,7 @@ endif;
                 }
 
                 if ( $search ) {
-                    $query_args['cooked_search_s'] = $search;
+                    $query_args['cooked_search_s'] = rawurlencode( $search );
                 }
 
                 if ( $sort ) {

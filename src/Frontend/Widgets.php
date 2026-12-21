@@ -28,6 +28,17 @@ class Widgets {
      */
     public function __construct() {
         add_action( 'widgets_init', [ &$this, 'register_widgets' ], 10, 1 );
+        add_action( 'save_post_cp_recipe', [ &$this, 'clear_recipe_list' ], 10, 0 );
+        add_action( 'deleted_post', [ &$this, 'clear_recipe_list' ], 10, 0 );
+    }
+
+    /**
+     * Clears the cached recipe list of the Recipe Card widget form.
+     *
+     * @return void
+     */
+    public function clear_recipe_list() {
+        delete_transient( 'cooked_widget_recipes_list' );
     }
 
     /**

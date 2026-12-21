@@ -381,7 +381,7 @@ class Shortcodes {
         $recipe_id    = intval( $atts['id'] );
         $category_id  = intval( $atts['category'] );
         $width        = \Cooked_Functions::sanitize_text_field( $atts['width'] );
-        $valid_styles = [ 'modern', 'modern-centered' ];
+        $valid_styles = [ 'centered', 'modern', 'modern-centered' ];
         $style        = in_array( $atts['style'], $valid_styles, true ) ? $atts['style'] : false;
         $hide_image   = rest_sanitize_boolean( $atts['hide_image'] );
         $hide_total   = rest_sanitize_boolean( $atts['hide_total'] );

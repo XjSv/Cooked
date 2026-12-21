@@ -48,15 +48,15 @@ class RecipeCategories extends \WP_Widget {
             echo wp_kses_post( $args['before_title'] ) . esc_html( apply_filters( 'widget_title', $instance['title'] ) ) . wp_kses_post( $args['after_title'] );
         }
 
-        $atts = [ 'style' => 'list' ];
+        $atts = [
+            'style'      => 'list',
+            'hide_empty' => ! empty( $instance['hide_empty'] ) ? 'true' : 'false',
+        ];
         if ( isset( $instance['width'] ) && $instance['width'] ) {
             $atts['width'] = $instance['width'];
         }
         if ( isset( $instance['child_of'] ) && $instance['child_of'] ) {
             $atts['child_of'] = $instance['child_of'];
-        }
-        if ( isset( $instance['hide_empty'] ) && $instance['hide_empty'] ) {
-            $atts['hide_empty'] = $instance['hide_empty'];
         }
         if ( isset( $instance['show_description'] ) && $instance['show_description'] ) {
             $atts['show_description'] = $instance['show_description'];

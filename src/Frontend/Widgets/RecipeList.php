@@ -49,7 +49,8 @@ class RecipeList extends \WP_Widget {
             echo wp_kses_post( $args['before_title'] ) . esc_html( apply_filters( 'widget_title', $instance['title'] ) ) . wp_kses_post( $args['after_title'] );
         }
 
-        $recipes     = isset( $instance['orderby'] ) && 'ids' === $instance['orderby'] && isset( $instance['recipes'] ) && ! empty( $instance['recipes'] ) ? ' recipes="' . implode( ',', $instance['recipes'] ) . '"' : '';
+        $recipe_ids  = isset( $instance['orderby'] ) && 'ids' === $instance['orderby'] ? self::recipe_ids( $instance ) : [];
+        $recipes     = $recipe_ids ? ' recipes="' . esc_attr( implode( ',', $recipe_ids ) ) . '"' : '';
         $orderby     = ! $recipes && isset( $instance['orderby'] ) && $instance['orderby'] ? ' orderby="' . esc_attr( $instance['orderby'] ) . '"' : '';
         $show        = ! $recipes && isset( $instance['show'] ) && $instance['show'] ? ' show="' . esc_attr( $instance['show'] ) . '"' : '';
         $width       = isset( $instance['width'] ) && $instance['width'] ? ' width="' . esc_attr( $instance['width'] ) . '"' : '';
@@ -58,6 +59,16 @@ class RecipeList extends \WP_Widget {
 
         echo do_shortcode( '[cooked-recipe-list' . wp_kses_post( $orderby . $show . $recipes . $width . $hide_image . $hide_author ) . ']' );
         echo wp_kses_post( $args['after_widget'] );
+    }
+
+    /**
+     * The chosen recipes of a widget, also when they are stored as a comma-separated list.
+     *
+     * @param array<string, mixed> $instance Widget settings.
+     * @return array<int, int>
+     */
+    private static function recipe_ids( $instance ) {
+        return empty( $instance['recipes'] ) ? [] : array_values( array_filter( wp_parse_id_list( $instance['recipes'] ) ) );
     }
 
     /**
@@ -70,7 +81,7 @@ class RecipeList extends \WP_Widget {
         $title       = ! empty( $instance['title'] ) ? $instance['title'] : false;
         $orderby     = ! empty( $instance['orderby'] ) ? $instance['orderby'] : 'date';
         $show        = ! empty( $instance['show'] ) ? $instance['show'] : 5;
-        $recipes     = ! empty( $instance['recipes'] ) ? $instance['recipes'] : '';
+        $recipes     = self::recipe_ids( $instance );
         $width       = ! empty( $instance['width'] ) ? $instance['width'] : '100%';
         $hide_image  = isset( $instance['hide_image'] ) && $instance['hide_image'] ? true : false;
         $hide_author = isset( $instance['hide_author'] ) && $instance['hide_author'] ? true : false;
@@ -148,7 +159,7 @@ class RecipeList extends \WP_Widget {
         $instance['orderby']     = ! empty( $new_instance['orderby'] ) ? wp_strip_all_tags( $new_instance['orderby'] ) : 'date';
         $instance['width']       = ! empty( $new_instance['width'] ) ? wp_strip_all_tags( $new_instance['width'] ) : '100%';
         $instance['show']        = ! empty( $new_instance['show'] ) ? wp_strip_all_tags( $new_instance['show'] ) : 5;
-        $instance['recipes']     = ! empty( $new_instance['recipes'] ) ? $new_instance['recipes'] : '';
+        $instance['recipes']     = self::recipe_ids( $new_instance );
         $instance['hide_image']  = ! empty( $new_instance['hide_image'] ) ? wp_strip_all_tags( $new_instance['hide_image'] ) : false;
         $instance['hide_author'] = ! empty( $new_instance['hide_author'] ) ? wp_strip_all_tags( $new_instance['hide_author'] ) : false;
         return $instance;

@@ -63,7 +63,7 @@ if ( ! empty( $recipe_settings ) ) {
                 'desc'    => __( 'A compact card linking to the recipe: image, title, author and excerpt.', 'cooked' ),
                 'code'    => '[cooked-recipe-card id="' . $cooked_recipe_id . '"]',
                 'options' => [
-                    'style'        => [ __( 'Card style.', 'cooked' ), 'modern, modern-centered' ],
+                    'style'        => [ __( 'Card style.', 'cooked' ), 'centered, modern, modern-centered' ],
                     'width'        => [ __( 'Card width, in px or %. Defaults to 100%.', 'cooked' ), '300px, 50%' ],
                     'hide_image'   => [ __( 'Hide the image.', 'cooked' ), $cooked_true ],
                     'hide_title'   => [ __( 'Hide the title.', 'cooked' ), $cooked_true ],

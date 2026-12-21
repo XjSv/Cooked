@@ -181,7 +181,7 @@ function sanitize_html_class( $classname, $fallback = '' ) { $clean = preg_repla
 function sanitize_title( $title ) { return strtolower( preg_replace( '/[^a-zA-Z0-9_\-]/', '-', $title ) ); }
 function sanitize_title_with_dashes( $title, $raw_title = '', $context = 'display' ) { return strtolower( preg_replace( '/[^a-zA-Z0-9_\-]/', '-', $title ) ); }
 function absint( $maybeint ) { return abs( (int) $maybeint ); }
-function sanitize_text_field( $str ) { return strip_tags( stripslashes( $str ) ); }
+function sanitize_text_field( $str ) { return strip_tags( $str ); }
 
 /**
  * Path and URL stubs
@@ -218,7 +218,7 @@ function get_settings_errors( $setting = '' ) {
 }
 function sanitize_hex_color( $color ) { if ( '' === $color ) { return ''; } return preg_match( '|^#([A-Fa-f0-9]{3}){1,2}$|', $color ) ? $color : null; }
 function is_serialized( $data ) { return is_string( $data ) && ( 'N;' === trim( $data ) || (bool) preg_match( '/^[aOsbidC]:/', trim( $data ) ) ); }
-function wp_unslash( $value ) { return is_string( $value ) ? stripslashes( $value ) : $value; }
+function wp_unslash( $value ) { return is_array( $value ) ? array_map( 'wp_unslash', $value ) : ( is_string( $value ) ? stripslashes( $value ) : $value ); }
 function rest_sanitize_boolean( $value ) {
     if ( is_bool( $value ) ) {
         return $value;
@@ -344,6 +344,7 @@ function get_post_meta( $post_id, $key = '', $single = false ) {
     return [];
 }
 function wp_update_post( $postarr = [], $wp_error = false, $fire_after_hooks = true ) {
+    $postarr = wp_unslash( $postarr ); // As WordPress does before saving.
     $GLOBALS['_cooked_test_updated_posts'][] = $postarr;
     if ( isset( $GLOBALS['_cooked_test_on_update_post'] ) ) {
         call_user_func( $GLOBALS['_cooked_test_on_update_post'], $postarr );
@@ -673,7 +674,7 @@ function update_post_meta( $post_id, $meta_key, $meta_value, $prev_value = '' ) 
     if ( ! empty( $GLOBALS['_cooked_test_update_post_meta_fails'] ) ) {
         return false;
     }
-    $GLOBALS['_cooked_test_post_meta'][ $post_id ][ $meta_key ] = $meta_value;
+    $GLOBALS['_cooked_test_post_meta'][ $post_id ][ $meta_key ] = wp_unslash( $meta_value );
     return true;
 }
 function add_post_meta( $post_id, $meta_key, $meta_value, $unique = false ) {
@@ -692,7 +693,7 @@ function get_post_custom( $post_id = 0 ) {
 function get_comments( $args = '' ) { return []; }
 function get_object_taxonomies( $object_type, $output = 'names' ) { return []; }
 function wp_insert_post( $postarr = [], $wp_error = false, $fire_after_hooks = true ) {
-    $GLOBALS['_cooked_test_inserted_posts'][] = $postarr;
+    $GLOBALS['_cooked_test_inserted_posts'][] = wp_unslash( $postarr );
     if ( ! empty( $GLOBALS['_cooked_test_insert_post_fails'] ) ) {
         return $wp_error ? new WP_Error( 'db_insert_error', 'Could not insert post.' ) : 0;
     }
@@ -803,7 +804,7 @@ function wc_memberships_user_can( $user_id, $action, $target ) {
 function taxonomy_exists( $taxonomy ) { return true; }
 function get_post_types( $args = [] ) { return [ 'post' => 'post', 'page' => 'page', 'cp_recipe' => 'cp_recipe' ]; }
 if ( ! function_exists( 'wp_slash' ) ) {
-    function wp_slash( $value ) { return is_string( $value ) ? addslashes( $value ) : $value; }
+    function wp_slash( $value ) { return is_array( $value ) ? array_map( 'wp_slash', $value ) : ( is_string( $value ) ? addslashes( $value ) : $value ); }
 }
 
 function wp_validate_boolean( $value ) {

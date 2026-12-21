@@ -679,7 +679,7 @@ class Updates {
 
                 // Update the recipe if changes were made.
                 if ( $needs_update ) {
-                    update_post_meta( $recipe_id, '_recipe_settings', $recipe_settings );
+                    update_post_meta( $recipe_id, '_recipe_settings', wp_slash( $recipe_settings ) );
                     ++$updated_count;
                 }
             }

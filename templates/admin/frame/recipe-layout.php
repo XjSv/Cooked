@@ -111,7 +111,7 @@ $cooked_times = [
 
         <div class="cooked-recipe-editor-field">
             <?php
-            $recipe_content = isset( $recipe_settings['content'] ) ? wp_unslash( wp_specialchars_decode( $recipe_settings['content'] ) ) : ( isset( $_cooked_settings['default_content'] ) ? wp_unslash( wp_specialchars_decode( $_cooked_settings['default_content'] ) ) : Cooked_Recipes::default_content() );
+            $recipe_content = isset( $recipe_settings['content'] ) ? wp_specialchars_decode( $recipe_settings['content'] ) : ( isset( $_cooked_settings['default_content'] ) ? wp_unslash( wp_specialchars_decode( $_cooked_settings['default_content'] ) ) : Cooked_Recipes::default_content() );
             wp_editor(
                 $recipe_content,
                 '_recipe_settings_content',
@@ -168,7 +168,7 @@ $cooked_times = [
         <?php if ( $wp_editor_roles_allowed ) : ?>
             <?php
             wp_editor(
-                isset( $recipe_settings['excerpt'] ) ? wp_unslash( wp_specialchars_decode( $recipe_settings['excerpt'] ) ) : '',
+                isset( $recipe_settings['excerpt'] ) ? wp_specialchars_decode( $recipe_settings['excerpt'] ) : '',
                 '_recipe_settings_excerpt',
                 [
                     'teeny'         => true,
@@ -208,7 +208,7 @@ $cooked_times = [
         <?php if ( $wp_editor_roles_allowed ) : ?>
             <?php
             wp_editor(
-                isset( $recipe_settings['notes'] ) ? wp_unslash( wp_specialchars_decode( $recipe_settings['notes'] ) ) : '',
+                isset( $recipe_settings['notes'] ) ? wp_specialchars_decode( $recipe_settings['notes'] ) : '',
                 '_recipe_settings_notes',
                 [
                     'teeny'         => false,

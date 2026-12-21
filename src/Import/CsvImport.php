@@ -189,7 +189,7 @@ class CsvImport {
             'post_author'  => get_current_user_id(),
         ];
 
-        $recipe_id = wp_insert_post( $new_recipe, true );
+        $recipe_id = wp_insert_post( wp_slash( $new_recipe ), true );
         if ( is_wp_error( $recipe_id ) ) {
             return [
                 'success' => false,
@@ -283,7 +283,7 @@ class CsvImport {
          * Save recipe meta
          */
         $recipe_meta = \Cooked_Recipe_Meta::meta_cleanup( $recipe_meta );
-        if ( ! update_post_meta( $recipe_id, '_recipe_settings', $recipe_meta ) ) {
+        if ( ! update_post_meta( $recipe_id, '_recipe_settings', wp_slash( $recipe_meta ) ) ) {
             wp_delete_post( $recipe_id, true );
             return [
                 'success' => false,
@@ -308,15 +308,15 @@ class CsvImport {
             wp_update_post(
                 [
                     'ID'           => $recipe_id,
-                    'post_excerpt' => $recipe_excerpt,
-                    'post_content' => $seo_content,
+                    'post_excerpt' => wp_slash( $recipe_excerpt ),
+                    'post_content' => wp_slash( $seo_content ),
                 ]
             );
         } else {
             wp_update_post(
                 [
                     'ID'           => $recipe_id,
-                    'post_excerpt' => $recipe_excerpt,
+                    'post_excerpt' => wp_slash( $recipe_excerpt ),
                 ]
             );
         }

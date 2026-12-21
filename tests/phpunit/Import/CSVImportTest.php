@@ -225,4 +225,17 @@ class CSVImportTest extends TestCase {
         $this->assertSame( [], $errors );
         $this->assertStringContainsString( 'Flour', $html );
     }
+
+    public function test_import_keeps_backslashes() {
+        $GLOBALS['_cooked_test_inserted_posts'] = [];
+
+        try {
+            Cooked_CSV_Import::import_recipe( [ 'title' => 'Soup \o/', 'excerpt' => 'C:\temp' ], 2 );
+
+            $this->assertSame( 'Soup \o/', $GLOBALS['_cooked_test_inserted_posts'][0]['post_title'] );
+            $this->assertSame( 'C:\temp', $GLOBALS['_cooked_test_post_meta'][1]['_recipe_settings']['excerpt'] );
+        } finally {
+            unset( $GLOBALS['_cooked_test_post_meta'][1] );
+        }
+    }
 }

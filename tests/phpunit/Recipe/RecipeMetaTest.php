@@ -456,4 +456,30 @@ class RecipeMetaTest extends TestCase {
 
         $this->assertSame( $cleared, array_intersect_key( $saved, $cleared ) );
     }
+
+    public function test_save_keeps_backslashes() {
+        $GLOBALS['_cooked_test_updated_posts'] = [];
+
+        $saved = $this->save_settings( [], wp_slash( [ 'excerpt' => 'C:\temp', 'directions' => [ 'a' => [ 'content' => 'Mix \o/' ] ] ] ), [] );
+
+        $this->assertSame( 'C:\temp', $saved['excerpt'] );
+        $this->assertSame( 'Mix \o/', $saved['directions']['a']['content'] );
+        $post = end( $GLOBALS['_cooked_test_updated_posts'] );
+        $this->assertSame( 'C:\temp', $post['post_excerpt'] );
+        $this->assertStringContainsString( 'C:\temp', $post['post_content'] );
+    }
+
+    public function test_text_survives_thousands_of_registered_shortcodes() {
+        $previous                  = $GLOBALS['shortcode_tags'] ?? null;
+        $GLOBALS['shortcode_tags'] = [];
+        for ( $i = 0; $i < 6000; $i++ ) {
+            $GLOBALS['shortcode_tags'][ 'some_plugin_shortcode_' . $i ] = '__return_empty_string';
+        }
+
+        try {
+            $this->assertSame( 'Mix well', Cooked_Recipe_Meta::without_shortcodes( 'Mix [some_plugin_shortcode_5999 a=1]well[some_plugin_shortcode_0]' ) );
+        } finally {
+            $GLOBALS['shortcode_tags'] = $previous;
+        }
+    }
 }

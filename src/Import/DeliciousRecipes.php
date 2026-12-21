@@ -103,7 +103,7 @@ class DeliciousRecipes {
         $new_cp_recipe['ping_status']    = isset( $post->ping_status ) ? sanitize_text_field( $post->ping_status ) : '';
         $new_cp_recipe['comment_status'] = isset( $post->comment_status ) ? sanitize_text_field( $post->comment_status ) : '';
 
-        $new_recipe_id = wp_insert_post( $new_cp_recipe, true );
+        $new_recipe_id = wp_insert_post( wp_slash( $new_cp_recipe ), true );
         if ( is_wp_error( $new_recipe_id ) ) {
             return [
                 'status'  => false,
@@ -268,7 +268,7 @@ class DeliciousRecipes {
         $new_cp_recipe_meta['nutrition']['chloride']         = isset( $delicious_recipe['chloride'] ) ? sanitize_text_field( $delicious_recipe['chloride'] ) : '';
 
         // Insert new post meta data.
-        if ( ! update_post_meta( $new_recipe_id, '_recipe_settings', $new_cp_recipe_meta ) ) {
+        if ( ! update_post_meta( $new_recipe_id, '_recipe_settings', wp_slash( $new_cp_recipe_meta ) ) ) {
             wp_delete_post( $new_recipe_id, true );
             return [
                 'status'  => false,

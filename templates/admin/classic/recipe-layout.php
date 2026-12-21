@@ -60,7 +60,7 @@ global $_cooked_settings;
     <?php endif; ?>
 
     <div class="recipe-setting-block cooked-bm-30">
-        <?php $recipe_content = isset( $recipe_settings['content'] ) ? wp_unslash( wp_specialchars_decode( $recipe_settings['content'] ) ) : ( isset( $_cooked_settings['default_content'] ) ? wp_unslash( wp_specialchars_decode( $_cooked_settings['default_content'] ) ) : Cooked_Recipes::default_content() ); ?>
+        <?php $recipe_content = isset( $recipe_settings['content'] ) ? wp_specialchars_decode( $recipe_settings['content'] ) : ( isset( $_cooked_settings['default_content'] ) ? wp_unslash( wp_specialchars_decode( $_cooked_settings['default_content'] ) ) : Cooked_Recipes::default_content() ); ?>
         <?php
         wp_editor(
             $recipe_content,
@@ -81,7 +81,7 @@ global $_cooked_settings;
         <h3 class="cooked-settings-title"><?php esc_html_e( 'Recipe Excerpt', 'cooked' ); ?><span class="cooked-tooltip cooked-tooltip-icon" data-tooltip="<?php echo esc_attr( '<strong class="cooked-tooltip-heading">' . esc_html__( 'Recipe Excerpt', 'cooked' ) . '</strong>' . esc_html__( 'The excerpt is used on recipe listing templates, where the full recipe should not be displayed.', 'cooked' ) ); ?>" data-positions="top"><i class="cooked-icon cooked-icon-question"></i></span></h3>
         <p>
             <?php if ( $wp_editor_roles_allowed ) : ?>
-                <?php $recipe_excerpt = isset( $recipe_settings['excerpt'] ) ? wp_unslash( wp_specialchars_decode( $recipe_settings['excerpt'] ) ) : ''; ?>
+                <?php $recipe_excerpt = isset( $recipe_settings['excerpt'] ) ? wp_specialchars_decode( $recipe_settings['excerpt'] ) : ''; ?>
                 <?php
                 wp_editor(
                     $recipe_excerpt,
@@ -152,7 +152,7 @@ global $_cooked_settings;
     <div class="recipe-setting-block cooked-bm-30">
     <h3 class="cooked-settings-title"><?php esc_html_e( 'Recipe Notes', 'cooked' ); ?><span class="cooked-tooltip cooked-tooltip-icon" data-tooltip="<?php echo esc_attr( '<strong class="cooked-tooltip-heading">' . esc_html__( 'Recipe Notes', 'cooked' ) . '</strong>' . esc_html__( 'The notes are displayed in the recipe.', 'cooked' ) ); ?>" data-positions="top"><i class="cooked-icon cooked-icon-question"></i></span></h3>
         <?php if ( $wp_editor_roles_allowed ) : ?>
-            <?php $recipe_notes = isset( $recipe_settings['notes'] ) ? wp_unslash( wp_specialchars_decode( $recipe_settings['notes'] ) ) : ''; ?>
+            <?php $recipe_notes = isset( $recipe_settings['notes'] ) ? wp_specialchars_decode( $recipe_settings['notes'] ) : ''; ?>
             <?php
                 wp_editor(
                     $recipe_notes,

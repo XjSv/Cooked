@@ -377,13 +377,13 @@ class Ajax {
             $updated = wp_update_post(
                 [
                     'ID'           => $rid,
-                    'post_excerpt' => $recipe_excerpt,
-                    'post_content' => $seo_content,
+                    'post_excerpt' => wp_slash( $recipe_excerpt ),
+                    'post_content' => wp_slash( $seo_content ),
                 ]
             );
 
             // Saved last: the settings are what marks the recipe as migrated.
-            return $updated && update_post_meta( $rid, '_recipe_settings', $new_settings );
+            return $updated && update_post_meta( $rid, '_recipe_settings', wp_slash( $new_settings ) );
         } catch ( \Throwable $e ) {
             self::log_batch_error( $rid, $e );
             return false;
@@ -571,7 +571,7 @@ class Ajax {
             $recipe_settings = get_post_meta( $rid, '_recipe_settings', true );
             if ( ! empty( $recipe_settings ) ) {
                 $recipe_settings['content'] = $content;
-                update_post_meta( $rid, '_recipe_settings', $recipe_settings );
+                update_post_meta( $rid, '_recipe_settings', wp_slash( $recipe_settings ) );
                 ++$updated;
             }
         }

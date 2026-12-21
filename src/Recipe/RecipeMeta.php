@@ -350,14 +350,17 @@ class RecipeMeta {
         }
 
         // Not strip_shortcodes(): it skips the ones inside HTML tags and drops an enclosed text.
-        $names   = implode( '|', array_map( 'preg_quote', array_keys( $tags ), array_fill( 0, count( $tags ), '/' ) ) );
-        $pattern = '/\[\/?(?:' . $names . ')(?![\w-])[^\]]*\]/';
+        // In groups: PCRE refuses a pattern with thousands of names.
+        $patterns = [];
+        foreach ( array_chunk( array_keys( $tags ), 200 ) as $names ) {
+            $patterns[] = '/\[\/?(?:' . implode( '|', array_map( 'preg_quote', $names, array_fill( 0, count( $names ), '/' ) ) ) . ')(?![\w-])[^\]]*\]/';
+        }
 
         // Removing a shortcode or a disallowed tag can leave another shortcode, so repeat until nothing changes.
         for ( $i = 0; $i < 10; $i++ ) {
             $text = (string) preg_replace( [ '/&#0*91;/', '/&#0*93;/' ], [ '[', ']' ], wp_kses_no_null( $value, [ 'slash_zero' => 'keep' ] ) );
             $text = false !== strpos( $text, '<' ) ? wp_kses_post( $text ) : $text;
-            $text = (string) preg_replace( $pattern, '', $text );
+            $text = (string) preg_replace( $patterns, '', $text );
             if ( $text === $value ) {
                 return $value;
             }
@@ -481,7 +484,7 @@ class RecipeMeta {
         }
 
         // Update the recipe settings meta field.
-        update_post_meta( $post_id, '_recipe_settings', $recipe_settings );
+        update_post_meta( $post_id, '_recipe_settings', wp_slash( $recipe_settings ) );
         $recipe_excerpt = isset( $recipe_settings['excerpt'] ) && $recipe_settings['excerpt'] ? $recipe_settings['excerpt'] : get_the_title( $post_id );
 
         $seo_content = apply_filters( 'cooked_seo_recipe_content', '<h2>' . wp_kses_post( self::without_shortcodes( $recipe_excerpt ) ) . '</h2><h3>' . __( 'Ingredients', 'cooked' ) . '</h3>[cooked-ingredients checkboxes=false]<h3>' . __( 'Directions', 'cooked' ) . '</h3>[cooked-directions numbers=false]' );
@@ -498,15 +501,15 @@ class RecipeMeta {
                 wp_update_post(
                     [
                         'ID'           => $post_id,
-                        'post_excerpt' => $recipe_excerpt,
-                        'post_content' => $seo_content,
+                        'post_excerpt' => wp_slash( $recipe_excerpt ),
+                        'post_content' => wp_slash( $seo_content ),
                     ]
                 );
             } else {
                 wp_update_post(
                     [
                         'ID'           => $post_id,
-                        'post_excerpt' => $recipe_excerpt,
+                        'post_excerpt' => wp_slash( $recipe_excerpt ),
                     ]
                 );
             }

@@ -216,4 +216,69 @@ class AjaxTest extends TestCase {
         $this->assertSame( [ 'tbsp', 'tsp', 'gal', 'g', 'tbsp', 'cup', '' ], array_column( $parsed, 'measurement' ) );
         $this->assertSame( [ 'sugar', 'salt', 'milk', 'yeast', 'oil', 'flour', 'eggs' ], array_column( $parsed, 'name' ) );
     }
+
+    public function test_gallery_preview_items_that_are_left_out_do_not_count_towards_the_limit() {
+        $GLOBALS['_cooked_test_current_user_can'] = function( $capability, ...$args ) {
+            return 'read_post' !== $capability || $args[0] > 60;
+        };
+
+        $this->assertSame( [ 61, 62 ], self::call_private_method( 'gallery_preview_items', [ implode( ',', range( 1, 62 ) ) ] ) );
+    }
+
+    public function test_bulk_ingredients_find_a_unit_before_punctuation() {
+        $GLOBALS['_cooked_test_logged_in'] = true;
+        $GLOBALS['_cooked_test_json']      = [];
+        $_POST = [ 'nonce' => 'x', 'lines' => [ '2 cups, flour', '3 tbsp., sugar', '1 cup: milk', '2 cups , rice', '2 cloves, minced', '2 cloves garlic', '2 cups,' ] ];
+
+        ( new ReflectionClass( Cooked_Ajax::class ) )->newInstanceWithoutConstructor()->parse_bulk_ingredients();
+        $parsed = $GLOBALS['_cooked_test_json'][0]['data']['parsed'];
+        $_POST  = [];
+        unset( $GLOBALS['_cooked_test_json'] );
+
+        $this->assertSame( [ 'cup', 'tbsp', 'cup', 'cup', '', 'clove', '' ], array_column( $parsed, 'measurement' ) );
+        $this->assertSame( [ 'flour', 'sugar', 'milk', 'rice', 'cloves, minced', 'garlic', '2 cups,' ], array_column( $parsed, 'name' ) );
+    }
+
+    public function test_csv_import_continues_after_a_row_throws_and_deletes_the_file() {
+        $path = self::temp_csv();
+        file_put_contents( $path, "title\nBad\nGood\n" );
+        $key = 'cooked_csv_import_1_' . time() . '_abcdefghijkl';
+        $GLOBALS['_cooked_test_logged_in']     = true;
+        $GLOBALS['_cooked_test_transients']    = [ $key => $path ];
+        $GLOBALS['_cooked_test_json']          = [];
+        $GLOBALS['_cooked_test_deleted_posts'] = [];
+        $rendered                              = 0;
+        $GLOBALS['_cooked_test_do_shortcode']  = function ( $content ) use ( &$rendered ) {
+            if ( 1 === ++$rendered ) {
+                ob_start();
+                echo 'half a recipe';
+                throw new TypeError( 'Malformed recipe' );
+            }
+            return $content;
+        };
+        $level = ob_get_level();
+        $files = glob( dirname( $path ) . '/cooked-csv-processing-*' );
+        $_POST = [ 'nonce' => 'x', 'transient_key' => $key ];
+
+        try {
+            ( new ReflectionClass( Cooked_Ajax::class ) )->newInstanceWithoutConstructor()->process_csv();
+            $data = $GLOBALS['_cooked_test_json'][0]['data'];
+
+            $this->assertSame( $level, ob_get_level() );
+            $this->assertSame( 1, $data['success'] );
+            $this->assertSame( [ 'Row 2: Malformed recipe' ], $data['errors'] );
+            $this->assertSame( [ 1 ], $GLOBALS['_cooked_test_deleted_posts'] );
+            $this->assertFileDoesNotExist( $path );
+            $this->assertSame( $files, glob( dirname( $path ) . '/cooked-csv-processing-*' ) );
+        } finally {
+            while ( ob_get_level() > $level ) {
+                ob_end_clean();
+            }
+            foreach ( array_diff( glob( dirname( $path ) . '/cooked-csv-processing-*' ), $files ) as $left ) {
+                unlink( $left );
+            }
+            $_POST = [];
+            unset( $GLOBALS['_cooked_test_do_shortcode'], $GLOBALS['_cooked_test_json'], $GLOBALS['_cooked_test_deleted_posts'], $GLOBALS['_cooked_test_post_meta'][1] );
+        }
+    }
 }

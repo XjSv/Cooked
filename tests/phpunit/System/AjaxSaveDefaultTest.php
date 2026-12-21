@@ -20,7 +20,7 @@ class AjaxSaveDefaultTest extends FilterTestCase {
         $GLOBALS['_cooked_test_options'] = $this->options_before;
         $GLOBALS['_cooked_settings']     = $this->settings_before;
         $_POST                           = [];
-        unset( $GLOBALS['_cooked_test_current_user_can'] );
+        unset( $GLOBALS['_cooked_test_current_user_can'], $GLOBALS['_cooked_test_query_posts'], $GLOBALS['_cooked_test_post_meta'][71], $GLOBALS['_cooked_test_post_meta'][72], $GLOBALS['_cooked_test_post_meta'][73], $GLOBALS['_cooked_test_post_meta'][75] );
         parent::tearDown();
     }
 
@@ -107,5 +107,40 @@ class AjaxSaveDefaultTest extends FilterTestCase {
         };
 
         $this->assertFalse( $this->load_default()['success'] );
+    }
+
+    private function apply_to_all( $after_id, $content = 'New' ) {
+        $_POST = [ 'default_content' => $content, 'after_id' => (string) $after_id ];
+        ( new ReflectionClass( 'Cooked_Ajax' ) )->newInstanceWithoutConstructor()->save_default_bulk();
+        return end( $GLOBALS['_cooked_test_json'] )['data'];
+    }
+
+    public function test_apply_to_all_continues_after_the_last_recipe_id() {
+        $GLOBALS['_cooked_test_query_posts'] = [ 71, 75 ];
+        foreach ( [ 71, 75 ] as $id ) {
+            $GLOBALS['_cooked_test_post_meta'][ $id ]['_recipe_settings'] = [ 'content' => 'Old' ];
+        }
+
+        $answer = $this->apply_to_all( 70 );
+
+        $this->assertSame( [ 'updated' => 2, 'failed' => 0, 'processed' => 2, 'last_id' => 75, 'has_more' => false ], $answer );
+        $this->assertArrayNotHasKey( 'offset', $GLOBALS['_cooked_test_last_query'] );
+        $this->assertSame( 'New', get_post_meta( 75, '_recipe_settings', true )['content'] );
+    }
+
+    public function test_apply_to_all_counts_recipes_that_could_not_be_saved() {
+        $GLOBALS['_cooked_test_query_posts']            = [ 71, 72, 73 ];
+        $GLOBALS['_cooked_test_post_meta'][71]          = [ '_recipe_settings' => [ 'content' => 'Old' ] ];
+        $GLOBALS['_cooked_test_post_meta'][72]          = [ '_recipe_settings' => [ 'content' => 'New' ] ];
+        $GLOBALS['_cooked_test_post_meta'][73]          = [ '_recipe_settings' => 'broken' ];
+        $GLOBALS['_cooked_test_update_post_meta_fails'] = true;
+
+        try {
+            $answer = $this->apply_to_all( 0 );
+        } finally {
+            unset( $GLOBALS['_cooked_test_update_post_meta_fails'] );
+        }
+
+        $this->assertSame( [ 1, 1, 3 ], [ $answer['updated'], $answer['failed'], $answer['processed'] ] );
     }
 }

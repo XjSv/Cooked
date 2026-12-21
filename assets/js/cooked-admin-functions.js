@@ -324,6 +324,7 @@ var cookedSortableTouchHandler = function(event) {
 
                                     if (response.data.total > 0) {
                                         cooked_recipe_update_counter = 0;
+                                        cooked_recipe_failed_counter = 0;
                                         cooked_set_default_template(0, response.data.total, recipe_editor_content, cooked_save_default_bulk_nonce);
                                     } else {
                                         thisButton.text(cooked_admin_functions_js_vars.i18n_applied);
@@ -1497,7 +1498,7 @@ var cookedSortableTouchHandler = function(event) {
 })( jQuery );
 
 var cooked_recipe_update_counter = 0;
-var cooked_bulk_per_page = 20;
+var cooked_recipe_failed_counter = 0;
 
 /**
  * Positions a floating element (tooltip or popover) next to its reference with
@@ -1594,8 +1595,8 @@ function cooked_save_default_error(message) {
     }
 }
 
-/** Applies default recipe content in paginated AJAX batches and updates the progress UI. */
-function cooked_set_default_template(page, total_recipes, content, nonce) {
+/** Applies default recipe content in AJAX batches, each starting after the last recipe ID of the one before, and updates the progress UI. */
+function cooked_set_default_template(after_id, total_recipes, content, nonce) {
     if (total_recipes <= 0) {
         return;
     }
@@ -1606,7 +1607,7 @@ function cooked_set_default_template(page, total_recipes, content, nonce) {
     var stopped = function() {
         cooked_save_default_error(
             cooked_admin_functions_js_vars.i18n_apply_default_stopped
-                .replace('%1$s', cooked_recipe_update_counter)
+                .replace('%1$s', cooked_recipe_update_counter - cooked_recipe_failed_counter)
                 .replace('%2$s', total_recipes)
         );
     };
@@ -1621,20 +1622,23 @@ function cooked_set_default_template(page, total_recipes, content, nonce) {
         cooked_admin_functions_js_vars.ajax_url,
         {
             action: 'cooked_save_default_bulk',
-            page: page,
+            after_id: after_id,
             default_content: content,
             nonce: nonce
         },
         function(response) {
             if (response && response.success) {
-                cooked_recipe_update_counter = Math.min((page + 1) * cooked_bulk_per_page, total_recipes);
+                cooked_recipe_update_counter = Math.min(cooked_recipe_update_counter + response.data.processed, total_recipes);
+                cooked_recipe_failed_counter += response.data.failed;
 
                 var progress_percent = Math.round((cooked_recipe_update_counter / total_recipes) * 100);
                 progress_bar.css({ "width" : progress_percent + "%" });
                 progress_text.text(cooked_recipe_update_counter + " / " + total_recipes);
 
                 if (response.data.has_more) {
-                    cooked_set_default_template(page + 1, total_recipes, content, nonce);
+                    cooked_set_default_template(response.data.last_id, total_recipes, content, nonce);
+                } else if (cooked_recipe_failed_counter) {
+                    stopped();
                 } else {
                     jQuery('.cooked-save-default-all').text(cooked_admin_functions_js_vars.i18n_applied);
                     progress_bar.css({ "width" : "100%" });

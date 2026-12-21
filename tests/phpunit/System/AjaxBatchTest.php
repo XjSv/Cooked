@@ -161,4 +161,25 @@ class AjaxBatchTest extends FilterTestCase {
         $this->assertSame( 0, $result['failed'] );
         $this->assertFalse( get_option( 'cooked_delicious_recipes_imported' ) );
     }
+
+    public function test_a_migration_batch_with_more_to_come_does_not_end_the_run() {
+        $this->add_posts( [ 41 ], 'cp_recipe' );
+
+        $result = $this->run_batch( 'migrate_recipes', [ 41 ], [ 'more' => '1' ] );
+        $this->assertSame( [ 'remaining' => [], 'done' => 1, 'failed' => 0 ], $result );
+        $this->assertFalse( get_transient( 'cooked_classic_recipes' ) );
+
+        $this->run_batch( 'migrate_recipes', [ 41 ], [ 'more' => '0' ] );
+        $this->assertSame( 'complete', get_transient( 'cooked_classic_recipes' ) );
+    }
+
+    public function test_an_import_is_recorded_only_with_its_last_batch() {
+        $this->add_posts( [ 61 ], 'recipe' );
+
+        $this->run_batch( 'import_recipes', [ 61 ], [ 'import_type' => 'delicious_recipes', 'more' => '1' ] );
+        $this->assertFalse( get_option( 'cooked_delicious_recipes_imported' ) );
+
+        $this->run_batch( 'import_recipes', [ 61 ], [ 'import_type' => 'delicious_recipes', 'more' => '0' ] );
+        $this->assertTrue( get_option( 'cooked_delicious_recipes_imported' ) );
+    }
 }

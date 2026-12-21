@@ -127,7 +127,7 @@ class CsvImport {
                         // phpcs:enable WordPress.PHP.DevelopmentFunctions.error_log_error_log
                     }
                 }
-            } catch ( \Exception $e ) {
+            } catch ( \Throwable $e ) {
                 $error_msg = $e->getMessage();
                 /* translators: 1: CSV row number, 2: error message */
                 $results['errors'][] = sprintf( __( 'Row %1$d: %2$s', 'cooked' ), $row_number, $error_msg );
@@ -151,10 +151,9 @@ class CsvImport {
      * @param array<string, string> $data       Recipe data from CSV row.
      * @param int                   $row_number Row number for error reporting.
      * @return array<string, mixed> Result with success status and error message if any.
+     * @throws \Throwable Any error while the recipe is saved.
      */
     public static function import_recipe( $data, $row_number = 0 ) {
-        global $_cooked_settings;
-
         /**
          * Validate required fields
          */
@@ -167,15 +166,6 @@ class CsvImport {
                     $row_number
                 ),
             ];
-        }
-
-        /**
-         * Get default content
-         */
-        if ( isset( $_cooked_settings['default_content'] ) ) {
-            $default_content = stripslashes( $_cooked_settings['default_content'] );
-        } else {
-            $default_content = \Cooked_Recipes::default_content();
         }
 
         /**
@@ -200,6 +190,36 @@ class CsvImport {
                     $recipe_id->get_error_message()
                 ),
             ];
+        }
+
+        try {
+            return self::save_recipe_data( $recipe_id, $data, $row_number );
+        } catch ( \Throwable $e ) {
+            // Running the import again would create a second copy next to a half-finished one.
+            wp_delete_post( $recipe_id, true );
+            throw $e;
+        }
+    }
+
+    /**
+     * Saves the data of an imported recipe.
+     *
+     * @since 2.0.0
+     * @param int                   $recipe_id  New recipe ID.
+     * @param array<string, string> $data       Recipe data from CSV row.
+     * @param int                   $row_number Row number for error reporting.
+     * @return array<string, mixed> Result with success status and error message if any.
+     */
+    private static function save_recipe_data( $recipe_id, $data, $row_number ) {
+        global $_cooked_settings;
+
+        /**
+         * Get default content
+         */
+        if ( isset( $_cooked_settings['default_content'] ) ) {
+            $default_content = stripslashes( $_cooked_settings['default_content'] );
+        } else {
+            $default_content = \Cooked_Recipes::default_content();
         }
 
         /**

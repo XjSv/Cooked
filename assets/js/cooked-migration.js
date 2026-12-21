@@ -247,6 +247,9 @@ if ( !Math.round10 ) {
 var cooked_recipe_migrate_counter = 0;
 var progressIterations = 0;
 
+// Recipes in one request; the server handles at most 10.
+var cooked_batch_size = 10;
+
 // Stops a migration or import: shows why, and the button to run it again.
 function cooked_batch_stopped(block, message, count, total_recipes) {
     block.find('.cooked-progress, .cooked-progress-text').removeClass('cooked-active');
@@ -262,6 +265,8 @@ function cooked_batch_completed(block) {
 
 function cooked_migrate_recipes(block, recipe_ids, total_recipes, total_failed) {
     var progress_percent = 0;
+    var batch = recipe_ids.slice( 0, cooked_batch_size );
+    var later_batches = recipe_ids.slice( cooked_batch_size );
 
     if (total_recipes > 0) {
         var progress = block.find( '.cooked-progress' );
@@ -278,14 +283,16 @@ function cooked_migrate_recipes(block, recipe_ids, total_recipes, total_failed) 
             cooked_admin_functions_js_vars.ajax_url,
             {
                 action: 'cooked_migrate_recipes',
-                recipe_ids: JSON.stringify( recipe_ids ),
+                recipe_ids: JSON.stringify( batch ),
+                more: later_batches.length ? 1 : 0,
                 nonce: cooked_admin_functions_js_vars.cooked_migrate_nonce
             },
             function( result ) {
                 total_failed += result.failed;
+                var remaining = result.remaining.concat( later_batches );
 
-                if ( result.remaining.length ){
-                    var leftover_recipes = result.remaining.length;
+                if ( remaining.length ){
+                    var leftover_recipes = remaining.length;
 
                     cooked_recipe_migrate_counter = total_recipes - leftover_recipes;
 
@@ -319,7 +326,7 @@ function cooked_migrate_recipes(block, recipe_ids, total_recipes, total_failed) 
                         progress_text.text( formattedComplete + " / " + formattedTotal );
                     }
 
-                    cooked_migrate_recipes( block, result.remaining, total_recipes, total_failed );
+                    cooked_migrate_recipes( block, remaining, total_recipes, total_failed );
                 } else if ( total_failed ) {
                     cooked_batch_stopped( block, cooked_admin_functions_js_vars.i18n_migration_incomplete, total_failed, total_recipes );
                 } else {
@@ -336,6 +343,8 @@ function cooked_migrate_recipes(block, recipe_ids, total_recipes, total_failed) 
 
 function cooked_import_recipes(block, recipe_ids, total_recipes, import_type, total_failed) {
     var progress_percent = 0;
+    var batch = recipe_ids.slice( 0, cooked_batch_size );
+    var later_batches = recipe_ids.slice( cooked_batch_size );
 
     if (total_recipes > 0) {
         var progress = block.find( '.cooked-progress' );
@@ -352,16 +361,18 @@ function cooked_import_recipes(block, recipe_ids, total_recipes, import_type, to
             cooked_admin_functions_js_vars.ajax_url,
             {
                 action: 'cooked_import_recipes',
-                recipe_ids: JSON.stringify(recipe_ids),
+                recipe_ids: JSON.stringify(batch),
+                more: later_batches.length ? 1 : 0,
                 import_type: import_type,
                 failed: total_failed,
                 nonce: cooked_admin_functions_js_vars.cooked_import_recipes_nonce
             },
             function (result) {
                 total_failed += result.failed;
+                var remaining = result.remaining.concat( later_batches );
 
-                if (result.remaining.length) {
-                    var leftover_recipes = result.remaining.length;
+                if (remaining.length) {
+                    var leftover_recipes = remaining.length;
 
                     cooked_recipe_migrate_counter = total_recipes - leftover_recipes;
 
@@ -395,7 +406,7 @@ function cooked_import_recipes(block, recipe_ids, total_recipes, import_type, to
                         progress_text.text( formattedComplete + " / " + formattedTotal );
                     }
 
-                    cooked_import_recipes( block, result.remaining, total_recipes, import_type, total_failed );
+                    cooked_import_recipes( block, remaining, total_recipes, import_type, total_failed );
                 } else if ( total_failed ) {
                     cooked_batch_stopped( block, cooked_admin_functions_js_vars.i18n_import_incomplete, total_failed, total_recipes );
                 } else {

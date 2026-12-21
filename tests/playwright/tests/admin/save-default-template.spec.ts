@@ -68,17 +68,18 @@ test.describe('Save as Default panel', () => {
 
   test('Apply to All that fails midway says how far it got and can run again', async ({ adminContext }) => {
     const page = await adminContext.newPage();
-    const pages: string[] = [];
+    const cursors: number[] = [];
     let fail = true;
     await answerTemplateRequests(page, {
       cooked_save_default: (route) => route.fulfill(json({ success: true })),
       cooked_get_recipe_count: (route) => route.fulfill(json({ success: true, data: { total: 50 } })),
       cooked_save_default_bulk: (route, data) => {
-        const current = Number(data.get('page'));
-        pages.push(String(current));
-        return current === 1 && fail
+        const after = Number(data.get('after_id'));
+        cursors.push(after);
+        const count = after === 80 ? 10 : 20;
+        return after === 40 && fail
           ? route.fulfill({ status: 500, body: 'error' })
-          : route.fulfill(json({ success: true, data: { updated: 20, has_more: current < 2 } }));
+          : route.fulfill(json({ success: true, data: { updated: count, failed: 0, processed: count, last_id: after + 40, has_more: after < 80 } }));
       },
     });
     await openPanel(page);
@@ -95,7 +96,22 @@ test.describe('Save as Default panel', () => {
     await apply.click();
     await expect(apply).toHaveText('Applied');
     await expect(error).toBeHidden();
-    expect(pages).toEqual(['0', '1', '0', '1', '2']);
+    expect(cursors).toEqual([0, 40, 0, 40, 80]);
+  });
+
+  test('Apply to All says so when some recipes could not be saved', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    await answerTemplateRequests(page, {
+      cooked_save_default: (route) => route.fulfill(json({ success: true })),
+      cooked_get_recipe_count: (route) => route.fulfill(json({ success: true, data: { total: 5 } })),
+      cooked_save_default_bulk: (route) =>
+        route.fulfill(json({ success: true, data: { updated: 3, failed: 2, processed: 5, last_id: 9, has_more: false } })),
+    });
+    await openPanel(page);
+
+    await page.locator('.cooked-save-default-all').click();
+    await expect(page.locator('.cooked-save-default-error')).toContainText('applied to 3 of 5 recipes');
+    await expect(page.locator('.cooked-save-default-all')).not.toHaveText('Applied');
   });
 
   test('Apply to All does not start when the template or the recipe count fails', async ({ adminContext }) => {

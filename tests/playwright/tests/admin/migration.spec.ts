@@ -95,6 +95,7 @@ test.describe('Migration and import failures', () => {
 
     // Both requests are answered here, so nothing is migrated.
     const ids = Array.from({ length: 200 }, (_, index) => index + 1);
+    const sent: number[] = [];
     let batches = 0;
     let failAfter = 10;
     const page = await adminContext.newPage();
@@ -110,8 +111,8 @@ test.describe('Migration and import failures', () => {
         if (batches > failAfter) {
           return route.fulfill({ status: 500, body: 'error' });
         }
-        const remaining = (JSON.parse(data.get('recipe_ids') || '[]') as number[]).slice(10);
-        return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ failed: 0, remaining }) });
+        sent.push((JSON.parse(data.get('recipe_ids') || '[]') as number[]).length);
+        return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ failed: 0, remaining: [] }) });
       }
       return route.fallback();
     });
@@ -127,6 +128,7 @@ test.describe('Migration and import failures', () => {
     await button.click();
     await expect(errors).toContainText('stopped after 10 of 200 recipes');
     expect(await progressText.textContent()).toBe('10 / 200');
+    expect(sent).toEqual(Array(11).fill(10));
   });
 
   test('with two importers, each button runs its own import', async ({ adminContext }) => {

@@ -140,16 +140,17 @@ class Ajax {
      * @return int[]
      */
     private static function gallery_preview_items( $items ) {
-        $ids = array_slice( array_filter( array_map( 'absint', explode( ',', (string) $items ) ) ), 0, 50 );
+        $ids = [];
+        foreach ( array_filter( array_map( 'absint', explode( ',', (string) $items ) ) ) as $id ) {
+            if ( Functions::attachment_is_image( $id ) && current_user_can( 'read_post', $id ) ) {
+                $ids[] = $id;
+            }
+            if ( count( $ids ) >= 50 ) {
+                break;
+            }
+        }
 
-        return array_values(
-            array_filter(
-                $ids,
-                function ( $id ) {
-                    return Functions::attachment_is_image( $id ) && current_user_can( 'read_post', $id );
-                }
-            )
-        );
+        return $ids;
     }
 
     /**
@@ -311,7 +312,7 @@ class Ajax {
     }
 
     /**
-     * Migrates a batch of Cooked Classic recipes.
+     * Migrates a batch of Cooked Classic recipes. The screen sends "more" with every batch but the last.
      *
      * @return void
      */
@@ -338,7 +339,8 @@ class Ajax {
             }
         }
 
-        if ( empty( $leftover_recipe_ids ) ) {
+        $is_last_batch = empty( $leftover_recipe_ids ) && empty( $_POST['more'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked in require_settings_ajax().
+        if ( $is_last_batch ) {
             // Look again for recipes to migrate, so any that were skipped are still offered.
             delete_transient( 'cooked_classic_recipes' );
             \Cooked_Migration::get_cooked_classic_recipes();
@@ -413,7 +415,7 @@ class Ajax {
      * Sends the result of a migration or import batch.
      *
      * @since 2.0.0
-     * @param int[] $remaining Recipe IDs still to process.
+     * @param int[] $remaining Recipe IDs from the request that did not fit in this batch.
      * @param int   $done      Recipes completed in this batch.
      * @param int   $failed    Recipes skipped or failed in this batch.
      * @return void
@@ -429,7 +431,7 @@ class Ajax {
     }
 
     /**
-     * Imports a batch of recipes from another plugin.
+     * Imports a batch of recipes from another plugin. The screen sends "more" with every batch but the last.
      *
      * @return void
      */
@@ -461,7 +463,8 @@ class Ajax {
 
         // Failures in the earlier batches of this run, as counted by the import screen.
         $earlier_failures = isset( $_POST['failed'] ) ? absint( $_POST['failed'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked in require_settings_ajax().
-        if ( empty( $leftover_recipe_ids ) && ! $failed && ! $earlier_failures ) {
+        $is_last_batch    = empty( $leftover_recipe_ids ) && empty( $_POST['more'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce checked in require_settings_ajax().
+        if ( $is_last_batch && ! $failed && ! $earlier_failures ) {
             update_option( 'delicious_recipes' === $import_type ? 'cooked_delicious_recipes_imported' : 'cooked_wp_recipe_maker_imported', true );
         }
 
@@ -535,7 +538,10 @@ class Ajax {
     }
 
     /**
-     * Applies the default template to a batch of recipes.
+     * Applies the default template to a batch of recipes, in the order of their IDs.
+     *
+     * Each batch starts after the last ID of the one before, so a recipe that is deleted or added
+     * during the run does not shift the rest.
      *
      * @return void
      */
@@ -551,40 +557,60 @@ class Ajax {
             wp_send_json_error( [ 'message' => __( 'No default content provided.', 'cooked' ) ] );
         }
 
-        $page    = isset( $_POST['page'] ) ? absint( wp_unslash( $_POST['page'] ) ) : 0;
-        $content = wp_kses_post( wp_unslash( $_POST['default_content'] ) );
+        if ( ! isset( $_POST['after_id'] ) ) {
+            wp_send_json_error();
+        }
+
+        $after_id = absint( wp_unslash( $_POST['after_id'] ) );
+        $content  = wp_kses_post( wp_unslash( $_POST['default_content'] ) );
 
         $args = [
             'post_type'      => 'cp_recipe',
             'posts_per_page' => $per_page,
-            'offset'         => $page * $per_page,
             'post_status'    => 'any',
             'fields'         => 'ids',
             'orderby'        => 'ID',
             'order'          => 'ASC',
         ];
 
-        $query      = new \WP_Query( $args );
+        $after_last_id = function ( $where ) use ( $after_id ) {
+            global $wpdb;
+            return $where . $wpdb->prepare( " AND {$wpdb->posts}.ID > %d", $after_id );
+        };
+
+        add_filter( 'posts_where', $after_last_id );
+        $query = new \WP_Query( $args );
+        remove_filter( 'posts_where', $after_last_id );
+
         $recipe_ids = (array) $query->posts;
         $updated    = 0;
+        $failed     = 0;
 
         foreach ( $recipe_ids as $rid ) {
             $rid             = $rid instanceof \WP_Post ? $rid->ID : (int) $rid;
+            $after_id        = $rid;
             $recipe_settings = get_post_meta( $rid, '_recipe_settings', true );
-            if ( ! empty( $recipe_settings ) ) {
-                $recipe_settings['content'] = $content;
-                update_post_meta( $rid, '_recipe_settings', wp_slash( $recipe_settings ) );
+            if ( empty( $recipe_settings ) || ! is_array( $recipe_settings ) ) {
+                continue;
+            }
+
+            // update_post_meta() also returns false when nothing changes.
+            $is_applied                 = isset( $recipe_settings['content'] ) && $content === $recipe_settings['content'];
+            $recipe_settings['content'] = $content;
+            if ( $is_applied || update_post_meta( $rid, '_recipe_settings', wp_slash( $recipe_settings ) ) ) {
                 ++$updated;
+            } else {
+                ++$failed;
             }
         }
 
-        $processed = ( $page * $per_page ) + count( $recipe_ids );
-        $has_more  = $processed < $query->found_posts;
-
         wp_send_json_success(
             [
-				'updated'  => $updated,
-				'has_more' => $has_more,
+				'updated'   => $updated,
+				'failed'    => $failed,
+				'processed' => count( $recipe_ids ),
+				'last_id'   => $after_id,
+				'has_more'  => $query->found_posts > count( $recipe_ids ),
 			]
         );
     }
@@ -874,12 +900,12 @@ class Ajax {
 
         delete_transient( $transient_key );
 
-        // Process the CSV file.
-        $results = \Cooked_CSV_Import::import_from_file( $file_path );
-
-        // Clean up.
-        if ( file_exists( $file_path ) ) {
-            wp_delete_file( $file_path );
+        try {
+            $results = \Cooked_CSV_Import::import_from_file( $file_path );
+        } finally {
+            if ( file_exists( $file_path ) ) {
+                wp_delete_file( $file_path );
+            }
         }
 
         if ( $results['success'] > 0 ) {
@@ -988,7 +1014,7 @@ class Ajax {
             $variation_strings
         );
 
-        $units_pattern = '/^(' . implode( '|', $escaped ) . ')\.?\s+/iu';
+        $units_pattern = '/^(' . implode( '|', $escaped ) . ')\.?(?:\s*([,;:])\s*|\s+)/iu';
 
         $parsed = [];
 
@@ -1047,8 +1073,13 @@ class Ajax {
             }
 
             if ( preg_match( $units_pattern, $raw, $match ) ) {
-                $measurement = (string) \Cooked_Measurements::match( $match[1], $measurements );
-                $raw         = trim( substr( $raw, strlen( $match[0] ) ) );
+                $unit = (string) \Cooked_Measurements::match( $match[1], $measurements );
+
+                // "2 cloves, minced" names the ingredient itself, "2 cups, flour" does not.
+                if ( empty( $match[2] ) || ! in_array( $unit, [ 'stick', 'clove', 'jar', 'can' ], true ) ) {
+                    $measurement = $unit;
+                    $raw         = trim( substr( $raw, strlen( $match[0] ) ) );
+                }
             }
 
             $name = trim( $raw );

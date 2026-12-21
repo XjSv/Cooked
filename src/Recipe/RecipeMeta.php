@@ -309,16 +309,24 @@ class RecipeMeta {
      * @param string               $template Content with Cooked's shortcodes.
      * @param array<string, mixed> $settings Recipe settings.
      * @return string
+     * @throws \Throwable Any error while the recipe is rendered.
      */
     public static function render_seo_content( $template, $settings ) {
         global $recipe_settings;
 
         $previous_recipe_settings = $recipe_settings;
+        $buffer_level             = ob_get_level();
 
         try {
             // The shortcodes read this global and fall back to another recipe when it is empty.
             $recipe_settings = self::without_shortcodes( $settings );
             return do_shortcode( $template );
+        } catch ( \Throwable $e ) {
+            // A shortcode that throws leaves its output buffer open, which would end up in an AJAX answer.
+            while ( ob_get_level() > $buffer_level && ob_end_clean() ) {
+                continue;
+            }
+            throw $e;
         } finally {
             $recipe_settings = $previous_recipe_settings;
         }

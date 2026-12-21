@@ -27,4 +27,51 @@ class RecipeImportersTest extends TestCase {
             'WP Recipe Maker' => [ Cooked_Recipe_Maker_Recipes::class, 'Error importing WP Recipe Maker recipe.' ],
         ];
     }
+
+    /**
+     * @dataProvider importers
+     */
+    public function test_import_removes_a_recipe_when_saving_throws( $importer ) {
+        $GLOBALS['_cooked_test_deleted_posts'] = [];
+        $throw                                 = function () {
+            throw new TypeError( 'Malformed recipe' );
+        };
+        add_filter( 'cooked_measurements', $throw );
+        $GLOBALS['_cooked_test_post_meta'][50] = [
+            'delicious_recipes_metadata' => serialize( [ 'recipeIngredients' => [ [ 'ingredients' => [] ] ] ] ),
+        ];
+
+        try {
+            $importer::import_recipe( 50 );
+            $this->fail( 'The error should reach the caller.' );
+        } catch ( TypeError $e ) {
+            $this->assertSame( [ 1 ], $GLOBALS['_cooked_test_deleted_posts'] );
+        } finally {
+            unset( $GLOBALS['_cooked_test_filters']['cooked_measurements'], $GLOBALS['_cooked_test_post_meta'][50] );
+        }
+    }
+
+    /**
+     * @dataProvider delicious_times
+     */
+    public function test_wp_delicious_times_are_imported_in_minutes( $times, $expected ) {
+        $GLOBALS['_cooked_test_post_meta'][50] = [ 'delicious_recipes_metadata' => serialize( $times ) ];
+
+        try {
+            Cooked_Delicious_Recipes::import_recipe( 50 );
+            $saved = $GLOBALS['_cooked_test_post_meta'][1]['_recipe_settings'];
+        } finally {
+            unset( $GLOBALS['_cooked_test_post_meta'][50], $GLOBALS['_cooked_test_post_meta'][1] );
+        }
+
+        $this->assertSame( $expected, [ $saved['prep_time'], $saved['cook_time'], $saved['rest_time'], $saved['total_time'] ] );
+    }
+
+    public function delicious_times() {
+        return [
+            'hours'            => [ [ 'prepTime' => '2', 'prepTimeUnit' => 'hour', 'cookTime' => '1.5', 'cookTimeUnit' => 'hour' ], [ 120, 90, 0, 210 ] ],
+            'mixed, with rest' => [ [ 'prepTime' => '20', 'prepTimeUnit' => 'min', 'cookTime' => '1', 'cookTimeUnit' => 'hour', 'restTime' => '8', 'restTimeUnit' => 'hour' ], [ 20, 60, 480, 560 ] ],
+            'no unit'          => [ [ 'prepTime' => '20', 'cookTime' => '' ], [ 20, 0, 0, 20 ] ],
+        ];
+    }
 }

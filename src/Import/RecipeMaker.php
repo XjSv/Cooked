@@ -82,13 +82,10 @@ class RecipeMaker {
      * @access public
      * @param int $id Recipe ID to import.
      * @return array{status: bool, message: string} Whether the recipe was imported, and the error if not.
+     * @throws \Throwable Any error while the recipe is saved.
      */
     public static function import_recipe( $id ) {
-        global $_cooked_settings;
-
-        $post       = get_post( $id );
-        $post_meta  = get_post_custom( $id );
-        $wprm_notes = isset( $post_meta['wprm_notes'][0] ) ? \Cooked_Functions::safe_unserialize( $post_meta['wprm_notes'][0] ) : '';
+        $post = get_post( $id );
 
         // Create new cp_recipe post.
         $new_cp_recipe                   = [];
@@ -108,6 +105,30 @@ class RecipeMaker {
                 'message' => __( 'Error importing WP Recipe Maker recipe.', 'cooked' ),
             ];
         }
+
+        try {
+            return self::save_recipe_data( $new_recipe_id, $id, $post );
+        } catch ( \Throwable $e ) {
+            // Running the import again would create a second copy next to a half-finished one.
+            wp_delete_post( $new_recipe_id, true );
+            throw $e;
+        }
+    }
+
+    /**
+     * Saves the data of an imported recipe.
+     *
+     * @since 2.0.0
+     * @param int           $new_recipe_id New recipe ID.
+     * @param int           $id            Source recipe ID.
+     * @param \WP_Post|null $post          Source recipe.
+     * @return array{status: bool, message: string} Whether the recipe was saved, and the error if not.
+     */
+    private static function save_recipe_data( $new_recipe_id, $id, $post ) {
+        global $_cooked_settings;
+
+        $post_meta  = get_post_custom( $id );
+        $wprm_notes = isset( $post_meta['wprm_notes'][0] ) ? \Cooked_Functions::safe_unserialize( $post_meta['wprm_notes'][0] ) : '';
 
         if ( isset( $_cooked_settings['default_content'] ) ) {
             $default_content = wp_unslash( $_cooked_settings['default_content'] );

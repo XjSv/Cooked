@@ -1045,6 +1045,7 @@ function wp_generate_password( $length = 12, $special_chars = true, $extra_speci
     return substr( bin2hex( random_bytes( (int) $length ) ), 0, (int) $length );
 }
 
+function get_temp_dir() { return trailingslashit( sys_get_temp_dir() ); }
 function wp_delete_file( $file ) {
     if ( $file && is_string( $file ) && is_file( $file ) ) {
         unlink( $file );

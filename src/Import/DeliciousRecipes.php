@@ -81,10 +81,9 @@ class DeliciousRecipes {
      * @access public
      * @param int $id Recipe ID to import.
      * @return array{status: bool, message: string} Whether the recipe was imported, and the error if not.
+     * @throws \Throwable Any error while the recipe is saved.
      */
     public static function import_recipe( $id ) {
-        global $_cooked_settings;
-
         $post             = get_post( $id );
         $post_meta        = get_post_custom( $id );
         $delicious_recipe = isset( $post_meta['delicious_recipes_metadata'][0] ) ? \Cooked_Functions::safe_unserialize( $post_meta['delicious_recipes_metadata'][0] ) : [];
@@ -111,6 +110,27 @@ class DeliciousRecipes {
             ];
         }
 
+        try {
+            return self::save_recipe_data( $new_recipe_id, $id, $delicious_recipe );
+        } catch ( \Throwable $e ) {
+            // Running the import again would create a second copy next to a half-finished one.
+            wp_delete_post( $new_recipe_id, true );
+            throw $e;
+        }
+    }
+
+    /**
+     * Saves the data of an imported recipe.
+     *
+     * @since 2.0.0
+     * @param int                  $new_recipe_id    New recipe ID.
+     * @param int                  $id               Source recipe ID.
+     * @param array<string, mixed> $delicious_recipe WP Delicious recipe data.
+     * @return array{status: bool, message: string} Whether the recipe was saved, and the error if not.
+     */
+    private static function save_recipe_data( $new_recipe_id, $id, $delicious_recipe ) {
+        global $_cooked_settings;
+
         if ( isset( $_cooked_settings['default_content'] ) ) {
             $default_content = wp_unslash( $_cooked_settings['default_content'] );
         } else {
@@ -133,9 +153,10 @@ class DeliciousRecipes {
         ];
         $new_cp_recipe_meta['difficulty_level'] = isset( $delicious_recipe['difficultyLevel'] ) && isset( $difficulty_levels[ $delicious_recipe['difficultyLevel'] ] ) ? $difficulty_levels[ $delicious_recipe['difficultyLevel'] ] : 1;
 
-        $new_cp_recipe_meta['prep_time']  = isset( $delicious_recipe['prepTime'] ) ? (int) $delicious_recipe['prepTime'] : 0;
-        $new_cp_recipe_meta['cook_time']  = isset( $delicious_recipe['cookTime'] ) ? (int) $delicious_recipe['cookTime'] : 0;
-        $new_cp_recipe_meta['total_time'] = $new_cp_recipe_meta['prep_time'] + $new_cp_recipe_meta['cook_time'];
+        $new_cp_recipe_meta['prep_time']  = self::minutes( $delicious_recipe, 'prepTime' );
+        $new_cp_recipe_meta['cook_time']  = self::minutes( $delicious_recipe, 'cookTime' );
+        $new_cp_recipe_meta['rest_time']  = self::minutes( $delicious_recipe, 'restTime' );
+        $new_cp_recipe_meta['total_time'] = $new_cp_recipe_meta['prep_time'] + $new_cp_recipe_meta['cook_time'] + $new_cp_recipe_meta['rest_time'];
 
         // Recipe Ingredients.
         $recipeIngredients                 = isset( $delicious_recipe['recipeIngredients'] ) ? $delicious_recipe['recipeIngredients'] : [];
@@ -374,5 +395,20 @@ class DeliciousRecipes {
             'status'  => true,
             'message' => '',
         ];
+    }
+
+    /**
+     * A WP Delicious time in minutes. Its unit is "min" or "hour"; without one it is minutes.
+     *
+     * @since 2.0.0
+     * @param array<string, mixed> $delicious_recipe WP Delicious recipe data.
+     * @param string               $field            Time field, such as "prepTime".
+     * @return int
+     */
+    private static function minutes( $delicious_recipe, $field ) {
+        $time = isset( $delicious_recipe[ $field ] ) ? (float) \Cooked_Measurements::normalize_minutes( $delicious_recipe[ $field ] ) : 0;
+        $unit = isset( $delicious_recipe[ $field . 'Unit' ] ) ? $delicious_recipe[ $field . 'Unit' ] : 'min';
+
+        return (int) round( 'hour' === $unit ? $time * 60 : $time );
     }
 }

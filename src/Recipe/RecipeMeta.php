@@ -333,7 +333,9 @@ class RecipeMeta {
     }
 
     /**
-     * Removes registered shortcodes from recipe text, except Cooked's timers. An enclosed text stays.
+     * Removes shortcodes from recipe text, except Cooked's timers. An enclosed text stays.
+     *
+     * Other text in square brackets gets round ones: a plugin may register that shortcode later.
      *
      * @since 2.0.0
      * @param mixed $value Text, or an array of recipe settings.
@@ -346,18 +348,17 @@ class RecipeMeta {
             return array_map( [ __CLASS__, 'without_shortcodes' ], $value );
         }
 
-        if ( ! is_string( $value ) || ! is_array( $shortcode_tags ) || ! preg_match( '/\[|&#0*91;/', $value ) ) {
+        if ( ! is_string( $value ) || ! is_array( $shortcode_tags ) || ! preg_match( '/\[|&#(?:0*91|x0*5b);/i', $value ) ) {
             return $value;
         }
 
-        $tags = $shortcode_tags;
+        $tags   = $shortcode_tags;
+        $timers = 'cooked-timer';
         if ( isset( $tags['timer'], $tags['cooked-timer'] ) && $tags['timer'] === $tags['cooked-timer'] ) {
+            $timers .= '|timer';
             unset( $tags['timer'] );
         }
         unset( $tags['cooked-timer'] );
-        if ( ! $tags ) {
-            return $value;
-        }
 
         // Not strip_shortcodes(): it skips the ones inside HTML tags and drops an enclosed text.
         // In groups: PCRE refuses a pattern with thousands of names.
@@ -366,13 +367,17 @@ class RecipeMeta {
             $patterns[] = '/\[\/?(?:' . implode( '|', array_map( 'preg_quote', $names, array_fill( 0, count( $names ), '/' ) ) ) . ')(?![\w-])[^\]]*\]/';
         }
 
+        // A bracket that can start a shortcode name, unless the name is a timer's.
+        $unknown = '\[(?!\/?(?:' . $timers . ')(?![\w-]))(?=\/?[^\x00-\x20\[\]<>&\/=(])';
+
         // Removing a shortcode or a disallowed tag can leave another shortcode, so repeat until nothing changes.
         for ( $i = 0; $i < 10; $i++ ) {
-            $text = (string) preg_replace( [ '/&#0*91;/', '/&#0*93;/' ], [ '[', ']' ], wp_kses_no_null( $value, [ 'slash_zero' => 'keep' ] ) );
+            $text = (string) preg_replace( [ '/&#(?:0*91|x0*5b);/i', '/&#(?:0*93|x0*5d);/i' ], [ '[', ']' ], wp_kses_no_null( $value, [ 'slash_zero' => 'keep' ] ) );
             $text = false !== strpos( $text, '<' ) ? wp_kses_post( $text ) : $text;
             $text = (string) preg_replace( $patterns, '', $text );
             if ( $text === $value ) {
-                return $value;
+                $text = (string) preg_replace( '/' . $unknown . '([^\[\]]*)\]/', '($1)', $text );
+                return (string) preg_replace( '/' . $unknown . '/', '(', $text );
             }
             $value = $text;
         }

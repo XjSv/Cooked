@@ -505,10 +505,15 @@ class PluginApiFiltersTest extends FilterTestCase {
         $GLOBALS['shortcode_tags'] = [ 'poc' => '__return_empty_string' ];
 
         try {
-            foreach ( [ 'a[po[poc]c]', 'a&#91;poc&#93;', 'a&#091;poc]', "a[po\x01c]" ] as $text ) {
+            foreach ( [ 'a[po[poc]c]', 'a&#91;poc&#93;', 'a&#091;poc]', 'a&#x5B;poc&#x05d;', "a[po\x01c]" ] as $text ) {
                 $this->assertSame( 'a', Cooked_Recipe_Meta::without_shortcodes( $text ) );
             }
-            $this->assertSame( 'a [optional] [pocket]', Cooked_Recipe_Meta::without_shortcodes( 'a [optional] [pocket]' ) );
+            // A plugin may register these names later.
+            $this->assertSame( 'a (optional) (pocket)', Cooked_Recipe_Meta::without_shortcodes( 'a [optional] &#091;pocket]' ) );
+            $this->assertSame( 'a [ ] [cooked-timer minutes=5](late)[/cooked-timer]', Cooked_Recipe_Meta::without_shortcodes( 'a [ ] [cooked-timer minutes=5][late][/cooked-timer]' ) );
+
+            $GLOBALS['shortcode_tags'] = [];
+            $this->assertSame( '(late)', Cooked_Recipe_Meta::without_shortcodes( '[late]' ) );
         } finally {
             unset( $GLOBALS['shortcode_tags'] );
         }

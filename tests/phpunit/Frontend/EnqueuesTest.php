@@ -14,6 +14,8 @@ class EnqueuesTest extends TestCase {
         update_option( 'cooked_settings', [] );
         unset( $GLOBALS['_cooked_test_is_singular'], $GLOBALS['_cooked_test_queried_object_id'] );
         unset( $GLOBALS['_cooked_test_options']['show_on_front'], $GLOBALS['_cooked_test_options']['page_on_front'] );
+        unset( $GLOBALS['_cooked_test_filters']['cooked_dark_mode_auto_scope'] );
+        unset( $GLOBALS['_cooked_test_registered_styles']['cooked-colors'], $GLOBALS['_cooked_test_inline_styles'] );
     }
 
     public function test_a_list_outside_a_post_or_page_has_no_page_url() {
@@ -150,5 +152,67 @@ class EnqueuesTest extends TestCase {
 
         update_option( 'cooked_settings', [ 'dark_mode' => 'off' ] );
         $this->assertSame( 'lang="en-US"', $this->enqueues->dark_mode_language_attributes( 'lang="en-US"' ) );
+    }
+
+    private function printed_colors_css( $dark_mode, $scope = null ) {
+        update_option( 'cooked_settings', [ 'dark_mode' => $dark_mode ] );
+
+        if ( null !== $scope ) {
+            add_filter(
+                'cooked_dark_mode_auto_scope',
+                function () use ( $scope ) {
+                    return $scope;
+                }
+            );
+        }
+
+        $this->enqueues->css_colors();
+
+        return $GLOBALS['_cooked_test_inline_styles']['cooked-colors'];
+    }
+
+    /**
+     * @dataProvider scopes_that_keep_the_file
+     */
+    public function test_the_color_stylesheet_stays_a_file( $dark_mode, $scope ) {
+        $printed = $this->printed_colors_css( $dark_mode, $scope );
+
+        $this->assertCount( 1, $printed );
+        $this->assertStringStartsWith( ':root{', $printed[0] );
+        $this->assertArrayNotHasKey( 'cooked-colors', $GLOBALS['_cooked_test_registered_styles'] ?? [] );
+    }
+
+    public function scopes_that_keep_the_file() {
+        return [
+            'no filter'           => [ 'auto', null ],
+            'default scope'       => [ 'auto', '[data-theme="dark"]' ],
+            'Dark Mode off'       => [ 'off', '.is-dark-theme' ],
+            'Dark Mode on'        => [ 'enabled', '.is-dark-theme' ],
+            'a rule in the scope' => [ 'auto', '.dark{}body' ],
+            'a tag in the scope'  => [ 'auto', '</style><script>' ],
+        ];
+    }
+
+    /**
+     * @dataProvider custom_scopes
+     */
+    public function test_a_custom_dark_theme_selector_is_used_in_the_color_stylesheet( $scope, $expected ) {
+        $printed = $this->printed_colors_css( 'auto', $scope );
+
+        $this->assertCount( 2, $printed );
+        $this->assertFalse( $GLOBALS['_cooked_test_registered_styles']['cooked-colors']['src'] );
+        $this->assertStringContainsString( 'html[data-cooked-dark-mode=auto]' . $expected . '{', $printed[0] );
+        $this->assertStringContainsString( 'html[data-cooked-dark-mode=auto] ' . $expected . ' .cooked-fsm{', $printed[0] );
+        $this->assertStringNotContainsString( 'data-theme', $printed[0] );
+        $this->assertStringStartsWith( ':root{', $printed[1] );
+    }
+
+    public function custom_scopes() {
+        return [
+            'class'        => [ '.is-dark-theme', ':is(.is-dark-theme)' ],
+            'list'         => [ 'html.dark, body.night', ':is(html.dark, body.night)' ],
+            'empty string' => [ '', ':is()' ],
+            'false'        => [ false, ':is()' ],
+        ];
     }
 }

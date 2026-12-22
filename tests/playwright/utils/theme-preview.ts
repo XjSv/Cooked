@@ -45,6 +45,11 @@ if ( ! empty( $cooked_e2e['settings'] ) ) {
         return $old_value;
     }, 10, 2 );
 }
+if ( ! empty( $cooked_e2e['darkScope'] ) ) {
+    add_filter( 'cooked_dark_mode_auto_scope', function () use ( $cooked_e2e ) {
+        return $cooked_e2e['darkScope'];
+    } );
+}
 if ( ! empty( $cooked_e2e['layout'] ) ) {
     add_filter( 'get_post_metadata', function ( $value, $id, $key ) use ( $cooked_e2e ) {
         return '_cooked_template' === $key ? [ $cooked_e2e['layout'] ] : $value;
@@ -60,6 +65,8 @@ export type ThemePreview = {
   variation?: string;
   /** Cooked settings laid over the saved ones. */
   settings?: Record<string, unknown>;
+  /** What a site returns from the cooked_dark_mode_auto_scope filter. */
+  darkScope?: string;
   /** Leaves Cooked Pro out, on a site that has it. */
   withoutPro?: boolean;
   /** The template every recipe follows. */

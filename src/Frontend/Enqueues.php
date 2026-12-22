@@ -147,10 +147,69 @@ class Enqueues {
             return;
         }
 
-        wp_enqueue_style( 'cooked-colors', COOKED_URL . 'assets/css/colors.min.css', [ 'cooked-styling' ], COOKED_VERSION );
+        self::enqueue_colors_style( 'cooked-colors', COOKED_DIR . 'assets/css/colors.min.css', COOKED_URL . 'assets/css/colors.min.css', [ 'cooked-styling' ], COOKED_VERSION );
 
         $settings = \Cooked_Settings::get();
         wp_add_inline_style( 'cooked-colors', self::get_colors_css( $settings ) );
+    }
+
+    /**
+     * Links a colour stylesheet, or prints it inline when the site has its own dark theme selector.
+     *
+     * @since 2.0.0
+     * @param string   $handle  Style handle.
+     * @param string   $file    Path to the stylesheet.
+     * @param string   $url     URL of the stylesheet.
+     * @param string[] $deps    Handles it depends on.
+     * @param string   $version Version.
+     * @return void
+     */
+    public static function enqueue_colors_style( $handle, $file, $url, $deps, $version ) {
+        $css = self::custom_dark_theme_css( $file );
+
+        if ( '' === $css ) {
+            wp_enqueue_style( $handle, $url, $deps, $version );
+            return;
+        }
+
+        wp_register_style( $handle, false, $deps, $version );
+        wp_enqueue_style( $handle );
+        wp_add_inline_style( $handle, $css );
+    }
+
+    /**
+     * A colour stylesheet that uses the site's own dark theme selector, or '' when the file can be
+     * used as it is.
+     *
+     * @param string $file Path to the stylesheet.
+     * @return string
+     */
+    private static function custom_dark_theme_css( $file ) {
+        $settings = \Cooked_Settings::get();
+
+        if ( 'auto' !== \Cooked_Settings::normalize_dark_mode( isset( $settings['dark_mode'] ) ? $settings['dark_mode'] : 'off' ) ) {
+            return '';
+        }
+
+        /**
+         * Filters the CSS selector that matches while the theme is dark, for Dark Mode "Auto".
+         *
+         * @since 1.16.0
+         * @param string $scope A selector for <html>, <body> or a wrapper, such as '.is-dark-theme'.
+         *                      Empty turns dark mode off.
+         */
+        $scope = apply_filters( 'cooked_dark_mode_auto_scope', '[data-theme="dark"]' );
+        $scope = is_string( $scope ) ? trim( $scope ) : '';
+
+        if ( '[data-theme="dark"]' === $scope || false !== strpbrk( $scope, '{}<' ) ) {
+            return '';
+        }
+
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local plugin file.
+        $css = is_readable( $file ) ? (string) file_get_contents( $file ) : '';
+
+        // An empty :is() matches nothing.
+        return str_replace( '[data-theme=dark]', ':is(' . $scope . ')', $css );
     }
 
     /**

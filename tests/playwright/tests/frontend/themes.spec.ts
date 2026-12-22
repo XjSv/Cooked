@@ -162,6 +162,38 @@ test.describe('Main Color', () => {
   }
 });
 
+test.describe('Dark Mode Auto', () => {
+  const preview: ThemePreview = { theme: 'twentytwentyone', mods: { respect_user_color_preference: true } };
+  const cardBackground = (page: Page) => page.locator('.cooked-recipe-card').first().evaluate((card) => getComputedStyle(card).backgroundColor);
+
+  test('follows the selector from the filter', async ({ page, context, baseURL }) => {
+    skipMissing(preview);
+    await previewTheme(context, baseURL!, { ...preview, darkScope: '.is-dark-theme', withoutPro: true, settings: { ...DEFAULTS, dark_mode: 'auto' } });
+    await PAGES['browse with filters'].open(page);
+    await expect(page.locator('html')).not.toHaveClass(/is-dark-theme/);
+    expect(await cardBackground(page)).toBe('rgb(255, 255, 255)');
+    expect(await lowContrast(page)).toEqual([]);
+
+    await page.keyboard.press('Escape');
+    await page.locator('#dark-mode-toggler').click();
+    await expect(page.locator('html')).toHaveClass(/is-dark-theme/);
+    await expect.poll(() => cardBackground(page)).toBe('rgba(255, 255, 255, 0.06)');
+    await PAGES['browse with filters'].open(page);
+    const found = await lowContrast(page);
+    await keepForComparison(page, found);
+    expect(found).toEqual([]);
+  });
+
+  test('uses the stylesheet file without the filter', async ({ page, context, baseURL }) => {
+    skipMissing(preview);
+    await previewTheme(context, baseURL!, { ...preview, withoutPro: true, settings: { ...DEFAULTS, dark_mode: 'auto' } });
+    await page.goto(`/?page_id=${browseId}`);
+    await expect(page.locator('link#cooked-colors-css')).toHaveCount(1);
+    await page.locator('html').evaluate((html) => html.setAttribute('data-theme', 'dark'));
+    await expect.poll(() => cardBackground(page)).toBe('rgba(255, 255, 255, 0.06)');
+  });
+});
+
 test.describe('Text sizes', () => {
   // The base text size a theme sets, and the sizes Cooked shows with a normal one.
   const cases: [string, ThemePreview, number][] = [

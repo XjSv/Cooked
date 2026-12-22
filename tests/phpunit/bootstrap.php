@@ -953,7 +953,10 @@ function wp_localize_script( $handle, $object_name, $l10n ) {
     $GLOBALS['_cooked_test_localized'][ $handle ][ $object_name ] = $l10n;
     return true;
 }
-function wp_add_inline_style( $handle, $data ) { return true; }
+function wp_add_inline_style( $handle, $data ) {
+    $GLOBALS['_cooked_test_inline_styles'][ $handle ][] = $data;
+    return true;
+}
 function wp_add_inline_script( $handle, $data, $position = 'after' ) {
     $GLOBALS['_cooked_test_inline_scripts'][] = [
         'handle'   => $handle,

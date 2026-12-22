@@ -147,6 +147,28 @@ function get_current_blog_id() {
     return isset( $GLOBALS['_cooked_test_blog_id'] ) ? (int) $GLOBALS['_cooked_test_blog_id'] : 1;
 }
 
+// Each site has its own options; the current site's are in _cooked_test_options.
+function switch_to_blog( $new_blog_id ) {
+    $GLOBALS['_cooked_test_blog_stack'][] = get_current_blog_id();
+    _cooked_test_swap_blog( $new_blog_id );
+    return true;
+}
+
+function restore_current_blog() {
+    if ( empty( $GLOBALS['_cooked_test_blog_stack'] ) ) {
+        return false;
+    }
+    _cooked_test_swap_blog( array_pop( $GLOBALS['_cooked_test_blog_stack'] ) );
+    return true;
+}
+
+function _cooked_test_swap_blog( $blog_id ) {
+    $GLOBALS['_cooked_test_blog_options'][ get_current_blog_id() ] = $GLOBALS['_cooked_test_options'];
+
+    $GLOBALS['_cooked_test_options'] = $GLOBALS['_cooked_test_blog_options'][ $blog_id ] ?? [];
+    $GLOBALS['_cooked_test_blog_id'] = $blog_id;
+}
+
 // Options in _cooked_test_locked_options cannot be written or deleted, as when the query fails.
 function update_option( $option, $value, $autoload = null ) {
     if ( in_array( $option, $GLOBALS['_cooked_test_locked_options'] ?? [], true ) ) {

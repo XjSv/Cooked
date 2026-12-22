@@ -769,6 +769,9 @@ function update_post_meta( $post_id, $meta_key, $meta_value, $prev_value = '' ) 
     return true;
 }
 function add_post_meta( $post_id, $meta_key, $meta_value, $unique = false ) {
+    if ( ! empty( $GLOBALS['_cooked_test_update_post_meta_fails'] ) || ( $unique && isset( $GLOBALS['_cooked_test_post_meta'][ $post_id ][ $meta_key ] ) ) ) {
+        return false;
+    }
     $GLOBALS['_cooked_test_post_meta'][ $post_id ][ $meta_key ] = $meta_value;
     return true;
 }
@@ -787,6 +790,9 @@ function wp_insert_post( $postarr = [], $wp_error = false, $fire_after_hooks = t
     $GLOBALS['_cooked_test_inserted_posts'][] = wp_unslash( $postarr );
     if ( ! empty( $GLOBALS['_cooked_test_insert_post_fails'] ) ) {
         return $wp_error ? new WP_Error( 'db_insert_error', 'Could not insert post.' ) : 0;
+    }
+    if ( isset( $GLOBALS['_cooked_test_on_insert_post'] ) ) {
+        return call_user_func( $GLOBALS['_cooked_test_on_insert_post'], wp_unslash( $postarr ) );
     }
     return 1;
 }

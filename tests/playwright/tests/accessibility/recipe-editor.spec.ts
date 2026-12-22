@@ -88,6 +88,11 @@ for (const theme of ['light', 'dark'] as const) {
       const page = await adminContext.newPage();
       await page.goto(`/wp-admin/post.php?post=${seedRecipeId()}&action=edit`, { waitUntil: 'networkidle' });
       await page.locator('#cooked-recipe-tab-content').click();
+      // On a site updated from 1.x, the seed's recipe follows a template.
+      const customize = page.locator('.cooked-template-customize');
+      if (await customize.isVisible()) {
+        await customize.click();
+      }
       await page.locator('#cooked-recipe-tab-content-content .cooked-shortcode-list').first().waitFor();
 
       for (const summary of await page.locator('.cooked-shortcode-options > summary').all()) {

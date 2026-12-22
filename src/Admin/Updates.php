@@ -9,6 +9,8 @@
 
 namespace Cooked\Admin;
 
+use Cooked\Recipe\Templates;
+
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -492,6 +494,10 @@ class Updates {
                 'name'        => __( 'Remove session data from user meta', 'cooked' ),
                 'description' => __( 'Removes fields copied from the user session into cooked_user_meta.', 'cooked' ),
             ],
+            'move_recipe_layouts_to_templates'          => [
+                'name'        => __( 'Move recipe layouts to templates', 'cooked' ),
+                'description' => __( 'Lets recipes from before Cooked 2.0 follow a template. A layout that is not a template yet becomes one.', 'cooked' ),
+            ],
         ];
 
         $tools = [];
@@ -613,6 +619,7 @@ class Updates {
 				],
 				'2.0.0'  => [
 					'copy_shared_user_meta_to_site',
+					'move_recipe_layouts_to_templates',
 				],
 			]
         );
@@ -944,6 +951,232 @@ class Updates {
         }
 
         return $meta === $stored || (bool) update_user_meta( $user_id, $meta_key, $meta );
+    }
+
+    /**
+     * Let every recipe that has only its own layout follow a template with that layout.
+     *
+     * The layout stays stored with the recipe. Recipes that already have a template, or were
+     * customized, are left alone.
+     *
+     * @since 2.0.0
+     * @throws \RuntimeException When a template or a recipe could not be saved.
+     * @return void
+     */
+    private static function move_recipe_layouts_to_templates() {
+        $templates = self::templates_by_layout();
+        self::set_site_template( $templates );
+
+        list( $layouts, $without_layout ) = self::recipes_by_layout();
+        $failed_count                     = self::set_recipe_template( $without_layout, Templates::site_template()['key'] );
+
+        $names  = Templates::names();
+        $number = 0;
+        foreach ( $layouts as $comparable => $layout ) {
+            if ( '' === (string) $comparable ) {
+                // An empty layout shows nothing, and following a template would change that.
+                $key = Templates::CUSTOM;
+            } elseif ( isset( $templates[ $comparable ] ) ) {
+                $key = $templates[ $comparable ];
+            } else {
+                if ( 1 === count( $layout['recipes'] ) ) {
+                    $name = TemplatesScreen::clean_name( get_post_field( 'post_title', $layout['recipes'][0], 'raw' ) );
+                } else {
+                    do {
+                        /* translators: %d: number that tells apart the templates made from existing recipe layouts. */
+                        $name = sprintf( __( 'Layout %d', 'cooked' ), ++$number );
+                    } while ( in_array( $name, $names, true ) );
+                }
+                $key = self::add_template( $name, $layout['content'] );
+            }
+
+            $failed_count += self::set_recipe_template( $layout['recipes'], $key );
+        }
+
+        if ( $failed_count > 0 ) {
+            throw new \RuntimeException( sprintf( 'Could not save %d recipe(s).', (int) $failed_count ) );
+        }
+    }
+
+    /**
+     * Choose the site template of a site that has none: its saved default layout, or Classic.
+     *
+     * @since 2.0.0
+     * @param array<string|int, string> $templates Template keys by comparable layout. A new template is added.
+     * @throws \RuntimeException When the template or the option could not be saved.
+     * @return void
+     */
+    private static function set_site_template( &$templates ) {
+        if ( false !== get_option( Templates::SITE_OPTION ) ) {
+            return;
+        }
+
+        $key      = Templates::FALLBACK;
+        $settings = get_option( 'cooked_settings' );
+        if ( is_array( $settings ) && isset( $settings['default_content'] ) && is_string( $settings['default_content'] ) ) {
+            $layout     = wp_kses_post( wp_unslash( $settings['default_content'] ) );
+            $comparable = self::comparable_layout( $layout );
+            if ( '' !== $comparable ) {
+                $key                      = $templates[ $comparable ] ?? self::add_template( __( 'My default', 'cooked' ), $layout );
+                $templates[ $comparable ] = $key;
+            }
+        }
+
+        if ( ! update_option( Templates::SITE_OPTION, $key ) ) {
+            throw new \RuntimeException( 'Could not save the site template.' );
+        }
+    }
+
+    /**
+     * Get the existing templates by layout. The first of several with the same layout wins, so Classic comes first.
+     *
+     * @since 2.0.0
+     * @return array<string|int, string> Template keys by comparable layout.
+     */
+    private static function templates_by_layout() {
+        $templates = [];
+        foreach ( array_keys( Templates::names() ) as $key ) {
+            $template = Templates::get( (string) $key );
+            if ( $template ) {
+                $templates += [ self::comparable_layout( $template['content'] ) => $template['key'] ];
+            }
+        }
+
+        return $templates;
+    }
+
+    /**
+     * Get the recipes that have no template yet, grouped by layout, the most used layout first.
+     *
+     * Recipes without any settings are left out: Cooked Classic recipes that were never converted
+     * would lose their description and notes.
+     *
+     * @since 2.0.0
+     * @throws \RuntimeException When the recipes could not be read.
+     * @return array{0: array<string|int, array{content: string, recipes: int[]}>, 1: int[]} Layouts by comparable layout, and the recipes without one.
+     */
+    private static function recipes_by_layout() {
+        global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-off upgrade routine. Includes every status and language.
+        $recipe_ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s WHERE p.post_type = %s AND m.meta_id IS NULL ORDER BY p.ID", Templates::META_KEY, 'cp_recipe' ) );
+        self::throw_on_database_error();
+
+        $stored          = [];
+        $without_layout  = [];
+        $cache_suspended = wp_suspend_cache_addition();
+        wp_suspend_cache_addition( true );
+
+        try {
+            foreach ( $recipe_ids as $recipe_id ) {
+                $settings = get_post_meta( (int) $recipe_id, '_recipe_settings', true );
+
+                if ( ! is_array( $settings ) || ! $settings ) {
+                    continue;
+                }
+
+                if ( isset( $settings['content'] ) && is_string( $settings['content'] ) ) {
+                    $stored[ $settings['content'] ][] = (int) $recipe_id;
+                } else {
+                    $without_layout[] = (int) $recipe_id;
+                }
+            }
+        } finally {
+            wp_suspend_cache_addition( $cache_suspended );
+        }
+
+        // Before merging too, so the most used variant of a layout becomes the template.
+        uasort( $stored, [ __CLASS__, 'compare_usage' ] );
+
+        $recipes  = [];
+        $contents = [];
+        foreach ( $stored as $content => $ids ) {
+            // Recipe pages and saved templates are filtered the same way.
+            $content                = wp_kses_post( (string) $content );
+            $comparable             = self::comparable_layout( $content );
+            $contents              += [ $comparable => $content ];
+            $recipes[ $comparable ] = array_merge( $recipes[ $comparable ] ?? [], $ids );
+        }
+        uasort( $recipes, [ __CLASS__, 'compare_usage' ] );
+
+        $layouts = [];
+        foreach ( $recipes as $comparable => $ids ) {
+            $layouts[ $comparable ] = [
+                'content' => $contents[ $comparable ],
+                'recipes' => $ids,
+            ];
+        }
+
+        return [ $layouts, $without_layout ];
+    }
+
+    /**
+     * Sort lists of recipes: the longest first, then the one with the oldest recipe.
+     *
+     * @since 2.0.0
+     * @param int[] $a Recipe IDs.
+     * @param int[] $b Recipe IDs.
+     * @return int
+     */
+    private static function compare_usage( $a, $b ) {
+        return [ count( $b ), $a[0] ] <=> [ count( $a ), $b[0] ];
+    }
+
+    /**
+     * Reduce a layout to what makes it different from others. The editor changes line endings,
+     * whitespace between tags and paragraph tags by itself.
+     *
+     * @since 2.0.0
+     * @param string $layout Layout.
+     * @return string
+     */
+    private static function comparable_layout( $layout ) {
+        $replacements = [
+            '/\r\n?/'                  => "\n",
+            '#\s*</?p>\s*#'            => "\n\n",
+            '/(?<=[>\]])\s+(?=[<\[])/' => '',
+            '/\s*\n\s*\n\s*/'          => "\n\n",
+            '/[ \t]+/'                 => ' ',
+        ];
+
+        return trim( (string) preg_replace( array_keys( $replacements ), $replacements, $layout ) );
+    }
+
+    /**
+     * Add a template, or stop the update method so that it is tried again.
+     *
+     * @since 2.0.0
+     * @param string $name   Template name.
+     * @param string $layout Layout.
+     * @throws \RuntimeException When the template could not be saved.
+     * @return string The template's key.
+     */
+    private static function add_template( $name, $layout ) {
+        $key = Templates::save( $name, $layout );
+        if ( false === $key ) {
+            throw new \RuntimeException( 'Could not save a template.' );
+        }
+
+        return $key;
+    }
+
+    /**
+     * Set the template of recipes that have none.
+     *
+     * @since 2.0.0
+     * @param int[]  $recipe_ids Recipe IDs.
+     * @param string $key        Template key, or Templates::CUSTOM.
+     * @return int Number of recipes that could not be saved.
+     */
+    private static function set_recipe_template( $recipe_ids, $key ) {
+        $failed_count = 0;
+        foreach ( $recipe_ids as $recipe_id ) {
+            if ( ! add_post_meta( $recipe_id, Templates::META_KEY, $key, true ) ) {
+                ++$failed_count;
+            }
+        }
+
+        return $failed_count;
     }
 
     /**

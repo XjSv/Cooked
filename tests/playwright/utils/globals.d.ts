@@ -2,6 +2,7 @@
 interface TinyMCEEditor {
   getContent: (args?: { format?: string }) => string;
   setContent: (content: string) => void;
+  initialized?: boolean;
 }
 
 interface Window {

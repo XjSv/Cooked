@@ -13,6 +13,12 @@ parameters:
 			path: src/Admin/Updates.php
 
 		-
+			message: '#^Static method Cooked\\Admin\\Updates\:\:move_recipe_layouts_to_templates\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Admin/Updates.php
+
+		-
 			message: '#^Static method Cooked\\Admin\\Updates\:\:fix_recipe_line_endings\(\) is unused\.$#'
 			identifier: method.unused
 			count: 1

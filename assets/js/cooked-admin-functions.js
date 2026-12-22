@@ -247,16 +247,11 @@ var cookedSortableTouchHandler = function(event) {
                 ).then(function(result) {
                     return result && result.success ? result.data.content : $.Deferred().reject();
                 }).done(function(content) {
-                    var editor = window.tinymce ? window.tinymce.get('_recipe_settings_content') : null;
-
                     // Another template was picked in the meantime.
                     if (key !== $templateMenu.val()) {
                         return;
                     }
-                    $('#_recipe_settings_content').val(content);
-                    if (editor) {
-                        editor.setContent(content);
-                    }
+                    window.cookedLayoutEditor('_recipe_settings_content').setContent(content);
                     editorTemplate = key;
                     open();
                 }).fail(function() {
@@ -305,9 +300,6 @@ var cookedSortableTouchHandler = function(event) {
             });
 
             $templateSave.on('click', function() {
-                var editor = window.tinymce ? window.tinymce.get('_recipe_settings_content') : null,
-                    content = editor && !editor.isHidden() ? editor.getContent() : $('#_recipe_settings_content').val();
-
                 if (!$.trim($templateName.val())) {
                     $templateName.trigger('focus');
                     return;
@@ -319,7 +311,7 @@ var cookedSortableTouchHandler = function(event) {
                     {
                         action: 'cooked_save_as_template',
                         name: $templateName.val(),
-                        content: content,
+                        content: window.cookedLayoutEditor('_recipe_settings_content').getContent(),
                         nonce: templateVars.cooked_save_as_template_nonce
                     },
                     null,

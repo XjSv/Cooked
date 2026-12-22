@@ -120,6 +120,12 @@ test.describe('Keyboard: recipe editor', () => {
     await tabTo(page, '.cooked-template-customize', 5);
     await page.keyboard.press('Enter');
     await expect(page.locator('.cooked-template-go-back')).toBeFocused();
+    const image = page.locator('.cooked-layout-block', { hasText: 'Featured image' });
+    await image.locator('.cooked-layout-up').focus();
+    const position = await image.evaluate((row) => Array.from(row.parentNode!.children).indexOf(row));
+    await page.keyboard.press('Enter');
+    await expect(image.locator('.cooked-layout-up')).toBeFocused();
+    await expect(page.locator('.cooked-layout-status')).toContainText(`Featured image moved to position ${position} of `);
     const options = page.locator('.cooked-shortcode-options').first();
     await options.locator('summary').focus();
     await page.keyboard.press('Enter');

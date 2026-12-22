@@ -88,16 +88,6 @@
         window.cookedEnhanceSelects( '.cooked-admin-screen select' );
     }
 
-    // The Templates screen's editor. WordPress must not start it by itself: moving the screen into
-    // the frame reloads the editor's iframe, which leaves it empty.
-    function startTemplateEditor() {
-        var id = 'cooked_template_content',
-            wrap = document.getElementById( 'wp-' + id + '-wrap' );
-        if ( wrap && wrap.classList.contains( 'tmce-active' ) && window.tinymce ) {
-            window.tinymce.init( window.tinyMCEPreInit.mceInit[ id ] );
-        }
-    }
-
     // What's New "View Full Changelog": the whole readme.txt changelog, fetched once.
     function ChangelogModal( props ) {
         var state = useState( { html: null, error: false } ),
@@ -799,7 +789,6 @@
             document.getElementById( 'cooked-admin-app' ).classList.add( 'cooked-admin-ready' );
             // After cooked-admin-functions.js has wrapped the selects (on DOM ready).
             window.jQuery( enhanceSelects );
-            window.jQuery( startTemplateEditor );
 
             function onPopState() {
                 var next = screenFromUrl();

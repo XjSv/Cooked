@@ -64,7 +64,8 @@ for (const theme of ['light', 'dark'] as const) {
         const page = await adminContext.newPage();
         await openScreen(page, `cooked_templates${view}`);
         if (view) {
-          await page.locator('#cooked_template_content_ifr').waitFor();
+          await page.locator('.cooked-layout-toggle').first().click();
+          await page.locator('.cooked-layout-add').click();
         }
         // The editor's toolbar is WordPress's own.
         await expectAccessible(page, { exclude: ['#adminmenumain', '.wp-editor-wrap'] });

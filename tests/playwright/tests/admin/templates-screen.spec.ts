@@ -1,5 +1,6 @@
 import type { BrowserContext, Page } from '@playwright/test';
 import { test, expect } from '../../utils/fixtures';
+import { getLayout, setLayout, TEMPLATE_LAYOUT } from '../../utils/layout-editor';
 import { ADMIN_USER, CONTRIB_USER } from '../../utils/users';
 import { deletePost, getCookedSettings, setCookedSettings, wpCliArgs } from '../../utils/wp-cli';
 
@@ -31,12 +32,6 @@ async function open(context: BrowserContext, args = ''): Promise<Page> {
 }
 
 const card = (page: Page, key: string) => page.locator(`.cooked-templates-card[data-template="${key}"]`);
-
-async function setLayout(page: Page, html: string): Promise<void> {
-  await page.locator('#cooked_template_content_ifr').waitFor();
-  await page.waitForFunction(() => window.tinyMCE.get('cooked_template_content')?.initialized);
-  await page.evaluate((content) => window.tinyMCE.get('cooked_template_content')!.setContent(content), html);
-}
 
 async function submit(page: Page, action: string): Promise<void> {
   const form = page.locator(`form:has(input[name="do"][value="${action}"])`);
@@ -72,7 +67,7 @@ test('adding a template and editing it changes the recipes that follow it', asyn
   const page = await open(adminContext);
   await page.locator('.cooked-templates-add').click();
   await page.locator('#cooked-template-name').fill('E2E Holiday');
-  await setLayout(page, '<p>E2E first layout</p>');
+  await setLayout(page, TEMPLATE_LAYOUT, '<p>E2E first layout</p>');
   await submit(page, 'save');
   await expect(page.locator('.cooked-templates-message')).toHaveText('Template saved.');
   await expect(page.locator('.cooked-templates h2')).toHaveText('Edit template: E2E Holiday');
@@ -87,7 +82,7 @@ test('adding a template and editing it changes the recipes that follow it', asyn
   await expect(page.locator('.cooked-templates-reach')).toHaveText('Saving changes the layout of 1 recipe.');
   // The new name does not change the key the recipes have.
   await page.locator('#cooked-template-name').fill('E2E Christmas');
-  await setLayout(page, '<p>E2E second layout</p>');
+  await setLayout(page, TEMPLATE_LAYOUT, '<p>E2E second layout</p>');
   await submit(page, 'save');
   await page.goto(`/?p=${id}`);
   await expect(page.getByText('E2E second layout')).toBeVisible();
@@ -98,7 +93,7 @@ test('the editor survives a reload and the Templates tab goes back to the list',
   await expect(page).toHaveURL(/template=e2e-holiday/);
   await page.reload({ waitUntil: 'networkidle' });
   await expect(page.locator('#cooked-template-name')).toHaveValue('E2E Christmas');
-  await page.waitForFunction(() => window.tinyMCE.get('cooked_template_content')?.getContent().includes('E2E second layout'));
+  expect(await getLayout(page, TEMPLATE_LAYOUT)).toContain('E2E second layout');
 
   await page.locator('.cooked-admin-page-tab', { hasText: 'Import' }).click();
   await expect(page.locator('.cooked-templates')).toBeHidden();
@@ -134,13 +129,13 @@ test('choosing the site template', async ({ adminContext }) => {
 test('Classic can be edited and restored', async ({ adminContext }) => {
   const page = await open(adminContext, '&template=classic');
   await expect(page.locator('.cooked-templates details')).toHaveCount(0);
-  await setLayout(page, '<p>E2E my classic</p>');
+  await setLayout(page, TEMPLATE_LAYOUT, '<p>E2E my classic</p>');
   await submit(page, 'save');
   await expect(page).toHaveURL(/template=classic/);
   await page.locator('.cooked-templates summary', { hasText: 'Restore original' }).click();
   await submit(page, 'restore');
   await expect(page.locator('.cooked-templates-message')).toHaveText('The original template is back.');
-  await page.waitForFunction(() => window.tinyMCE.get('cooked_template_content')?.getContent().includes('[cooked-ingredients'));
+  expect(await getLayout(page, TEMPLATE_LAYOUT)).toContain('[cooked-ingredients');
 });
 
 test('deleting a template moves its recipes', async ({ adminContext }) => {
@@ -174,7 +169,7 @@ test('a Recipe Editor only gets the Templates screen, a contributor none', async
     await expect(page.locator('.cooked-admin-screen')).toHaveCount(1);
     await expect(page.locator('#cooked-settings-panel, .cooked-admin-search')).toHaveCount(0);
     await page.goto('/wp-admin/admin.php?page=cooked_templates&template=e2e-summer', { waitUntil: 'networkidle' });
-    await setLayout(page, '<p>E2E by a recipe editor</p>');
+    await setLayout(page, TEMPLATE_LAYOUT, '<p>E2E by a recipe editor</p>');
     await submit(page, 'save');
     await expect(page.locator('.cooked-templates-message')).toHaveText('Template saved.');
 
@@ -192,10 +187,10 @@ test('the classic interface has the same screen', async ({ adminContext }) => {
   try {
     const page = await open(adminContext, '&template=e2e-summer');
     await expect(page.locator('.cooked-settings-header')).toContainText('Cooked Templates');
-    await setLayout(page, '<p>E2E classic interface</p>');
+    await setLayout(page, TEMPLATE_LAYOUT, '<p>E2E classic interface</p>');
     await submit(page, 'save');
     await expect(page.locator('.cooked-templates-message')).toHaveText('Template saved.');
-    await page.waitForFunction(() => window.tinyMCE.get('cooked_template_content')?.getContent().includes('E2E classic interface'));
+    expect(await getLayout(page, TEMPLATE_LAYOUT)).toContain('E2E classic interface');
   } finally {
     setCookedSettings(originalSettings);
   }

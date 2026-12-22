@@ -1,6 +1,7 @@
 import { type Page } from '@playwright/test';
 import { test, expect } from '../../utils/fixtures';
 import { fillAndPublishAdminRecipe } from '../../utils/form';
+import { getLayout, RECIPE_LAYOUT, setLayout } from '../../utils/layout-editor';
 import { gotoSettingsSection, saveSettings } from '../../utils/settings';
 import { deletePost, getCookedSettings, setCookedSettings } from '../../utils/wp-cli';
 
@@ -23,23 +24,11 @@ async function openAllergensMetabox(page: Page): Promise<void> {
 }
 
 async function ensureAllergensShortcode(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    const editor = window.tinyMCE?.get('_recipe_settings_content');
-    if (editor) {
-      const content = (editor as unknown as { getContent: () => string }).getContent();
-      if (!content.includes('allergens')) {
-        editor.setContent(content + '<p>[cooked-info left="allergens"]</p>');
-      }
-      return;
-    }
-
-    const textarea = document.querySelector('#_recipe_settings_content') as HTMLTextAreaElement | null;
-    if (textarea && !textarea.value.includes('allergens')) {
-      textarea.value += '<p>[cooked-info left="allergens"]</p>';
-    }
-  });
+  const layout = await getLayout(page, RECIPE_LAYOUT);
+  if (!layout.includes('allergens')) {
+    await setLayout(page, RECIPE_LAYOUT, `${layout}<p>[cooked-info left="allergens"]</p>`);
+  }
 }
-
 
 async function searchBrowseRecipes(page: Page, query: string): Promise<void> {
   await page.goto('/browse-recipes', { waitUntil: 'networkidle' });

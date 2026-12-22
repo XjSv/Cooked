@@ -41,19 +41,6 @@ $cooked_form_fields = function ( $action, $key ) {
         $cooked_recipes  = $cooked_is_new ? 0 : ( $cooked_usage[ $cooked_key ] ?? 0 );
         $cooked_is_site  = $cooked_key === $cooked_site_key;
         $cooked_built_in = Templates::is_built_in( $cooked_key );
-        $cooked_editor   = [
-            'media_buttons' => false,
-            'wpautop'       => false,
-            'editor_height' => 400,
-            'textarea_name' => 'content',
-        ];
-        if ( ! Cooked_Admin_Enqueues::use_classic_ui() ) {
-            $cooked_editor['tinymce'] = [
-                'content_style' => Cooked_Admin_Enqueues::recipe_editor_content_style( true, Cooked_Settings::admin_dark_mode() ),
-                // cooked-admin-app.js starts it after moving this screen into the frame.
-                'wp_skip_init'  => true,
-            ];
-        }
         ?>
         <p class="cooked-templates-back"><a href="<?php echo esc_url( TemplatesScreen::url() ); ?>"><span aria-hidden="true">&larr;</span> <?php esc_html_e( 'All templates', 'cooked' ); ?></a></p>
 
@@ -86,8 +73,8 @@ $cooked_form_fields = function ( $action, $key ) {
             <?php $cooked_form_fields( 'save', $cooked_key ); ?>
             <label for="cooked-template-name"><?php esc_html_e( 'Name', 'cooked' ); ?></label>
             <input type="text" id="cooked-template-name" name="name" class="regular-text" value="<?php echo esc_attr( $cooked_edited['name'] ); ?>" required>
-            <label for="cooked_template_content"><?php esc_html_e( 'Layout', 'cooked' ); ?></label>
-            <?php wp_editor( wp_specialchars_decode( $cooked_edited['content'] ), 'cooked_template_content', $cooked_editor ); ?>
+            <h3><?php esc_html_e( 'Layout', 'cooked' ); ?></h3>
+            <?php \Cooked\Admin\LayoutEditor::render( $cooked_edited['content'], 'cooked_template_content', 'content', Cooked_Settings::admin_dark_mode() ); ?>
             <p><button type="submit" class="button button-primary"><?php esc_html_e( 'Save Template', 'cooked' ); ?></button></p>
         </form>
 

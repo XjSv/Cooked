@@ -1,5 +1,6 @@
 import type { BrowserContext, Page } from '@playwright/test';
 import { test, expect } from '../../utils/fixtures';
+import { getLayout, RECIPE_LAYOUT, setLayout } from '../../utils/layout-editor';
 import { ADMIN_USER, CONTRIB_USER } from '../../utils/users';
 import { deletePost, getCookedSettings, setCookedSettings, wpCliArgs } from '../../utils/wp-cli';
 
@@ -38,16 +39,6 @@ async function openLayout(context: BrowserContext, id: string): Promise<Page> {
 async function pickTemplate(page: Page, name: string): Promise<void> {
   await page.locator('.cooked-template-actions .ts-control').click();
   await page.locator('.cooked-template-actions .ts-dropdown .option', { hasText: name }).click();
-}
-
-const editorContent = (page: Page) =>
-  page.evaluate(() => {
-    const editor = window.tinyMCE ? window.tinyMCE.get('_recipe_settings_content') : null;
-    return editor ? editor.getContent() : (document.getElementById('_recipe_settings_content') as HTMLTextAreaElement).value;
-  });
-
-async function setEditorContent(page: Page, content: string): Promise<void> {
-  await page.evaluate((html) => window.tinyMCE.get('_recipe_settings_content')!.setContent(html), content);
 }
 
 async function save(page: Page): Promise<void> {
@@ -92,14 +83,14 @@ test('customizing starts from the chosen template and going back keeps the saved
   await expect(page.locator('.cooked-template-notice')).toBeVisible();
   await expect(page.locator('.cooked-template-go-back')).toBeFocused();
   await expect(page.locator('.cooked-template-go-back')).toHaveText('Go back to E2E Holiday');
-  expect(await editorContent(page)).toContain('E2E holiday layout');
+  expect(await getLayout(page, RECIPE_LAYOUT)).toContain('E2E holiday layout');
 
   // Going back and customizing again does not lose what was typed.
-  await setEditorContent(page, OWN_LAYOUT);
+  await setLayout(page, RECIPE_LAYOUT, OWN_LAYOUT);
   await page.locator('.cooked-template-go-back').click();
   await expect(page.locator('.cooked-template-customize')).toBeFocused();
   await page.locator('.cooked-template-customize').click();
-  expect(await editorContent(page)).toContain('E2E own layout');
+  expect(await getLayout(page, RECIPE_LAYOUT)).toContain('E2E own layout');
   await save(page);
   expect(stored(id).template).toBe('custom');
   expect(stored(id).content).toContain('E2E own layout');

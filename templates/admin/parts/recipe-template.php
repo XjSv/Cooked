@@ -4,7 +4,7 @@
  *
  * Included by both Layout tabs (classic and new), with $post_id and $recipe_settings. A card for
  * a recipe that follows a template, and an editor for one with its own layout; both are printed
- * and cooked-admin-functions.js switches between them. Sets $cooked_is_custom.
+ * and cooked-admin-functions.js switches between them.
  *
  * @package     Cooked
  * @subpackage  Admin
@@ -22,18 +22,6 @@ $cooked_can_edit_templates = current_user_can( \Cooked\Admin\TemplatesScreen::CA
 
 // A recipe saved before templates existed sends an empty value, which changes nothing.
 $cooked_template_value = $cooked_is_custom ? get_post_meta( $post_id, \Cooked\Recipe\Templates::META_KEY, true ) : $cooked_template['key'];
-
-$cooked_editor_settings = [
-    'teeny'         => false,
-    'media_buttons' => false,
-    'wpautop'       => false,
-    'editor_height' => 400,
-    'textarea_name' => '_recipe_settings[content]',
-    'quicktags'     => true,
-];
-if ( ! Cooked_Admin_Enqueues::use_classic_ui() ) {
-    $cooked_editor_settings['tinymce'] = [ 'content_style' => Cooked_Admin_Enqueues::recipe_editor_content_style( true ) ];
-}
 ?>
 <section class="cooked-recipe-section cooked-recipe-template" id="cooked-recipe-template" data-site-template="<?php echo esc_attr( $cooked_site_template['key'] ); ?>" data-editor-template="<?php echo esc_attr( $cooked_template['key'] ); ?>">
     <input type="hidden" name="_cooked_template" value="<?php echo esc_attr( $cooked_template_value ); ?>">
@@ -116,6 +104,6 @@ if ( ! Cooked_Admin_Enqueues::use_classic_ui() ) {
             </div>
         <?php endif; ?>
         <p class="cooked-template-notice" role="status"><?php esc_html_e( "This recipe has its own layout. Changes to your templates won't reach it.", 'cooked' ); ?></p>
-        <?php wp_editor( wp_specialchars_decode( $cooked_is_custom ? $recipe_settings['content'] : $cooked_template['content'] ), '_recipe_settings_content', $cooked_editor_settings ); ?>
+        <?php \Cooked\Admin\LayoutEditor::render( $cooked_is_custom ? $recipe_settings['content'] : $cooked_template['content'], '_recipe_settings_content', '_recipe_settings[content]' ); ?>
     </div>
 </section>

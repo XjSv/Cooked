@@ -1,0 +1,359 @@
+// The editor for a layout (src/Admin/LayoutEditor.php, cooked-layout-editor.js), in the recipe
+// editor and on the Templates screen, in the classic and the new layout. The ID outweighs the
+// recipe editor's field styles.
+
+:is(#cooked_recipe_settings, .cooked-templates) .cooked-layout-editor {
+    color: var(--cooked-color-text);
+    font-size: 13px;
+    line-height: 1.5;
+
+    [hidden] {
+        display: none !important;
+    }
+
+    .cooked-layout-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .cooked-layout-views {
+        display: flex;
+        flex: none;
+        padding: 3px;
+        border-radius: 6px;
+        background: var(--cooked-color-border);
+
+        button {
+            height: 30px;
+            padding: 0 14px;
+            border: 0;
+            border-radius: var(--cooked-radius-sm);
+            background: none;
+            color: var(--cooked-color-text);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+
+            &[aria-pressed="true"] {
+                background: var(--cooked-color-surface);
+                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+            }
+
+            &:focus-visible {
+                outline: var(--cooked-focus-ring);
+                outline-offset: 1px;
+            }
+        }
+    }
+
+    .cooked-layout-hint {
+        flex: 1 1 260px;
+        margin: 0;
+        color: var(--cooked-color-text-muted);
+        font-size: 13px;
+    }
+
+    .cooked-layout-list,
+    .cooked-layout-choices {
+        margin: 0 0 10px;
+        padding: 0;
+        border: 1px solid var(--cooked-color-border);
+        border-radius: var(--cooked-radius);
+        background: var(--cooked-color-surface);
+        list-style: none;
+
+        &:empty {
+            display: none;
+        }
+
+        > li {
+            margin: 0;
+            padding: 0;
+
+            & + li {
+                border-top: 1px solid var(--cooked-color-border);
+            }
+        }
+    }
+
+    .cooked-layout-block {
+        background: var(--cooked-color-surface);
+
+        &:first-child {
+            border-radius: var(--cooked-radius) var(--cooked-radius) 0 0;
+        }
+
+        &:last-child {
+            border-radius: 0 0 var(--cooked-radius) var(--cooked-radius);
+        }
+
+        &:only-child,
+        &.ui-sortable-helper {
+            border-radius: var(--cooked-radius);
+        }
+
+        &.ui-sortable-helper {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+        }
+
+        &.is-hidden {
+            background: var(--cooked-color-surface-muted);
+
+            .cooked-layout-text strong {
+                font-weight: 400;
+                text-decoration: line-through;
+            }
+        }
+    }
+
+    .cooked-layout-row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 8px 12px;
+
+        @media screen and (max-width: 600px) {
+            flex-wrap: wrap;
+        }
+    }
+
+    .cooked-icon-drag {
+        position: static;
+        flex: none;
+        width: auto;
+        height: auto;
+        margin: 0;
+        padding: 6px 2px;
+        color: var(--cooked-color-text-muted);
+        font-size: 14px;
+        line-height: 1;
+        cursor: grab;
+    }
+
+    .cooked-layout-text {
+        flex: 1;
+        min-width: 0;
+
+        strong {
+            display: block;
+            color: var(--cooked-color-text);
+            font-size: 13px;
+            font-weight: 600;
+        }
+    }
+
+    .cooked-layout-desc {
+        display: -webkit-box;
+        overflow: hidden;
+        color: var(--cooked-color-text); // muted text on a hidden row's fill is 4.49:1
+        font-size: 12px;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .cooked-layout-actions {
+        display: flex;
+        flex: none;
+        gap: 6px;
+
+        @media screen and (max-width: 600px) {
+            width: 100%;
+            justify-content: flex-end;
+        }
+
+        .button {
+            min-width: 32px;
+            min-height: 30px;
+            margin: 0;
+            padding: 0 10px;
+            border-color: var(--cooked-color-border);
+            border-radius: var(--cooked-radius-sm);
+            background: var(--cooked-color-surface);
+            color: var(--cooked-color-text);
+            font-size: 12px;
+            line-height: 28px;
+
+            &:hover {
+                border-color: var(--cooked-color-accent-strong);
+                color: var(--cooked-color-accent-strong);
+            }
+
+            &[aria-disabled="true"] {
+                border-color: var(--cooked-color-border);
+                color: var(--cooked-color-text);
+                opacity: 0.35;
+                cursor: default;
+            }
+        }
+
+        .cooked-layout-toggle {
+            color: var(--cooked-color-accent-strong);
+        }
+
+        .cooked-layout-hide {
+            min-width: 54px;
+        }
+
+        .cooked-layout-up .cooked-icon {
+            display: inline-block;
+            transform: rotate(180deg);
+        }
+    }
+
+    .cooked-layout-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: 14px 16px;
+        align-items: start;
+        padding: 14px 16px 16px;
+        border-top: 1px solid var(--cooked-color-border);
+        border-radius: inherit;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+        background: var(--cooked-color-surface-muted);
+
+        > code {
+            grid-column: 1 / -1;
+            padding: 6px 10px;
+            border: 1px solid var(--cooked-color-border);
+            border-radius: var(--cooked-radius-sm);
+            background: var(--cooked-color-surface);
+            color: var(--cooked-color-text);
+            font-size: 12px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .cooked-layout-option {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+
+        label {
+            margin: 0;
+            color: var(--cooked-color-text);
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        select,
+        > input {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: none;
+            min-height: 36px;
+            margin: 0;
+            padding: 0 24px 0 10px;
+            border: 1px solid #8c8f94;
+            border-radius: var(--cooked-radius-sm);
+            background-color: var(--cooked-color-surface);
+            color: var(--cooked-color-text);
+            font-size: 13px;
+
+            &:focus {
+                border-color: var(--cooked-color-accent-strong);
+                box-shadow: 0 0 0 1px var(--cooked-color-accent-strong);
+                outline: none;
+            }
+        }
+
+        // Tom Select: the names, as chips.
+        .ts-control {
+            min-height: 36px;
+            padding: 5px 8px;
+            border: 1px solid #8c8f94;
+            border-radius: var(--cooked-radius-sm);
+            background: var(--cooked-color-surface);
+            color: var(--cooked-color-text);
+            box-shadow: none;
+            font-size: 13px;
+
+            > input {
+                width: auto;
+                min-height: 0;
+                border: 0 !important;
+                color: var(--cooked-color-text);
+            }
+        }
+
+        .ts-wrapper.focus .ts-control {
+            border-color: var(--cooked-color-accent-strong);
+            box-shadow: 0 0 0 1px var(--cooked-color-accent-strong);
+        }
+
+        .ts-wrapper.multi .ts-control > .item {
+            margin: 0 4px 3px 0;
+            padding: 2px 8px;
+            border: 0;
+            border-radius: var(--cooked-radius-sm);
+            background: var(--cooked-color-accent-soft);
+            color: var(--cooked-color-text);
+            text-shadow: none;
+            box-shadow: none;
+            cursor: move;
+
+            .remove {
+                border-left: 0;
+            }
+        }
+
+        .ts-dropdown {
+            border: 1px solid #8c8f94;
+            border-radius: var(--cooked-radius-sm);
+            background: var(--cooked-color-surface);
+            color: var(--cooked-color-text);
+            font-size: 13px;
+
+            .active {
+                background: var(--cooked-color-accent-soft);
+                color: var(--cooked-color-accent-strong);
+            }
+        }
+    }
+
+    .cooked-layout-choices {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+        gap: 6px;
+        margin: 10px 0 0;
+        padding: 8px;
+
+        > li + li {
+            border: 0;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 8px 10px;
+            border: 0;
+            border-radius: var(--cooked-radius-sm);
+            background: none;
+            color: var(--cooked-color-text);
+            font-size: 12px;
+            line-height: 1.5;
+            text-align: left;
+            cursor: pointer;
+
+            &:hover {
+                background: var(--cooked-color-accent-soft);
+            }
+
+            &:focus-visible {
+                outline: var(--cooked-focus-ring);
+            }
+        }
+
+        strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+        }
+    }
+}

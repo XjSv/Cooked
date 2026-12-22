@@ -213,9 +213,12 @@
 .cooked-templates-form {
     margin-top: 20px;
 
-    > label {
+    > label,
+    > h3 {
         display: block;
-        margin-bottom: 6px;
+        margin: 0 0 6px;
+        color: var(--cooked-color-text);
+        font-size: 13px;
         font-weight: 600;
     }
 

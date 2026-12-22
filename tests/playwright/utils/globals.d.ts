@@ -10,6 +10,7 @@ interface Window {
     get: (id: string) => TinyMCEEditor | null;
     editors: { [key: string]: unknown };
   };
+  cookedLayoutEditor: (id: string) => { getContent: () => string; setContent: (content: string) => void };
   jQuery: (element: Element) => { data: (key: string, value: string) => void };
   xssTriggered?: boolean;
 }

@@ -533,6 +533,26 @@ class Enqueues {
                     /* translators: %s: name of a recipe template. */
                     'i18n_saved_as_template'         => __( 'Saved as the %s template. Update the recipe to let it follow the new template.', 'cooked' ),
                     'i18n_save_as_template_failed'   => __( 'The template could not be saved. Nothing was changed, so it is safe to try again.', 'cooked' ),
+                    'i18n_layout_shortcodes'         => __( 'Shortcodes', 'cooked' ),
+                    'i18n_layout_html'               => __( 'HTML', 'cooked' ),
+                    'i18n_layout_default'            => __( 'Default', 'cooked' ),
+                    'i18n_layout_options'            => __( 'Options', 'cooked' ),
+                    /* translators: %s: name of a layout block, e.g. "Ingredients". */
+                    'i18n_layout_options_for'        => __( 'Options: %s', 'cooked' ),
+                    'i18n_layout_show'               => __( 'Show', 'cooked' ),
+                    /* translators: %s: name of a layout block, e.g. "Ingredients". */
+                    'i18n_layout_show_block'         => __( 'Show %s', 'cooked' ),
+                    'i18n_layout_hide'               => __( 'Hide', 'cooked' ),
+                    /* translators: %s: name of a layout block, e.g. "Ingredients". */
+                    'i18n_layout_hide_block'         => __( 'Hide %s', 'cooked' ),
+                    /* translators: %s: name of a layout block, e.g. "Ingredients". */
+                    'i18n_layout_move_up'            => __( 'Move %s up', 'cooked' ),
+                    /* translators: %s: name of a layout block, e.g. "Ingredients". */
+                    'i18n_layout_move_down'          => __( 'Move %s down', 'cooked' ),
+                    /* translators: 1: name of a layout block, e.g. "Ingredients", 2: its new position, 3: number of blocks. */
+                    'i18n_layout_moved'              => __( '%1$s moved to position %2$d of %3$d.', 'cooked' ),
+                    /* translators: %s: name of a layout block, e.g. "Ingredients". */
+                    'i18n_layout_added'              => __( '%s added at the end.', 'cooked' ),
                     'i18n_confirm_clear_nutrition'   => __( 'Clear every nutrition value for this recipe? Nothing is saved until you update the recipe.', 'cooked' ),
                     /* translators: confirmation for migrating all ### recipes, where ### displays the total number for the migration. */
                     'i18n_confirm_migrate_recipes'   => sprintf( __( 'Please confirm that you are ready to migrate all %s recipes.', 'cooked' ), number_format( $total_old_recipes ) ),
@@ -592,8 +612,9 @@ class Enqueues {
                 wp_localize_script( 'cooked-admin-functions', 'cooked_admin_functions_js_vars', $cooked_js_vars );
                 wp_enqueue_script( 'cooked-admin-functions' );
 
-                // The minified admin bundle already includes the migration script.
+                // The minified admin bundle already includes these scripts.
                 if ( COOKED_DEV ) {
+                    wp_enqueue_script( 'cooked-layout-editor', COOKED_URL . 'assets/js/cooked-layout-editor.js', [ 'cooked-admin-functions' ], COOKED_VERSION, true );
                     wp_enqueue_script( 'cooked-migration', COOKED_URL . 'assets/js/cooked-migration.js', [ 'cooked-admin-functions' ], COOKED_VERSION, true );
                 }
             endif;

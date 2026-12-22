@@ -82,7 +82,7 @@ Edit the source files, not the generated `.min` files.
 
 ### JavaScript
 
-- Core sources are in `assets/js/`. `cooked-admin-functions.js` and `cooked-migration.js` ship as one bundle, `cooked-admin-functions.min.js`. `cooked-admin-app.js`, `cooked-conditions.js`, `cooked-gallery.js` and `cooked-widgets.js` are not minified.
+- Core sources are in `assets/js/`. `cooked-admin-functions.js`, `cooked-layout-editor.js` and `cooked-migration.js` ship as one bundle, `cooked-admin-functions.min.js`. `cooked-admin-app.js`, `cooked-conditions.js`, `cooked-gallery.js` and `cooked-widgets.js` are not minified.
 - Pro sources are in `assets/js/cooked-pro-functions.js` and `modules/{module}/`.
 - Add a new file to `gulpfile.js`. In core, add it to `frontendScripts` or `adminScripts`. In Pro, add a task, a `watch()` line, and an entry in both the `build` and `default` series.
 - Load minified files through the `COOKED_DEV` switch. When it is `true`, the sources load (the Mimis Recipes DDEV site sets it) and Cooked's asset URLs are versioned by file modification time:

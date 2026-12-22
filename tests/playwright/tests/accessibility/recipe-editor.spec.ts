@@ -1,5 +1,6 @@
 import { test } from '../../utils/fixtures';
 import { expectAccessible } from '../../utils/a11y';
+import { RECIPE_LAYOUT, showShortcodes } from '../../utils/layout-editor';
 import { fullRecipeId } from '../../utils/seed';
 import { ADMIN_USER } from '../../utils/users';
 import { wpCliArgs } from '../../utils/wp-cli';
@@ -7,7 +8,7 @@ import { wpCliArgs } from '../../utils/wp-cli';
 // The recipe editor's new layout, on the seed's full recipe so every tab has content: the Cooked
 // meta box (Details tab) and the Allergens box, in light and dark mode, with the Difficulty select
 // open and a help tooltip showing; the Ingredients, Directions, Nutrition and Gallery tabs; and
-// the Layout tab, customized with every options table open and following a template. TinyMCE's
+// the Layout tab, customized (as blocks with their options open, and as shortcodes) and following a template. TinyMCE's
 // toolbars are WordPress core markup (unnamed buttons nested in role="button" containers on
 // every classic editor), so the scans skip them.
 
@@ -95,11 +96,19 @@ for (const theme of ['light', 'dark'] as const) {
       }
       await page.locator('#cooked-recipe-tab-content-content .cooked-shortcode-list').first().waitFor();
 
+      // Scan the blocks with every option open, one hidden, and the list of blocks to add.
+      for (const toggle of await page.locator('.cooked-layout-toggle').all()) {
+        await toggle.click();
+      }
+      await page.locator('.cooked-layout-hide').nth(1).click();
+      await page.locator('.cooked-layout-add').click();
       for (const summary of await page.locator('.cooked-shortcode-options > summary').all()) {
         await summary.click();
       }
       // Scan once they have eased open (they fade in).
       await page.waitForFunction(() => document.getAnimations().length === 0);
+      await expectAccessible(page, { include: ['#cooked-recipe-tab-content-content'] });
+      await showShortcodes(page, RECIPE_LAYOUT);
       await expectAccessible(page, { include: ['#cooked-recipe-tab-content-content'], exclude: [TINYMCE_TOOLBARS] });
 
       await page.locator('.cooked-template-go-back').click();

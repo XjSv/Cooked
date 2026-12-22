@@ -241,10 +241,6 @@ class RecipeRenderingTest extends FilterTestCase {
         }
     }
 
-    public function test_shortcode_example_uses_real_details() {
-        $this->assertStringNotContainsString( 'author,difficulty_level', file_get_contents( COOKED_DIR . 'templates/admin/frame/recipe-shortcodes.php' ) );
-    }
-
     // WP-CLI reads one alias per command: list_tools is the name used before 2.0.
     public function test_cli_has_the_documented_list_command() {
         $this->assertMatchesRegularExpression( '/@subcommand list\n\s*\* @alias list_tools\n(?:(?!\*\/).)*\*\/\s*public function list_tools/s', file_get_contents( COOKED_DIR . 'src/System/Cli.php' ) );

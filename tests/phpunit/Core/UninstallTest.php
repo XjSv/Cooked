@@ -58,6 +58,7 @@ class UninstallTest extends FilterTestCase {
             'advanced' => [ 'delete_cooked_data_on_uninstall' ],
         ];
         $GLOBALS['_cooked_test_options']['cooked_pro_license_status'] = 'valid';
+        $GLOBALS['_cooked_test_options']['cooked_pro_diet_terms_version'] = 'abc';
         $GLOBALS['_cooked_test_get_posts'] = [ 42, 43 ];
         $this->use_temp_upload();
         $upload = $GLOBALS['_cooked_test_upload_dir']['basedir'];
@@ -68,6 +69,7 @@ class UninstallTest extends FilterTestCase {
 
         $this->assertArrayNotHasKey( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
         $this->assertArrayNotHasKey( 'cooked_pro_license_status', $GLOBALS['_cooked_test_options'] );
+        $this->assertArrayNotHasKey( 'cooked_pro_diet_terms_version', $GLOBALS['_cooked_test_options'] );
         $this->assertSame( 'Mimis', $GLOBALS['_cooked_test_options']['blogname'] );
         $this->assertSame( [ 42, 43 ], $GLOBALS['_cooked_test_deleted_posts'] );
         $this->assertFileDoesNotExist( $upload . '/cooked/images/recipes/photo.jpg' );

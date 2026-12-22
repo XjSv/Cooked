@@ -36,6 +36,7 @@ $cooked_uninstall_site = static function () {
 		'cooked_pro_license_status',
 		'cooked_pro_license_data',
 		'cooked_pro_version',
+		'cooked_pro_diet_terms_version',
 		'cooked_use_php_sessions',
 		'cooked_flush_rewrite_rules',
 		'cooked_update_attempts',

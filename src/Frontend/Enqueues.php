@@ -171,11 +171,28 @@ class Enqueues {
             $main_color_hover = '#1b9371';
         }
 
-        return ':root{'
-            . '--cooked-main-color:' . esc_html( \Cooked_Functions::accessible_color( $main_color ) ) . ';'
-            . '--cooked-main-color-hover:' . esc_html( \Cooked_Functions::accessible_color( $main_color_hover, 5.5 ) ) . ';'
-            . '--cooked-main-color-ring:' . esc_html( $main_color ) . ';'
-            . '}';
+        $accessible_color       = \Cooked_Functions::accessible_color( $main_color );
+        $accessible_color_hover = \Cooked_Functions::accessible_color( $main_color_hover, 5.5 );
+
+        $colors = [
+            '--cooked-main-color'          => $accessible_color,
+            '--cooked-main-color-hover'    => $accessible_color_hover,
+            '--cooked-main-color-ring'     => $main_color,
+            '--cooked-color-accent'        => $main_color,
+            // 5.6 on white leaves 4.5 on the soft tint.
+            '--cooked-color-accent-strong' => \Cooked_Functions::accessible_color( $main_color, 5.6 ),
+            '--cooked-color-accent-fill'   => $accessible_color,
+            '--cooked-color-accent-hover'  => $accessible_color_hover,
+            '--cooked-color-accent-active' => \Cooked_Functions::accessible_color( $main_color_hover, 7 ),
+            '--cooked-color-accent-soft'   => 'color-mix(in srgb, ' . $main_color . ' 12%, #fff)',
+        ];
+
+        $css = ':root{';
+        foreach ( $colors as $name => $value ) {
+            $css .= $name . ':' . esc_html( $value ) . ';';
+        }
+
+        return $css . '}';
     }
 
     /**

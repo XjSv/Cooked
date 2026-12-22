@@ -108,6 +108,57 @@ test.describe('Readable text', () => {
   }
 });
 
+test.describe('Main Color', () => {
+  const colors = {
+    red: { main_color: '#ff0000', main_color_hover: '#cc0000' },
+    yellow: { main_color: '#ffff00', main_color_hover: '#dddd00' },
+    navy: { main_color: '#1a237e', main_color_hover: '#121858' },
+  };
+  const modes: [string, ThemePreview, string][] = [
+    ['light', LIGHT_THEMES['Twenty Twenty-Five'], 'off'],
+    ['dark', DARK_THEMES['Twenty Twenty-Five Evening'], 'enabled'],
+  ];
+  // The default accents, in every form the stylesheets have them.
+  const greens = [
+    'rgb(0, 192, 134)', 'rgb(0, 224, 169)', 'rgb(0, 122, 85)', 'rgb(0, 102, 74)', 'rgb(0, 85, 62)',
+    'rgb(232, 247, 241)', 'rgb(18, 134, 102)', 'rgb(22, 118, 90)', 'rgb(22, 167, 128)',
+  ];
+  const greenParts = (page: Page) => page.evaluate((list) => {
+    const properties = ['color', 'background-color', 'border-top-color', 'outline-color', 'accent-color', 'box-shadow'];
+    return Array.from(document.querySelectorAll('[class*="cooked-"]:not(html, body), [class*="cooked-"]:not(html, body) *')).flatMap((element) => {
+      const style = getComputedStyle(element);
+      return properties.filter((property) => list.some((green) => style.getPropertyValue(property).includes(green)))
+        .map((property) => `${element.className} ${property}`);
+    });
+  }, greens);
+
+  for (const [color, settings] of Object.entries(colors)) {
+    for (const [mode, preview, darkMode] of modes) {
+      test(`${color}, ${mode}`, async ({ page, context, baseURL }) => {
+        skipMissing(preview);
+        await previewTheme(context, baseURL!, { ...preview, layout: 'classic', withoutPro: true, settings: { ...DEFAULTS, ...settings, dark_mode: darkMode } });
+
+        await recipe(page);
+        expect(await lowContrast(page)).toEqual([]);
+        expect(await greenParts(page)).toEqual([]);
+
+        await PAGES['browse with filters'].open(page);
+        await page.locator('.cooked-filter-option input[value="e2e-bread"]').first().check();
+        await expect(page.locator('.cooked-filter-chip')).toHaveCount(1);
+        expect(await greenParts(page)).toEqual([]);
+        const found = await lowContrast(page);
+        await keepForComparison(page, found);
+        expect(found).toEqual([]);
+
+        await page.keyboard.press('Escape');
+        await page.locator('.cooked-recipe-card').first().hover();
+        expect(await lowContrast(page)).toEqual([]);
+        expect(await greenParts(page)).toEqual([]);
+      });
+    }
+  }
+});
+
 test.describe('Text sizes', () => {
   // The base text size a theme sets, and the sizes Cooked shows with a normal one.
   const cases: [string, ThemePreview, number][] = [

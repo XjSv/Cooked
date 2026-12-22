@@ -106,6 +106,11 @@ body .cooked-post-featured-image img {
     outline-offset: 3px;
 }
 
+/* Some themes outline whatever was clicked. */
+.cooked-directions-checkable .cooked-direction-number:focus:not(:focus-visible) {
+    outline: none;
+}
+
 /* A faded row would fade the focus ring too. */
 .cooked-recipe-ingredients .cooked-ingredient.cooked-checked:has(.cooked-ingredient-checkbox:focus-visible) {
     opacity: 1;
@@ -177,7 +182,7 @@ body .cooked-post-featured-image img {
 }
 
 .cooked-recipe-directions .cooked-direction-number {
-    color: var(--cooked-main-color, #128666);
+    color: var(--cooked-color-accent-text);
     position: absolute;
     display: inline-block;
     width: auto;
@@ -211,7 +216,7 @@ body .cooked-post-featured-image img {
 }
 
 .cooked-directions-checkable .cooked-direction-number.cooked-checked {
-    color: transparent;
+    -webkit-text-fill-color: transparent;
 }
 
 .cooked-directions-checkable .cooked-direction-number.cooked-checked:after {
@@ -221,7 +226,7 @@ body .cooked-post-featured-image img {
     top: 0;
     left: 0;
     width: 100%;
-    color: var(--cooked-main-color, #128666);
+    -webkit-text-fill-color: currentColor;
     font-size: 0.75em;
     text-align: center;
 }

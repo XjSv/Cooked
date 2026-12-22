@@ -1,7 +1,7 @@
 /*!
  * Cooked front-end colours
  *
- * The three colour values are printed inline by Frontend\Enqueues::css_colors() as
+ * The colour values are printed inline by Frontend\Enqueues::css_colors() as
  * custom properties. Everything else is static, so this file can be cached.
  *
  * Compiled to assets/css/colors.min.css by `bun run build`.
@@ -75,6 +75,7 @@
     --cooked-color-text: currentColor;
     --cooked-color-text-muted: var(--cooked-color-text-soft);
     --cooked-color-accent-text: color-mix(in srgb, var(--cooked-main-color, #128666) 45%, #fff);
+    --cooked-focus-ring: 2px solid var(--cooked-color-accent-text);
 }
 
 @include cooked-dark('.cooked-recipe-card') {
@@ -97,7 +98,7 @@
 }
 
 @include cooked-dark('.cooked-recipe-grid .cooked-recipe:hover .cooked-recipe-card-title') {
-    color: #00e0a9;
+    color: var(--cooked-color-accent-text);
 }
 
 @include cooked-dark('.cooked-recipe-search .cooked-browse-select') {
@@ -194,7 +195,7 @@
 }
 
 @include cooked-dark('.cooked-recipe-search .cooked-filter-option input[type="checkbox"]') {
-    accent-color: #00e0a9;
+    accent-color: var(--cooked-color-accent-text);
 }
 
 @include cooked-dark('.cooked-recipe-search .cooked-filter-all') {
@@ -213,7 +214,7 @@
 
 @include cooked-dark('.cooked-recipe-results.cooked-is-loading::after') {
     border-color: rgba(255, 255, 255, 0.2);
-    border-top-color: #00e0a9;
+    border-top-color: var(--cooked-color-accent-text);
 }
 
 @include cooked-dark('span.cooked-print > a', 'span.cooked-print > button') {
@@ -272,7 +273,7 @@
 }
 
 @include cooked-dark('.cooked-recipe-info span.cooked-time-icon', '.cooked-recipe-info span.cooked-servings-icon', '.cooked-recipe-info span.cooked-measurement-system-icon') {
-    color: #00e0a9;
+    color: var(--cooked-color-accent-text);
     opacity: 1;
 }
 
@@ -386,6 +387,10 @@
     color: #fff;
     border-color: rgba(255, 255, 255, 0.12);
     box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4);
+}
+
+@include cooked-dark('.cooked-timer-obj') {
+    color: var(--cooked-color-accent-text);
 }
 
 @include cooked-dark('#cooked-timers-wrap .cooked-timer-block .cooked-timer-step') {

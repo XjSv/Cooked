@@ -51,6 +51,69 @@ class EnqueuesTest extends TestCase {
         $this->assertStringContainsString( '--cooked-main-color-ring:#16a780', $css );
     }
 
+    public function test_the_accent_colors_follow_the_main_color() {
+        $css = Cooked_Enqueues::get_colors_css(
+            [
+                'main_color'       => '#ff0000',
+                'main_color_hover' => '#cc0000',
+            ]
+        );
+
+        $this->assertStringContainsString( '--cooked-color-accent:#ff0000;', $css );
+        $this->assertStringContainsString( '--cooked-color-accent-fill:' . Cooked_Functions::accessible_color( '#ff0000' ) . ';', $css );
+        $this->assertStringContainsString( '--cooked-color-accent-strong:' . Cooked_Functions::accessible_color( '#ff0000', 5.6 ) . ';', $css );
+        $this->assertStringContainsString( '--cooked-color-accent-hover:' . Cooked_Functions::accessible_color( '#cc0000', 5.5 ) . ';', $css );
+        $this->assertStringContainsString( '--cooked-color-accent-active:' . Cooked_Functions::accessible_color( '#cc0000', 7 ) . ';', $css );
+        $this->assertStringContainsString( '--cooked-color-accent-soft:color-mix(in srgb, #ff0000 12%, #fff);', $css );
+    }
+
+    /**
+     * @dataProvider main_colors
+     */
+    public function test_strong_accent_text_is_readable_on_the_soft_accent( $main_color ) {
+        $css = Cooked_Enqueues::get_colors_css( [ 'main_color' => $main_color ] );
+        preg_match( '/--cooked-color-accent-strong:(#[0-9a-f]{6});/', $css, $strong );
+        preg_match( '/--cooked-color-accent-soft:color-mix\(in srgb, (#[0-9a-f]{6}) 12%, #fff\);/', $css, $soft );
+
+        $tint = array_map(
+            function ( $channel ) {
+                return 0.12 * $channel + 0.88 * 255;
+            },
+            explode( ',', Cooked_Functions::hex2rgb( $soft[1] ) )
+        );
+        $text = explode( ',', Cooked_Functions::hex2rgb( $strong[1] ) );
+
+        $this->assertGreaterThanOrEqual( 4.5, ( $this->luminance( $tint ) + 0.05 ) / ( $this->luminance( $text ) + 0.05 ) );
+    }
+
+    public function main_colors() {
+        return [
+            'default' => [ '#16a780' ],
+            'red' => [ '#ff0000' ],
+            'yellow' => [ '#ffff00' ],
+            'blue' => [ '#0000ff' ],
+            'magenta' => [ '#ff00ff' ],
+            'navy' => [ '#1a237e' ],
+            'light pink' => [ '#ffd1dc' ],
+            'mid grey' => [ '#6b6b6b' ],
+            'dark red' => [ '#e1001e' ],
+            'white' => [ '#ffffff' ],
+            'black' => [ '#000000' ],
+        ];
+    }
+
+    private function luminance( $rgb ) {
+        $linear = array_map(
+            function ( $channel ) {
+                $channel = $channel / 255;
+                return $channel <= 0.03928 ? $channel / 12.92 : pow( ( $channel + 0.055 ) / 1.055, 2.4 );
+            },
+            $rgb
+        );
+
+        return 0.2126 * $linear[0] + 0.7152 * $linear[1] + 0.0722 * $linear[2];
+    }
+
     public function test_the_modified_timer_script_uses_the_plugin_version() {
         $GLOBALS['_cooked_test_registered_scripts'] = [];
 

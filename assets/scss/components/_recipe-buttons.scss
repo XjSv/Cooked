@@ -34,7 +34,7 @@ span.cooked-print > button:hover,
 .cooked-recipe-info span.cooked-fsm-button:hover {
     border-color: var(--cooked-main-color, #128666);
     background: color-mix(in srgb, var(--cooked-main-color, #128666) 8%, transparent);
-    color: var(--cooked-main-color, #128666);
+    color: var(--cooked-color-accent-text);
 }
 
 // Cook Mode is the primary action: filled with the main colour.

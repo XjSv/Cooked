@@ -468,17 +468,8 @@ class Updates {
             ],
         ];
 
-        $updates      = self::get_version_updates();
-        $method_names = [];
-        foreach ( $updates as $methods ) {
-            foreach ( $methods as $method ) {
-                $method_names[ $method ] = true;
-            }
-        }
-        $method_names = array_keys( $method_names );
-
         $tools = [];
-        foreach ( $method_names as $method ) {
+        foreach ( self::get_tool_methods() as $method ) {
             $tools[] = [
                 'id'          => $method,
                 'name'        => isset( $labels[ $method ]['name'] ) ? $labels[ $method ]['name'] : $method,
@@ -489,9 +480,28 @@ class Updates {
     }
 
     /**
+     * Get the update methods that can also be run on demand.
+     *
+     * @return string[]
+     */
+    private static function get_tool_methods() {
+        $tool_methods = [];
+        foreach ( self::get_version_updates() as $methods ) {
+            foreach ( $methods as $method ) {
+                $tool_methods[ $method ] = $method;
+            }
+        }
+
+        // Running this again later could bring back favorites that were removed since.
+        unset( $tool_methods['copy_shared_user_meta_to_site'] );
+
+        return array_values( $tool_methods );
+    }
+
+    /**
      * Run a single migration/tool by name (on demand). Used by Tools page and WP-CLI.
      *
-     * @param string $tool_name Method name (must exist in get_version_updates).
+     * @param string $tool_name Method name (must exist in get_tool_methods).
      * @return true|\WP_Error True on success, WP_Error on failure.
      */
     public static function run_tool( $tool_name ) {
@@ -500,14 +510,7 @@ class Updates {
             return new \WP_Error( 'cooked_tool_empty', __( 'Tool name is required.', 'cooked' ) );
         }
 
-        $updates = self::get_version_updates();
-        $allowed = [];
-        foreach ( $updates as $methods ) {
-            foreach ( $methods as $method ) {
-                $allowed[ $method ] = true;
-            }
-        }
-        if ( ! isset( $allowed[ $tool_name ] ) ) {
+        if ( ! in_array( $tool_name, self::get_tool_methods(), true ) ) {
             /* translators: %s: site health tool name */
             return new \WP_Error( 'cooked_tool_invalid', sprintf( __( 'Unknown tool: %s.', 'cooked' ), $tool_name ) );
         }
@@ -581,6 +584,9 @@ class Updates {
 				],
 				'1.17.0' => [
 					'remove_session_keys_from_cooked_user_meta',
+				],
+				'2.0.0'  => [
+					'copy_shared_user_meta_to_site',
 				],
 			]
         );
@@ -801,6 +807,117 @@ class Updates {
         if ( $failed_count > 0 ) {
             throw new \RuntimeException( sprintf( 'Could not save %d user(s).', (int) $failed_count ) );
         }
+    }
+
+    /**
+     * Copy each user's favorites and profile photo from the row that all sites of a network shared.
+     *
+     * Only data that belongs to the current site is copied. The shared row stays, because the first site uses it.
+     *
+     * @since 2.0.0
+     * @throws \RuntimeException When a user could not be saved.
+     * @return void
+     */
+    private static function copy_shared_user_meta_to_site() {
+        global $wpdb;
+
+        $meta_key = \Cooked_Users::meta_key();
+        if ( 'cooked_user_meta' === $meta_key ) {
+            return;
+        }
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-off upgrade routine.
+        $recipes = array_flip( $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s", 'cp_recipe' ) ) );
+        self::throw_on_database_error();
+
+        $batch_size   = 500;
+        $last_id      = 0;
+        $failed_count = 0;
+
+        do {
+            // Read directly, because get_users() leaves out people who are not members of this site.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-off upgrade routine.
+            $rows = $wpdb->get_results( $wpdb->prepare( "SELECT umeta_id, user_id, meta_value FROM {$wpdb->usermeta} WHERE meta_key = %s AND umeta_id > %d ORDER BY umeta_id LIMIT %d", 'cooked_user_meta', $last_id, $batch_size ) );
+            self::throw_on_database_error();
+
+            foreach ( $rows as $row ) {
+                $last_id = (int) $row->umeta_id;
+
+                if ( ! self::copy_shared_user_meta( (int) $row->user_id, maybe_unserialize( $row->meta_value ), $meta_key, $recipes ) ) {
+                    ++$failed_count;
+                }
+            }
+
+            $row_count = count( $rows );
+        } while ( $row_count === $batch_size );
+
+        if ( $failed_count > 0 ) {
+            throw new \RuntimeException( sprintf( 'Could not save %d user(s).', (int) $failed_count ) );
+        }
+    }
+
+    /**
+     * Stop an update method when its last query failed, so that it is tried again.
+     *
+     * @since 2.0.0
+     * @throws \RuntimeException When the last query failed.
+     * @return void
+     */
+    private static function throw_on_database_error() {
+        global $wpdb;
+
+        if ( $wpdb->last_error ) {
+            throw new \RuntimeException( 'Could not read from the database.' );
+        }
+    }
+
+    /**
+     * Add one user's shared data to what is already saved for the current site.
+     *
+     * @since 2.0.0
+     * @param int             $user_id  User ID.
+     * @param mixed           $shared   The shared user meta.
+     * @param string          $meta_key The current site's user meta key.
+     * @param array<int, int> $recipes  The current site's recipes, keyed by ID.
+     * @return bool False when the data could not be saved.
+     */
+    private static function copy_shared_user_meta( $user_id, $shared, $meta_key, $recipes ) {
+        if ( ! is_array( $shared ) ) {
+            return true;
+        }
+
+        $favorites = isset( $shared['favorites'] ) && is_array( $shared['favorites'] ) ? array_map( 'absint', $shared['favorites'] ) : [];
+        $favorites = array_filter(
+            $favorites,
+            function ( $recipe_id ) use ( $recipes ) {
+                return isset( $recipes[ $recipe_id ] );
+            }
+        );
+
+        $photo_id = isset( $shared['profile_photo_id'] ) && is_numeric( $shared['profile_photo_id'] ) ? (int) $shared['profile_photo_id'] : 0;
+        if ( $photo_id && ! \Cooked_Users::is_profile_photo_of( $photo_id, $user_id ) ) {
+            $photo_id = 0;
+        }
+
+        if ( ! $favorites && ! $photo_id ) {
+            return true;
+        }
+
+        $stored = get_user_meta( $user_id, $meta_key, true );
+        $stored = is_array( $stored ) ? $stored : [];
+        $meta   = $stored;
+
+        $site_favorites = isset( $stored['favorites'] ) && is_array( $stored['favorites'] ) ? array_map( 'absint', $stored['favorites'] ) : [];
+        if ( array_diff( $favorites, $site_favorites ) ) {
+            $meta['favorites'] = array_values( array_unique( array_merge( $favorites, $site_favorites ) ) );
+        }
+
+        // A photo removed on this site is stored as false and stays removed.
+        if ( $photo_id && ! isset( $stored['profile_photo_id'] ) ) {
+            $meta['profile_photo_id'] = $photo_id;
+        }
+
+        return $meta === $stored || (bool) update_user_meta( $user_id, $meta_key, $meta );
     }
 
     /**

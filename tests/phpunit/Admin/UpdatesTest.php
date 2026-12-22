@@ -3,7 +3,8 @@
 class UpdatesTest extends FilterTestCase {
 
     protected function tearDown(): void {
-        unset( $GLOBALS['_cooked_test_locked_options'], $GLOBALS['_cooked_test_locked_users'], $GLOBALS['_cooked_test_update_post_meta_fails'], $GLOBALS['_cooked_test_users'], $GLOBALS['_cooked_test_user_meta'][5], $GLOBALS['_cooked_test_user_meta'][6], $GLOBALS['_cooked_test_post_meta'][7] );
+        unset( $GLOBALS['_cooked_test_locked_options'], $GLOBALS['_cooked_test_locked_users'], $GLOBALS['_cooked_test_update_post_meta_fails'], $GLOBALS['_cooked_test_users'], $GLOBALS['_cooked_test_user_meta'][5], $GLOBALS['_cooked_test_user_meta'][6], $GLOBALS['_cooked_test_post_meta'][7], $GLOBALS['_cooked_test_blog_id'], $GLOBALS['_cooked_test_wpdb_results'] );
+        $GLOBALS['wpdb']->last_error = '';
         parent::tearDown();
     }
 
@@ -658,5 +659,124 @@ class UpdatesTest extends FilterTestCase {
         $GLOBALS['_cooked_test_options']['cooked_update_attempts']      = [ 'count' => 3 ];
 
         $this->assertSame( '', $this->capture_output( [ 'Cooked_Updates', 'failed_updates_notice' ] ) );
+    }
+
+    // Rows that all sites of a network shared, for a subsite with the recipes 10 to 12.
+    private function shared_rows_on_a_subsite( $shared ) {
+        $GLOBALS['_cooked_test_blog_id'] = 2;
+        $GLOBALS['_cooked_test_get_col'] = function () {
+            return [ '10', '11', '12' ];
+        };
+
+        $rows = [];
+        foreach ( $shared as $user_id => $meta ) {
+            $rows[] = (object) [ 'umeta_id' => (string) ( $user_id + 100 ), 'user_id' => (string) $user_id, 'meta_value' => serialize( $meta ) ];
+        }
+        $GLOBALS['_cooked_test_wpdb_results'] = function ( $query ) use ( $rows ) {
+            preg_match( '/umeta_id > (\d+) .* LIMIT (\d+)$/', $query, $matches );
+            $left = array_filter(
+                $rows,
+                function ( $row ) use ( $matches ) {
+                    return $row->umeta_id > $matches[1];
+                }
+            );
+            return array_slice( $left, 0, (int) $matches[2] );
+        };
+    }
+
+    private function site_meta( $user_id ) {
+        return get_user_meta( $user_id, 'wp_2_cooked_user_meta', true );
+    }
+
+    public function test_a_subsite_copies_only_its_own_favorites_and_photos() {
+        $this->shared_rows_on_a_subsite(
+            [
+                5 => [ 'favorites' => [ 3, '10', 12 ], 'profile_photo_id' => 70, 'raw' => 'x' ],
+                6 => [ 'favorites' => [ 3 ], 'profile_photo_id' => 70 ],
+                7 => 'broken',
+            ]
+        );
+        $GLOBALS['_cooked_test_users']                              = [];
+        $GLOBALS['_cooked_test_post_meta'][70]['_wp_attached_file'] = 'cooked/images/users/cooked_user_5.jpg';
+        $this->update_with( 'copy_shared_user_meta_to_site' );
+
+        Cooked_Updates::init();
+
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+        $this->assertSame( [ 'favorites' => [ 10, 12 ], 'profile_photo_id' => 70 ], $this->site_meta( 5 ) );
+        $this->assertSame( '', $this->site_meta( 6 ) );
+        $this->assertSame( '', $this->site_meta( 7 ) );
+        $this->assertArrayNotHasKey( 'cooked_user_meta', $GLOBALS['_cooked_test_user_meta'][5] );
+    }
+
+    public function test_copied_user_data_is_added_to_what_the_site_already_saved() {
+        $this->shared_rows_on_a_subsite(
+            [
+                5 => [ 'favorites' => [ 10, 11 ], 'profile_photo_id' => 70 ],
+                6 => [ 'favorites' => [ 10 ], 'profile_photo_id' => 71 ],
+            ]
+        );
+        $GLOBALS['_cooked_test_post_meta'][70]['_wp_attached_file']     = 'cooked/images/users/cooked_user_5.jpg';
+        $GLOBALS['_cooked_test_post_meta'][71]['_wp_attached_file']     = 'cooked/images/users/cooked_user_6.jpg';
+        $GLOBALS['_cooked_test_user_meta'][5]['wp_2_cooked_user_meta'] = [ 'favorites' => [ 11, 12 ], 'profile_photo_id' => 80 ];
+        $GLOBALS['_cooked_test_user_meta'][6]['wp_2_cooked_user_meta'] = [ 'profile_photo_id' => false ];
+        $this->update_with( 'copy_shared_user_meta_to_site' );
+
+        Cooked_Updates::init();
+
+        $this->assertSame( [ 'favorites' => [ 10, 11, 12 ], 'profile_photo_id' => 80 ], $this->site_meta( 5 ) );
+        $this->assertSame( [ 'profile_photo_id' => false, 'favorites' => [ 10 ] ], $this->site_meta( 6 ) );
+    }
+
+    public function test_shared_user_data_is_copied_in_batches() {
+        $this->shared_rows_on_a_subsite( array_fill( 1, 1001, [ 'favorites' => [ 10 ] ] ) );
+        $this->update_with( 'copy_shared_user_meta_to_site' );
+
+        Cooked_Updates::init();
+
+        foreach ( [ 1, 500, 501, 1001 ] as $user_id ) {
+            $this->assertSame( [ 'favorites' => [ 10 ] ], $this->site_meta( $user_id ) );
+        }
+    }
+
+    public function test_the_first_site_does_not_copy_user_data() {
+        $this->update_with( 'copy_shared_user_meta_to_site' );
+        $GLOBALS['wpdb']->queries = [];
+
+        Cooked_Updates::init();
+
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+        $this->assertSame( [], preg_grep( '/wp_usermeta/', $GLOBALS['wpdb']->queries ) );
+    }
+
+    public function test_shared_user_data_that_is_not_copied_is_retried() {
+        $this->shared_rows_on_a_subsite( [ 5 => [ 'favorites' => [ 10 ] ], 6 => [ 'favorites' => [ 11 ] ] ] );
+        $GLOBALS['_cooked_test_locked_users'] = [ 5 ];
+        $this->update_with( 'copy_shared_user_meta_to_site' );
+
+        Cooked_Updates::init();
+        $this->assertSame( '1.0.0', get_option( 'cooked_settings_version' ) );
+        $this->assertSame( [ 'favorites' => [ 11 ] ], $this->site_meta( 6 ) );
+
+        $GLOBALS['_cooked_test_locked_users'] = [];
+        $this->let_an_hour_pass();
+        Cooked_Updates::init();
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+        $this->assertSame( [ 'favorites' => [ 10 ] ], $this->site_meta( 5 ) );
+    }
+
+    public function test_a_failed_read_of_the_shared_user_data_is_retried() {
+        $this->shared_rows_on_a_subsite( [ 5 => [ 'favorites' => [ 10 ] ] ] );
+        $GLOBALS['wpdb']->last_error = 'Lost connection';
+        $this->update_with( 'copy_shared_user_meta_to_site' );
+
+        Cooked_Updates::init();
+
+        $this->assertSame( '1.0.0', get_option( 'cooked_settings_version' ) );
+    }
+
+    public function test_copying_shared_user_data_is_not_a_tool() {
+        $this->assertNotContains( 'copy_shared_user_meta_to_site', array_column( Cooked_Updates::get_runnable_tools(), 'id' ) );
+        $this->assertSame( 'cooked_tool_invalid', Cooked_Updates::run_tool( 'copy_shared_user_meta_to_site' )->get_error_code() );
     }
 }

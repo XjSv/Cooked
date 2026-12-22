@@ -93,7 +93,7 @@ class Users {
         }
 
         $_user      = get_userdata( (int) $user_id );
-        $_user_meta = get_user_meta( (int) $user_id, 'cooked_user_meta', true );
+        $_user_meta = get_user_meta( (int) $user_id, self::meta_key(), true );
 
         if ( ! empty( $_user ) ) {
             if ( isset( $_user_meta['profile_photo_id'] ) && $_user_meta['profile_photo_id'] && wp_attachment_is_image( $_user_meta['profile_photo_id'] ) ) {
@@ -125,6 +125,36 @@ class Users {
     }
 
     /**
+     * The user meta key that holds the favorites and profile photo for the current site.
+     *
+     * User meta is shared by all sites of a network, so every site except the first has its own key.
+     *
+     * @since 2.0.0
+     * @return string
+     */
+    public static function meta_key() {
+        global $wpdb;
+
+        $prefix = $wpdb->get_blog_prefix();
+
+        return $prefix === $wpdb->base_prefix ? 'cooked_user_meta' : $prefix . 'cooked_user_meta';
+    }
+
+    /**
+     * Whether an attachment of the current site is a profile photo uploaded for the user.
+     *
+     * @since 2.0.0
+     * @param int $attachment_id Attachment ID.
+     * @param int $user_id       User ID.
+     * @return bool
+     */
+    public static function is_profile_photo_of( $attachment_id, $user_id ) {
+        $file = get_post_meta( (int) $attachment_id, '_wp_attached_file', true );
+
+        return is_string( $file ) && 1 === preg_match( '#(^|/)cooked/images/users/cooked_user_' . (int) $user_id . '(-[^/]+)?\.[^./]+$#', $file );
+    }
+
+    /**
      * Keys added to the in-memory user session. They are not stored profile data.
      *
      * @since 1.17.0
@@ -143,7 +173,7 @@ class Users {
     }
 
     /**
-     * Saves cooked_user_meta without session-only keys.
+     * Saves the user's Cooked data for the current site without session-only keys.
      *
      * @since 1.17.0
      * @param int   $user_id User ID.
@@ -159,7 +189,7 @@ class Users {
             unset( $meta[ $key ] );
         }
 
-        update_user_meta( $user_id, 'cooked_user_meta', $meta );
+        update_user_meta( $user_id, self::meta_key(), $meta );
 
         return $meta;
     }

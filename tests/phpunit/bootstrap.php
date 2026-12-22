@@ -666,6 +666,9 @@ function get_user_meta( $user_id, $key = '', $single = false ) {
     }
     return $key === 'cooked_user_meta' ? [] : '';
 }
+function maybe_unserialize( $data ) {
+    return is_string( $data ) && preg_match( '/^[abisdON][:;]/', $data ) ? unserialize( $data ) : $data;
+}
 function update_user_meta( $user_id, $meta_key, $meta_value, $prev_value = '' ) {
     if ( in_array( $user_id, $GLOBALS['_cooked_test_locked_users'] ?? [], true ) ) {
         return false;
@@ -950,7 +953,9 @@ $GLOBALS['_cooked_test_last_query'] = [];
 class Cooked_Test_wpdb {
     public $posts = 'wp_posts';
     public $postmeta = 'wp_postmeta';
+    public $usermeta = 'wp_usermeta';
     public $prefix = 'wp_';
+    public $base_prefix = 'wp_';
     public $options = 'wp_options';
     public $terms = 'wp_terms';
     public $term_taxonomy = 'wp_term_taxonomy';
@@ -969,9 +974,21 @@ class Cooked_Test_wpdb {
         return null;
     }
 
+    public function get_blog_prefix( $blog_id = null ) {
+        $blog_id = null === $blog_id ? get_current_blog_id() : (int) $blog_id;
+        return $blog_id > 1 ? $this->base_prefix . $blog_id . '_' : $this->base_prefix;
+    }
+
     public function prepare( $query, ...$args ) {
         foreach ( $args as $arg ) {
-            $query = preg_replace( '/%s/', "'" . $arg . "'", $query, 1 );
+            $query = preg_replace_callback(
+                '/%[sd]/',
+                function ( $placeholder ) use ( $arg ) {
+                    return '%d' === $placeholder[0] ? (string) (int) $arg : "'" . $arg . "'";
+                },
+                $query,
+                1
+            );
         }
         return $query;
     }
@@ -987,7 +1004,8 @@ class Cooked_Test_wpdb {
 
     public function get_results( $query, $output = 'OBJECT' ) {
         $this->queries[] = $query;
-        return isset( $GLOBALS['_cooked_test_wpdb_results'] ) ? $GLOBALS['_cooked_test_wpdb_results'] : [];
+        $results = isset( $GLOBALS['_cooked_test_wpdb_results'] ) ? $GLOBALS['_cooked_test_wpdb_results'] : [];
+        return $results instanceof Closure ? $results( $query ) : $results;
     }
 }
 $GLOBALS['wpdb'] = new Cooked_Test_wpdb();

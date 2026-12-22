@@ -547,6 +547,13 @@ body.cooked-recipe-editor {
         background: none;
     }
 
+    // Add Media: the height of the Visual / Code switch beside it.
+    .cooked-recipe-fields .wp-media-buttons .button {
+        min-height: 29px;
+        margin-bottom: 0;
+        line-height: 27px;
+    }
+
     // Editors made in JavaScript (wp.editor.initialize, e.g. new direction steps) put the
     // editor inside .wp-editor-tools: keep that in the flow and move only the switch.
     .cooked-recipe-fields .wp-editor-tools:has(.wp-editor-container) {

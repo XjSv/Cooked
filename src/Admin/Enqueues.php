@@ -312,7 +312,7 @@ class Enqueues {
             [
 				'version' => COOKED_VERSION,
 				'isPro'   => class_exists( 'Cooked_Pro_Plugin' ),
-				'docsUrl' => 'https://github.com/XjSv/Cooked/wiki',
+				'docsUrl' => 'https://docs.cooked.pro/',
 				'current' => $current,
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonces'  => [
@@ -321,7 +321,7 @@ class Enqueues {
 				'screens' => $screens,
 				'pages'   => $pages,
 				'i18n'    => [
-					'title'               => __( 'Cooked', 'cooked' ),
+					'title'               => class_exists( 'Cooked_Pro_Plugin' ) ? __( 'Cooked Pro', 'cooked' ) : __( 'Cooked', 'cooked' ),
 					'documentation'       => __( 'Documentation', 'cooked' ),
 					'save'                => __( 'Update Settings', 'cooked' ),
 					'pages'               => __( 'Cooked pages', 'cooked' ),

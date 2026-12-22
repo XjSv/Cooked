@@ -273,6 +273,64 @@ class Settings {
     }
 
     /**
+     * Returns the choice a select or radio field keeps without checking its options, or null when
+     * the submitted value has to be checked.
+     *
+     * @since 2.0.0
+     * @param string               $field_name Setting key.
+     * @param array<string, mixed> $field      Field definition.
+     * @param mixed                $value      Submitted value, null when it is missing.
+     * @param mixed                $stored     Stored value.
+     * @param bool                 $from_form  Whether the Settings form is saved.
+     * @return mixed
+     */
+    private static function kept_choice( $field_name, $field, $value, $stored, $from_form ) {
+        // Browsers do not submit a disabled select or a radio group with nothing checked.
+        if ( $from_form && null === $value ) {
+            return is_scalar( $stored ) ? sanitize_text_field( (string) $stored ) : ( $field['default'] ?? '' );
+        }
+
+        // A stored choice can be missing from the options, e.g. while the plugin that adds it is inactive.
+        if ( ! in_array( $field_name, self::PAGE_SETTINGS, true ) && self::is_stored_choice( $value, $stored ) ) {
+            return sanitize_text_field( (string) $value );
+        }
+
+        return null;
+    }
+
+    /**
+     * Sanitizes a checkbox list. Stored choices that are no longer options are kept, e.g. while
+     * the plugin that adds them is inactive.
+     *
+     * @since 2.0.0
+     * @param mixed                $value  Submitted value. A missing or malformed one saves as an empty array.
+     * @param array<string, mixed> $field  Field definition.
+     * @param mixed                $stored Stored value.
+     * @return array<int, string>
+     */
+    private static function sanitize_checkboxes( $value, $field, $stored ) {
+        $value = array_filter(
+            is_array( $value ) ? $value : [],
+            function ( $choice ) {
+                return '' !== $choice;
+            }
+        );
+        $value = self::sanitize_field_value( $value, $field );
+
+        if ( ! isset( $field['options'] ) || ! is_array( $field['options'] ) || ! is_array( $stored ) ) {
+            return $value;
+        }
+
+        foreach ( array_map( 'strval', array_filter( $stored, 'is_scalar' ) ) as $saved ) {
+            if ( ! array_key_exists( $saved, $field['options'] ) ) {
+                $value[] = $saved;
+            }
+        }
+
+        return array_values( array_unique( $value ) );
+    }
+
+    /**
      * Tells the person saving that a value was not kept (shown in the Settings card after the
      * save, the row marked; templates/admin/parts/settings-fields.php). Once per field, though
      * WordPress can run the sanitize callback twice on a first save.
@@ -370,20 +428,12 @@ class Settings {
                         continue;
                     }
 
-                    // Handle checkbox fields specifically.
                     if ( 'checkboxes' === $field['type'] ) {
-                        // A missing or malformed field saves as an empty array; otherwise drop empty values.
-                        if ( ! isset( $settings[ $field_name ] ) || ! is_array( $settings[ $field_name ] ) ) {
-                            $settings[ $field_name ] = [];
-                        } else {
-                            $settings[ $field_name ] = array_filter(
-                                $settings[ $field_name ],
-                                function ( $value ) {
-                                    return '' !== $value;
-                                }
-                            );
-                        }
-                    } elseif ( 'image_field' === $field['type'] ) {
+                        $settings[ $field_name ] = self::sanitize_checkboxes( $settings[ $field_name ] ?? null, $field, $stored[ $field_name ] ?? null );
+                        continue;
+                    }
+
+                    if ( 'image_field' === $field['type'] ) {
                         $image_id = isset( $settings[ $field_name ] ) && is_scalar( $settings[ $field_name ] ) ? absint( $settings[ $field_name ] ) : 0;
 
                         if ( $image_id && ! wp_attachment_is_image( $image_id ) ) {
@@ -392,17 +442,9 @@ class Settings {
 
                         $settings[ $field_name ] = $image_id;
                     } elseif ( in_array( $field['type'], [ 'select', 'radio' ], true ) && isset( $stored[ $field_name ] ) ) {
-                        // Browsers do not submit a disabled select or a radio group with nothing checked.
-                        if ( $from_form && ! isset( $settings[ $field_name ] ) ) {
-                            $settings[ $field_name ] = is_scalar( $stored[ $field_name ] )
-                                ? sanitize_text_field( (string) $stored[ $field_name ] )
-                                : ( $field['default'] ?? '' );
-                            continue;
-                        }
-
-                        // A stored choice can be missing from the options, e.g. while the plugin that adds it is inactive.
-                        if ( ! in_array( $field_name, self::PAGE_SETTINGS, true ) && self::is_stored_choice( $settings[ $field_name ] ?? null, $stored[ $field_name ] ) ) {
-                            $settings[ $field_name ] = sanitize_text_field( (string) $settings[ $field_name ] );
+                        $kept_choice = self::kept_choice( $field_name, $field, $settings[ $field_name ] ?? null, $stored[ $field_name ], $from_form );
+                        if ( null !== $kept_choice ) {
+                            $settings[ $field_name ] = $kept_choice;
                             continue;
                         }
                     }
@@ -412,23 +454,6 @@ class Settings {
                             self::report_rejected_value( $field_name, $field, $settings[ $field_name ] );
                         }
                         $settings[ $field_name ] = self::sanitize_field_value( $settings[ $field_name ], $field );
-
-                        if (
-                            'checkboxes' === $field['type']
-                            && isset( $field['options'] )
-                            && is_array( $field['options'] )
-                            && isset( $stored[ $field_name ] )
-                            && is_array( $stored[ $field_name ] )
-                        ) {
-                            foreach ( array_map( 'strval', array_filter( $stored[ $field_name ], 'is_scalar' ) ) as $saved ) {
-                                if ( ! array_key_exists( $saved, $field['options'] ) ) {
-                                    $settings[ $field_name ][] = $saved;
-                                }
-                            }
-                            $settings[ $field_name ] = array_values(
-                                array_unique( $settings[ $field_name ] )
-                            );
-                        }
                     }
                 }
             }

@@ -24,21 +24,47 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Roles {
 
     /**
+     * Capabilities the Recipe Editor role needs to edit recipes, which use those of posts.
+     */
+    const POST_CAPS = [
+        'read',
+        'edit_posts',
+        'edit_others_posts',
+        'edit_published_posts',
+        'edit_private_posts',
+        'publish_posts',
+        'read_private_posts',
+        'delete_posts',
+        'delete_others_posts',
+        'delete_published_posts',
+        'delete_private_posts',
+    ];
+
+    /**
+     * The capabilities of the Recipe Editor role, without Cooked's own (see add_caps()).
+     *
+     * @return array<string, bool>
+     */
+    private static function recipe_editor_caps() {
+        // No unfiltered_html: recipe content is sanitized with wp_kses_post() on save, and raw
+        // HTML would also let the role bypass KSES on anything else it can edit. A site that
+        // wants it can add it back through this filter.
+        return apply_filters(
+            'cooked_recipe_editor_caps',
+            [
+				'manage_categories' => true,
+				'upload_files'      => true,
+			] + array_fill_keys( self::POST_CAPS, true )
+        );
+    }
+
+    /**
      * Adds the Recipe Editor role.
      *
      * @return void
      */
     public static function add_roles() {
-        // No unfiltered_html: recipe content is sanitized with wp_kses_post() on save, and raw
-        // HTML would also let the role bypass KSES on anything else it can edit. A site that
-        // wants it can add it back through this filter.
-        $caps = apply_filters(
-            'cooked_recipe_editor_caps',
-            [
-				'manage_categories' => 1,
-				'upload_files'      => 1,
-			]
-        );
+        $caps = self::recipe_editor_caps();
 
         add_role( 'cooked_recipe_editor', __( 'Recipe Editor', 'cooked' ), $caps );
 
@@ -54,6 +80,27 @@ class Roles {
             $role->add_cap( 'unfiltered_html' );
         } elseif ( ! $grant_unfiltered_html && $role->has_cap( 'unfiltered_html' ) ) {
             $role->remove_cap( 'unfiltered_html' );
+        }
+    }
+
+    /**
+     * Gives an existing Recipe Editor role the post capabilities that versions since June 2024
+     * did not grant. A role that can edit posts is left alone, so changes a site made to it stay.
+     *
+     * @since 2.0.0
+     * @return void
+     */
+    public static function restore_post_caps() {
+        $caps = self::recipe_editor_caps();
+        $role = get_role( 'cooked_recipe_editor' );
+        if ( ! $role || $role->has_cap( 'edit_posts' ) || empty( $caps['edit_posts'] ) ) {
+            return;
+        }
+
+        foreach ( self::POST_CAPS as $cap ) {
+            if ( ! empty( $caps[ $cap ] ) ) {
+                $role->add_cap( $cap );
+            }
         }
     }
 

@@ -498,6 +498,10 @@ class Updates {
                 'name'        => __( 'Move recipe layouts to templates', 'cooked' ),
                 'description' => __( 'Lets recipes from before Cooked 2.0 follow a template. A layout that is not a template yet becomes one.', 'cooked' ),
             ],
+            'restore_recipe_editor_caps'                => [
+                'name'        => __( 'Repair the Recipe Editor role', 'cooked' ),
+                'description' => __( 'Lets the Recipe Editor role edit recipes and posts again if it cannot.', 'cooked' ),
+            ],
         ];
 
         $tools = [];
@@ -620,6 +624,7 @@ class Updates {
 				'2.0.0'  => [
 					'copy_shared_user_meta_to_site',
 					'move_recipe_layouts_to_templates',
+					'restore_recipe_editor_caps',
 				],
 			]
         );
@@ -951,6 +956,16 @@ class Updates {
         }
 
         return $meta === $stored || (bool) update_user_meta( $user_id, $meta_key, $meta );
+    }
+
+    /**
+     * Let the Recipe Editor role edit recipes again.
+     *
+     * @since 2.0.0
+     * @return void
+     */
+    private static function restore_recipe_editor_caps() {
+        \Cooked_Roles::restore_post_caps();
     }
 
     /**

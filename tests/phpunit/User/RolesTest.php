@@ -81,4 +81,51 @@ class RolesTest extends TestCase {
 
         $this->assertSame( [], $role->capabilities );
     }
+
+    public function test_a_new_role_can_edit_recipes() {
+        Cooked_Roles::add_roles();
+
+        $caps = $GLOBALS['_cooked_test_registered_roles']['cooked_recipe_editor']['caps'];
+        foreach ( [ 'read', 'upload_files', 'edit_posts', 'edit_others_posts', 'publish_posts', 'delete_others_posts' ] as $cap ) {
+            $this->assertNotEmpty( $caps[ $cap ], $cap );
+        }
+        $this->assertArrayNotHasKey( 'unfiltered_html', $caps );
+    }
+
+    public function test_the_update_repairs_a_role_that_cannot_edit_posts() {
+        $role = $this->existing_role( [ 'upload_files' => true ] );
+
+        $this->assertTrue( Cooked_Updates::run_tool( 'restore_recipe_editor_caps' ) );
+
+        $this->assertSame( [ 'upload_files' => true ] + array_fill_keys( \Cooked\User\Roles::POST_CAPS, true ), $role->capabilities );
+    }
+
+    public function test_repairing_leaves_a_working_role_alone() {
+        $role = $this->existing_role( [ 'edit_posts' => true ] );
+
+        Cooked_Roles::restore_post_caps();
+
+        $this->assertSame( [ 'edit_posts' => true ], $role->capabilities );
+    }
+
+    public function test_repairing_respects_the_filter() {
+        $role   = $this->existing_role( [] );
+        $denied = 'edit_others_posts';
+        add_filter(
+            'cooked_recipe_editor_caps',
+            function ( $caps ) use ( &$denied ) {
+                unset( $caps[ $denied ] );
+                return $caps;
+            }
+        );
+
+        Cooked_Roles::restore_post_caps();
+        $this->assertTrue( $role->has_cap( 'edit_posts' ) );
+        $this->assertFalse( $role->has_cap( 'edit_others_posts' ) );
+
+        $role->capabilities = [];
+        $denied             = 'edit_posts';
+        Cooked_Roles::restore_post_caps();
+        $this->assertSame( [], $role->capabilities );
+    }
 }

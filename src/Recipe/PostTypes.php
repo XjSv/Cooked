@@ -32,6 +32,8 @@ class PostTypes {
 
         add_action( 'init', [ &$this, 'init' ] );
         add_action( 'admin_init', [ &$this, 'init_roles' ] );
+        // Priority 20 runs after WordPress has created the site's tables and default roles.
+        add_action( 'wp_initialize_site', [ __CLASS__, 'init_new_site_roles' ], 20 );
         add_action( 'after_setup_theme', [ &$this, 'image_sizes' ] );
         add_action( 'wp_head', [ &$this, 'cooked_meta_tags' ], 5 );
         add_action( 'manage_cp_recipe_posts_custom_column', [ &$this, 'custom_columns_data' ], 10, 2 );
@@ -416,6 +418,24 @@ class PostTypes {
 
         \Cooked_Roles::add_roles();
         \Cooked_Roles::add_caps();
+    }
+
+    /**
+     * Sets up the roles of a new site when Cooked is active for its network.
+     *
+     * @since 2.0.0
+     * @param \WP_Site $new_site The new site.
+     * @return void
+     */
+    public static function init_new_site_roles( $new_site ) {
+        $network_active = get_network_option( $new_site->network_id, 'active_sitewide_plugins', [] );
+        if ( ! is_array( $network_active ) || ! isset( $network_active[ plugin_basename( COOKED_PLUGIN_FILE ) ] ) ) {
+            return;
+        }
+
+        switch_to_blog( $new_site->id );
+        self::init_roles();
+        restore_current_blog();
     }
 
     /**

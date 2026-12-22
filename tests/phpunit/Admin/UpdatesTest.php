@@ -3,7 +3,7 @@
 class UpdatesTest extends FilterTestCase {
 
     protected function tearDown(): void {
-        unset( $GLOBALS['_cooked_test_get_var'], $GLOBALS['_cooked_test_is_multisite'], $GLOBALS['_cooked_test_sites'], $GLOBALS['_cooked_test_blog_options'], $GLOBALS['_cooked_test_locked_options'], $GLOBALS['_cooked_test_locked_users'], $GLOBALS['_cooked_test_update_post_meta_fails'], $GLOBALS['_cooked_test_users'], $GLOBALS['_cooked_test_user_meta'][5], $GLOBALS['_cooked_test_user_meta'][6], $GLOBALS['_cooked_test_post_meta'][7], $GLOBALS['_cooked_test_blog_id'], $GLOBALS['_cooked_test_wpdb_results'] );
+        unset( $GLOBALS['_cooked_test_get_var'], $GLOBALS['_cooked_test_is_multisite'], $GLOBALS['_cooked_test_sites'], $GLOBALS['_cooked_test_blog_options'], $GLOBALS['_cooked_test_locked_options'], $GLOBALS['_cooked_test_locked_users'], $GLOBALS['_cooked_test_update_post_meta_fails'], $GLOBALS['_cooked_test_users'], $GLOBALS['_cooked_test_user_meta'][5], $GLOBALS['_cooked_test_user_meta'][6], $GLOBALS['_cooked_test_post_meta'][7], $GLOBALS['_cooked_test_blog_id'], $GLOBALS['_cooked_test_network_options'], $GLOBALS['_cooked_test_wpdb_results'] );
         $GLOBALS['wpdb']->last_error = '';
         parent::tearDown();
     }
@@ -211,6 +211,35 @@ class UpdatesTest extends FilterTestCase {
         $this->assertSame( 1, $GLOBALS['_cooked_test_flush_rewrite_count'] );
         // The 1.13.0 update deletes this option.
         $this->assertSame( '5', get_option( 'cooked_related_version' ) );
+    }
+
+    /** @dataProvider network_plugin_lists */
+    public function test_a_created_site_gets_its_roles_only_when_active_for_its_network( $network_options, $expected ) {
+        $GLOBALS['_cooked_test_network_options'] = $network_options;
+        $blog_ids                                = [];
+        add_filter(
+            'cooked_recipe_editor_caps',
+            function ( $caps ) use ( &$blog_ids ) {
+                $blog_ids[] = get_current_blog_id();
+                return $caps;
+            }
+        );
+
+        Cooked_Post_Types::init_new_site_roles( (object) [ 'id' => 7, 'network_id' => 2 ] );
+
+        $this->assertSame( $expected, $blog_ids );
+        $this->assertSame( 1, get_current_blog_id() );
+    }
+
+    public static function network_plugin_lists() {
+        $active = [ 'active_sitewide_plugins' => [ 'cooked/cooked.php' => 1 ] ];
+
+        return [
+            'active for its network'      => [ [ 2 => $active ], [ 7 ] ],
+            'active for another network'  => [ [ 1 => $active ], [] ],
+            'not active for the network'  => [ [], [] ],
+            'network list is text'        => [ [ 2 => [ 'active_sitewide_plugins' => 'broken' ] ], [] ],
+        ];
     }
 
     public function test_a_site_with_recipes_and_no_stored_version_runs_the_updates() {

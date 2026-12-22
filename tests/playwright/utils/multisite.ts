@@ -15,7 +15,7 @@ export function isMultisite(): boolean {
   return wpCliArgs(['eval', 'echo is_multisite() ? "1" : "0";']) === '1';
 }
 
-/** Create a site of the network. Cooked does not run on it until its first request. */
+/** Create a site of the network. Cooked only sets up its roles until its first request. */
 export function createSite(name: string): Site {
   const slug = `e2e-${name}-${Date.now()}`;
   const id = Number(wpCliArgs(['site', 'create', `--slug=${slug}`, `--title=${slug}`, '--porcelain']));

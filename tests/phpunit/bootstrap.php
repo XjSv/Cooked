@@ -133,6 +133,10 @@ function get_site_option( $option, $default = false ) {
     return isset( $GLOBALS['_cooked_test_site_options'][ $option ] ) ? $GLOBALS['_cooked_test_site_options'][ $option ] : $default;
 }
 
+function get_network_option( $network_id, $option, $default_value = false ) {
+    return $GLOBALS['_cooked_test_network_options'][ $network_id ][ $option ] ?? $default_value;
+}
+
 function get_sites( $args = [] ) {
     $GLOBALS['_cooked_test_get_sites_args'] = $args;
     return $GLOBALS['_cooked_test_sites'] ?? [];
@@ -386,6 +390,14 @@ function get_post( $post_id = null, $output = OBJECT, $filter = 'raw' ) {
         'post_name' => 'test-recipe',
         'post_content' => '',
     ];
+}
+function get_page_by_path( $page_path, $output = OBJECT, $post_type = 'page' ) {
+    foreach ( $GLOBALS['_cooked_test_posts'] ?? [] as $post ) {
+        if ( isset( $post->post_name ) && $page_path === $post->post_name && in_array( $post->post_type, (array) $post_type, true ) ) {
+            return $post;
+        }
+    }
+    return null;
 }
 function get_post_meta( $post_id, $key = '', $single = false ) {
     if ( $key !== '' && isset( $GLOBALS['_cooked_test_post_meta'][ $post_id ][ $key ] ) ) {

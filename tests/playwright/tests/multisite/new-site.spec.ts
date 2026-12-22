@@ -22,9 +22,9 @@ test.describe('New site of a network', () => {
     }
   });
 
-  test('the first visit sets up roles, versions and recipe URLs', async ({ page }) => {
+  test('creating it sets up roles, and the first visit sets up versions and recipe URLs', async ({ page }) => {
     const newSite = site as Site;
-    expect(siteState(newSite)).toMatchObject({ version: '', role: false, adminCap: false });
+    expect(siteState(newSite)).toMatchObject({ version: '', role: true, adminCap: true });
 
     const firstVisit = await page.goto(newSite.url);
     expect(firstVisit?.status()).toBe(200);

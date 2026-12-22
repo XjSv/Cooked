@@ -127,7 +127,9 @@ export function ensureUser(account: { user: string; password: string; email: str
     return;
   }
 
-  wpCli(
-    `wp user create ${account.user} ${account.email} --role=${account.role} --user_pass=${account.password} --display_name=${account.user}`
-  );
+  wpCliArgs([
+    'user', 'create', account.user, account.email, `--role=${account.role}`, `--user_pass=${account.password}`, `--display_name=${account.user}`,
+    // A multisite network refuses the underscore in the usernames.
+    '--exec=WP_CLI::add_wp_hook( "wpmu_validate_user_signup", function ( $result ) { $result["errors"] = new WP_Error(); return $result; } );',
+  ]);
 }

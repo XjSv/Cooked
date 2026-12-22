@@ -40,7 +40,7 @@ They need the site running. Specs are in `tests/playwright/tests/`; read that di
 
 | Plugin | Suites |
 |--------|--------|
-| Cooked | `accessibility/`, `admin/`, `frontend/` (`browse`, `home`, `recipe`), `security/` |
+| Cooked | `accessibility/`, `admin/`, `frontend/` (`browse`, `home`, `recipe`), `multisite/`, `security/` |
 | Cooked Pro | `accessibility/`, `admin/`, `frontend/` (`add-recipe`, `browse`, `interactions`, `profiles`, `recipe`), `modules/` (`meal-planner`, `shopping-list`, `social`), `security/` |
 
 Test a feature in the plugin that implements it: Cooked's specs stay off Pro-only UI.
@@ -60,6 +60,7 @@ From the plugin root: `bun run test:e2e`, `bun run test:e2e:a11y`, `bun run test
 - **Users:** `global-setup.ts` creates `e2e_admin`, `e2e_contributor` and, in Pro, `e2e_subscriber`. The password is `password`. `WP_ADMIN_USER` / `WP_ADMIN_PASSWORD` override the admin.
 - **Site:** `WP_BASE_URL` if set, else `https://dev.mimisrecipes.ddev.site` inside DDEV, else `http://localhost:8888` (wp-env). To override, copy `tests/playwright/.env.example` to `tests/playwright/.env`.
 - **Accessibility:** axe checks through `utils/a11y.ts` (`expectAccessible( page )`). Any WCAG violation fails the test. Each run writes `a11y-report.html` and `.json` to `tests/playwright/test-results/`.
+- **Multisite:** the `multisite/` specs skip themselves on a single site. To run them, start wp-env with `{ "multisite": true }` in `.wp-env.override.json` (git does not ignore that file). The plugin folder is the repository, so uninstall it only with `wp plugin uninstall --skip-delete`.
 - **CSV import:** specs use the plugin's `sample-data/` directory.
 
 Cooked and Cooked Pro have no BackstopJS suite. Basil does; see the `basil-build` skill.

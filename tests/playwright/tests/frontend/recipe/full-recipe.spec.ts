@@ -152,10 +152,10 @@ test.describe('Full recipe (anonymous user)', () => {
         state.intervals.add(id);
         return id;
       }) as typeof window.setInterval;
-      window.clearInterval = (id?: number) => {
+      window.clearInterval = ((id?: number) => {
         state.intervals.delete(id);
         clearInterval(id);
-      };
+      }) as typeof window.clearInterval;
     });
 
     const alarms = () => page.evaluate(() => (window as unknown as { alarms: number }).alarms);

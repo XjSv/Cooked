@@ -61,6 +61,8 @@ jobs:
             suite: security
           - name: Accessibility
             suite: accessibility
+          - name: Multisite
+            suite: multisite
 
     steps:
       - name: Check out code
@@ -89,6 +91,11 @@ jobs:
 
       - name: Install Chromium
         run: bunx playwright install --with-deps chromium
+
+      - name: Make the site a multisite network
+        if: matrix.suite == 'multisite'
+        run: |
+          echo '{ "multisite": true }' > .wp-env.override.json
 
       # Starts WordPress on localhost:8888 with the plugin mapped in (.wp-env.json).
       # A separate step keeps environment errors apart from test failures.

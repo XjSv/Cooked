@@ -34,6 +34,7 @@ class LayoutEditorTest extends FilterTestCase {
         $groups = LayoutEditor::shortcodes( 128 );
         $this->assertSame( [ 'template', 'recipe', 'directions' ], array_keys( $groups ) );
         $this->assertSame( '[cooked-recipe id="128"]', $groups['recipe']['items']['cooked-recipe']['code'] );
+        $this->assertSame( 'modern, classic', $groups['recipe']['items']['cooked-recipe']['options']['layout'][1] );
     }
 
     public function test_pro_shortcodes_are_blocks_when_they_exist() {

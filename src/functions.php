@@ -29,6 +29,12 @@ function cooked_recipe_shortcodes_content() {
 
         <h3 class="cooked-settings-title cooked-bm-0"><?php esc_html_e( 'Display Recipe', 'cooked' ); ?></h3>
         <p class="cooked-bm-10"><?php esc_html_e( 'This shortcode displays the recipe in its entirety, using the "Recipe Template" field in the first tab.', 'cooked' ); ?></p>
+        <p class="cooked-bm-10">
+            <?php
+            /* translators: %s: shortcode option. */
+            echo esc_html( sprintf( __( 'To show it with another template, add %s.', 'cooked' ), 'layout="classic"' ) );
+            ?>
+        </p>
         <div class="cooked-bm-20 cooked-block">
             <input class='cooked-shortcode-field' type='text' readonly value='[cooked-recipe id="<?php echo intval( $post_id ); ?>"]' />
         </div>

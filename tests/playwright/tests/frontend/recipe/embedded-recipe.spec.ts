@@ -50,6 +50,26 @@ test.describe('Recipe with another recipe embedded', () => {
     }
   });
 
+  test('an embed can show the recipe with another template', async ({ page }) => {
+    const embeddedId = fullRecipeId();
+    const pageId = wpCliArgs(['post', 'create', '--post_type=page', '--post_status=publish', '--post_title=E2E Embed Layout', '--porcelain',
+      `--post_content=${['modern', 'classic', 'unknown'].map((layout) => `<div id="e2e-${layout}">[cooked-recipe id="${embeddedId}" layout="${layout}"]</div>`).join('')}<div id="e2e-own">[cooked-recipe id="${embeddedId}"]</div>`]);
+
+    try {
+      await page.goto(`/?page_id=${pageId}`);
+      const columns = (id: string) => page.locator(`#${id} .cooked-columns`);
+      await expect(columns('e2e-modern')).toHaveCount(1);
+      await expect(columns('e2e-modern')).toContainText(FULL_RECIPE.substitute);
+      await expect(columns('e2e-classic')).toHaveCount(0);
+      await expect(page.locator('#e2e-classic .cooked-recipe-ingredients')).toContainText(FULL_RECIPE.substitute);
+
+      const blocks = (id: string) => page.locator(`#${id} .cooked-recipe-embed > *`).evaluateAll((all) => all.map((el) => el.textContent));
+      expect(await blocks('e2e-unknown')).toEqual(await blocks('e2e-own'));
+    } finally {
+      deletePost(pageId);
+    }
+  });
+
   test('gallery autoplay stops on the last slide when loop is off', async ({ page }) => {
     await page.addInitScript(() => {
       const scrollTo = Element.prototype.scrollTo;

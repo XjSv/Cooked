@@ -9,6 +9,8 @@
 
 namespace Cooked\Admin;
 
+use Cooked\Recipe\Templates;
+
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -200,10 +202,14 @@ class LayoutEditor {
                 'desc'  => __( 'Paste one into a post, a page or a widget.', 'cooked' ),
                 'items' => [
                     'cooked-recipe'          => [
-                        'icon'  => 'recipe-icon',
-                        'title' => __( 'Full recipe', 'cooked' ),
-                        'desc'  => __( 'The whole recipe, laid out by its template.', 'cooked' ),
-                        'code'  => '[cooked-recipe id="' . $recipe_id . '"]',
+                        'icon'    => 'recipe-icon',
+                        'title'   => __( 'Full recipe', 'cooked' ),
+                        'desc'    => __( 'The whole recipe, laid out by its template.', 'cooked' ),
+                        'code'    => '[cooked-recipe id="' . $recipe_id . '"]',
+                        'options' => [
+                            'layout' => [ __( 'Show it with another template. Without it, the recipe looks the same as on its own page.', 'cooked' ), implode( ', ', array_map( 'urldecode', array_map( 'strval', array_keys( Templates::names() ) ) ) ) ],
+                        ],
+                        'example' => '[cooked-recipe id="' . $recipe_id . '" layout="classic"]',
                     ],
                     'cooked-recipe-card'     => [
                         'icon'    => 'desktop',

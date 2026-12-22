@@ -495,6 +495,35 @@ class ShortcodesFiltersTest extends FilterTestCase {
         $this->assertSame( $host, $GLOBALS['recipe_settings'] );
     }
 
+    public function test_cooked_recipe_shortcode_shows_the_recipe_with_another_template() {
+        $this->seed_related_recipe( 41 );
+        $GLOBALS['_cooked_test_post_meta'][41]['_recipe_settings']['content'] = 'OWN';
+
+        $template = new WP_Post();
+        foreach ( [ 'ID' => 900, 'post_title' => 'My Holiday', 'post_name' => 'my-holiday', 'post_type' => 'cp_recipe_template', 'post_status' => 'publish', 'post_content' => 'HOLIDAY' ] as $field => $value ) {
+            $template->$field = $value;
+        }
+        $GLOBALS['_cooked_test_posts'][900] = $template;
+
+        $layouts = [];
+        $this->with_filter(
+            'cooked_pre_recipe_content',
+            function ( $content ) use ( &$layouts ) {
+                $layouts[] = $content;
+                return $content;
+            },
+            function () {
+                foreach ( [ 'my-holiday', 'My Holiday', 'classic', 'gone', 'custom', '' ] as $layout ) {
+                    $this->shortcodes->cooked_recipe_shortcode( [ 'id' => 41, 'layout' => $layout ] );
+                }
+                $this->shortcodes->cooked_recipe_shortcode( [ 'id' => 41 ] );
+            }
+        );
+
+        $this->assertSame( [ 'HOLIDAY', 'HOLIDAY', Cooked_Recipes::default_content(), 'OWN', 'OWN', 'OWN', 'OWN' ], $layouts );
+        $this->assertSame( 'OWN', Cooked_Recipes::get_settings( 41 )['content'] );
+    }
+
     public function test_cooked_recipe_shortcode_restores_the_surrounding_recipe_after_an_exception() {
         $this->seed_related_recipe( 41 );
         $host  = $GLOBALS['recipe_settings'];
@@ -507,7 +536,7 @@ class ShortcodesFiltersTest extends FilterTestCase {
                     throw new RuntimeException( 'embed failed' );
                 },
                 function () {
-                    $this->shortcodes->cooked_recipe_shortcode( [ 'id' => 41 ] );
+                    $this->shortcodes->cooked_recipe_shortcode( [ 'id' => 41, 'layout' => 'classic' ] );
                 }
             );
             $this->fail( 'The exception was swallowed.' );
@@ -520,6 +549,7 @@ class ShortcodesFiltersTest extends FilterTestCase {
         }
 
         $this->assertSame( $host, $GLOBALS['recipe_settings'] );
+        $this->assertArrayNotHasKey( 'content', Cooked_Recipes::get_settings( 41 ), 'The template of the embed is gone.' );
     }
 
     public function test_cooked_nutrition_shortcode_with_an_id_keeps_the_surrounding_recipe() {

@@ -53,21 +53,8 @@ class TemplatePreview {
 
         $template = Templates::get( sanitize_title( wp_unslash( $_GET[ self::QUERY_ARG ] ) ) );
         // phpcs:enable
-        if ( ! $template ) {
-            return;
+        if ( $template ) {
+            Templates::show_with( get_queried_object_id(), $template );
         }
-
-        $previewed_id = get_queried_object_id();
-        add_filter(
-            'cooked_single_recipe_settings',
-            static function ( $recipe_settings, $recipe_id ) use ( $template, $previewed_id ) {
-                if ( (int) $recipe_id === $previewed_id ) {
-                    $recipe_settings['content'] = $template['content'];
-                }
-                return $recipe_settings;
-            },
-            5,
-            2
-        );
     }
 }

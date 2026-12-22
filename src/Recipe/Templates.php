@@ -334,6 +334,26 @@ class Templates {
     }
 
     /**
+     * Shows a recipe with another template until the returned filter is removed from
+     * 'cooked_single_recipe_settings' (priority 5).
+     *
+     * @param int                                               $recipe_id Recipe ID.
+     * @param array{key: string, name: string, content: string} $template  Template.
+     * @return callable The filter.
+     */
+    public static function show_with( $recipe_id, $template ) {
+        $filter = static function ( $recipe_settings, $settings_id ) use ( $recipe_id, $template ) {
+            if ( (int) $settings_id === $recipe_id ) {
+                $recipe_settings['content'] = $template['content'];
+            }
+            return $recipe_settings;
+        };
+        add_filter( 'cooked_single_recipe_settings', $filter, 5, 2 );
+
+        return $filter;
+    }
+
+    /**
      * Sets the template a recipe follows. An unknown template changes nothing.
      *
      * @param int    $recipe_id Recipe ID.

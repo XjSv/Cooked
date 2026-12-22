@@ -9,6 +9,8 @@
 
 namespace Cooked\Frontend;
 
+use Cooked\Recipe\Templates;
+
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -508,7 +510,8 @@ class Shortcodes {
         // Shortcode Attributes.
         $atts = shortcode_atts(
             [
-				'id' => false,
+				'id'     => false,
+				'layout' => '',
 			],
             (array) $atts
         );
@@ -569,6 +572,10 @@ class Shortcodes {
         $recipe_settings            = $embedded_settings;
         self::$recipe_embed_stack[] = $recipe_id;
 
+        // An unknown template leaves the recipe's own layout.
+        $template = Templates::get( sanitize_title( $atts['layout'] ) );
+        $filter   = $template ? Templates::show_with( $recipe_id, $template ) : null;
+
         try {
             ob_start();
             load_template( COOKED_DIR . 'templates/front/recipe.php', false );
@@ -581,6 +588,9 @@ class Shortcodes {
 
             return $output;
         } finally {
+            if ( $filter ) {
+                remove_filter( 'cooked_single_recipe_settings', $filter, 5 );
+            }
             array_pop( self::$recipe_embed_stack );
             $recipe          = $previous_recipe;
             $recipe_settings = $previous_recipe_settings;

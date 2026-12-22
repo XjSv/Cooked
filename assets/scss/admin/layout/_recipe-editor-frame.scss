@@ -574,6 +574,14 @@ body.cooked-recipe-editor {
         padding-right: 180px;
     }
 
+    // More room where Add Media sits beside the switch.
+    @media screen and (min-width: 601px) {
+        .cooked-recipe-fields .wp-editor-wrap:has(.wp-media-buttons) div.mce-toolbar-grp > div,
+        .cooked-recipe-fields .wp-editor-wrap:has(.wp-media-buttons) .quicktags-toolbar {
+            padding-right: 290px;
+        }
+    }
+
     // On a phone that room would leave the buttons a narrow column: the switch gets a row of
     // its own above the toolbar instead.
     @media screen and (max-width: 600px) {

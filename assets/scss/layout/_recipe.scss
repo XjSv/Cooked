@@ -102,6 +102,17 @@ body .cooked-post-featured-image img {
     opacity: 0.5;
 }
 
+.cooked-recipe-ingredients .cooked-ingredient-checkbox:focus-visible,
+.cooked-directions-checkable .cooked-direction-number:focus-visible {
+    outline: var(--cooked-focus-ring);
+    outline-offset: 3px;
+}
+
+/* A faded row would fade the focus ring too. */
+.cooked-recipe-ingredients .cooked-ingredient.cooked-checked:has(.cooked-ingredient-checkbox:focus-visible) {
+    opacity: 1;
+}
+
 /* Substitution Styles */
 /* Each substitute on its own line under the ingredient, one step in. */
 .cooked-ingredient-substitution {

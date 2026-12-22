@@ -950,19 +950,11 @@ endif;
             return true;
         }
 
-        if ( is_post_publicly_viewable( $post ) || current_user_can( 'read_post', $post->ID ) ) {
-            return false;
-        }
-
-        // Disable Public Recipes makes this post type non-public. A published recipe can still be printed from an embed.
         if ( 'cp_recipe' === $post->post_type ) {
-            $status = get_post_status_object( $post->post_status );
-            if ( $status && $status->public ) {
-                return false;
-            }
+            return ! self::status_is_readable( $post );
         }
 
-        return true;
+        return ! is_post_publicly_viewable( $post ) && ! current_user_can( 'read_post', $post->ID );
     }
 
     /**
@@ -1214,6 +1206,30 @@ endif;
         }
 
         return ! post_password_required( $recipe_id ) && ! self::membership_restricted( $recipe_id );
+    }
+
+    /**
+     * Whether a recipe's post status lets a user read it. Passwords and memberships are not checked.
+     *
+     * Not is_post_publicly_viewable(): that is false for embedded recipes when public recipes are disabled.
+     *
+     * @since 2.0.0
+     * @param \WP_Post|int $post    Recipe or recipe ID.
+     * @param int|null     $user_id User ID, 0 for a logged-out visitor. Default is the current user.
+     * @return bool
+     */
+    public static function status_is_readable( $post, $user_id = null ) {
+        $post = get_post( $post );
+        if ( ! $post ) {
+            return false;
+        }
+
+        $status = get_post_status_object( $post->post_status );
+        if ( $status && $status->public ) {
+            return true;
+        }
+
+        return user_can( $user_id ?? get_current_user_id(), 'read_post', $post->ID );
     }
 
     /**

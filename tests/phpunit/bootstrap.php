@@ -178,6 +178,12 @@ function esc_url( $url ) { return filter_var( $url, FILTER_SANITIZE_URL ); }
 function esc_url_raw( $url ) { return filter_var( $url, FILTER_SANITIZE_URL ); }
 function wp_kses_post( $data ) { return $data; }
 function wp_kses_no_null( $content, $options = null ) { return preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $content ); }
+function get_post_status_object( $status ) {
+    return 'missing' === $status ? null : (object) [
+        'name'   => $status,
+        'public' => 'publish' === $status,
+    ];
+}
 function is_post_publicly_viewable( $post = null ) { return 'publish' === get_post( $post )->post_status; }
 function esc_textarea( $text ) { return htmlspecialchars( $text ?? '', ENT_QUOTES, 'UTF-8' ); }
 function wp_editor( $content, $editor_id, $settings = [] ) {

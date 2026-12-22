@@ -1160,6 +1160,34 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertTrue( Cooked_Recipes::membership_restricted( 22 ) );
     }
 
+    /**
+     * @dataProvider recipe_statuses
+     */
+    public function test_recipe_status_is_readable( $status, $can_read, $expected ) {
+        $checks = [];
+
+        $GLOBALS['_cooked_test_posts'][22]              = clone get_post( 22 );
+        $GLOBALS['_cooked_test_posts'][22]->post_status = $status;
+        $GLOBALS['_cooked_test_current_user_can']       = function ( ...$check ) use ( &$checks, $can_read ) {
+            $checks[] = $check;
+            return $can_read;
+        };
+
+        $this->assertSame( $expected, Cooked_Recipes::status_is_readable( 22 ) );
+        $this->assertSame( $expected, Cooked_Recipes::status_is_readable( get_post( 22 ), 5 ) );
+        $this->assertSame( 'publish' === $status ? [] : [ [ 'read_post', 22 ], [ 'read_post', 22 ] ], $checks );
+    }
+
+    public function recipe_statuses() {
+        return [
+            'published for a guest'      => [ 'publish', false, true ],
+            'private for a guest'        => [ 'private', false, false ],
+            'private for an editor'      => [ 'private', true, true ],
+            'draft for a guest'          => [ 'draft', false, false ],
+            'unknown status for a guest' => [ 'missing', false, false ],
+        ];
+    }
+
     public function test_membership_message_works_without_woocommerce_memberships() {
         $this->assertStringContainsString( 'members only', Cooked_Recipes::membership_message( 22 ) );
 

@@ -50,7 +50,7 @@ class PostTypes {
         add_action( 'template_redirect', [ __CLASS__, 'handle_archive_request' ], 5 );
 
         // Taxonomy Titles.
-        add_action( 'template_redirect', [ &$this, 'remove_default_title_tag' ] );
+        add_filter( 'document_title_parts', [ &$this, 'category_document_title' ] );
         add_filter( 'the_title', [ &$this, 'taxonomy_page_title' ], 10, 2 );
         add_filter( 'pre_wp_nav_menu', [ &$this, 'disable_taxonomy_page_title' ] );
         add_filter( 'wp_nav_menu_items', [ &$this, 'enable_taxonomy_page_title' ] );
@@ -227,7 +227,7 @@ class PostTypes {
 
         // Browse page.
         if ( $cooked_term ) {
-            ?><title><?php echo esc_html( $cooked_term->name ) . ' / ' . esc_html( get_bloginfo( 'name' ) ); ?></title>
+            ?>
             <meta name="description" content="<?php echo esc_attr( $cooked_term->description ); ?>">
             <meta property="og:title" content="<?php echo esc_attr( $cooked_term->name ); ?>">
             <meta property="og:description" content="<?php echo esc_attr( $cooked_term->description ); ?>">
@@ -358,14 +358,38 @@ class PostTypes {
     }
 
     /**
-     * Removes WordPress's default title tag on recipe pages.
+     * Uses the category name in the document title.
      *
+     * @since 2.0.0
+     * @param array<string, string> $parts Document title parts.
+     * @return array<string, string>
+     */
+    public function category_document_title( $parts ) {
+        $cooked_term = self::meta_tags_category();
+
+        if ( ! $cooked_term ) {
+            return $parts;
+        }
+
+        $parts['title'] = esc_html( $cooked_term->name );
+
+        // The front page has the site's tagline instead of its name.
+        if ( isset( $parts['tagline'] ) ) {
+            unset( $parts['tagline'] );
+            $parts['site'] = get_bloginfo( 'name', 'display' );
+        }
+
+        return $parts;
+    }
+
+    /**
+     * Formerly removed WordPress's title tag on category pages. The title is now set by category_document_title().
+     *
+     * @deprecated 2.0.0
      * @return void
      */
     public function remove_default_title_tag() {
-        if ( self::meta_tags_category() ) {
-            remove_action( 'wp_head', '_wp_render_title_tag', 1 );
-        }
+        _deprecated_function( 'Cooked_Post_Types::remove_default_title_tag', '2.0.0' );
     }
 
     /**

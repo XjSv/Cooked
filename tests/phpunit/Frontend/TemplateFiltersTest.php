@@ -328,7 +328,7 @@ class TemplateFiltersTest extends FilterTestCase {
     }
 
     /** @dataProvider category_meta_tags_provider */
-    public function test_category_title_replaces_the_default_title_only_where_the_category_is_shown( $is_browse_page, $archive, $advanced, $expected ) {
+    public function test_category_names_the_page_only_where_it_is_shown( $is_browse_page, $archive, $advanced, $expected ) {
         $GLOBALS['_cooked_settings']['browse_page'] = 12;
         $GLOBALS['_cooked_settings']['advanced']    = $advanced;
         $GLOBALS['_cooked_test_is_page']            = $is_browse_page;
@@ -344,15 +344,18 @@ class TemplateFiltersTest extends FilterTestCase {
             ],
         ];
 
-        $post_types = ( new ReflectionClass( Cooked_Post_Types::class ) )->newInstanceWithoutConstructor();
-        add_action( 'wp_head', '_wp_render_title_tag', 1 );
-        $post_types->remove_default_title_tag();
-        $html = $this->capture_output( [ 'Cooked_Post_Types', 'cooked_meta_tags' ] );
+        $post_types       = ( new ReflectionClass( Cooked_Post_Types::class ) )->newInstanceWithoutConstructor();
+        $page             = [ 'title' => 'Browse', 'page' => 'Page 2', 'site' => 'Test Site' ];
+        $front_page       = [ 'title' => 'Test Site', 'tagline' => 'Good food' ];
+        $page_title       = $post_types->category_document_title( $page );
+        $front_page_title = $post_types->category_document_title( $front_page );
+        $html             = $this->capture_output( [ 'Cooked_Post_Types', 'cooked_meta_tags' ] );
         unset( $GLOBALS['_cooked_test_is_tax'], $GLOBALS['_cooked_test_terms'], $GLOBALS['wp_query'] );
 
-        $this->assertSame( $expected, false !== strpos( $html, '<title>Soups / ' ) );
+        $this->assertSame( $expected ? [ 'title' => 'Soups', 'page' => 'Page 2', 'site' => 'Test Site' ] : $page, $page_title );
+        $this->assertSame( $expected ? [ 'title' => 'Soups', 'site' => 'Test Site' ] : $front_page, $front_page_title );
         $this->assertSame( $expected, false !== strpos( $html, 'content="Soups"' ) );
-        $this->assertSame( $expected, empty( $GLOBALS['_cooked_test_actions']['wp_head'][1] ) );
+        $this->assertStringNotContainsString( '<title', $html );
     }
 
     public function test_unlinked_category_is_left_out_when_the_recipe_has_none() {

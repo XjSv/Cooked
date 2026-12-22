@@ -60,6 +60,7 @@ let themes: string[] = [];
 let recipeId = '';
 let browseId = '';
 let relatedId = '';
+let categoryId = '';
 
 const addPage = (title: string, content: string) =>
   wpCliArgs(['post', 'create', '--post_type=page', '--post_status=publish', `--post_title=${title}`, `--post_content=${content}`, '--porcelain']);
@@ -73,12 +74,14 @@ test.beforeAll(() => {
   // The seed recipes are the oldest ones.
   browseId = addPage('E2E Theme Browse', '[cooked-browse order="asc" orderby="date" show="6"]');
   relatedId = addPage('E2E Theme Related', `[cooked-related-recipes id="${recipeId}"]`);
+  categoryId = wpCliArgs(['term', 'create', 'cp_recipe_category', 'E2E Theme & Title', '--slug=e2e-theme-title', '--porcelain']);
 });
 
 test.afterAll(() => {
   removeThemePreview();
   deletePost(browseId);
   deletePost(relatedId);
+  wpCliArgs(['term', 'delete', 'cp_recipe_category', categoryId]);
 });
 
 function skipMissing(preview: ThemePreview): void {
@@ -185,6 +188,29 @@ test.describe('Text sizes', () => {
       expect(sizes.button).toBeCloseTo(0.875 * unit, 0);
       expect(sizes.label).toBeCloseTo(0.75 * unit, 0);
       expect(sizes.heading).toBeCloseTo(1.25 * unit, 0);
+    });
+  }
+});
+
+test.describe('Page title', () => {
+  for (const name of ['Basil', 'Twenty Twenty-Five']) {
+    test(name, async ({ page, context, baseURL }) => {
+      const preview = LIGHT_THEMES[name];
+      skipMissing(preview);
+      const settings = { ...DEFAULTS, advanced: [], browse_page: browseId };
+      await previewTheme(context, baseURL!, { ...preview, withoutPro: true, settings });
+      const title = page.locator('head > title');
+
+      for (const url of [`/?page_id=${browseId}&cp_recipe_category=e2e-theme-title`, '/?cp_recipe_category=e2e-theme-title']) {
+        await page.goto(url);
+        await expect(title).toHaveCount(1);
+        await expect(page).toHaveTitle(/^E2E Theme & Title \S/);
+        await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'E2E Theme & Title');
+      }
+
+      await page.goto(`/?page_id=${browseId}`);
+      await expect(title).toHaveCount(1);
+      await expect(page).toHaveTitle(/^E2E Theme Browse \S/);
     });
   }
 });

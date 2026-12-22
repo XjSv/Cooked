@@ -1852,14 +1852,14 @@ endif;
         return apply_filters(
             'cooked_fsm_content',
             '
-            <div class="cooked-fsm-ingredients cooked-fsm-content cooked-active" data-nosnippet aria-hidden="false">
+            <div class="cooked-fsm-ingredients cooked-fsm-content cooked-active">
                 <div class="cooked-panel"><h2>' . __( 'Ingredients', 'cooked' ) . '</h2>[cooked-ingredients]</div>
             </div>
-            <div class="cooked-fsm-directions-wrap cooked-fsm-content" data-nosnippet aria-hidden="true">
+            <div class="cooked-fsm-directions-wrap cooked-fsm-content">
                 <div class="cooked-fsm-directions cooked-fsm-content">
                     <div class="cooked-panel"><h2>' . __( 'Directions', 'cooked' ) . '</h2>[cooked-directions]</div>
                 </div>
-                <div class="cooked-fsm-notes cooked-fsm-content" data-nosnippet aria-hidden="true">
+                <div class="cooked-fsm-notes cooked-fsm-content">
                     <div class="cooked-panel"><h2>' . __( 'Notes', 'cooked' ) . '</h2>[cooked-notes]</div>
                 </div>
             </div>
@@ -1869,7 +1869,7 @@ endif;
 
     /**
      * Returns the Cook Mode (FSM) markup for a recipe.
-     * Used by the recipe template and by the Elementor filter when appending FSM.
+     * Printed in the footer by Cooked_Shortcodes::print_cook_mode().
      *
      * @param int                  $recipe_id Recipe post ID.
      * @param array<string, mixed> $settings  Recipe settings (from get_settings() or global $recipe_settings).

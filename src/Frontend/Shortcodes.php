@@ -50,6 +50,13 @@ class Shortcodes {
     private static $recipe_embed_stack = [];
 
     /**
+     * Recipes with a Cook Mode button on this page, by recipe ID.
+     *
+     * @var array<int, int>
+     */
+    private static $cook_mode_recipes = [];
+
+    /**
      * Registers the shortcodes.
      */
     public function __construct() {
@@ -85,6 +92,9 @@ class Shortcodes {
 
         // Add preprocessing filter for shortcodes for Elementor, Divi, and other builders compatibility.
         add_filter( 'pre_do_shortcode_tag', [ $this, 'preprocess_shortcode' ], 10, 4 );
+
+        // After page builder popups (10), before the footer scripts (20).
+        add_action( 'wp_footer', [ __CLASS__, 'print_cook_mode' ], 15 );
     }
 
     /**
@@ -1381,6 +1391,33 @@ class Shortcodes {
 
         echo '<span role="button" tabindex="0" class="cooked-fsm-button" data-recipe-id="' . esc_attr( $recipe_settings['id'] ) . '"><i class="cooked-icon cooked-icon-cooked-icon" aria-hidden="true"></i><span class="cooked-action-label">' . esc_html__( 'Cook Mode', 'cooked' ) . '</span></span>';
         wp_enqueue_script( 'cooked-nosleep' );
+
+        $recipe_id                             = (int) $recipe_settings['id'];
+        self::$cook_mode_recipes[ $recipe_id ] = $recipe_id;
+    }
+
+    /**
+     * Prints the Cook Mode view of every recipe that has a Cook Mode button on the page.
+     *
+     * A template element keeps this second copy of the recipe out of the page until it is opened.
+     *
+     * @since 2.0.0
+     * @return void
+     */
+    public static function print_cook_mode() {
+        global $recipe_settings;
+
+        $previous_settings = $recipe_settings;
+
+        foreach ( self::$cook_mode_recipes as $recipe_id ) {
+            $markup = \Cooked_Recipes::get_fsm_markup( $recipe_id, (array) \Cooked_Recipes::get_settings( $recipe_id ) );
+
+            if ( $markup ) {
+                echo '<template id="cooked-fsm-template-' . esc_attr( (string) $recipe_id ) . '">' . wp_kses_post( $markup ) . '</template>';
+            }
+        }
+
+        $recipe_settings = $previous_settings;
     }
 
     /**

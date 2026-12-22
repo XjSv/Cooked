@@ -32,6 +32,27 @@ class ShortcodesFiltersTest extends FilterTestCase {
         $GLOBALS['_cooked_test_options']['page_on_front'] = 0;
     }
 
+    public function test_cook_mode_view_is_printed_once_for_each_recipe_with_a_button() {
+        foreach ( [ 501, 502 ] as $id ) {
+            $GLOBALS['_cooked_test_posts'][ $id ] = (object) [ 'ID' => $id, 'post_type' => 'cp_recipe', 'post_title' => "Recipe $id", 'post_author' => 1, 'post_status' => 'publish' ];
+        }
+
+        ob_start();
+        foreach ( [ 501, 502, 501 ] as $id ) {
+            $GLOBALS['recipe_settings'] = [ 'id' => $id ];
+            Cooked_Shortcodes::cooked_info_cook_mode();
+        }
+        ob_end_clean();
+
+        ob_start();
+        Cooked_Shortcodes::print_cook_mode();
+        $html = ob_get_clean();
+
+        $this->assertSame( 1, substr_count( $html, '<template id="cooked-fsm-template-501">' ) );
+        $this->assertSame( 1, substr_count( $html, '<template id="cooked-fsm-template-502">' ) );
+        $this->assertSame( [ 'id' => 501 ], $GLOBALS['recipe_settings'] );
+    }
+
     public function test_cooked_browse_shortcode_default_attributes_reach_query() {
         $this->with_filter(
             'cooked_browse_shortcode_default_attributes',

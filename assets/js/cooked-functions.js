@@ -1124,12 +1124,15 @@ var cooked_loading = false;
             $_Cooked_FSM_Button.on('click', function(e) {
                 e.preventDefault();
 
-                var recipe_id = $(this).data('recipe-id'),
-                    FSM_Container = $('.cooked-fsm[data-recipe-id="' + recipe_id + '"]');
+                var FSM_Template = document.getElementById('cooked-fsm-template-' + $(this).data('recipe-id'));
+
+                if (!FSM_Template) {
+                    return;
+                }
 
                 $('body').addClass('cooked-noscroll cooked-fsm-active');
 
-                var New_FSM_Container = FSM_Container.clone().appendTo('body');
+                var New_FSM_Container = $(FSM_Template.content.firstElementChild).clone().appendTo('body');
 
                 setTimeout(function() {
                     New_FSM_Container.addClass('cooked-visible');

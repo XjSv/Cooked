@@ -38,7 +38,7 @@ class Elementor {
     public function init() {
         // Check if Elementor installed and activated.
         if ( did_action( 'elementor/loaded' ) ) {
-            add_filter( 'cooked_recipe_content_filter', [ &$this, 'elementor_filter' ], 15, 4 );
+            add_filter( 'cooked_recipe_content_filter', [ &$this, 'elementor_filter' ], 15, 3 );
             add_filter( 'cooked_should_update_post_content', [ &$this, 'should_update_content' ], 10, 2 );
             // Recipe settings in the Elementor editor come from the pre_do_shortcode_tag filter in
             // src/Frontend/Shortcodes.php.
@@ -48,23 +48,17 @@ class Elementor {
     /**
      * Uses the Elementor layout for recipes built with Elementor.
      *
-     * @param string      $recipe_content Recipe content from the template.
-     * @param string      $og_content     Original post content.
-     * @param int         $recipe_id      Recipe ID.
-     * @param string|null $layout_content Recipe layout, if any.
+     * @param string $recipe_content Recipe content from the template.
+     * @param string $og_content     Original post content.
+     * @param int    $recipe_id      Recipe ID.
      * @return string
      */
-    public function elementor_filter( $recipe_content, $og_content, $recipe_id, $layout_content = null ) {
+    public function elementor_filter( $recipe_content, $og_content, $recipe_id ) {
         $elementor_page = get_post_meta( $recipe_id, '_elementor_edit_mode', true );
 
         // A members-only recipe keeps the message that replaced its content.
         if ( $elementor_page && \Cooked_Recipes::visitor_can_view( $recipe_id ) ) {
-            $og_content = (string) $og_content;
-            if ( \Cooked_Recipes::recipe_has_fullscreen( $recipe_id, (string) $layout_content ) ) {
-                global $recipe_settings;
-                $og_content .= \Cooked_Recipes::get_fsm_markup( $recipe_id, $recipe_settings );
-            }
-            return $og_content;
+            return (string) $og_content;
         }
 
         return $recipe_content;

@@ -39,8 +39,7 @@ if ( ( is_feed() && ! is_admin() ) || ( is_singular() && ! is_admin() ) ) :
 	$cooked_timer_identifier = 0;
 
 	global $wp_embed;
-	$cooked_recipe_content  = $wp_embed->autoembed( $cooked_recipe_content );
-	$cooked_recipe_content .= Cooked_Recipes::get_fsm_markup( $cooked_recipe_id, $recipe_settings );
+	$cooked_recipe_content = $wp_embed->autoembed( $cooked_recipe_content );
 else :
  	$cooked_recipe_content = strip_shortcodes( $cooked_recipe_content );
 endif;

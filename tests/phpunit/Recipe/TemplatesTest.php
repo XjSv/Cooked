@@ -22,6 +22,14 @@ class TemplatesTest extends FilterTestCase {
             $GLOBALS['post'],
             $GLOBALS['wp_embed'],
             $GLOBALS['_cooked_test_get_posts'],
+            $GLOBALS['_cooked_test_inserted_posts'],
+            $GLOBALS['_cooked_test_updated_posts'],
+            $GLOBALS['_cooked_test_deleted_posts'],
+            $GLOBALS['_cooked_test_insert_post_fails'],
+            $GLOBALS['_cooked_test_get_col'],
+            $GLOBALS['_cooked_test_wpdb_results'],
+            $GLOBALS['_cooked_test_wpdb_updates'],
+            $GLOBALS['_cooked_test_cache_deleted'],
             $_POST['cooked_recipe_custom_box_nonce'],
             $_POST['_recipe_settings'],
             $_POST['_cooked_template']
@@ -161,6 +169,81 @@ class TemplatesTest extends FilterTestCase {
         $this->save_template( 'classic', 'MINE' );
         $GLOBALS['_cooked_test_get_posts'] = [ $GLOBALS['_cooked_test_posts'][900] ];
         $this->assertSame( [ 'classic' => 'Saved classic' ], Templates::names() );
+    }
+
+    public function test_a_new_template_gets_its_key_from_wordpress() {
+        $this->save_template( 'summer', '', [ 'ID' => 1 ] );
+
+        $this->assertSame( 'summer', Templates::save( "Mum's", '<p title="a\\b">[cooked-image]</p>' ) );
+
+        $post = $GLOBALS['_cooked_test_inserted_posts'][0];
+        $this->assertSame( [ Templates::POST_TYPE, 'publish', "Mum's", '<p title="a\\b">[cooked-image]</p>' ], [ $post['post_type'], $post['post_status'], $post['post_title'], $post['post_content'] ] );
+        $this->assertArrayNotHasKey( 'post_name', $post );
+        $this->assertEmpty( array_filter( $GLOBALS['_cooked_test_filters']['wp_unique_post_slug_is_bad_flat_slug'][10] ?? [] ) );
+    }
+
+    public function test_a_renamed_template_keeps_its_key() {
+        $this->save_template( 'holiday', 'HOLIDAY' );
+
+        $this->assertSame( 'holiday', Templates::save( 'Christmas', 'NEW', 'holiday' ) );
+
+        $post = $GLOBALS['_cooked_test_updated_posts'][0];
+        $this->assertSame( [ 900, 'holiday', 'Christmas' ], [ $post['ID'], $post['post_name'], $post['post_title'] ] );
+    }
+
+    public function test_editing_a_built_in_template_adds_a_post_with_its_key() {
+        Templates::save( 'Classic', 'MINE', 'classic' );
+
+        $this->assertSame( 'classic', $GLOBALS['_cooked_test_inserted_posts'][0]['post_name'] );
+    }
+
+    public function test_a_template_that_cannot_be_saved() {
+        $GLOBALS['_cooked_test_insert_post_fails'] = true;
+
+        $this->assertFalse( Templates::save( 'Holiday', 'HOLIDAY' ) );
+    }
+
+    public function test_reserved_keys() {
+        $this->assertTrue( Templates::is_reserved_key( false, 'custom', Templates::POST_TYPE ) );
+        $this->assertTrue( Templates::is_reserved_key( false, 'classic', Templates::POST_TYPE ) );
+        $this->assertFalse( Templates::is_reserved_key( false, 'holiday', Templates::POST_TYPE ) );
+        $this->assertFalse( Templates::is_reserved_key( false, 'classic', 'cp_recipe' ) );
+        $this->assertTrue( Templates::is_reserved_key( true, 'holiday', 'cp_recipe' ) );
+    }
+
+    public function test_deleting_a_template() {
+        $this->save_template( 'holiday', 'HOLIDAY' );
+
+        $this->assertTrue( Templates::is_saved( 'holiday' ) );
+        $this->assertFalse( Templates::is_saved( 'classic' ) );
+        $this->assertTrue( Templates::delete( 'holiday' ) );
+        $this->assertFalse( Templates::delete( 'classic' ) );
+        $this->assertSame( [ 900 ], $GLOBALS['_cooked_test_deleted_posts'] );
+    }
+
+    public function test_moving_recipes_to_another_template() {
+        $GLOBALS['_cooked_test_get_col'] = function ( $query ) {
+            return false !== strpos( $query, "meta_value = 'holiday'" ) ? [ '5', '6' ] : [];
+        };
+
+        Templates::move_recipes( 'gone', 'classic' );
+        $this->assertArrayNotHasKey( '_cooked_test_wpdb_updates', $GLOBALS );
+
+        Templates::move_recipes( 'holiday', 'classic' );
+        $this->assertSame(
+            [ [ 'wp_postmeta', [ 'meta_value' => 'classic' ], [ 'meta_key' => Templates::META_KEY, 'meta_value' => 'holiday' ] ] ],
+            $GLOBALS['_cooked_test_wpdb_updates']
+        );
+        $this->assertSame( [ 'post_meta' => [ '5', '6' ] ], $GLOBALS['_cooked_test_cache_deleted'] );
+    }
+
+    public function test_usage_counts_recipes_by_template() {
+        $GLOBALS['_cooked_test_wpdb_results'] = [
+            (object) [ 'template' => 'classic', 'recipes' => '12' ],
+            (object) [ 'template' => 'custom', 'recipes' => '3' ],
+        ];
+
+        $this->assertSame( [ 'classic' => 12, 'custom' => 3 ], Templates::usage() );
     }
 
     // Saves recipe 5 from the editor; returns its template and its stored layout.

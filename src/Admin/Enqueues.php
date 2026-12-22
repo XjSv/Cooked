@@ -31,7 +31,8 @@ class Enqueues {
     public static $admin_colors;
 
     /**
-     * Admin screens that render inside the admin frame, keyed by page slug.
+     * Admin screens that render inside the admin frame, keyed by page slug. Only those the
+     * current user may open.
      *
      * Every screen is rendered on each of their pages (see Menus::cooked_app_page()),
      * so the frame switches between them without a page load.
@@ -40,7 +41,20 @@ class Enqueues {
      * @return array<string, array{title: string, template: string, classic_template: string, canSave: bool}>
      */
     public static function app_screens() {
-        $screens = [
+        $screens = [];
+        if ( current_user_can( TemplatesScreen::CAPABILITY ) ) {
+            $screens[ TemplatesScreen::PAGE ] = [
+                'title'            => __( 'Templates', 'cooked' ),
+                'template'         => 'parts/templates.php',
+                'classic_template' => 'classic/templates.php',
+                'canSave'          => false,
+            ];
+        }
+        if ( ! current_user_can( 'edit_cooked_settings' ) ) {
+            return $screens;
+        }
+
+        $screens += [
             'cooked_settings' => [
                 'title'            => __( 'Settings', 'cooked' ),
                 'template'         => 'frame/settings.php',
@@ -80,10 +94,11 @@ class Enqueues {
      * No double quotes: WordPress prints TinyMCE settings inside a double-quoted JavaScript string.
      *
      * @since 2.0.0
-     * @param bool $template Whether this is the Recipe Template editor.
+     * @param bool        $template  Whether this is the Recipe Template editor.
+     * @param string|null $dark_mode Dark mode of the screen, or null for the recipe editor's.
      * @return string
      */
-    public static function recipe_editor_content_style( $template = false ) {
+    public static function recipe_editor_content_style( $template = false, $dark_mode = null ) {
         $css = 'body{margin:12px 14px;color:#1e1e1e;font:14px/1.6 -apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Oxygen-Sans,Ubuntu,Cantarell,\'Helvetica Neue\',sans-serif}p{margin:0 0 10px}a{color:#007a55}';
         // Cooked's thin green scrollbar (as in the frame's modals and menus), when the text overflows.
         $css .= '::-webkit-scrollbar{width:6px;height:6px;background:transparent}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{border-radius:6px;background:rgba(0,192,134,.45)}::-webkit-scrollbar-thumb:hover{background:#00c086}@supports not selector(::-webkit-scrollbar){html{scrollbar-width:thin;scrollbar-color:rgba(0,192,134,.45) transparent}}';
@@ -98,7 +113,7 @@ class Enqueues {
             $dark .= 'body>*{border-color:#3a3f45;background:#262b31;color:#e4e6e8}';
         }
 
-        $dark_mode = \Cooked_Settings::editor_dark_mode();
+        $dark_mode = $dark_mode ?? \Cooked_Settings::editor_dark_mode();
         if ( 'enabled' === $dark_mode ) {
             $css .= $dark;
         } elseif ( 'auto' === $dark_mode ) {
@@ -224,12 +239,15 @@ class Enqueues {
             return;
         }
 
+        $app_screens = self::app_screens();
+
         // Section menus: one entry per tab of the screen's fields (Settings, Import).
-        $sections = [
-            'cooked_settings' => self::tab_sections( \Cooked_Settings::tabs_fields() ),
-            'cooked_import'   => self::tab_sections( \Cooked_Import::tabs_fields() ),
-        ];
-        if ( COOKED_DEV ) {
+        $sections = [];
+        if ( isset( $app_screens['cooked_settings'] ) ) {
+            $sections['cooked_settings'] = self::tab_sections( \Cooked_Settings::tabs_fields() );
+            $sections['cooked_import']   = self::tab_sections( \Cooked_Import::tabs_fields() );
+        }
+        if ( COOKED_DEV && $sections ) {
             $sections['cooked_settings'][] = [
 				'slug' => 'developer',
 				'name' => __( 'Developer', 'cooked' ),
@@ -238,7 +256,7 @@ class Enqueues {
         }
 
         $screens = [];
-        foreach ( self::app_screens() as $slug => $screen ) {
+        foreach ( $app_screens as $slug => $screen ) {
             $screens[ $slug ] = [
                 'title'    => $screen['title'],
                 'url'      => admin_url( 'admin.php?page=' . $slug ),
@@ -247,10 +265,20 @@ class Enqueues {
             ];
         }
 
+        // The frame keeps the address on the screen's URL, so a reload opens the same template again.
+        $edited_template = TemplatesScreen::PAGE === $current ? TemplatesScreen::edited_template() : null;
+        if ( $edited_template ) {
+            $screens[ TemplatesScreen::PAGE ]['url'] = TemplatesScreen::url( '' === $edited_template['key'] ? [ 'add' => '1' ] : [ 'template' => $edited_template['key'] ] );
+        }
+
         $pages = [
             [
 				'slug'  => 'cooked_settings',
 				'label' => __( 'Settings', 'cooked' ),
+			],
+            [
+				'slug'  => TemplatesScreen::PAGE,
+				'label' => __( 'Templates', 'cooked' ),
 			],
             [
 				'slug'  => 'cooked_import',
@@ -268,6 +296,7 @@ class Enqueues {
 				'highlight' => true,
 			];
         }
+        $pages = array_values( array_filter( $pages, static fn( $page ) => isset( $screens[ $page['slug'] ] ) ) );
         foreach ( $pages as &$page ) {
             $page['url'] = admin_url( 'admin.php?page=' . $page['slug'] );
         }
@@ -407,6 +436,7 @@ class Enqueues {
             'post-new.php',
             'post.php',
             'edit.php',
+            'cooked_templates',
             'cooked_settings',
             'cooked_import',
             'cooked_welcome',
@@ -490,17 +520,7 @@ class Enqueues {
                     'i18n_edit_image_button'         => __( 'Update Gallery Item', 'cooked' ),
                     'i18n_change_image'              => __( 'Change image', 'cooked' ),
                     'i18n_remove_image'              => __( 'Remove image', 'cooked' ),
-                    'i18n_saved'                     => __( 'Saved', 'cooked' ),
                     'i18n_copied'                    => __( 'Copied', 'cooked' ),
-                    'i18n_applied'                   => __( 'Applied', 'cooked' ),
-                    'i18n_confirm_save_default_all'  => __( 'Are you sure you want to apply this new template to all of your recipes?', 'cooked' ),
-                    'i18n_save_default_failed'       => __( 'The default template could not be saved. Save your recipe, reload the page and try again.', 'cooked' ),
-                    'i18n_apply_default_failed'      => __( 'The default template was saved, but it was not applied to your recipes. It is safe to try again.', 'cooked' ),
-                    /* translators: 1: number of recipes updated, 2: total number of recipes. */
-                    'i18n_apply_default_stopped'     => __( 'The template was applied to %1$s of %2$s recipes before it stopped. It is safe to run it again.', 'cooked' ),
-                    /* translators: 1: number of recipes updated, 2: total number of recipes. */
-                    'i18n_apply_default_skipped'     => __( 'The template was applied to %1$s of %2$s recipes. The others have no Cooked recipe data yet: migrate them, or open and save them, then try again.', 'cooked' ),
-                    'i18n_confirm_load_default'      => __( 'Are you sure you want to reset this recipe template to the Cooked plugin default?', 'cooked' ),
                     /* translators: %s: name of a recipe template. */
                     'i18n_uses_site_template'        => __( 'Uses the site template: %s', 'cooked' ),
                     /* translators: %s: name of a recipe template. */
@@ -510,6 +530,9 @@ class Enqueues {
                     /* translators: %s: name of a recipe template. */
                     'i18n_go_back_to_template'       => __( 'Go back to %s', 'cooked' ),
                     'i18n_get_template_failed'       => __( 'The template could not be loaded. Nothing was changed, so it is safe to try again.', 'cooked' ),
+                    /* translators: %s: name of a recipe template. */
+                    'i18n_saved_as_template'         => __( 'Saved as the %s template. Update the recipe to let it follow the new template.', 'cooked' ),
+                    'i18n_save_as_template_failed'   => __( 'The template could not be saved. Nothing was changed, so it is safe to try again.', 'cooked' ),
                     'i18n_confirm_clear_nutrition'   => __( 'Clear every nutrition value for this recipe? Nothing is saved until you update the recipe.', 'cooked' ),
                     /* translators: confirmation for migrating all ### recipes, where ### displays the total number for the migration. */
                     'i18n_confirm_migrate_recipes'   => sprintf( __( 'Please confirm that you are ready to migrate all %s recipes.', 'cooked' ), number_format( $total_old_recipes ) ),
@@ -544,8 +567,8 @@ class Enqueues {
                     'cooked_import_nonce'            => wp_create_nonce( 'cooked_admin_import' ),
                     'cooked_migrate_nonce'           => wp_create_nonce( 'cooked_migrate_recipes' ),
                     'cooked_import_recipes_nonce'    => wp_create_nonce( 'cooked_import_recipes' ),
-                    'cooked_load_default_nonce'      => wp_create_nonce( 'cooked_load_default' ),
                     'cooked_get_template_nonce'      => wp_create_nonce( 'cooked_get_template' ),
+                    'cooked_save_as_template_nonce'  => wp_create_nonce( 'cooked_save_as_template' ),
                     'cooked_gallery_preview_nonce'   => wp_create_nonce( 'cooked_gallery_preview' ),
                 ];
 

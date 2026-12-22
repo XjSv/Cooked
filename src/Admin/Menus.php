@@ -53,6 +53,7 @@ class Menus {
             }
         }
 
+        add_submenu_page( 'cooked_recipes_menu', __( 'Templates', 'cooked' ), __( 'Templates', 'cooked' ), TemplatesScreen::CAPABILITY, TemplatesScreen::PAGE, [ &$this, 'cooked_app_page' ] );
         add_submenu_page( 'cooked_recipes_menu', __( 'Settings', 'cooked' ), __( 'Settings', 'cooked' ), 'edit_cooked_settings', 'cooked_settings', [ &$this, 'cooked_app_page' ] );
         add_submenu_page( 'cooked_recipes_menu', __( 'Import', 'cooked' ), __( 'Import', 'cooked' ), 'edit_cooked_settings', 'cooked_import', [ &$this, 'cooked_app_page' ] );
         add_submenu_page( 'cooked_recipes_menu', __( 'What\'s New?', 'cooked' ), __( 'What\'s New?', 'cooked' ), 'edit_cooked_settings', 'cooked_welcome', [ &$this, 'cooked_app_page' ] );
@@ -134,25 +135,24 @@ class Menus {
     }
 
     /**
-     * Admin frame screens (Settings, Import, What's New, Upgrade to Pro). Each of their pages
-     * renders all of them; the frame shows the current one and switches between them in place.
+     * Admin frame screens (Templates, Settings, Import, What's New, Upgrade to Pro). Each of their
+     * pages renders every one the user may open; the frame shows the current one and switches
+     * between them in place.
      *
      * @return void
      */
     public function cooked_app_page() {
-        if ( ! current_user_can( 'edit_cooked_settings' ) ) {
-            wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'cooked' ) );
-        }
-
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only admin page query var.
         $current = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
         $screens = Enqueues::app_screens();
 
+        if ( ! isset( $screens[ $current ] ) ) {
+            wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'cooked' ) );
+        }
+
         // Classic layout: just this page's own screen, without the frame.
         if ( Enqueues::use_classic_ui() ) {
-            if ( isset( $screens[ $current ] ) ) {
-                include COOKED_DIR . 'templates/admin/' . $screens[ $current ]['classic_template'];
-            }
+            include COOKED_DIR . 'templates/admin/' . $screens[ $current ]['classic_template'];
             return;
         }
 

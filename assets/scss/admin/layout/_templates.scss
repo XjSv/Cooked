@@ -1,0 +1,254 @@
+// Templates screen (templates/admin/parts/templates.php), in the admin frame and in the classic
+// layout.
+
+.cooked-templates {
+    color: var(--cooked-color-text);
+    font-size: 13px;
+    line-height: 1.5;
+
+    p {
+        margin: 0;
+        color: var(--cooked-color-text-muted);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    // The classic layout.
+    #cooked-settings-panel & {
+        padding: 30px;
+    }
+
+    // The frame's own buttons are React components; these are plain WordPress ones.
+    .button {
+        border-color: var(--cooked-color-accent-strong);
+        border-radius: var(--cooked-radius-sm);
+        background: var(--cooked-color-surface);
+        color: var(--cooked-color-accent-strong);
+
+        &:hover {
+            border-color: var(--cooked-color-accent-hover);
+            background: var(--cooked-color-accent-soft);
+            color: var(--cooked-color-accent-hover);
+        }
+
+        &:focus {
+            box-shadow: none;
+            outline: var(--cooked-focus-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    .button-primary {
+        &,
+        &:hover {
+            border-color: var(--cooked-color-accent-fill);
+            background: var(--cooked-color-accent-fill);
+            color: #fff;
+        }
+    }
+
+    .cooked-templates-danger {
+        &,
+        &:hover {
+            border-color: currentcolor;
+            color: var(--cooked-color-danger-strong);
+        }
+    }
+}
+
+.cooked-templates-message {
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    border-left: 4px solid var(--cooked-color-accent);
+    border-radius: 0 var(--cooked-radius-sm) var(--cooked-radius-sm) 0;
+    background: var(--cooked-color-accent-soft);
+
+    &.is-error {
+        border-color: var(--cooked-color-danger);
+        background: rgba(212, 77, 31, 0.1);
+    }
+}
+
+.cooked-templates-title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    align-items: center;
+    margin-bottom: 4px;
+
+    h2 {
+        margin: 0;
+        color: var(--cooked-color-text);
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .cooked-templates-add {
+        margin-left: auto;
+    }
+}
+
+.cooked-templates-label {
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--cooked-color-accent-soft);
+    color: var(--cooked-color-accent-active);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.cooked-templates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 16px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cooked-templates-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    margin: 0;
+    border: 1px solid var(--cooked-color-border);
+    border-radius: var(--cooked-radius);
+    background: var(--cooked-color-surface);
+}
+
+// A small drawing of a recipe page: title, info, photo and text.
+.cooked-templates-drawing {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    box-sizing: border-box;
+    height: 130px;
+    padding: 14px 40px;
+    border-bottom: 1px solid var(--cooked-color-border);
+    background: var(--cooked-color-surface-muted);
+
+    span {
+        height: 8px;
+        border-radius: 2px;
+        background: rgba(125, 130, 135, 0.2);
+    }
+
+    span:nth-child(1) {
+        width: 60%;
+        height: 9px;
+        background: rgba(125, 130, 135, 0.6);
+    }
+
+    span:nth-child(2) {
+        width: 90%;
+        background: rgba(0, 192, 134, 0.22);
+    }
+
+    span:nth-child(3) {
+        height: 36px;
+        background: rgba(125, 130, 135, 0.3);
+    }
+
+    span:nth-child(6) {
+        width: 70%;
+    }
+}
+
+.cooked-templates-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-start;
+    padding: 14px 16px;
+
+    .button {
+        margin-top: auto;
+    }
+
+    p {
+        margin-bottom: 8px;
+    }
+}
+
+.cooked-templates-card-title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: center;
+    max-width: 100%;
+
+    h3 {
+        overflow-wrap: anywhere;
+        margin: 0;
+        color: var(--cooked-color-text);
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+}
+
+.cooked-templates-custom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--cooked-color-border);
+    border-radius: var(--cooked-radius);
+}
+
+.cooked-templates .cooked-templates-back {
+    margin-bottom: 14px;
+
+    a {
+        text-decoration: none;
+    }
+}
+
+.cooked-templates-form {
+    margin-top: 20px;
+
+    > label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+
+    .regular-text {
+        display: block;
+        width: 100%;
+        max-width: 420px;
+        margin: 0 0 20px;
+    }
+
+    > p {
+        margin-top: 16px;
+    }
+}
+
+.cooked-templates-more {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: flex-start;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--cooked-color-border);
+
+    form p {
+        margin: 8px 0;
+    }
+
+    summary {
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+}

@@ -62,7 +62,7 @@
     transform: scale(1);
 }
 
-/* Arrow (tooltips and the Save as Default panel): a rotated square bordered on the two sides facing the trigger. */
+/* Arrow: a rotated square bordered on the two sides facing the trigger. */
 .cooked-tooltip-arrow {
     position: absolute;
     width: 10px;
@@ -70,10 +70,6 @@
     background: #fff;
     border: 0 solid #ccc;
     transform: rotate(45deg);
-}
-
-.cooked-save-default-panel:not([data-placement]) .cooked-tooltip-arrow {
-    display: none;
 }
 
 [data-placement='top'] > .cooked-tooltip-arrow,

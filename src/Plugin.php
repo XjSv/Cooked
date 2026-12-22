@@ -238,6 +238,14 @@ final class Plugin {
     public $templates;
 
     /**
+     * Templates screen Object.
+     *
+     * @var \Cooked\Admin\TemplatesScreen
+     * @since 2.0.0
+     */
+    public $templates_screen;
+
+    /**
      * Main Cooked_Plugin Instance.
      *
      * Insures that only one instance of Cooked_Plugin exists in memory at any one
@@ -295,6 +303,10 @@ final class Plugin {
             self::$instance->multilingual    = new \Cooked_Multilingual();
             self::$instance->pixwell         = new \Cooked_Pixwell();
             self::$instance->pro_compat      = new \Cooked\Admin\ProCompat();
+
+            if ( is_admin() ) {
+                self::$instance->templates_screen = new \Cooked\Admin\TemplatesScreen();
+            }
 
             self::$instance->module_setup();
 

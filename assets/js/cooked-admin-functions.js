@@ -119,7 +119,6 @@ var cookedSortableTouchHandler = function(event) {
             $_CookedTooltips 				= $('.cooked-tooltip'),
             $_CookedConditionals			= $('.cooked-conditional-hidden'),
             $_CookedSortable				= $('.cooked-sortable'),
-            $_CookedRecipeSaveDefault		= $('.cooked-layout-save-default'),
             $_CookedShortcodeField 			= $('.cooked-shortcode-field'),
             $_CookedIngredientBuilder		= $('#cooked-ingredients-builder'),
             $_CookedAutoNutritionButton		= $('.cooked-auto-nutrition-button'),
@@ -193,7 +192,7 @@ var cookedSortableTouchHandler = function(event) {
                 $templateMenu = $('#cooked-template-menu'),
                 $templateCustomize = $_CookedRecipeTemplate.find('.cooked-template-customize'),
                 $templateGoBack = $_CookedRecipeTemplate.find('.cooked-template-go-back'),
-                $templateError = $_CookedRecipeTemplate.find('.cooked-template-error'),
+                $templateError = $_CookedRecipeTemplate.find('.cooked-template-card .cooked-template-error'),
                 siteTemplate = $_CookedRecipeTemplate.attr('data-site-template'),
                 // The template the editor's layout started from.
                 editorTemplate = $_CookedRecipeTemplate.attr('data-editor-template');
@@ -271,238 +270,84 @@ var cookedSortableTouchHandler = function(event) {
                 cooked_show_template_view(false);
                 $templateCustomize.trigger('focus');
             });
-        }
 
-        // Save as Default (click-toggle popover anchored to the button, see #cooked-save-default-panel)
-        if ($_CookedRecipeSaveDefault.length) {
-            var $_CookedSaveDefaultPanel = $('#cooked-save-default-panel'),
-                saveDefaultPanelArrow = $('<div class="cooked-tooltip-arrow" />').appendTo($_CookedSaveDefaultPanel)[0],
-                saveDefaultPanelFloating = !!(window.FloatingUICore && window.FloatingUIDOM),
-                saveDefaultPanelCleanup = null;
+            // Save as a template: adds the template, then this recipe follows it (once it is updated).
+            var $templateSaveAs = $_CookedRecipeTemplate.find('.cooked-template-save-as'),
+                $templateSaveForm = $_CookedRecipeTemplate.find('.cooked-template-save-form'),
+                $templateSave = $templateSaveForm.find('.cooked-template-save'),
+                $templateName = $('#cooked-template-new-name'),
+                $templateSaved = $_CookedRecipeTemplate.find('.cooked-template-saved');
 
-            // With Floating UI the panel grows open like the tooltips: it becomes the
-            // positioned shell and its contents (arrow included) move into the bubble.
-            if (saveDefaultPanelFloating) {
-                $_CookedSaveDefaultPanel.addClass('cooked-tooltip-shell').wrapInner('<div class="cooked-tooltip-bubble" />');
-            }
-
-            // While closing, the panel is still visible but already counts as closed.
-            var cooked_save_default_panel_is_open = function() {
-                if (!$_CookedSaveDefaultPanel.length) {
-                    return false;
-                }
-                return saveDefaultPanelFloating ? $_CookedSaveDefaultPanel.hasClass('cooked-tooltip-open') : !$_CookedSaveDefaultPanel.prop('hidden');
+            var cooked_toggle_template_save_form = function(show) {
+                $templateSaveForm.prop('hidden', !show);
+                $templateSaveForm.find('.cooked-template-save-error').prop('hidden', true);
+                $templateSaveAs.attr('aria-expanded', show ? 'true' : 'false');
             };
 
-            var cooked_toggle_save_default_panel = function(show) {
-                if (!$_CookedSaveDefaultPanel.length) {
-                    return;
-                }
+            $templateMenu.add($templateCustomize).on('change click', function() {
+                $templateSaved.text('');
+            });
 
-                var reference = $_CookedRecipeSaveDefault[0],
-                    panel = $_CookedSaveDefaultPanel[0];
-
-                $_CookedRecipeSaveDefault.attr('aria-expanded', show ? 'true' : 'false');
-
-                // Without Floating UI the panel opens and closes instantly, in the normal flow.
-                if (!saveDefaultPanelFloating) {
-                    panel.hidden = !show;
-                    return;
-                }
-
+            $templateSaveAs.on('click', function() {
+                var show = $templateSaveForm.prop('hidden');
+                cooked_toggle_template_save_form(show);
                 if (show) {
-                    panel.hidden = false;
-                    if (!saveDefaultPanelCleanup) {
-                        saveDefaultPanelCleanup = window.FloatingUIDOM.autoUpdate(reference, panel, function() {
-                            cooked_position_floating(reference, panel, saveDefaultPanelArrow, ['top', 'bottom'], function() {
-                                return !panel.hidden;
-                            });
-                        });
-                    }
-                    cooked_grow_open(panel);
-                } else if (cooked_save_default_panel_is_open()) {
-                    // Keep positioning while it scales down, then hide.
-                    cooked_grow_close(panel, function() {
-                        if (saveDefaultPanelCleanup) {
-                            saveDefaultPanelCleanup();
-                            saveDefaultPanelCleanup = null;
-                        }
-                        panel.hidden = true;
-                    });
+                    $templateName.trigger('focus');
                 }
-            };
-
-            $_CookedRecipeSaveDefault.on('click', function(e) {
-                e.preventDefault();
-                cooked_toggle_save_default_panel(!cooked_save_default_panel_is_open());
             });
 
-            $_CookedRecipeSaveDefault.on('keydown', function(e) {
-                if (e.key === 'Enter' || e.key === ' ') {
+            // Enter would save the recipe.
+            $templateName.on('keydown', function(e) {
+                if (e.key === 'Enter') {
                     e.preventDefault();
-                    cooked_toggle_save_default_panel(!cooked_save_default_panel_is_open());
+                    $templateSave.trigger('click');
                 }
             });
 
-            $(document).on('click', function(e) {
-                if (!cooked_save_default_panel_is_open()) {
+            $templateSave.on('click', function() {
+                var editor = window.tinymce ? window.tinymce.get('_recipe_settings_content') : null,
+                    content = editor && !editor.isHidden() ? editor.getContent() : $('#_recipe_settings_content').val();
+
+                if (!$.trim($templateName.val())) {
+                    $templateName.trigger('focus');
                     return;
                 }
 
-                if (!$(e.target).closest('.cooked-layout-save-default, #cooked-save-default-panel').length) {
-                    cooked_toggle_save_default_panel(false);
-                }
-            });
+                $templateSave.prop('disabled', true);
+                $.post(
+                    templateVars.ajax_url,
+                    {
+                        action: 'cooked_save_as_template',
+                        name: $templateName.val(),
+                        content: content,
+                        nonce: templateVars.cooked_save_as_template_nonce
+                    },
+                    null,
+                    'json'
+                ).then(function(result) {
+                    return result && result.success ? result.data : $.Deferred().reject();
+                }).done(function(template) {
+                    var menu = $templateMenu[0];
 
-            $(document).on('keydown', function(e) {
-                if (e.key === 'Escape' && cooked_save_default_panel_is_open()) {
-                    cooked_toggle_save_default_panel(false);
-                    $_CookedRecipeSaveDefault.focus();
-                }
-            });
-
-            // Save as Default panel buttons.
-            $('.cooked-save-default-all').on('click', function(e) {
-                e.preventDefault();
-
-                var thisButton = $(this),
-                    cooked_save_default_nonce = thisButton.data('nonce'),
-                    cooked_save_default_bulk_nonce = thisButton.data('bulk-nonce'),
-                    thisContainer = thisButton.parent(),
-                    confirm_save = confirm(cooked_admin_functions_js_vars.i18n_confirm_save_default_all),
-                    recipe_editor_textarea = $( "#_recipe_settings_content" ),
-                    recipe_editor = tinymce.get('_recipe_settings_content');
-
-                if (recipe_editor === null) {
-                    var recipe_editor_content = recipe_editor_textarea.val();
-                } else {
-                    var recipe_editor_content = recipe_editor.getContent();
-                }
-
-                if (confirm_save && !thisButton.hasClass('disabled')) {
-                    thisContainer.find('.button, .button-primary').addClass('disabled');
-                    cooked_save_default_error('');
-
-                    $.post(
-                        cooked_admin_functions_js_vars.ajax_url,
-                        {
-                            action: 'cooked_save_default',
-                            'default_content': recipe_editor_content,
-                            nonce: cooked_save_default_nonce
-                        },
-                        function(result) {
-                            if (!result || !result.success) {
-                                cooked_save_default_error(cooked_admin_functions_js_vars.i18n_save_default_failed);
-                                return;
-                            }
-
-                            $.post(
-                                cooked_admin_functions_js_vars.ajax_url,
-                                {
-                                    action: 'cooked_get_recipe_count',
-                                    nonce: cooked_save_default_bulk_nonce
-                                },
-                                function(response) {
-                                    if (!response || !response.success) {
-                                        cooked_save_default_error(cooked_admin_functions_js_vars.i18n_apply_default_failed);
-                                        return;
-                                    }
-
-                                    thisButton.removeClass("button-primary").addClass("button");
-
-                                    if (response.data.total > 0) {
-                                        cooked_recipe_update_counter = 0;
-                                        cooked_recipe_failed_counter = 0;
-                                        cooked_recipe_skipped_counter = 0;
-                                        cooked_set_default_template(0, response.data.total, recipe_editor_content, cooked_save_default_bulk_nonce);
-                                    } else {
-                                        thisButton.text(cooked_admin_functions_js_vars.i18n_applied);
-                                    }
-                                },
-                                'json'
-                            ).fail(function() {
-                                cooked_save_default_error(cooked_admin_functions_js_vars.i18n_apply_default_failed);
-                            });
-                        },
-                        'json'
-                    ).fail(function() {
-                        cooked_save_default_error(cooked_admin_functions_js_vars.i18n_save_default_failed);
-                    });
-                }
-            });
-
-            $('.cooked-save-default-new').on('click', function(e) {
-                e.preventDefault();
-                var thisButton = $(this),
-                    nonce = thisButton.data('nonce'),
-                    thisContainer = thisButton.parent(),
-                    recipe_editor_textarea = $("#_recipe_settings_content"),
-                    recipe_editor = tinymce.get('_recipe_settings_content');
-
-                if (recipe_editor === null) {
-                    var recipe_editor_content = recipe_editor_textarea.val();
-                } else {
-                    var recipe_editor_content = recipe_editor.getContent();
-                }
-
-                if (!thisButton.hasClass('disabled')) {
-                    thisContainer.find('.button, .button-primary').addClass('disabled');
-                    cooked_save_default_error('');
-                    var ajax__save_default_new = $.post(
-                        cooked_admin_functions_js_vars.ajax_url,
-                        {
-                            action: 'cooked_save_default',
-                            'default_content': recipe_editor_content,
-                            nonce: nonce
-                        },
-                        function(result) {
-                            if (!result || !result.success) {
-                                cooked_save_default_error(cooked_admin_functions_js_vars.i18n_save_default_failed);
-                                return;
-                            }
-                            thisButton.text( cooked_admin_functions_js_vars.i18n_saved );
-                            thisContainer.find('.button-primary').removeClass('disabled');
-                        },
-                        'json'
-                    ).fail(function() {
-                        cooked_save_default_error(cooked_admin_functions_js_vars.i18n_save_default_failed);
-                    });
-                }
-            });
-
-            $('.cooked-layout-load-default').on('click', function(e) {
-                e.preventDefault();
-
-                var thisButton = $(this),
-                    thisContainer = thisButton.parent(),
-                    confirm_load = confirm( cooked_admin_functions_js_vars.i18n_confirm_load_default ),
-                    recipe_editor_textarea = $( "#_recipe_settings_content" ),
-                    recipe_editor = tinymce.get('_recipe_settings_content');
-
-                if (confirm_load && !thisButton.hasClass('disabled')) {
-                    thisContainer.find('.button, .button-primary').addClass('disabled');
-                    var ajax__save_default_all = $.post(
-                        cooked_admin_functions_js_vars.ajax_url,
-                        {
-                            action: 'cooked_load_default',
-                            nonce: cooked_admin_functions_js_vars.cooked_load_default_nonce
-                        },
-                        function (result) {
-                            var content = result && result.success && result.data ? result.data.content : '';
-
-                            // A failed request leaves the editor as it is.
-                            if ( content ) {
-                                recipe_editor_textarea.val( content );
-                                if ( recipe_editor !== null ) {
-                                    recipe_editor.setContent( content );
-                                }
-                            }
-
-                            thisContainer.find('.button, .button-primary').removeClass('disabled');
-                        }, 'json').fail(function(result) {
-                            thisContainer.find('.button, .button-primary').removeClass('disabled');
-                        });
-                }
+                    if (menu.tomselect) {
+                        menu.tomselect.addOption({ value: template.key, text: template.name });
+                        menu.tomselect.setValue(template.key);
+                    } else {
+                        $templateMenu.append($('<option>').val(template.key).text(template.name)).val(template.key).trigger('change');
+                    }
+                    editorTemplate = template.key;
+                    $templateName.val('');
+                    cooked_toggle_template_save_form(false);
+                    cooked_show_template_view(false);
+                    $templateSaved.text(templateVars.i18n_saved_as_template.replace('%s', function() {
+                        return template.name;
+                    }));
+                    $templateCustomize.trigger('focus');
+                }).fail(function() {
+                    $templateSaveForm.find('.cooked-template-save-error').text(templateVars.i18n_save_as_template_failed).prop('hidden', false);
+                }).always(function() {
+                    $templateSave.prop('disabled', false);
+                });
             });
         }
 
@@ -1591,10 +1436,6 @@ var cookedSortableTouchHandler = function(event) {
 
 })( jQuery );
 
-var cooked_recipe_update_counter = 0;
-var cooked_recipe_failed_counter = 0;
-var cooked_recipe_skipped_counter = 0;
-
 /**
  * Positions a floating element (tooltip or popover) next to its reference with
  * Floating UI: first placement preferred, the rest as flip fallbacks. Sets
@@ -1676,83 +1517,6 @@ function cooked_grow_cancel(shell) {
     if (shell.cookedGrowCancel) {
         shell.cookedGrowCancel();
     }
-}
-
-/** Shows why "Save as Default" or "Apply to All" stopped, with the buttons ready to use again. An empty message clears it. */
-function cooked_save_default_error(message) {
-    var panel = jQuery('#cooked-save-default-panel');
-
-    panel.find('.cooked-save-default-error').text(message).prop('hidden', !message);
-    if (message) {
-        panel.find('.cooked-progress, .cooked-progress-text').removeClass('cooked-active');
-        panel.find('.cooked-save-default-all').addClass('button-primary');
-        panel.find('.button, .button-primary').removeClass('disabled');
-    }
-}
-
-/** Applies default recipe content in AJAX batches, each starting after the last recipe ID of the one before, and updates the progress UI. */
-function cooked_set_default_template(after_id, total_recipes, content, nonce) {
-    if (total_recipes <= 0) {
-        return;
-    }
-
-    var progress = jQuery('#cooked-template-progress');
-    var progress_bar = progress.find('.cooked-progress-bar');
-    var progress_text = jQuery('#cooked-template-progress-text');
-    var incomplete = function(message) {
-        cooked_save_default_error(
-            message
-                .replace('%1$s', cooked_recipe_update_counter - cooked_recipe_failed_counter - cooked_recipe_skipped_counter)
-                .replace('%2$s', total_recipes)
-        );
-    };
-    var stopped = function() {
-        incomplete(cooked_admin_functions_js_vars.i18n_apply_default_stopped);
-    };
-
-    if (!progress.hasClass('cooked-active')) {
-        progress.addClass('cooked-active');
-        progress_text.addClass('cooked-active');
-        progress_bar.css({ "width" : "0%" });
-    }
-
-    jQuery.post(
-        cooked_admin_functions_js_vars.ajax_url,
-        {
-            action: 'cooked_save_default_bulk',
-            after_id: after_id,
-            default_content: content,
-            nonce: nonce
-        },
-        function(response) {
-            if (response && response.success) {
-                cooked_recipe_update_counter = Math.min(cooked_recipe_update_counter + response.data.processed, total_recipes);
-                cooked_recipe_failed_counter += response.data.failed;
-                cooked_recipe_skipped_counter += response.data.skipped;
-
-                var progress_percent = Math.round((cooked_recipe_update_counter / total_recipes) * 100);
-                progress_bar.css({ "width" : progress_percent + "%" });
-                progress_text.text(cooked_recipe_update_counter + " / " + total_recipes);
-
-                if (response.data.has_more) {
-                    cooked_set_default_template(response.data.last_id, total_recipes, content, nonce);
-                } else if (cooked_recipe_failed_counter) {
-                    stopped();
-                } else if (cooked_recipe_skipped_counter) {
-                    incomplete(cooked_admin_functions_js_vars.i18n_apply_default_skipped);
-                } else {
-                    jQuery('.cooked-save-default-all').text(cooked_admin_functions_js_vars.i18n_applied);
-                    progress_bar.css({ "width" : "100%" });
-                    progress_text.text(total_recipes + " / " + total_recipes);
-                    progress.removeClass('cooked-active');
-                    progress_text.removeClass('cooked-active').text("");
-                }
-            } else {
-                stopped();
-            }
-        },
-        'json'
-    ).fail(stopped);
 }
 
 /** Sets the total time field to prep time plus cook time plus rest time. */

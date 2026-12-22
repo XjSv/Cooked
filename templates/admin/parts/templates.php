@@ -1,0 +1,194 @@
+<?php
+/**
+ * Cooked Templates admin page: the list of templates, or the editor for one
+ *
+ * Rendered inside the admin frame, and by classic/templates.php. The forms post to
+ * Cooked\Admin\TemplatesScreen.
+ *
+ * @package     Cooked
+ * @subpackage  Admin
+ * @since       2.0.0
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+use Cooked\Admin\TemplatesScreen;
+use Cooked\Recipe\Templates;
+
+$cooked_names    = Templates::names();
+$cooked_usage    = Templates::usage();
+$cooked_site_key = Templates::site_template()['key'];
+$cooked_edited   = TemplatesScreen::edited_template();
+$cooked_message  = TemplatesScreen::message();
+
+// The hidden fields every form on this screen starts with.
+$cooked_form_fields = function ( $action, $key ) {
+    echo '<input type="hidden" name="action" value="' . esc_attr( TemplatesScreen::ACTION ) . '">';
+    echo '<input type="hidden" name="do" value="' . esc_attr( $action ) . '">';
+    echo '<input type="hidden" name="template" value="' . esc_attr( $key ) . '">';
+    wp_nonce_field( TemplatesScreen::ACTION, '_wpnonce', false );
+};
+?>
+<div class="cooked-templates">
+    <?php if ( $cooked_message ) : ?>
+        <div class="cooked-templates-message is-<?php echo esc_attr( $cooked_message['type'] ); ?>" role="<?php echo 'error' === $cooked_message['type'] ? 'alert' : 'status'; ?>"><?php echo esc_html( $cooked_message['text'] ); ?></div>
+    <?php endif; ?>
+
+    <?php
+    if ( $cooked_edited ) :
+        $cooked_key      = $cooked_edited['key'];
+        $cooked_is_new   = '' === $cooked_key;
+        $cooked_recipes  = $cooked_is_new ? 0 : ( $cooked_usage[ $cooked_key ] ?? 0 );
+        $cooked_is_site  = $cooked_key === $cooked_site_key;
+        $cooked_built_in = Templates::is_built_in( $cooked_key );
+        $cooked_editor   = [
+            'media_buttons' => false,
+            'wpautop'       => false,
+            'editor_height' => 400,
+            'textarea_name' => 'content',
+        ];
+        if ( ! Cooked_Admin_Enqueues::use_classic_ui() ) {
+            $cooked_editor['tinymce'] = [
+                'content_style' => Cooked_Admin_Enqueues::recipe_editor_content_style( true, Cooked_Settings::admin_dark_mode() ),
+                // cooked-admin-app.js starts it after moving this screen into the frame.
+                'wp_skip_init'  => true,
+            ];
+        }
+        ?>
+        <p class="cooked-templates-back"><a href="<?php echo esc_url( TemplatesScreen::url() ); ?>"><span aria-hidden="true">&larr;</span> <?php esc_html_e( 'All templates', 'cooked' ); ?></a></p>
+
+        <div class="cooked-templates-title">
+            <h2>
+                <?php
+                /* translators: %s: name of a recipe template. */
+                echo esc_html( $cooked_is_new ? __( 'Add New Template', 'cooked' ) : sprintf( __( 'Edit template: %s', 'cooked' ), $cooked_edited['name'] ) );
+                ?>
+            </h2>
+            <?php if ( $cooked_is_site ) : ?>
+                <span class="cooked-templates-label"><?php esc_html_e( 'Site template', 'cooked' ); ?></span>
+            <?php endif; ?>
+        </div>
+
+        <p class="cooked-templates-reach">
+            <?php
+            if ( $cooked_is_new ) {
+                esc_html_e( 'It starts as a copy of the site template. No recipe uses it until you choose it for one.', 'cooked' );
+            } elseif ( $cooked_recipes ) {
+                /* translators: %s: number of recipes. */
+                echo esc_html( sprintf( _n( 'Saving changes the layout of %s recipe.', 'Saving changes the layout of %s recipes.', $cooked_recipes, 'cooked' ), number_format_i18n( $cooked_recipes ) ) );
+            } else {
+                esc_html_e( 'No recipe follows this template yet.', 'cooked' );
+            }
+            ?>
+        </p>
+
+        <form class="cooked-templates-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+            <?php $cooked_form_fields( 'save', $cooked_key ); ?>
+            <label for="cooked-template-name"><?php esc_html_e( 'Name', 'cooked' ); ?></label>
+            <input type="text" id="cooked-template-name" name="name" class="regular-text" value="<?php echo esc_attr( $cooked_edited['name'] ); ?>" required>
+            <label for="cooked_template_content"><?php esc_html_e( 'Layout', 'cooked' ); ?></label>
+            <?php wp_editor( wp_specialchars_decode( $cooked_edited['content'] ), 'cooked_template_content', $cooked_editor ); ?>
+            <p><button type="submit" class="button button-primary"><?php esc_html_e( 'Save Template', 'cooked' ); ?></button></p>
+        </form>
+
+        <?php if ( ! $cooked_is_new ) : ?>
+            <div class="cooked-templates-more">
+                <?php if ( ! $cooked_is_site ) : ?>
+                    <form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+                        <?php $cooked_form_fields( 'site', $cooked_key ); ?>
+                        <button type="submit" class="button cooked-templates-use"><?php esc_html_e( 'Use as site template', 'cooked' ); ?></button>
+                        <p><?php esc_html_e( 'New recipes start with it. Your other recipes keep the template they have.', 'cooked' ); ?></p>
+                    </form>
+                <?php endif; ?>
+
+                <?php if ( $cooked_built_in && Templates::is_saved( $cooked_key ) ) : ?>
+                    <details>
+                        <summary class="button"><?php esc_html_e( 'Restore original…', 'cooked' ); ?></summary>
+                        <form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+                            <?php $cooked_form_fields( 'restore', $cooked_key ); ?>
+                            <p><?php esc_html_e( 'Your changes to this template are deleted and the layout that comes with Cooked is used again.', 'cooked' ); ?></p>
+                            <button type="submit" class="button cooked-templates-danger"><?php esc_html_e( 'Delete my changes', 'cooked' ); ?></button>
+                        </form>
+                    </details>
+                <?php elseif ( ! $cooked_built_in && ! $cooked_is_site ) : ?>
+                    <details>
+                        <summary class="button"><?php esc_html_e( 'Delete…', 'cooked' ); ?></summary>
+                        <form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+                            <?php $cooked_form_fields( 'delete', $cooked_key ); ?>
+                            <p><?php esc_html_e( 'The template is deleted for good.', 'cooked' ); ?></p>
+                            <?php if ( $cooked_recipes ) : ?>
+                                <p>
+                                    <label for="cooked-template-move-to">
+                                        <?php
+                                        /* translators: %s: number of recipes. */
+                                        echo esc_html( sprintf( _n( 'Move its %s recipe to', 'Move its %s recipes to', $cooked_recipes, 'cooked' ), number_format_i18n( $cooked_recipes ) ) );
+                                        ?>
+                                    </label>
+                                    <select id="cooked-template-move-to" name="move_to">
+                                        <?php foreach ( $cooked_names as $cooked_other_key => $cooked_name ) : ?>
+                                            <?php if ( (string) $cooked_other_key !== $cooked_key ) : ?>
+                                                <option value="<?php echo esc_attr( (string) $cooked_other_key ); ?>"<?php selected( $cooked_site_key, (string) $cooked_other_key ); ?>><?php echo esc_html( $cooked_name ); ?></option>
+                                            <?php endif; ?>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </p>
+                            <?php endif; ?>
+                            <button type="submit" class="button cooked-templates-danger"><?php esc_html_e( 'Delete template', 'cooked' ); ?></button>
+                        </form>
+                    </details>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+    <?php else : ?>
+        <div class="cooked-templates-title">
+            <h2><?php esc_html_e( 'Recipe Templates', 'cooked' ); ?></h2>
+            <a class="button cooked-templates-add" href="<?php echo esc_url( TemplatesScreen::url( [ 'add' => '1' ] ) ); ?>"><?php esc_html_e( 'Add New Template', 'cooked' ); ?></a>
+        </div>
+        <p class="cooked-templates-intro"><?php esc_html_e( 'A template sets the order of the parts on a recipe page. Recipes follow their template unless you customize one recipe on its own.', 'cooked' ); ?></p>
+
+        <ul class="cooked-templates-grid">
+            <?php
+            foreach ( $cooked_names as $cooked_key => $cooked_name ) :
+                $cooked_key     = (string) $cooked_key;
+                $cooked_recipes = $cooked_usage[ $cooked_key ] ?? 0;
+                $cooked_text    = TemplatesScreen::usage_text( $cooked_key, $cooked_recipes );
+                ?>
+                <li class="cooked-templates-card" data-template="<?php echo esc_attr( $cooked_key ); ?>">
+                    <div class="cooked-templates-drawing" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                    <div class="cooked-templates-card-body">
+                        <div class="cooked-templates-card-title">
+                            <h3><?php echo esc_html( $cooked_name ); ?></h3>
+                            <?php if ( $cooked_key === $cooked_site_key ) : ?>
+                                <span class="cooked-templates-label"><?php esc_html_e( 'Site template', 'cooked' ); ?></span>
+                            <?php endif; ?>
+                        </div>
+                        <p>
+                            <?php if ( $cooked_recipes ) : ?>
+                                <a href="<?php echo esc_url( TemplatesScreen::recipes_url( $cooked_key ) ); ?>"><?php echo esc_html( $cooked_text ); ?></a>
+                            <?php else : ?>
+                                <?php echo esc_html( $cooked_text ); ?>
+                            <?php endif; ?>
+                        </p>
+                        <?php /* translators: %s: name of a recipe template. */ ?>
+                        <a class="button" href="<?php echo esc_url( TemplatesScreen::url( [ 'template' => $cooked_key ] ) ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Edit %s', 'cooked' ), $cooked_name ) ); ?>"><?php esc_html_e( 'Edit', 'cooked' ); ?></a>
+                    </div>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+
+        <?php
+        $cooked_custom = $cooked_usage[ Templates::CUSTOM ] ?? 0;
+        if ( $cooked_custom ) :
+            ?>
+            <div class="cooked-templates-custom">
+                <span>
+                    <?php
+                    /* translators: %s: number of recipes. */
+                    echo esc_html( sprintf( _n( '%s recipe has its own customized layout and follows no template.', '%s recipes have their own customized layout and follow no template.', $cooked_custom, 'cooked' ), number_format_i18n( $cooked_custom ) ) );
+                    ?>
+                </span>
+                <a href="<?php echo esc_url( TemplatesScreen::recipes_url( Templates::CUSTOM ) ); ?>"><?php esc_html_e( 'Show them', 'cooked' ); ?></a>
+            </div>
+        <?php endif; ?>
+    <?php endif; ?>
+</div>

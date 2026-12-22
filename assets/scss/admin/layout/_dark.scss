@@ -140,9 +140,30 @@
     #cooked_recipe_settings input[type="url"],
     #cooked_recipe_settings textarea,
     #cooked_recipe_settings select,
-    #cooked_import_settings input[type="file"] {
+    #cooked_import_settings input[type="file"],
+    .cooked-templates input[type="text"] {
         border-color: #5c636b;
         background-color: var(--cooked-color-surface-muted);
+        color: var(--cooked-color-text);
+    }
+
+    .cooked-templates .wp-switch-editor {
+        border-color: var(--cooked-color-border);
+        background: var(--cooked-color-surface-muted);
+        color: var(--cooked-color-text-muted);
+    }
+
+    .cooked-templates .wp-editor-container {
+        border-color: #5c636b;
+    }
+
+    .cooked-templates .button.cooked-templates-danger {
+        color: #ff8a65;
+    }
+
+    .cooked-templates .tmce-active .switch-tmce,
+    .cooked-templates .html-active .switch-html {
+        background: var(--cooked-color-surface);
         color: var(--cooked-color-text);
     }
 
@@ -219,6 +240,38 @@
 
     .cooked-modal a {
         color: var(--cooked-color-accent-strong);
+    }
+
+    &.cooked-recipe-editor,
+    &.cooked-admin-page {
+        // Editors: toolbar and Code view (the content inside TinyMCE is styled in its iframe).
+        .mce-panel,
+        div.mce-toolbar-grp,
+        .quicktags-toolbar,
+        .mce-statusbar,
+        .wp-editor-container textarea.wp-editor-area {
+            border-color: var(--cooked-color-border);
+            background: var(--cooked-color-surface);
+            color: var(--cooked-color-text);
+        }
+
+        .mce-toolbar .mce-listbox,
+        .mce-toolbar .mce-listbox:hover,
+        .quicktags-toolbar input.button.button-small {
+            border-color: #5c636b;
+            background: var(--cooked-color-surface-muted);
+            color: var(--cooked-color-text);
+        }
+
+        .mce-toolbar .mce-ico {
+            color: var(--cooked-color-text-muted);
+        }
+
+        .mce-toolbar .mce-listbox .mce-txt,
+        .mce-toolbar .mce-listbox .mce-caret {
+            color: var(--cooked-color-text);
+            border-top-color: var(--cooked-color-text);
+        }
     }
 
     // Recipe editor (new layout): WordPress's post screen around the Cooked meta boxes.
@@ -367,31 +420,6 @@
 
         #commentsdiv .button-link {
             color: var(--cooked-color-accent-strong);
-        }
-
-        // Editors: toolbar and Code view (the content inside TinyMCE is styled in its iframe).
-        .mce-panel,
-        div.mce-toolbar-grp,
-        .quicktags-toolbar,
-        .mce-statusbar,
-        .wp-editor-container textarea.wp-editor-area {
-            border-color: var(--cooked-color-border);
-            background: var(--cooked-color-surface);
-            color: var(--cooked-color-text);
-        }
-
-        .mce-toolbar .mce-listbox,
-        .mce-toolbar .mce-listbox:hover,
-        .quicktags-toolbar input.button.button-small {
-            border-color: #5c636b;
-            background: var(--cooked-color-surface-muted);
-            color: var(--cooked-color-text);
-        }
-
-        .mce-toolbar .mce-listbox .mce-txt,
-        .mce-toolbar .mce-listbox .mce-caret {
-            color: var(--cooked-color-text);
-            border-top-color: var(--cooked-color-text);
         }
 
         .cooked-recipe-fields .wp-editor-wrap {
@@ -588,19 +616,12 @@
             color: #f0a542;
         }
 
-        // Tooltips and the Save as Default panel (rendered at the end of <body>).
-        .cooked-tooltip-floating,
-        .cooked-save-default-panel {
+        // Tooltips (rendered at the end of <body>).
+        .cooked-tooltip-floating {
             color: var(--cooked-color-text-muted);
         }
 
-        .cooked-save-default-panel .cooked-save-default-error {
-            color: #f0a542;
-        }
-
         .cooked-tooltip-floating > .cooked-tooltip-bubble,
-        .cooked-save-default-panel > .cooked-tooltip-bubble,
-        .cooked-save-default-panel:not(.cooked-tooltip-shell),
         .cooked-tooltip-arrow {
             border-color: var(--cooked-color-border);
             background: var(--cooked-color-surface-muted);

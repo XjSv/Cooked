@@ -3,7 +3,7 @@
  * components that ship with WordPress (wp.element, wp.components).
  *
  * Each screen's content is still rendered by PHP. Every frame screen (Settings,
- * Import, What's New, Upgrade to Pro) is rendered on each of their pages and moved into the frame's
+ * Templates, Import, What's New, Upgrade to Pro) is rendered on each of their pages and moved into the frame's
  * content area, so the page tabs switch screens in place and update the URL with
  * the History API. On Settings and Import, the section menu drives the screen's own
  * (hidden) tabs; screens without sections get a single-column body.
@@ -86,6 +86,16 @@
     // Tom Select for the screens' selects (cooked-admin-functions.js).
     function enhanceSelects() {
         window.cookedEnhanceSelects( '.cooked-admin-screen select' );
+    }
+
+    // The Templates screen's editor. WordPress must not start it by itself: moving the screen into
+    // the frame reloads the editor's iframe, which leaves it empty.
+    function startTemplateEditor() {
+        var id = 'cooked_template_content',
+            wrap = document.getElementById( 'wp-' + id + '-wrap' );
+        if ( wrap && wrap.classList.contains( 'tmce-active' ) && window.tinymce ) {
+            window.tinymce.init( window.tinyMCEPreInit.mceInit[ id ] );
+        }
     }
 
     // What's New "View Full Changelog": the whole readme.txt changelog, fetched once.
@@ -566,6 +576,10 @@
                         if ( ! vars.screens[ page.slug ] || isModifiedClick( e ) ) {
                             return;
                         }
+                        // From a template's editor back to the list of templates.
+                        if ( current && page.url !== vars.screens[ page.slug ].url ) {
+                            return;
+                        }
                         e.preventDefault();
                         props.onOpen( page.slug );
                     }
@@ -785,6 +799,7 @@
             document.getElementById( 'cooked-admin-app' ).classList.add( 'cooked-admin-ready' );
             // After cooked-admin-functions.js has wrapped the selects (on DOM ready).
             window.jQuery( enhanceSelects );
+            window.jQuery( startTemplateEditor );
 
             function onPopState() {
                 var next = screenFromUrl();

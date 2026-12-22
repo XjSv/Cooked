@@ -21,7 +21,8 @@
     }
 
     .cooked-template-desc,
-    .cooked-template-text {
+    .cooked-template-text,
+    .cooked-template-text-link {
         color: var(--cooked-color-text-muted);
         font-size: 13px;
         line-height: 1.5;
@@ -109,6 +110,49 @@
 
     .cooked-template-error {
         color: var(--cooked-color-danger-strong);
+    }
+
+    .cooked-template-text-link a {
+        color: var(--cooked-color-accent-strong);
+    }
+
+    .cooked-template-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .cooked-template-saved:not(:empty) {
+        margin: 0 0 14px;
+        padding: 10px 14px;
+        border-left: 4px solid var(--cooked-color-accent);
+        border-radius: 0 var(--cooked-radius-sm) var(--cooked-radius-sm) 0;
+        background: var(--cooked-color-accent-soft);
+        color: var(--cooked-color-text);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .cooked-template-save-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 14px;
+        padding: 14px 16px;
+        border: 1px solid var(--cooked-color-border);
+        border-radius: var(--cooked-radius);
+        background: var(--cooked-color-surface-muted);
+
+        input {
+            flex: 1 1 200px;
+            max-width: 320px;
+            margin: 0;
+        }
+
+        .cooked-template-error {
+            flex-basis: 100%;
+        }
     }
 
     .cooked-template-notice {

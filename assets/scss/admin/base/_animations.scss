@@ -207,12 +207,6 @@
     }
 }
 
-#cooked_recipe_settings .cooked-layout-save-default {
-    @media screen and ( max-width: 600px ) {
-        margin: 0;
-    }
-}
-
 #cooked_recipe_settings .cooked-ingredient-headers span.cooked-ingredient-header-amount {
     @media screen and ( max-width: 600px ) {
         width: auto;

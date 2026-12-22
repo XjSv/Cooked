@@ -101,19 +101,27 @@ class Templates {
     }
 
     /**
+     * The post of a saved template.
+     *
+     * @param string $key Template key.
+     * @return \WP_Post|null
+     */
+    private static function saved_post( $key ) {
+        // As an array, or an attachment with the same slug could be found instead.
+        $post = '' === $key ? null : get_page_by_path( $key, OBJECT, [ self::POST_TYPE ] );
+
+        return $post instanceof \WP_Post && 'publish' === $post->post_status ? $post : null;
+    }
+
+    /**
      * Get a template by its key.
      *
      * @param string $key Template key.
      * @return array{key: string, name: string, content: string}|null Null when there is no such template.
      */
     public static function get( $key ) {
-        if ( '' === $key ) {
-            return null;
-        }
-
-        // As an array, or an attachment with the same slug could be found instead.
-        $post = get_page_by_path( $key, OBJECT, [ self::POST_TYPE ] );
-        if ( $post instanceof \WP_Post && 'publish' === $post->post_status ) {
+        $post = self::saved_post( $key );
+        if ( $post ) {
             return [
                 'key'     => $post->post_name,
                 'name'    => $post->post_title,
@@ -123,6 +131,136 @@ class Templates {
 
         $built_in = self::built_in();
         return isset( $built_in[ $key ] ) ? [ 'key' => $key ] + $built_in[ $key ] : null;
+    }
+
+    /**
+     * Whether a template comes with Cooked.
+     *
+     * @param string $key Template key.
+     * @return bool
+     */
+    public static function is_built_in( $key ) {
+        return isset( self::built_in()[ $key ] );
+    }
+
+    /**
+     * Whether a template is saved on this site. A built-in template is once it was edited.
+     *
+     * @param string $key Template key.
+     * @return bool
+     */
+    public static function is_saved( $key ) {
+        return null !== self::saved_post( $key );
+    }
+
+    /**
+     * Saves a template.
+     *
+     * @param string $name    Template name.
+     * @param string $content Layout.
+     * @param string $key     Key of the template to change, or empty to add one.
+     * @return string|false The template's key, or false when it could not be saved.
+     */
+    public static function save( $name, $content, $key = '' ) {
+        $template = [
+            'post_type'    => self::POST_TYPE,
+            'post_status'  => 'publish',
+            'post_title'   => $name,
+            'post_content' => $content,
+        ];
+
+        if ( '' !== $key ) {
+            // Without it, WordPress makes a new key from the name.
+            $template['post_name'] = $key;
+            $saved                 = self::saved_post( $key );
+            if ( $saved ) {
+                $template['ID'] = $saved->ID;
+            }
+            $post_id = $saved ? wp_update_post( wp_slash( $template ) ) : wp_insert_post( wp_slash( $template ) );
+        } else {
+            add_filter( 'wp_unique_post_slug_is_bad_flat_slug', [ __CLASS__, 'is_reserved_key' ], 10, 3 );
+            try {
+                $post_id = wp_insert_post( wp_slash( $template ) );
+            } finally {
+                remove_filter( 'wp_unique_post_slug_is_bad_flat_slug', [ __CLASS__, 'is_reserved_key' ] );
+            }
+        }
+
+        return $post_id ? (string) get_post_field( 'post_name', $post_id ) : false;
+    }
+
+    /**
+     * Keeps a new template from getting the key of a built-in one, or the value for customized recipes.
+     *
+     * @param bool   $is_reserved Whether the key cannot be used.
+     * @param string $key         Template key.
+     * @param string $post_type   Post type.
+     * @return bool
+     */
+    public static function is_reserved_key( $is_reserved, $key, $post_type ) {
+        return $is_reserved || ( self::POST_TYPE === $post_type && ( self::CUSTOM === $key || self::is_built_in( $key ) ) );
+    }
+
+    /**
+     * Deletes a saved template. For a built-in template, this restores the original.
+     *
+     * @param string $key Template key.
+     * @return bool Whether it was deleted.
+     */
+    public static function delete( $key ) {
+        $post = self::saved_post( $key );
+
+        return $post && wp_delete_post( $post->ID, true );
+    }
+
+    /**
+     * Lets every recipe that follows one template follow another.
+     *
+     * @param string $from Template key.
+     * @param string $to   Template key.
+     * @return void
+     */
+    public static function move_recipes( $from, $to ) {
+        global $wpdb;
+
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.SlowDBQuery -- One query for any number of recipes; the caches are cleared below.
+        $recipe_ids = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s", self::META_KEY, $from ) );
+        if ( ! $recipe_ids ) {
+            return;
+        }
+
+        $wpdb->update(
+            $wpdb->postmeta,
+            [ 'meta_value' => $to ],
+            [
+                'meta_key'   => self::META_KEY,
+                'meta_value' => $from,
+            ]
+        );
+        // phpcs:enable
+
+        wp_cache_delete_multiple( $recipe_ids, 'post_meta' );
+        wp_cache_set_posts_last_changed();
+    }
+
+    /**
+     * How many recipes follow each template. Customized recipes are counted under self::CUSTOM.
+     *
+     * @return array<string|int, int> Numbers of recipes by template key.
+     */
+    public static function usage() {
+        global $wpdb;
+
+        // The statuses the recipe list leaves out of "All".
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- WordPress has no function to count posts by a meta value.
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT m.meta_value AS template, COUNT( DISTINCT p.ID ) AS recipes FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = %s AND p.post_type = 'cp_recipe' AND p.post_status NOT IN ( 'trash', 'auto-draft' ) GROUP BY m.meta_value",
+                self::META_KEY
+            )
+        );
+
+        return array_map( 'intval', array_column( (array) $rows, 'recipes', 'template' ) );
     }
 
     /**

@@ -33,23 +33,11 @@ class Ajax {
          * Back-End Ajax
          */
 
-        // Save Default Template.
-        add_action( 'wp_ajax_cooked_save_default', [ &$this, 'save_default' ] );
-
-        // Save Default Template in Bulk.
-        add_action( 'wp_ajax_cooked_save_default_bulk', [ &$this, 'save_default_bulk' ] );
-
-        // Load Default Template.
-        add_action( 'wp_ajax_cooked_load_default', [ &$this, 'load_default' ] );
-
         // Get a Recipe Template's layout.
         add_action( 'wp_ajax_cooked_get_template', [ &$this, 'get_template' ] );
 
-        // Get JSON list of Recipe IDs.
-        add_action( 'wp_ajax_cooked_get_recipe_ids', [ &$this, 'get_recipe_ids' ] );
-
-        // Get Recipe Count.
-        add_action( 'wp_ajax_cooked_get_recipe_count', [ &$this, 'get_recipe_count' ] );
+        // Save a recipe's own layout as a Recipe Template.
+        add_action( 'wp_ajax_cooked_save_as_template', [ &$this, 'save_as_template' ] );
 
         // Get JSON list of Recipe IDs, ready for Migration.
         add_action( 'wp_ajax_cooked_get_migrate_ids', [ &$this, 'get_migrate_ids' ] );
@@ -501,181 +489,6 @@ class Ajax {
     }
 
     /**
-     * Sends a page of recipe IDs for "Apply to All".
-     *
-     * @return void
-     */
-    public function get_recipe_ids() {
-        $nonce = isset( $_POST['nonce'] ) ? wp_unslash( $_POST['nonce'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify nonce after unslash; do not sanitize_text_field a nonce.
-        if ( ! wp_verify_nonce( $nonce, 'cooked_save_default_bulk' ) || ! current_user_can( 'edit_cooked_default_template' ) ) {
-            wp_die();
-        }
-
-        $args = [
-            'post_type'      => 'cp_recipe',
-            'posts_per_page' => -1,
-            'post_status'    => 'any',
-            'fields'         => 'ids',
-        ];
-
-        $_recipe_ids = \Cooked_Recipes::get( $args, false, true );
-        echo wp_json_encode( $_recipe_ids );
-        wp_die();
-    }
-
-    /**
-     * Sends the number of recipes for "Apply to All".
-     *
-     * @return void
-     */
-    public function get_recipe_count() {
-        $nonce = isset( $_POST['nonce'] ) ? wp_unslash( $_POST['nonce'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify nonce after unslash; do not sanitize_text_field a nonce.
-        if ( ! wp_verify_nonce( $nonce, 'cooked_save_default_bulk' ) || ! current_user_can( 'edit_cooked_default_template' ) ) {
-            wp_die();
-        }
-
-        $args = [
-            'post_type'      => 'cp_recipe',
-            'posts_per_page' => 1,
-            'post_status'    => 'any',
-            'fields'         => 'ids',
-        ];
-
-        $query = new \WP_Query( $args );
-        wp_send_json_success( [ 'total' => $query->found_posts ] );
-    }
-
-    /**
-     * Applies the default template to a batch of recipes, in the order of their IDs.
-     *
-     * Each batch starts after the last ID of the one before, so a recipe that is deleted or added
-     * during the run does not shift the rest.
-     *
-     * @return void
-     */
-    public function save_default_bulk() {
-        $per_page = 20;
-
-        $nonce = isset( $_POST['nonce'] ) ? wp_unslash( $_POST['nonce'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify nonce after unslash; do not sanitize_text_field a nonce.
-        if ( ! wp_verify_nonce( $nonce, 'cooked_save_default_bulk' ) || ! current_user_can( 'edit_cooked_default_template' ) ) {
-            wp_die();
-        }
-
-        if ( ! isset( $_POST['default_content'] ) ) {
-            wp_send_json_error( [ 'message' => __( 'No default content provided.', 'cooked' ) ] );
-        }
-
-        if ( ! isset( $_POST['after_id'] ) ) {
-            wp_send_json_error();
-        }
-
-        $after_id = absint( wp_unslash( $_POST['after_id'] ) );
-        $content  = wp_kses_post( wp_unslash( $_POST['default_content'] ) );
-
-        $args = [
-            'post_type'      => 'cp_recipe',
-            'posts_per_page' => $per_page,
-            'post_status'    => 'any',
-            'fields'         => 'ids',
-            'orderby'        => 'ID',
-            'order'          => 'ASC',
-            'cooked_bulk'    => true,
-        ];
-
-        $after_last_id = function ( $where, $query ) use ( $after_id ) {
-            global $wpdb;
-            // Other plugins can run queries of their own during this one.
-            return $query->get( 'cooked_bulk' ) ? $where . $wpdb->prepare( " AND {$wpdb->posts}.ID > %d", $after_id ) : $where;
-        };
-
-        add_filter( 'posts_where', $after_last_id, 10, 2 );
-        try {
-            $query = new \WP_Query( $args );
-        } finally {
-            remove_filter( 'posts_where', $after_last_id );
-        }
-
-        $recipe_ids = (array) $query->posts;
-        $updated    = 0;
-        $failed     = 0;
-        $skipped    = 0;
-
-        foreach ( $recipe_ids as $rid ) {
-            $rid             = $rid instanceof \WP_Post ? $rid->ID : (int) $rid;
-            $after_id        = $rid;
-            $recipe_settings = get_post_meta( $rid, '_recipe_settings', true );
-            if ( empty( $recipe_settings ) || ! is_array( $recipe_settings ) ) {
-                // Saving only a template would hide a Cooked Classic recipe from the migration.
-                ++$skipped;
-                continue;
-            }
-
-            // update_post_meta() also returns false when nothing changes.
-            $is_applied                 = isset( $recipe_settings['content'] ) && $content === $recipe_settings['content'];
-            $recipe_settings['content'] = $content;
-            if ( $is_applied || update_post_meta( $rid, '_recipe_settings', wp_slash( $recipe_settings ) ) ) {
-                ++$updated;
-            } else {
-                ++$failed;
-            }
-        }
-
-        wp_send_json_success(
-            [
-				'updated'   => $updated,
-				'failed'    => $failed,
-				'skipped'   => $skipped,
-				'processed' => count( $recipe_ids ),
-				'last_id'   => $after_id,
-				'has_more'  => $query->found_posts > count( $recipe_ids ),
-			]
-        );
-    }
-
-    /**
-     * Saves the default recipe template.
-     *
-     * @return void
-     */
-    public function save_default() {
-        $nonce = isset( $_POST['nonce'] ) ? wp_unslash( $_POST['nonce'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify nonce after unslash; do not sanitize_text_field a nonce.
-        if ( ! wp_verify_nonce( $nonce, 'cooked_save_default' ) || ! current_user_can( 'edit_cooked_default_template' ) ) {
-            wp_send_json_error();
-        }
-
-        if ( ! isset( $_POST['default_content'] ) ) {
-            wp_send_json_error( [ 'message' => __( 'No default content provided.', 'cooked' ) ] );
-        }
-
-        $settings                    = \Cooked_Settings::build_settings();
-        $settings['default_content'] = wp_kses_post( wp_unslash( $_POST['default_content'] ) );
-        update_option( 'cooked_settings', $settings );
-
-        wp_send_json_success();
-    }
-
-    /**
-     * Sends the default recipe template, or the plugin's own when none was saved.
-     *
-     * @return void
-     */
-    public function load_default() {
-        global $_cooked_settings;
-
-        if ( ! check_ajax_referer( 'cooked_load_default', 'nonce', false ) || ! current_user_can( 'edit_cooked_recipes' ) ) {
-            wp_send_json_error();
-        }
-
-        $default_content = isset( $_cooked_settings['default_content'] ) ? wp_unslash( $_cooked_settings['default_content'] ) : '';
-
-        if ( '' === trim( (string) $default_content ) ) {
-            $default_content = \Cooked_Recipes::default_content();
-        }
-
-        wp_send_json_success( [ 'content' => wp_kses_post( $default_content ) ] );
-    }
-
-    /**
      * Sends a recipe template's layout, for a recipe that is customized from it.
      *
      * @return void
@@ -693,6 +506,34 @@ class Ajax {
         }
 
         wp_send_json_success( [ 'content' => wp_kses_post( $template['content'] ) ] );
+    }
+
+    /**
+     * Adds a recipe template with the layout from the recipe editor. The recipe itself is not changed.
+     *
+     * @return void
+     */
+    public function save_as_template() {
+        if ( ! check_ajax_referer( 'cooked_save_as_template', 'nonce', false ) || ! current_user_can( \Cooked\Admin\TemplatesScreen::CAPABILITY ) ) {
+            wp_send_json_error();
+        }
+
+        if ( ! isset( $_POST['name'], $_POST['content'] ) || ! is_string( $_POST['name'] ) || ! is_string( $_POST['content'] ) ) {
+            wp_send_json_error();
+        }
+
+        $name = \Cooked\Admin\TemplatesScreen::clean_name( sanitize_text_field( wp_unslash( $_POST['name'] ) ) );
+        $key  = \Cooked\Recipe\Templates::save( $name, wp_kses_post( wp_unslash( $_POST['content'] ) ) );
+        if ( false === $key ) {
+            wp_send_json_error();
+        }
+
+        wp_send_json_success(
+            [
+                'key'  => $key,
+                'name' => $name,
+            ]
+        );
     }
 
     /**

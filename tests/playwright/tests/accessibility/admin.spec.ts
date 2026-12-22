@@ -4,7 +4,7 @@ import { expectAccessible } from '../../utils/a11y';
 import { ADMIN_USER } from '../../utils/users';
 import { wpCliArgs } from '../../utils/wp-cli';
 
-// Cooked's admin screens (the admin frame: Settings, Import, What's New, Upgrade to Pro),
+// Cooked's admin screens (the admin frame: Settings, Templates, Import, What's New, Upgrade to Pro),
 // every section, and the modals and dropdowns they open, in light and dark mode. WordPress's
 // own admin menu is excluded (the shared helper already excludes the admin bar).
 
@@ -56,6 +56,18 @@ for (const theme of ['light', 'dark'] as const) {
             await expectAccessible(page, { exclude: ['#adminmenumain'] });
           });
         }
+      });
+    }
+
+    for (const view of ['', '&template=classic', '&add=1']) {
+      test(`cooked_templates${view}`, async ({ adminContext }) => {
+        const page = await adminContext.newPage();
+        await openScreen(page, `cooked_templates${view}`);
+        if (view) {
+          await page.locator('#cooked_template_content_ifr').waitFor();
+        }
+        // The editor's toolbar is WordPress's own.
+        await expectAccessible(page, { exclude: ['#adminmenumain', '.wp-editor-wrap'] });
       });
     }
 

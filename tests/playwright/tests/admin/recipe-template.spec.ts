@@ -128,7 +128,7 @@ test('a template that cannot be loaded changes nothing', async ({ adminContext }
   await page.route('**/admin-ajax.php', (route) => ((route.request().postData() || '').includes('cooked_get_template') ? route.fulfill({ body: '-1' }) : route.fallback()));
   await pickTemplate(page, 'E2E Holiday');
   await page.locator('.cooked-template-customize').click();
-  await expect(page.locator('.cooked-template-error')).toContainText('could not be loaded');
+  await expect(page.locator('.cooked-template-card .cooked-template-error')).toContainText('could not be loaded');
   await expect(page.locator('.cooked-template-card')).toBeVisible();
   await expect(page.locator('.cooked-template-customize')).toBeEnabled();
   await expect(page.locator('input[name="_cooked_template"]')).toHaveValue(HOLIDAY);
@@ -151,11 +151,34 @@ for (const role of ['contributor', 'cooked_recipe_editor']) {
       await Promise.all([page.waitForURL(/message=\d+/), page.locator('#save-post').click()]);
       expect(stored(id).template).toBe('custom');
       expect(stored(id).content).toContain('[cooked-ingredients]');
+
+      // Only who may change templates can save one.
+      page = await openLayout(contribContext, id);
+      await expect(page.locator('.cooked-template-save-as')).toHaveCount(role === 'contributor' ? 0 : 1);
     } finally {
       wpCliArgs(['user', 'set-role', CONTRIB_USER.user, CONTRIB_USER.role]);
     }
   });
 }
+
+test('a customized layout can be saved as a template', async ({ adminContext }) => {
+  const id = createRecipe({ template: 'custom', content: OWN_LAYOUT });
+  const page = await openLayout(adminContext, id);
+  await page.locator('.cooked-template-save-as').click();
+  await expect(page.locator('#cooked-template-new-name')).toBeFocused();
+  await page.keyboard.type('E2E From Recipe');
+  await page.keyboard.press('Enter');
+
+  await expect(page.locator('.cooked-template-saved')).toContainText('Saved as the E2E From Recipe template.');
+  created.push(wpCliArgs(['post', 'list', '--post_type=cp_recipe_template', '--name=e2e-from-recipe', '--field=ID']));
+  await expect(page.locator('.cooked-template-title')).toHaveText('Uses the E2E From Recipe template');
+  expect(stored(id).template).toBe('custom');
+
+  await save(page);
+  expect(stored(id).template).toBe('e2e-from-recipe');
+  await page.goto(`/?p=${id}`);
+  await expect(page.getByText('E2E own layout')).toBeVisible();
+});
 
 test('without the visual editor', async ({ adminContext }) => {
   const id = createRecipe({ template: 'classic' });

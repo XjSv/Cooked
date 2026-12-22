@@ -17,6 +17,8 @@ class PostTypesTest extends TestCase {
 
     protected function tearDown(): void {
         unset( $_GET['print'], $GLOBALS['_cooked_settings'], $GLOBALS['_cooked_test_current_user_can'] );
+        unset( $GLOBALS['_cooked_test_is_tax'], $GLOBALS['_cooked_test_is_post_type_archive'], $GLOBALS['_cooked_test_is_search'], $GLOBALS['_cooked_test_is_feed'] );
+        unset( $GLOBALS['_cooked_test_queried_object_id'], $GLOBALS['_cooked_test_posts'][50] );
         parent::tearDown();
     }
 
@@ -103,5 +105,92 @@ class PostTypesTest extends TestCase {
             }
         };
         $this->assertNull( $instance->restrict_recipe_rest( null, null, $other ) );
+    }
+
+    /**
+     * @dataProvider archive_redirects
+     * @param string[]     $advanced Options that are on.
+     * @param string       $archive  category, recipe or none.
+     * @param string|false $expected Redirect URL.
+     */
+    public function test_archives_redirect_to_the_browse_page( $advanced, $archive, $expected ) {
+        $this->set_up_archive( $advanced, $archive );
+
+        $this->assertSame( $expected, Cooked_Post_Types::archive_redirect_url() );
+    }
+
+    public static function archive_redirects() {
+        $browse   = 'http://example.com/recipe/50/';
+        $category = 'http://example.com/term/7/';
+
+        return [
+            'recipe archive, off'              => [ [], 'recipe', false ],
+            'recipe archive, on'               => [ [ 'redirect_cp_recipe_archive' ], 'recipe', $browse ],
+            'recipe archive, disabled'         => [ [ 'redirect_cp_recipe_archive', 'disable_cp_recipe_archive' ], 'recipe', false ],
+            'recipe archive, category option'  => [ [ 'redirect_cp_recipe_category_archive' ], 'recipe', false ],
+            'category archive, off'            => [ [], 'category', false ],
+            'category archive, on'             => [ [ 'redirect_cp_recipe_category_archive' ], 'category', $category ],
+            'category archive, disabled'       => [ [ 'redirect_cp_recipe_category_archive', 'disable_cp_recipe_category_archive' ], 'category', false ],
+            'category archive, archive option' => [ [ 'redirect_cp_recipe_archive' ], 'category', false ],
+            'another page'                     => [ [ 'redirect_cp_recipe_archive', 'redirect_cp_recipe_category_archive' ], 'none', false ],
+        ];
+    }
+
+    /**
+     * @dataProvider archives_not_redirected
+     * @param string $flag Test global to set.
+     */
+    public function test_searches_and_feeds_are_not_redirected( $flag ) {
+        $this->set_up_archive( [ 'redirect_cp_recipe_archive' ], 'recipe' );
+        $GLOBALS[ $flag ] = true;
+
+        $this->assertFalse( Cooked_Post_Types::archive_redirect_url() );
+    }
+
+    public static function archives_not_redirected() {
+        return [
+            'search' => [ '_cooked_test_is_search' ],
+            'feed'   => [ '_cooked_test_is_feed' ],
+        ];
+    }
+
+    public function test_archives_are_not_redirected_without_a_published_browse_page() {
+        $this->set_up_archive( [ 'redirect_cp_recipe_archive' ], 'recipe' );
+
+        $GLOBALS['_cooked_test_posts'][50] = (object) [
+            'ID'          => 50,
+            'post_status' => 'draft',
+        ];
+        $this->assertFalse( Cooked_Post_Types::archive_redirect_url() );
+
+        unset( $GLOBALS['_cooked_settings']['browse_page'] );
+        $this->assertFalse( Cooked_Post_Types::archive_redirect_url() );
+    }
+
+    public function test_category_archive_can_be_disabled() {
+        $this->set_up_archive( [], 'category' );
+        $this->assertFalse( Cooked_Post_Types::is_disabled_category_archive() );
+
+        $this->set_up_archive( [ 'disable_cp_recipe_category_archive' ], 'category' );
+        $this->assertTrue( Cooked_Post_Types::is_disabled_category_archive() );
+
+        // The Browse page filtered by a category is a page, not a category archive.
+        $this->set_up_archive( [ 'disable_cp_recipe_category_archive' ], 'none' );
+        $this->assertFalse( Cooked_Post_Types::is_disabled_category_archive() );
+    }
+
+    /**
+     * @param string[] $advanced Options that are on.
+     * @param string   $archive  category, recipe or none.
+     */
+    private function set_up_archive( $advanced, $archive ) {
+        $GLOBALS['_cooked_settings'] = [
+            'advanced'    => $advanced,
+            'browse_page' => 50,
+        ];
+
+        $GLOBALS['_cooked_test_is_tax']               = 'category' === $archive ? 'cp_recipe_category' : null;
+        $GLOBALS['_cooked_test_is_post_type_archive'] = 'recipe' === $archive ? 'cp_recipe' : null;
+        $GLOBALS['_cooked_test_queried_object_id']    = 'category' === $archive ? 7 : 0;
     }
 }

@@ -3,7 +3,7 @@
  *
  * A checkbox or radio with data-cooked-condition-value="name" sets the flag "name"
  * while it is checked. An element with data-cooked-condition="a b" is shown only
- * while every listed flag is set.
+ * while every listed flag is set. "!a" is met while the flag "a" is not set.
  */
 ;(function ( $, Backbone, _ ) {
 
@@ -40,7 +40,7 @@
                 var $element = $( this ),
                     names = String( $element.data( 'cooked-condition' ) ).split( ' ' ),
                     met = _.every( names, function( name ) {
-                        return !! flags[ name ];
+                        return '!' === name.charAt( 0 ) ? ! flags[ name.slice( 1 ) ] : !! flags[ name ];
                     } );
 
                 if ( ! animate ) {

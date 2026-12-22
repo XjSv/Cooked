@@ -46,6 +46,9 @@ class PostTypes {
         add_filter( 'nav_menu_css_class', [ &$this, 'cooked_nav_classes' ], 10, 2 );
         add_filter( 'redirect_canonical', [ &$this, 'disable_canonical_redirect' ] );
 
+        // Runs before redirect_canonical().
+        add_action( 'template_redirect', [ __CLASS__, 'handle_archive_request' ], 5 );
+
         // Taxonomy Titles.
         add_action( 'template_redirect', [ &$this, 'remove_default_title_tag' ] );
         add_filter( 'the_title', [ &$this, 'taxonomy_page_title' ], 10, 2 );
@@ -704,7 +707,7 @@ class PostTypes {
             $exclude_from_search = true;
         }
 
-        if ( isset( $_cooked_settings['advanced'] ) && in_array( 'disable_cp_recipe_archive', $_cooked_settings['advanced'], true ) ) {
+        if ( self::advanced_option_enabled( 'disable_cp_recipe_archive' ) ) {
             $has_archive_slug = false;
         }
 
@@ -795,6 +798,96 @@ class PostTypes {
         }
 
         return $post_states;
+    }
+
+    /**
+     * Whether an option in Advanced Settings is on.
+     *
+     * @param string $option Option key.
+     * @return bool
+     */
+    private static function advanced_option_enabled( $option ) {
+        global $_cooked_settings;
+
+        return ! empty( $_cooked_settings['advanced'] ) && in_array( $option, (array) $_cooked_settings['advanced'], true );
+    }
+
+    /**
+     * Disables the recipe category archive, or redirects the recipe archives to the Browse page.
+     *
+     * @since 2.0.0
+     * @return void
+     */
+    public static function handle_archive_request() {
+        if ( self::is_disabled_category_archive() ) {
+            global $wp_query;
+
+            $wp_query->set_404();
+            // Feeds and meta tags read the queried posts even on a 404.
+            $wp_query->posts      = [];
+            $wp_query->post_count = 0;
+            $wp_query->post       = null;
+            $GLOBALS['post']      = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The request has no post.
+
+            status_header( 404 );
+            nocache_headers();
+            return;
+        }
+
+        $redirect_url = self::archive_redirect_url();
+
+        if ( $redirect_url ) {
+            wp_safe_redirect( $redirect_url, 301, 'Cooked' );
+            exit;
+        }
+    }
+
+    /**
+     * Whether the current request is for a recipe category archive that is disabled.
+     *
+     * The Browse page filters by the same query variable, so the taxonomy stays queryable.
+     *
+     * @since 2.0.0
+     * @return bool
+     */
+    public static function is_disabled_category_archive() {
+        return self::advanced_option_enabled( 'disable_cp_recipe_category_archive' ) && is_tax( 'cp_recipe_category' ) && ! is_search();
+    }
+
+    /**
+     * The Browse page URL the current recipe archive redirects to. A category archive goes to
+     * the Browse page filtered by that category.
+     *
+     * @since 2.0.0
+     * @return string|false False when the request is not redirected.
+     */
+    public static function archive_redirect_url() {
+        // These list something narrower than the archive, or are not pages.
+        if ( is_search() || is_author() || is_date() || is_feed() ) {
+            return false;
+        }
+
+        $browse_page_id = \Cooked_Multilingual::get_browse_page_id();
+
+        if ( ! $browse_page_id || 'publish' !== get_post_status( $browse_page_id ) ) {
+            return false;
+        }
+
+        if ( is_tax( 'cp_recipe_category' ) ) {
+            if ( ! self::advanced_option_enabled( 'redirect_cp_recipe_category_archive' ) || self::advanced_option_enabled( 'disable_cp_recipe_category_archive' ) ) {
+                return false;
+            }
+
+            $term_link = get_term_link( get_queried_object_id(), 'cp_recipe_category' );
+
+            return is_wp_error( $term_link ) ? false : $term_link;
+        }
+
+        if ( is_post_type_archive( 'cp_recipe' ) && ! is_tax() && self::advanced_option_enabled( 'redirect_cp_recipe_archive' ) && ! self::advanced_option_enabled( 'disable_cp_recipe_archive' ) ) {
+            return get_permalink( $browse_page_id );
+        }
+
+        return false;
     }
 
     /**

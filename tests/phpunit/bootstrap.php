@@ -812,6 +812,10 @@ function is_front_page() { return ! empty( $GLOBALS['_cooked_test_is_front_page'
 function is_page( $page = '' ) { return ! empty( $GLOBALS['_cooked_test_is_page'] ); }
 function get_bloginfo( $show = '', $filter = 'raw' ) { return 'Test Site'; }
 function is_tax( $taxonomy = '', $term = '' ) { return isset( $GLOBALS['_cooked_test_is_tax'] ) && $GLOBALS['_cooked_test_is_tax'] === $taxonomy; }
+function is_post_type_archive( $post_types = '' ) { return isset( $GLOBALS['_cooked_test_is_post_type_archive'] ) && $GLOBALS['_cooked_test_is_post_type_archive'] === $post_types; }
+function is_search() { return ! empty( $GLOBALS['_cooked_test_is_search'] ); }
+function is_author() { return false; }
+function is_date() { return false; }
 function is_singular( $post_types = '' ) { return ! empty( $GLOBALS['_cooked_test_is_singular'] ); }
 function is_feed() { return ! empty( $GLOBALS['_cooked_test_is_feed'] ); }
 function is_main_query() { return ! isset( $GLOBALS['_cooked_test_is_main_query'] ) || $GLOBALS['_cooked_test_is_main_query']; }

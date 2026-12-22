@@ -812,6 +812,9 @@ class Settings {
         $recipes_per_page_array = self::per_page_array();
         $recipe_archive_slug    = sanitize_title_with_dashes( __( 'Recipe Archive', 'cooked' ) );
         $recipe_archive_url     = home_url( '/' . $recipe_archive_slug . '/' );
+        $stored_settings        = get_option( 'cooked_settings' );
+        $category_archive_slug  = is_array( $stored_settings ) && ! empty( $stored_settings['recipe_category_permalink'] ) ? $stored_settings['recipe_category_permalink'] : 'recipe-category';
+        $category_archive_url   = home_url( '/' . $category_archive_slug . '/' );
 
         // Dynamically load roles.
         $role_options = [];
@@ -1039,11 +1042,30 @@ class Settings {
 									'disable_servings_switcher' => '<strong>' . __( 'Disable "Servings Switcher"', 'cooked' ) . '</strong> &mdash; ' . __( 'Removes the servings adjuster on recipes.', 'cooked' ),
 									'enable_measurement_switcher' => '<strong>' . __( 'Enable "Measurement System Switcher"', 'cooked' ) . '</strong> &mdash; ' . __( 'Shows the Metric/US Customary toggle on recipes.', 'cooked' ),
 									'disable_schema_output' => '<strong>' . __( 'Disable Recipe Schema Output', 'cooked' ) . '</strong> &mdash; ' . __( 'You should only do this if you\'re using something else to output schema information.', 'cooked' ),
-									'disable_cp_recipe_archive' => '<strong>' . __( 'Disable Recipe Archive Page', 'cooked' ) . '</strong> &mdash; ' . sprintf(
-										/* translators: %s: recipe archive URL, e.g. https://example.com/recipe-archive/ */
-										__( 'Prevents the recipe archive from being displayed at %s.', 'cooked' ),
-										'<code>' . esc_html( untrailingslashit( $recipe_archive_url ) ) . '/</code>'
-									),
+									'disable_cp_recipe_archive' => [
+										'label' => '<strong>' . __( 'Disable Recipe Archive Page', 'cooked' ) . '</strong> &mdash; ' . sprintf(
+											/* translators: %s: recipe archive URL, e.g. https://example.com/recipe-archive/ */
+											__( 'Prevents the recipe archive from being displayed at %s.', 'cooked' ),
+											'<code>' . esc_html( untrailingslashit( $recipe_archive_url ) ) . '/</code>'
+										),
+										'conditional_value' => 'disable_cp_recipe_archive',
+									],
+									'redirect_cp_recipe_archive' => [
+										'label' => '<strong>' . __( 'Redirect Recipe Archive to Cooked Browse Page', 'cooked' ) . '</strong> &mdash; ' . __( 'Sends visitors of the recipe archive to your Browse/Search Recipes Page.', 'cooked' ),
+										'conditional_requirement' => '!disable_cp_recipe_archive',
+									],
+									'disable_cp_recipe_category_archive' => [
+										'label' => '<strong>' . __( 'Disable Recipe Category Archive Page', 'cooked' ) . '</strong> &mdash; ' . sprintf(
+											/* translators: %s: recipe category archive URL, e.g. https://example.com/recipe-category/ */
+											__( 'Prevents the recipe category archives from being displayed under %s.', 'cooked' ),
+											'<code>' . esc_html( untrailingslashit( $category_archive_url ) ) . '/</code>'
+										),
+										'conditional_value' => 'disable_cp_recipe_category_archive',
+									],
+									'redirect_cp_recipe_category_archive' => [
+										'label' => '<strong>' . __( 'Redirect Recipe Category Archive to Cooked Browse Page', 'cooked' ) . '</strong> &mdash; ' . __( 'Sends visitors of a category archive to your Browse/Search Recipes Page, filtered by that category.', 'cooked' ),
+										'conditional_requirement' => '!disable_cp_recipe_category_archive',
+									],
 									'delete_cooked_data_on_uninstall' => '<strong>' . __( 'Delete Cooked Data on Uninstall', 'cooked' ) . '</strong> &mdash; ' . __( 'Removes recipes, settings, user profiles, and uploaded files when Cooked is deleted.', 'cooked' ),
 								]
 							),

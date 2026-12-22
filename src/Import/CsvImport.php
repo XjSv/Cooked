@@ -216,23 +216,11 @@ class CsvImport {
      * @return array<string, mixed> Result with success status and error message if any.
      */
     private static function save_recipe_data( $recipe_id, $data, $row_number ) {
-        global $_cooked_settings;
-
-        /**
-         * Get default content
-         */
-        if ( isset( $_cooked_settings['default_content'] ) ) {
-            $default_content = stripslashes( $_cooked_settings['default_content'] );
-        } else {
-            $default_content = \Cooked_Recipes::default_content();
-        }
-
         /**
          * Prepare recipe meta
          */
         $recipe_meta                    = [];
         $recipe_meta['cooked_version']  = COOKED_VERSION;
-        $recipe_meta['content']         = $default_content;
         $recipe_meta['excerpt']         = isset( $data['excerpt'] ) ? sanitize_text_field( $data['excerpt'] ) : '';
         $recipe_meta['seo_description'] = isset( $data['seo_description'] ) ? sanitize_text_field( $data['seo_description'] ) : ( isset( $data['excerpt'] ) ? sanitize_text_field( $data['excerpt'] ) : '' );
         $recipe_meta['notes']           = isset( $data['notes'] ) ? wp_kses_post( $data['notes'] ) : '';
@@ -320,6 +308,7 @@ class CsvImport {
                 ),
             ];
         }
+        \Cooked\Recipe\Templates::set_for_recipe( $recipe_id, \Cooked\Recipe\Templates::site_template()['key'] );
 
         /**
          * Update post excerpt

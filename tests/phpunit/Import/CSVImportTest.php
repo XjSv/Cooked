@@ -175,6 +175,18 @@ class CSVImportTest extends TestCase {
         }
     }
 
+    public function test_imported_recipe_follows_the_site_template() {
+        try {
+            Cooked_CSV_Import::import_recipe( [ 'title' => 'Soup' ], 2 );
+            $saved = $GLOBALS['_cooked_test_post_meta'][1];
+        } finally {
+            unset( $GLOBALS['_cooked_test_post_meta'][1] );
+        }
+
+        $this->assertSame( 'classic', $saved[ \Cooked\Recipe\Templates::META_KEY ] );
+        $this->assertArrayNotHasKey( 'content', $saved['_recipe_settings'] );
+    }
+
     public function test_import_reports_a_recipe_that_could_not_be_created() {
         $GLOBALS['_cooked_test_insert_post_fails'] = true;
 

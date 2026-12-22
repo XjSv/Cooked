@@ -125,21 +125,12 @@ class RecipeMaker {
      * @return array{status: bool, message: string, ranges?: string} Whether the recipe was saved, the error if not, and the ingredients with a range as amount.
      */
     private static function save_recipe_data( $new_recipe_id, $id, $post ) {
-        global $_cooked_settings;
-
         $post_meta  = get_post_custom( $id );
         $wprm_notes = isset( $post_meta['wprm_notes'][0] ) ? \Cooked_Functions::safe_unserialize( $post_meta['wprm_notes'][0] ) : '';
-
-        if ( isset( $_cooked_settings['default_content'] ) ) {
-            $default_content = wp_unslash( $_cooked_settings['default_content'] );
-        } else {
-            $default_content = \Cooked_Recipes::default_content();
-        }
 
         // Insert new post meta data.
         $new_cp_recipe_meta                    = [];
         $new_cp_recipe_meta['cooked_version']  = COOKED_VERSION;
-        $new_cp_recipe_meta['content']         = $default_content;
         $new_cp_recipe_meta['excerpt']         = isset( $post->post_content ) ? sanitize_text_field( $post->post_content ) : '';
         $new_cp_recipe_meta['seo_description'] = isset( $post->post_content ) ? sanitize_text_field( $post->post_content ) : '';
         $new_cp_recipe_meta['notes']           = ! empty( $wprm_notes ) ? wp_kses_post( $wprm_notes ) : '';
@@ -255,6 +246,7 @@ class RecipeMaker {
                 'message' => __( 'Error importing WP Recipe Maker recipe.', 'cooked' ),
             ];
         }
+        \Cooked\Recipe\Templates::set_for_recipe( $new_recipe_id, \Cooked\Recipe\Templates::site_template()['key'] );
 
         // Updte the _thumbnail_id meta.
         $thumbnail_id = get_post_meta( $id, '_thumbnail_id', true );

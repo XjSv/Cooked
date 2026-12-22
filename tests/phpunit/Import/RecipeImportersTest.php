@@ -1,5 +1,6 @@
 <?php
 
+use Cooked\Recipe\Templates;
 use PHPUnit\Framework\TestCase;
 
 class RecipeImportersTest extends TestCase {
@@ -49,6 +50,32 @@ class RecipeImportersTest extends TestCase {
         } finally {
             unset( $GLOBALS['_cooked_test_filters']['cooked_measurements'], $GLOBALS['_cooked_test_post_meta'][50] );
         }
+    }
+
+    /**
+     * @dataProvider importers
+     */
+    public function test_imported_recipe_follows_the_site_template( $importer ) {
+        $template               = new WP_Post();
+        $template->ID           = 900;
+        $template->post_title   = 'Holiday';
+        $template->post_name    = 'holiday';
+        $template->post_type    = Templates::POST_TYPE;
+        $template->post_status  = 'publish';
+        $template->post_content = '[cooked-image]';
+
+        $GLOBALS['_cooked_test_posts'][900] = $template;
+        update_option( Templates::SITE_OPTION, 'holiday' );
+
+        try {
+            $importer::import_recipe( 50 );
+            $saved = $GLOBALS['_cooked_test_post_meta'][1];
+        } finally {
+            unset( $GLOBALS['_cooked_test_posts'][900], $GLOBALS['_cooked_test_options'][ Templates::SITE_OPTION ], $GLOBALS['_cooked_test_post_meta'][1] );
+        }
+
+        $this->assertSame( 'holiday', $saved[ Templates::META_KEY ] );
+        $this->assertArrayNotHasKey( 'content', $saved['_recipe_settings'] );
     }
 
     /**

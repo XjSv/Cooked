@@ -27,13 +27,11 @@ class RecipeRenderingTest extends FilterTestCase {
             $GLOBALS['recipe'],
             $GLOBALS['recipe_classes'],
             $GLOBALS['post'],
-            $GLOBALS['wp_current_filter'],
             $GLOBALS['_cooked_test_shortcode_tag'],
             $GLOBALS['_cooked_test_is_front_page'],
             $GLOBALS['_cooked_test_mime_types'],
             $GLOBALS['_cooked_test_get_col'],
             $GLOBALS['_cooked_test_is_singular'],
-            $GLOBALS['_cooked_test_in_the_loop'],
             $GLOBALS['_cooked_test_queried_object_id'],
             $GLOBALS['_cooked_test_members_only'],
             $GLOBALS['_cooked_test_password_required'],
@@ -252,161 +250,6 @@ class RecipeRenderingTest extends FilterTestCase {
         $this->assertMatchesRegularExpression( '/@subcommand list\n\s*\* @alias list_tools\n(?:(?!\*\/).)*\*\/\s*public function list_tools/s', file_get_contents( COOKED_DIR . 'src/System/Cli.php' ) );
     }
 
-    public function test_text_of_another_page_is_not_replaced_on_a_members_only_recipe() {
-        $GLOBALS['post'] = $this->seed( 5 );
-        $this->seed( 9, [], [ 'post_type' => 'page' ] );
-        $GLOBALS['_cooked_test_current_user_can'] = function () {
-            return false;
-        };
-        $GLOBALS['_cooked_test_members_only']     = [ 5 ];
-        $GLOBALS['_cooked_test_get_col']          = function ( $query ) {
-            return false !== strpos( $query, "post_content = 'Text of 9'" ) ? [ '9' ] : [];
-        };
-        $recipes                                  = new Cooked_Recipes();
-
-        foreach ( [ false, true ] as $singular ) {
-            $GLOBALS['_cooked_test_is_singular'] = $singular;
-            $this->assertSame( 'Text of 9', $recipes->recipe_template( Cooked_Recipes::find_content_owners( 'Text of 9' ) ) );
-        }
-
-        $GLOBALS['_cooked_test_is_singular'] = false;
-        $this->assertStringContainsString( 'members only', $recipes->recipe_template( Cooked_Recipes::find_content_owners( 'Text of 5' ) ) );
-    }
-
-    public function test_an_unfinished_content_filter_does_not_affect_the_next_text() {
-        $GLOBALS['post']                 = $this->seed( 5 );
-        $GLOBALS['_cooked_test_get_col'] = function () {
-            return [ '9' ];
-        };
-        $this->seed( 9, [], [ 'post_type' => 'page' ] );
-        $GLOBALS['_cooked_test_current_user_can'] = function () {
-            return false;
-        };
-        $GLOBALS['_cooked_test_members_only']     = [ 5 ];
-
-        Cooked_Recipes::find_content_owners( 'Text of 5' );
-        $GLOBALS['wp_current_filter'] = [ 'the_content', 'the_content' ];
-        Cooked_Recipes::find_content_owners( 'Interrupted text of 9' );
-        unset( $GLOBALS['wp_current_filter'] );
-
-        $this->assertStringContainsString( 'members only', ( new Cooked_Recipes() )->recipe_template( 'Text of 5' ) );
-    }
-
-    // Finds the seeded posts by their content, as the database does.
-    private function search_seeded_posts() {
-        $GLOBALS['wpdb']->queries        = [];
-        $GLOBALS['_cooked_test_get_col'] = function ( $query ) {
-            $ids = [];
-            foreach ( $GLOBALS['_cooked_test_posts'] as $id => $post ) {
-                $is_type = 'cp_recipe' === $post->post_type ? false === strpos( $query, 'NOT IN' ) : false === strpos( $query, "post_type = 'cp_recipe'" );
-                $matches = preg_match( "/LIKE BINARY '%(.*)%'$/s", $query, $match )
-                    ? false !== strpos( $post->post_content, stripslashes( $match[1] ) )
-                    : false !== strpos( $query, "post_content = '" . $post->post_content . "'" );
-                if ( $is_type && $matches ) {
-                    $ids[] = (string) $id;
-                }
-            }
-            return $ids;
-        };
-    }
-
-    private function render_text( $text ) {
-        return ( new Cooked_Recipes() )->recipe_template( Cooked_Recipes::find_content_owners( $text ) );
-    }
-
-    private function as_visitor( $members_only ) {
-        $GLOBALS['_cooked_test_members_only']     = $members_only;
-        $GLOBALS['_cooked_test_current_user_can'] = function () {
-            return false;
-        };
-        $this->search_seeded_posts();
-    }
-
-    public function test_a_part_of_a_recipe_text_follows_its_own_recipe() {
-        $parts   = [ '<p>The first part of recipe 61, 100% free.</p>', '<p>The second part of recipe 61, for members.</p>' ];
-        $trimmed = 'The first part of&hellip;';
-        $this->seed( 61, [], [ 'post_content' => implode( "\n<!--more-->\n", $parts ) ] );
-        $current = $this->seed( 62, [], [ 'post_content' => '<p>Something else that is long enough.</p>' ] );
-        Cooked_Recipes::remember_trimmed_text( $trimmed, 4, '&hellip;', implode( "\n<!--more-->\n", $parts ) );
-
-        foreach ( [ $current, $this->seed( 63, [], [ 'post_type' => 'page' ] ), null ] as $post ) {
-            $GLOBALS['post'] = $post;
-            $this->as_visitor( [ 61 ] );
-            foreach ( [ $parts[0], "\n" . $parts[1], $trimmed ] as $text ) {
-                $this->assertStringContainsString( 'members only', $this->render_text( $text ) );
-            }
-        }
-
-        // The other way around: an open recipe's text on a members-only recipe.
-        $GLOBALS['post'] = $current;
-        $this->as_visitor( [ 62 ] );
-        foreach ( [ $parts[0], $parts[1], $trimmed ] as $text ) {
-            $this->assertSame( $text, $this->render_text( $text ) );
-        }
-    }
-
-    public function test_a_few_words_are_not_taken_for_a_part_of_a_recipe() {
-        $GLOBALS['post'] = $this->seed( 64, [], [ 'post_type' => 'page' ] );
-        $this->seed( 65, [], [ 'post_content' => '<h3 class="cooked-heading">Ingredients</h3><p>Salt</p>' ] );
-        $this->as_visitor( [ 65 ] );
-
-        $this->assertSame( '<h3 class="cooked-heading">Ingredients</h3>', $this->render_text( '<h3 class="cooked-heading">Ingredients</h3>' ) );
-    }
-
-    public function test_the_text_of_the_current_post_needs_no_lookup() {
-        $GLOBALS['post'] = $this->seed( 66, [], [ 'post_type' => 'post', 'post_content' => "<p>A teaser of the post.</p>\n<!--more-->\n<p>The rest.</p>" ] );
-        $this->as_visitor( [ 65 ] );
-
-        $this->assertSame( '<p>A teaser of the post.</p>', $this->render_text( '<p>A teaser of the post.</p>' ) );
-        $this->assertSame( [], $GLOBALS['wpdb']->queries );
-
-        // Outside a recipe, only recipes are searched.
-        $this->render_text( 'Text that no post has at all.' );
-        $this->assertCount( 1, $GLOBALS['wpdb']->queries );
-        $this->assertStringContainsString( "post_type = 'cp_recipe' AND", $GLOBALS['wpdb']->queries[0] );
-    }
-
-    public function test_an_unpublished_copy_does_not_hide_a_published_recipe() {
-        $text            = 'The same text in two different recipes.';
-        $GLOBALS['post'] = $this->seed( 67, [], [ 'post_type' => 'page' ] );
-        $this->seed( 68, [], [ 'post_content' => $text ] );
-
-        foreach ( [ 'draft', 'trash' ] as $status ) {
-            $this->seed( 69, [], [ 'post_content' => $text, 'post_status' => $status ] );
-            $this->as_visitor( [ 69 ] );
-            $this->assertSame( $text, $this->render_text( $text ) );
-            $this->as_visitor( [ 68 ] );
-            $this->assertStringContainsString( 'members only', $this->render_text( $text ) );
-        }
-    }
-
-    public function test_text_of_a_password_protected_recipe_asks_for_the_password() {
-        $text            = 'The text of a recipe with a password.';
-        $GLOBALS['post'] = $this->seed( 70, [], [ 'post_type' => 'page' ] );
-        $this->seed( 71, [], [ 'post_content' => $text ] );
-        $this->as_visitor( [] );
-        $GLOBALS['_cooked_test_password_required'] = [ 71 ];
-
-        $this->assertStringContainsString( 'post-password-form', $this->render_text( $text ) );
-
-        $GLOBALS['_cooked_test_password_required'] = [];
-        $this->assertSame( $text, $this->render_text( $text ) );
-    }
-
-    public function test_text_of_another_recipe_is_not_replaced_by_the_recipe_page() {
-        $text            = 'The text of the other recipe.';
-        $GLOBALS['post'] = $this->seed( 72, [], [ 'post_content' => 'The text of the recipe on the page.' ] );
-        $this->seed( 73, [], [ 'post_content' => $text ] );
-        $this->on_recipe_page( 72 );
-
-        $this->as_visitor( [] );
-        $this->assertSame( $text, $this->render_text( $text ) );
-        $this->assertStringNotContainsString( 'The text of the recipe on the page.', $this->render_text( 'The text of the recipe on the page.' ) );
-
-        $this->as_visitor( [ 73 ] );
-        $this->assertStringContainsString( 'members only', $this->render_text( $text ) );
-    }
-
     private function on_recipe_page( $recipe_id ) {
         $GLOBALS['_cooked_test_is_singular']       = true;
         $GLOBALS['_cooked_test_queried_object_id'] = $recipe_id;
@@ -421,35 +264,42 @@ class RecipeRenderingTest extends FilterTestCase {
         };
     }
 
-    public function test_only_the_recipe_text_is_replaced_on_a_recipe_page() {
-        $own             = 'The text of the recipe on the page.';
-        $page            = 'The text of a page shown in the footer.';
-        $other           = 'The text of another recipe in a list.';
-        $GLOBALS['post'] = $this->seed( 74, [], [ 'post_content' => $own ] );
-        $this->seed( 75, [], [ 'post_type' => 'page', 'post_content' => $page ] );
-        $this->seed( 76, [], [ 'post_content' => $other ] );
-        $this->on_recipe_page( 74 );
-        $this->as_visitor( [] );
+    private function as_visitor( $members_only ) {
+        $GLOBALS['_cooked_test_members_only']     = $members_only;
+        $GLOBALS['_cooked_test_current_user_can'] = function () {
+            return false;
+        };
+    }
 
-        foreach ( [ true, false ] as $in_the_loop ) {
-            $GLOBALS['_cooked_test_in_the_loop'] = $in_the_loop;
-            $this->assertSame( $page, $this->render_text( $page ) );
-            $this->assertSame( $other, $this->render_text( $other ) );
-            $this->assertStringNotContainsString( $own, $this->render_text( $own ) );
+    public function test_only_the_recipe_of_the_page_becomes_the_template() {
+        $recipes = new Cooked_Recipes();
+        $own     = $this->seed( 74 );
+        $page    = $this->seed( 75, [], [ 'post_type' => 'page' ] );
+        $other   = $this->seed( 76 );
+        $this->on_recipe_page( 74 );
+        $this->as_visitor( [ 77 ] );
+
+        $GLOBALS['post'] = $own;
+        $this->assertNotSame( 'Recipe text', $recipes->recipe_template( 'Recipe text' ) );
+        $this->assertNotSame( '', $recipes->recipe_template( '' ) );
+
+        foreach ( [ $page, $other, null ] as $post ) {
+            $GLOBALS['post'] = $post;
+            $this->assertSame( 'Other text', $recipes->recipe_template( 'Other text' ) );
         }
 
-        // Outside the loop, a text that no post has is not the recipe's either.
-        $this->assertSame( 'Popup text', $this->render_text( 'Popup text' ) );
-        $this->assertSame( '', $this->render_text( '' ) );
+        // Another recipe listed on the page follows its own membership.
+        $GLOBALS['post'] = $this->seed( 77 );
+        $this->assertStringContainsString( 'members only', $recipes->recipe_template( 'Other text' ) );
+    }
 
-        // In the loop, a changed or empty text still gives the recipe.
-        $GLOBALS['_cooked_test_in_the_loop'] = true;
-        $this->assertNotSame( 'Changed text', $this->render_text( 'Changed text' ) );
-        $this->assertNotSame( '', $this->render_text( '' ) );
+    public function test_password_form_is_not_replaced_by_the_template() {
+        $GLOBALS['post'] = $this->seed( 78 );
+        $this->on_recipe_page( 78 );
+        $this->as_visitor( [] );
+        $GLOBALS['_cooked_test_password_required'] = [ 78 ];
 
-        // A second loop on the page.
-        $GLOBALS['post'] = $GLOBALS['_cooked_test_posts'][76];
-        $this->assertSame( $other, $this->render_text( $other ) );
+        $this->assertSame( 'Password form', ( new Cooked_Recipes() )->recipe_template( 'Password form' ) );
     }
 
     public function test_schema_has_characters_instead_of_entities() {

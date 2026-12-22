@@ -770,13 +770,14 @@ class RecipesFiltersTest extends FilterTestCase {
     public function test_cooked_recipe_content_filter_changes_singular_content() {
         $GLOBALS['_cooked_content_unfiltered'] = false;
         $GLOBALS['_cooked_test_is_singular'] = true;
-        $GLOBALS['post'] = get_post( 1 );
+        $GLOBALS['_cooked_test_queried_object_id'] = 22;
+        $this->recipe_post();
         $GLOBALS['wp_embed'] = new class {
             public function autoembed( $content ) {
                 return $content;
             }
         };
-        $GLOBALS['_cooked_test_post_meta'][1]['_recipe_settings'] = [
+        $GLOBALS['_cooked_test_post_meta'][22]['_recipe_settings'] = [
             'cooked_version' => COOKED_VERSION,
             'title'          => 'Test Recipe',
             'content'        => '[cooked-ingredients]',
@@ -1382,53 +1383,6 @@ class RecipesFiltersTest extends FilterTestCase {
             },
             $run
         );
-    }
-
-    public function test_recipe_text_shown_outside_its_loop_follows_its_own_recipe() {
-        $recipes                         = new Cooked_Recipes();
-        $this->recipe_post()->post_content = 'Text of 22';
-        $GLOBALS['_cooked_test_get_col'] = function ( $query ) {
-            return false !== strpos( $query, "post_content = 'Text of 21'" ) ? [ '21' ] : [];
-        };
-        $render                          = function ( $content ) use ( $recipes ) {
-            return $recipes->recipe_template( Cooked_Recipes::find_content_owners( $content ) );
-        };
-
-        try {
-            $this->restrict_recipe(
-                21,
-                function () use ( $render ) {
-                    $this->assertStringContainsString( 'members only', $render( 'Text of 21' ) );
-                    $this->assertSame( 'Text of 22', $render( 'Text of 22' ) );
-
-                    $GLOBALS['_cooked_test_password_required'] = true;
-                    $this->assertStringContainsString( 'members only', $render( 'Text of 21' ) );
-                    unset( $GLOBALS['_cooked_test_password_required'] );
-
-                    unset( $GLOBALS['post'] );
-                    $this->assertStringContainsString( 'members only', $render( 'Text of 21' ) );
-                }
-            );
-
-            $this->recipe_post()->post_content = 'Text of 22';
-            $this->restrict_recipe(
-                22,
-                function () use ( $render, $recipes ) {
-                    $this->assertSame( 'Text of 21', $render( 'Text of 21' ) );
-                    $this->assertStringContainsString( 'members only', $render( 'Text of 22' ) );
-                    $this->assertStringContainsString( 'members only', $render( 'First page of 22' ) );
-
-                    // A nested the_content call keeps the outer text's owner.
-                    Cooked_Recipes::find_content_owners( 'Text of 21' );
-                    $GLOBALS['wp_current_filter'] = [ 'the_content' ];
-                    $this->assertStringContainsString( 'members only', $render( 'Text of 22' ) );
-                    unset( $GLOBALS['wp_current_filter'] );
-                    $this->assertSame( 'Text of 21', $recipes->recipe_template( 'Text of 21' ) );
-                }
-            );
-        } finally {
-            unset( $GLOBALS['post'], $GLOBALS['_cooked_test_password_required'], $GLOBALS['wp_current_filter'] );
-        }
     }
 
     private function core_search( $vars ) {

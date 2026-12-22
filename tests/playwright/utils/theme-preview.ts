@@ -86,6 +86,27 @@ export async function previewTheme(context: BrowserContext, baseURL: string, pre
 
 export type LowContrast = { ratio: number; needed: string; text: string; color: string; background: string; target: string };
 
+/** Whether the text is a link in the color that a link without Cooked's classes has in the same place. */
+function hasThemeLinkColor(page: Page, target: string): Promise<boolean> {
+  return page.locator(target).first().evaluate((element) => {
+    const link = element.closest('a');
+    if (!link) {
+      return false;
+    }
+    const plain = document.createElement('a');
+    plain.href = '#';
+    plain.style.transition = 'none';
+    let outer: Element = link;
+    while (outer.parentElement?.closest('[class*="cooked-"]:not(html, body)')) {
+      outer = outer.parentElement.closest('[class*="cooked-"]:not(html, body)')!;
+    }
+    outer.parentElement!.append(plain);
+    const themeColor = getComputedStyle(plain).color;
+    plain.remove();
+    return themeColor === getComputedStyle(element).color;
+  });
+}
+
 /** Text in Cooked's elements with too little contrast. The theme's own link color is left out. */
 export async function lowContrast(page: Page, scope?: string): Promise<LowContrast[]> {
   // Nothing may still be fading in.
@@ -99,31 +120,10 @@ export async function lowContrast(page: Page, scope?: string): Promise<LowContra
   for (const node of violations.flatMap((violation) => violation.nodes)) {
     const target = node.target.join(' ');
     const text = await page.locator(target).first().evaluate((element) => {
-      const cooked = element.closest('[class*="cooked-"]:not(html, body)');
-      if (!cooked) {
-        return null;
-      }
-      const link = element.closest('a');
-      if (link) {
-        // The color of a link without Cooked's classes, in the same place.
-        const plain = document.createElement('a');
-        plain.href = '#';
-        plain.style.transition = 'none';
-        let outer: Element = link;
-        while (outer.parentElement?.closest('[class*="cooked-"]:not(html, body)')) {
-          outer = outer.parentElement.closest('[class*="cooked-"]:not(html, body)')!;
-        }
-        outer.parentElement!.append(plain);
-        const themeColor = getComputedStyle(plain).color;
-        plain.remove();
-        if (themeColor === getComputedStyle(element).color) {
-          return null;
-        }
-      }
-      return (element.textContent || '').trim().slice(0, 40);
+      return element.closest('[class*="cooked-"]:not(html, body)') ? (element.textContent || '').trim().slice(0, 40) : null;
     });
     const data = node.any[0]?.data;
-    if (text !== null && data) {
+    if (text !== null && data && !(await hasThemeLinkColor(page, target))) {
       found.push({ ratio: data.contrastRatio, needed: data.expectedContrastRatio, text, color: data.fgColor, background: data.bgColor, target });
     }
   }
@@ -167,7 +167,7 @@ export async function lowContrast(page: Page, scope?: string): Promise<LowContra
         text: (element.textContent || '').trim().slice(0, 40), color: `rgb(${color})`, background: `rgb(${background})`,
       };
     });
-    if (measured && measured.ratio < measured.needed) {
+    if (measured && measured.ratio < measured.needed && !(await hasThemeLinkColor(page, target))) {
       found.push({ ...measured, needed: `${measured.needed}:1`, target });
     }
   }

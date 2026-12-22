@@ -70,8 +70,7 @@ body .cooked-post-featured-image img {
     width: 1rem;
     height: 1rem;
     line-height: 1rem;
-    border: 1px solid #ddd;
-    border-color: rgba(0, 0, 0, 0.2);
+    border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
     margin: 0 0.8rem 0 0;
 }
 
@@ -80,8 +79,7 @@ body .cooked-post-featured-image img {
 }
 
 .cooked-recipe-ingredients .cooked-ingredient-checkbox:hover {
-    border-color: #bbb;
-    border-color: rgba(0, 0, 0, 0.5);
+    border-color: color-mix(in srgb, currentColor 55%, transparent);
 }
 
 .cooked-recipe-ingredients .cooked-ingredient-checkbox.cooked-checked:after {
@@ -118,7 +116,7 @@ body .cooked-post-featured-image img {
 .cooked-ingredient-substitution {
     display: block;
     margin: 0.1rem 0 0 1rem;
-    color: var(--cooked-color-text-muted);
+    color: var(--cooked-color-text-soft);
     font-size: 0.92em;
     font-style: italic;
 }
@@ -127,7 +125,6 @@ body .cooked-post-featured-image img {
     font-style: normal;
     font-weight: 600;
     font-size: 0.85em;
-    color: var(--cooked-color-text-muted);
     margin-right: 2px;
 }
 
@@ -198,9 +195,8 @@ body .cooked-post-featured-image img {
     margin: 0 0 1rem auto;
     padding: 0.25rem 0.75rem;
     border-radius: var(--cooked-radius-sm);
-    background: rgba(0, 0, 0, 0.05);
+    background: color-mix(in srgb, currentColor 6%, transparent);
     font-size: 0.875rem;
-    color: var(--cooked-color-text);
 }
 
 /* Faded step content forms a stacking context; keep the number above it so it stays clickable. */

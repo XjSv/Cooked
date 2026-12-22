@@ -15,7 +15,7 @@
 }
 
 .cooked-pagination-numbered > span {
-    color: rgba(0, 0, 0, 0.25);
+    color: var(--cooked-color-text-soft);
 }
 
 body .cooked-pagination-numbered > a {

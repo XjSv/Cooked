@@ -19,13 +19,16 @@
     line-height: 1;
 }
 
-.cooked-allergen,
-.cooked-allergen .cooked-icon {
-    color: rgba(0, 0, 0, 0.4);
+.cooked-allergen {
+    color: color-mix(in srgb, currentColor 45%, transparent);
 }
 
-.cooked-allergen:hover .cooked-icon {
-    color: rgba(0, 0, 0, 0.6);
+.cooked-allergen:hover {
+    color: color-mix(in srgb, currentColor 65%, transparent);
+}
+
+.cooked-allergen .cooked-icon {
+    color: inherit;
 }
 
 .cooked-recipe-card .cooked-allergens {

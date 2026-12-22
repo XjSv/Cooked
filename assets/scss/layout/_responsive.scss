@@ -42,7 +42,7 @@ $breakpoint-small: 520px; // phones
     .cooked-fsm.cooked-active { top: 0; }
     .cooked-fsm .cooked-fsm-mobile-nav { display: block; }
     .cooked-fsm .cooked-fsm-ingredients,
-    .cooked-fsm .cooked-fsm-directions-wrap { padding: 9rem 2rem 1rem; width: 100%; display: none; left: 0; background: var(--cooked-fsm-panel-bg, #fff); }
+    .cooked-fsm .cooked-fsm-directions-wrap { padding: 9rem 2rem 1rem; width: 100%; display: none; left: 0; background: var(--cooked-fsm-panel-bg, var(--cooked-color-surface)); }
     .cooked-fsm .cooked-fsm-ingredients.cooked-active,
     .cooked-fsm .cooked-fsm-directions-wrap.cooked-active { display: block; }
 }

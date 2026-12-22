@@ -13,7 +13,7 @@
     gap: 0.5rem;
 
     span {
-        color: var(--cooked-color-text-muted);
+        color: var(--cooked-color-text-soft);
         font-size: 0.875rem;
     }
 }
@@ -30,9 +30,9 @@
         flex-direction: column-reverse;
         justify-content: flex-end;
         padding: 12px;
-        border: 1px solid var(--cooked-color-border);
+        border: 1px solid var(--cooked-color-border-soft);
         border-radius: var(--cooked-radius);
-        background-color: var(--cooked-color-surface-muted);
+        background-color: var(--cooked-color-tint);
     }
 
     dt,
@@ -44,7 +44,7 @@
     }
 
     dt {
-        color: var(--cooked-color-text-muted);
+        color: var(--cooked-color-text-soft);
         font-size: 0.8rem;
         font-weight: 400;
     }
@@ -79,7 +79,7 @@
         width: fit-content;
         list-style: inside disclosure-closed;
         padding: 0.5rem 0;
-        color: color-mix(in srgb, var(--cooked-main-color, #128666) 95%, #000);
+        color: var(--cooked-color-accent-text);
         font-size: 0.95rem;
         font-weight: 600;
         cursor: pointer;

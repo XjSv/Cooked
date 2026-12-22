@@ -12,8 +12,7 @@ $bar: '.cooked-recipe-info:not(.cooked-recipe-wrap .cooked-recipe-info)';
 $info-gap-x: 1.5rem;
 $info-gap-y: 0.75rem;
 $stats-gap-x: 2rem;
-// Slightly darker than the main colour, which only just passes on pure white.
-$stat-text: color-mix(in srgb, var(--cooked-main-color, #128666) 95%, #000);
+$stat-text: var(--cooked-color-accent-text);
 
 #{$bar} {
     display: flex;
@@ -33,7 +32,7 @@ $stat-text: color-mix(in srgb, var(--cooked-main-color, #128666) 95%, #000);
 // A label over its value: author, difficulty and the like.
 #{$bar} strong {
     display: block;
-    color: var(--cooked-color-text-muted);
+    color: var(--cooked-color-text-soft);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -94,8 +93,8 @@ $stat-text: color-mix(in srgb, var(--cooked-main-color, #128666) 95%, #000);
 // servings menu still opens downwards.
 #{$bar}:has(.cooked-time, .cooked-servings, .cooked-servings-toggle, .cooked-measurement-system) {
     padding: 1rem 0;
-    border-top: 1px solid var(--cooked-color-border);
-    border-bottom: 1px solid var(--cooked-color-border);
+    border-top: 1px solid var(--cooked-color-border-soft);
+    border-bottom: 1px solid var(--cooked-color-border-soft);
     column-gap: $stats-gap-x;
     overflow-x: clip;
 }
@@ -121,7 +120,7 @@ $stat-text: color-mix(in srgb, var(--cooked-main-color, #128666) 95%, #000);
         bottom: 0.25rem;
         left: calc(#{$stats-gap-x} / -2);
         width: 1px;
-        background: var(--cooked-color-border);
+        background: var(--cooked-color-border-soft);
         content: "";
     }
 
@@ -169,7 +168,7 @@ $stat-text: color-mix(in srgb, var(--cooked-main-color, #128666) 95%, #000);
 
 // The stepper's number in the link colour; its "Servings" label muted.
 #{$bar} span.cooked-servings .cooked-servings-stepper {
-    color: var(--cooked-color-text-muted);
+    color: color-mix(in srgb, currentColor 85%, transparent);
 }
 
 #{$bar} .cooked-servings-stepper .cooked-servings-step {
@@ -181,16 +180,13 @@ $stat-text: color-mix(in srgb, var(--cooked-main-color, #128666) 95%, #000);
 }
 
 #{$bar} .cooked-servings-stepper input.cooked-servings-changer {
+    background: transparent;
     color: $stat-text;
 }
 
 #{$bar} .cooked-measurement-system.cooked-measurement-system-toggle {
     display: flex;
     align-items: center;
-}
-
-#{$bar} label.cooked-measurement-system-option:has(input:checked) {
-    color: $stat-text;
 }
 
 // Allergens last.

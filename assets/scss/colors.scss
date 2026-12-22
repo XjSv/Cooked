@@ -21,6 +21,10 @@
     @each $scope in $scopes {
         $scoped: ();
 
+        @if list.length($selectors) == 0 {
+            $scoped: $scope;
+        }
+
         @each $selector in $selectors {
             $scoped: list.append($scoped, '#{$scope} #{$selector}', comma);
         }
@@ -45,9 +49,12 @@
     background: var(--cooked-main-color, #128666);
 }
 
-.cooked-timer-obj,
-.cooked-fsm a {
+.cooked-timer-obj {
     color: var(--cooked-main-color, #128666);
+}
+
+.cooked-fsm a {
+    color: var(--cooked-color-accent-text);
 }
 
 // A ring, not text: the main colour as set.
@@ -63,6 +70,13 @@
 }
 
 /* Dark Mode */
+// The dark boxes are see-through or set their own color, so text follows what is around it.
+@include cooked-dark {
+    --cooked-color-text: currentColor;
+    --cooked-color-text-muted: var(--cooked-color-text-soft);
+    --cooked-color-accent-text: color-mix(in srgb, var(--cooked-main-color, #128666) 45%, #fff);
+}
+
 @include cooked-dark('.cooked-recipe-card') {
     background: rgba(255, 255, 255, 0.06);
     border-color: rgba(255, 255, 255, 0.12) !important;
@@ -202,10 +216,6 @@
     border-top-color: #00e0a9;
 }
 
-@include cooked-dark('.cooked-pagination-numbered > span') {
-    color: rgba(255, 255, 255, 0.5);
-}
-
 @include cooked-dark('span.cooked-print > a', 'span.cooked-print > button') {
     border-color: rgba(255, 255, 255, 0.18);
     color: rgba(255, 255, 255, 0.85);
@@ -341,14 +351,6 @@
 ) {
     border-color: rgba(255, 255, 255, 0.14);
     background-color: rgba(255, 255, 255, 0.06);
-}
-
-@include cooked-dark('.cooked-nutrition-tiles-head span', '.cooked-nutrition-tiles-list dt') {
-    color: rgba(255, 255, 255, 0.7);
-}
-
-@include cooked-dark('.cooked-nutrition-tiles-more summary') {
-    color: color-mix(in srgb, var(--cooked-main-color, #128666) 45%, #fff);
 }
 
 @include cooked-dark('.cooked-recipe-card-modern .cooked-recipe-card-sep', '.cooked-recipe-card-modern-centered .cooked-recipe-card-sep') {

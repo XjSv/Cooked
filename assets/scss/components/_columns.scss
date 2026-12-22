@@ -43,9 +43,9 @@
         max-height: calc(100vh - var(--wp-admin--admin-bar--height, 0px) - 48px);
         padding: 20px;
         overflow-y: auto;
-        border: 1px solid var(--cooked-color-border);
+        border: 1px solid var(--cooked-color-border-soft);
         border-radius: var(--cooked-radius);
-        background-color: var(--cooked-color-surface-muted);
+        background-color: var(--cooked-color-tint);
     }
 }
 

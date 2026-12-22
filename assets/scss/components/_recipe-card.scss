@@ -10,7 +10,7 @@
     background: var(--cooked-color-surface);
     text-decoration: none !important;
     border: 1px solid var(--cooked-color-border) !important;
-    color: inherit !important;
+    color: var(--cooked-color-text) !important;
     overflow: hidden;
     border-radius: var(--cooked-radius);
     margin: 0;
@@ -29,7 +29,7 @@
 
 .cooked-recipe-card:hover {
     text-decoration: none !important;
-    color: inherit !important;
+    color: var(--cooked-color-text) !important;
     border-color: color-mix(in srgb, var(--cooked-color-accent) 45%, var(--cooked-color-border)) !important;
     transform: translate3d(0, -2px, 0);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);

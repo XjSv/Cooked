@@ -3,7 +3,7 @@ body p.cooked-none-found {
     display: block;
     margin: 0;
     padding: 1rem 0 2rem;
-    color: #888;
+    color: var(--cooked-color-text-soft);
     text-align: center;
     font-style: italic;
 }

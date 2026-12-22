@@ -198,6 +198,13 @@
         line-height: 1.5;
     }
 
+    // Without a description, the title lines up with the middle of the text field beside it.
+    .cooked-setting-row.text .cooked-setting-head .cooked-settings-title:only-child {
+        @media screen and (min-width: 783px) {
+            margin-top: 11px;
+        }
+    }
+
     .cooked-setting-row .cooked-setting-head .cooked-settings-desc {
         margin: 4px 0 0;
         color: var(--cooked-color-text-muted);

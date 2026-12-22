@@ -1,8 +1,9 @@
 import { Page } from '@playwright/test';
-import { test } from '../../utils/fixtures';
+import { test, expect } from '../../utils/fixtures';
 import { expectAccessible } from '../../utils/a11y';
+import { showShortcodes, TEMPLATE_LAYOUT } from '../../utils/layout-editor';
 import { ADMIN_USER } from '../../utils/users';
-import { wpCliArgs } from '../../utils/wp-cli';
+import { deletePost, wpCliArgs } from '../../utils/wp-cli';
 
 // Cooked's admin screens (the admin frame: Settings, Templates, Import, What's New, Upgrade to Pro),
 // every section, and the modals and dropdowns they open, in light and dark mode. WordPress's
@@ -69,8 +70,35 @@ for (const theme of ['light', 'dark'] as const) {
         }
         // The editor's toolbar is WordPress's own.
         await expectAccessible(page, { exclude: ['#adminmenumain', '.wp-editor-wrap'] });
+        if (view) {
+          await showShortcodes(page, TEMPLATE_LAYOUT);
+          await expectAccessible(page, { exclude: ['#adminmenumain', '.mce-toolbar-grp'] });
+        }
       });
     }
+
+    test('deleting a template, and the notice after a switch', async ({ adminContext }) => {
+      expect(wpCliArgs(['eval', "echo wp_json_encode( get_option( 'cooked_template_switch' ) );"]), 'This site has a switch that this test would replace').toBe('false');
+      const template = wpCliArgs(['post', 'create', '--post_type=cp_recipe_template', '--post_status=publish', '--post_title=E2E A11y', '--post_name=e2e-a11y', '--post_content=[cooked-image]', '--porcelain']);
+      const recipe = wpCliArgs(['post', 'create', '--post_type=cp_recipe', '--post_status=draft', '--post_title=E2E A11y Template', '--porcelain']);
+      wpCliArgs(['post', 'meta', 'update', recipe, '_cooked_template', 'e2e-a11y']);
+      wpCliArgs(['eval', "add_option( 'cooked_template_switch', [ 'to' => 'e2e-a11y', 'site' => 'classic', 'count' => 1, 'recipes' => [] ] );"]);
+      try {
+        const page = await adminContext.newPage();
+        await openScreen(page, 'cooked_templates&template=e2e-a11y');
+        await page.locator('.cooked-templates summary', { hasText: 'Delete' }).click();
+        await page.locator('.cooked-templates-more .ts-control').waitFor();
+        await expectAccessible(page, { exclude: ['#adminmenumain', '.wp-editor-wrap'] });
+
+        await openScreen(page, 'cooked_templates');
+        await page.locator('.cooked-templates-switched').waitFor();
+        await expectAccessible(page, { exclude: ['#adminmenumain'] });
+      } finally {
+        wpCliArgs(['eval', "delete_option( 'cooked_template_switch' );"]);
+        deletePost(recipe);
+        deletePost(template);
+      }
+    });
 
     test('template preview and switch dialog', async ({ adminContext }) => {
       const page = await adminContext.newPage();

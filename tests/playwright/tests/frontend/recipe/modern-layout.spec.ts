@@ -61,7 +61,7 @@ test('nutrition shows key numbers, with the label behind a button', async ({ pag
   await page.keyboard.press('Enter');
   await expect(label).toBeVisible();
   await expect(label).toContainText('27.83');
-  await expectAccessible(page, { include: ['.cooked-columns', '.cooked-nutrition-tiles'] });
+  await expectAccessible(page);
 });
 
 test('Cook Mode and the print view have their own layout', async ({ page }) => {

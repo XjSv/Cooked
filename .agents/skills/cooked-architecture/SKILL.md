@@ -70,10 +70,10 @@ Core groups in `src/`:
 
 | Group | Contents |
 |-------|----------|
-| `Recipe` | Recipes, meta, post types, taxonomies, related recipes, allergens, SEO schema |
+| `Recipe` | Recipes, meta, templates (layouts, switch, preview), post types, taxonomies, related recipes, allergens, SEO schema |
 | `Measurement` | Measurements, unit conversion, ingredient density |
 | `User` | Users, roles |
-| `Admin` | Menus, enqueues, settings, migration, updates, Pro version check |
+| `Admin` | Menus, enqueues, settings, Templates screen, layout editor, migration, updates, Pro version check |
 | `Frontend` | Enqueues, shortcodes, widgets |
 | `Import` | CSV and competitor importers |
 | `Integrations` | Gutenberg, Elementor, Yoast, Rank Math, Pixwell, multilingual |

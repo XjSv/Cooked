@@ -2,9 +2,9 @@
 name: cooked-recipe-data
 description: >-
   Documents the Cooked recipe data model: post type, meta structure, taxonomies,
-  and how to query/retrieve recipe data. Use when working with recipe data,
-  writing queries, modifying recipe fields, or building features that read/write
-  recipe information.
+  recipe templates (layouts), and how to query/retrieve recipe data. Use when
+  working with recipe data or recipe layouts, writing queries, modifying recipe
+  fields, or building features that read/write recipe information.
 ---
 # Cooked Recipe Data Model
 
@@ -31,7 +31,7 @@ Taxonomy registration is filterable via `cooked_taxonomies`.
 
 ## Recipe Meta Structure
 
-The recipe's fields are stored in a single post meta key: `_recipe_settings` (serialized array). Pro's rating and favorite totals have their own keys (`_recipe_rating`, `_recipe_favorites`).
+The recipe's fields are stored in a single post meta key: `_recipe_settings` (serialized array). The template a recipe follows has its own key (`_cooked_template`, see [Recipe Templates](#recipe-templates)), and so do Pro's rating and favorite totals (`_recipe_rating`, `_recipe_favorites`).
 
 ```php
 $recipe_settings = get_post_meta( $post_id, '_recipe_settings', true );
@@ -42,7 +42,7 @@ $recipe_settings = get_post_meta( $post_id, '_recipe_settings', true );
 | Key | Type | Description |
 |-----|------|-------------|
 | `cooked_version` | string | Version that last saved this recipe |
-| `content` | string | Recipe description/content |
+| `content` | string | The recipe's own layout (shortcodes and HTML). Ignored while the recipe follows a template |
 | `excerpt` | string | Short description |
 | `notes` | string | Recipe notes |
 | `prep_time` | int | Prep time in minutes |
@@ -113,6 +113,42 @@ $recipe_settings['gallery'] = [
 ];
 ```
 
+## Recipe Templates
+
+A layout is the text with shortcodes that builds a recipe page. A recipe follows a named template, or keeps its own layout. `Cooked\Recipe\Templates` (`src/Recipe/Templates.php`, no old name) reads and writes all of it.
+
+| Stored in | What |
+|-----------|------|
+| Post type `cp_recipe_template` | A saved template: the title is its name, `post_content` the layout, `post_name` the key |
+| Post meta `_cooked_template` | On a recipe: the key of its template, or `custom` for its own layout |
+| Option `cooked_site_template` | Key of the site template, which new and imported recipes start with |
+| Option `cooked_template_switch` | What the last switch changed, for Undo (`Cooked\Recipe\TemplateSwitch`) |
+
+The built-in templates `modern` and `classic` are code: `Cooked_Recipes::modern_content()` and `default_content()`, with the filters `cooked_modern_content` and `cooked_default_content`. Editing one saves a post with its key, which then wins. Deleting that post restores the original.
+
+Which layout a recipe shows, in this order:
+
+1. `_cooked_template` names an existing template: that template.
+2. The recipe's own `content`, if it has one.
+3. The site template. If the option is not set, that is `modern`.
+
+`Cooked_Recipes::get_settings()` puts the followed template's layout in `content`. So never save its result as `_recipe_settings`: read the meta itself, or the template's layout is copied into the recipe.
+
+```php
+use Cooked\Recipe\Templates;
+
+Templates::for_recipe( $recipe_id );                 // [ 'key', 'name', 'content' ], or null for a recipe with its own layout or none
+Templates::set_for_recipe( $recipe_id, 'classic' );  // Or Templates::CUSTOM. An unknown key changes nothing
+Templates::site_template();                          // Never null
+Templates::names();                                  // Key => name, for a menu
+```
+
+- Code that creates recipes sets the site template and stores no `content`, as the importers do.
+- Following a template never deletes the recipe's `content`, so going back to its own layout is possible.
+- Changing templates needs `edit_cooked_default_template`. Choosing one for a recipe only needs permission to edit that recipe.
+- `Templates::show_with()` shows a recipe with another template without saving anything. The preview (`?cooked_template_preview=<key>`) and `[cooked-recipe layout="<key>"]` use it.
+- The update to 2.0.0 made templates from the layouts of older recipes (`Updates::move_recipe_layouts_to_templates()`, also a tool). A recipe without the meta has not been through it.
+
 ## Querying Recipes
 
 ### Using `Cooked_Recipes::get()`
@@ -146,6 +182,7 @@ Fetches and normalizes the `_recipe_settings` meta for a single recipe:
 ```php
 $settings = Cooked_Recipes::get_settings( $post_id );
 // Returns array with: title, author, id, nutrition defaults, and all _recipe_settings fields
+// 'content' is the layout of the template the recipe follows, if it follows one
 // Also applies filter: 'cooked_single_recipe_settings'
 ```
 
@@ -157,8 +194,9 @@ The editor saves through `Cooked_Recipe_Meta::save_recipe_meta_box()` (`src/Reci
 2. Checks the post type and `current_user_can( 'edit_post', $post_id )`. `edit_cooked_recipes` is a general capability and says nothing about a specific recipe
 3. `meta_cleanup()` sanitizes the submitted values
 4. `keep_permitted_values()` drops images and videos the user may not read, limits the guest author fields to users who can edit others' posts, and keeps stored values of fields the editor did not show
-5. Calls `update_post_meta( $post_id, '_recipe_settings', wp_slash( $recipe_settings ) )`
-6. Updates `post_excerpt`. Updates `post_content` (rendered SEO content) unless `cooked_should_update_post_content` returns false
+5. Saves the submitted `_cooked_template`. If the recipe follows a template, its stored `content` is kept
+6. Calls `update_post_meta( $post_id, '_recipe_settings', wp_slash( $recipe_settings ) )`
+7. Updates `post_excerpt`. Updates `post_content` (rendered SEO content) unless `cooked_should_update_post_content` returns false
 
 `update_post_meta()` unslashes its value, so always pass recipe settings through `wp_slash()`.
 

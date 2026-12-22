@@ -21,7 +21,7 @@ function sitesToDelete(): number[] {
   return JSON.parse(wpCliArgs(['eval', php])) as number[];
 }
 
-/** Set up Cooked on a site, with one recipe and its choice for the uninstall. */
+/** Set up Cooked on a site, with one recipe, one template and its choice for the uninstall. */
 function seedSite(site: Site, deleteData: boolean): void {
   wpSite(site, ['eval', `
     Cooked_Updates::maybe_backfill_settings();
@@ -30,6 +30,7 @@ function seedSite(site: Site, deleteData: boolean): void {
     update_option( 'cooked_settings', $settings );
   `]);
   wpSite(site, ['post', 'create', '--post_type=cp_recipe', '--post_status=publish', '--post_title=E2E Network Recipe']);
+  wpSite(site, ['post', 'create', '--post_type=cp_recipe_template', '--post_status=publish', '--post_title=E2E Network Template']);
 }
 
 test.describe('Uninstall on a network', () => {
@@ -66,15 +67,15 @@ test.describe('Uninstall on a network', () => {
     const keepingBefore = siteState(keepingSite);
     const setUp = { settings: true, role: true, adminCap: true };
     expect(mainBefore).toMatchObject(setUp);
-    expect(keepingBefore).toMatchObject({ ...setUp, recipes: 1 });
-    expect(siteState(deletingSite)).toMatchObject({ ...setUp, recipes: 1 });
+    expect(keepingBefore).toMatchObject({ ...setUp, recipes: 1, templates: 1 });
+    expect(siteState(deletingSite)).toMatchObject({ ...setUp, recipes: 1, templates: 1 });
 
     wpCliArgs(['plugin', 'deactivate', 'cooked', '--network']);
     // --skip-delete: the plugin folder is the repository itself.
     wpCliArgs(['plugin', 'uninstall', 'cooked', '--skip-delete']);
 
     expect(siteState(deletingSite)).toEqual({
-      settings: false, version: '', attempts: false, role: false, adminCap: false, recipes: 0,
+      settings: false, version: '', attempts: false, role: false, adminCap: false, recipes: 0, templates: 0,
     });
     expect(siteState(keepingSite)).toEqual(keepingBefore);
     expect(siteState(main)).toEqual(mainBefore);

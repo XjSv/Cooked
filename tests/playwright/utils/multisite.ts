@@ -9,6 +9,7 @@ export type SiteState = {
   role: boolean;
   adminCap: boolean;
   recipes: number;
+  templates: number;
 };
 
 export function isMultisite(): boolean {
@@ -45,6 +46,7 @@ export function siteState(site: Site): SiteState {
       'role'     => null !== get_role( 'cooked_recipe_editor' ),
       'adminCap' => $admin && $admin->has_cap( 'edit_cooked_recipes' ),
       'recipes'  => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'cp_recipe' AND post_status = 'publish'" ),
+      'templates' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'cp_recipe_template'" ),
     ] );
   `;
   return JSON.parse(wpSite(site, ['eval', php, '--skip-plugins'])) as SiteState;

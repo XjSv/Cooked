@@ -132,7 +132,8 @@ test('a template that cannot be loaded changes nothing', async ({ adminContext }
 for (const role of ['contributor', 'cooked_recipe_editor']) {
   test(`a ${role} can follow and customize a template`, async ({ contribContext }) => {
     const id = createRecipe({ template: 'classic', author: CONTRIB_USER.user, status: 'draft' });
-    wpCliArgs(['user', 'set-role', CONTRIB_USER.user, role]);
+    // Added to Contributor: on sites set up since 2024 the Recipe Editor role alone cannot edit posts.
+    wpCliArgs(['user', 'add-role', CONTRIB_USER.user, role]);
     try {
       let page = await openLayout(contribContext, id);
       await pickTemplate(page, 'E2E Holiday');

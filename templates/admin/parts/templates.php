@@ -141,12 +141,14 @@ $cooked_form_fields = function ( $action, $key ) {
                 $cooked_text    = TemplatesScreen::usage_text( $cooked_key, $cooked_recipes );
                 ?>
                 <li class="cooked-templates-card" data-template="<?php echo esc_attr( $cooked_key ); ?>">
-                    <div class="cooked-templates-drawing" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                    <div class="cooked-templates-drawing<?php echo 'modern' === $cooked_key ? ' is-modern' : ''; ?>" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
                     <div class="cooked-templates-card-body">
                         <div class="cooked-templates-card-title">
                             <h3><?php echo esc_html( $cooked_name ); ?></h3>
                             <?php if ( $cooked_key === $cooked_site_key ) : ?>
                                 <span class="cooked-templates-label"><?php esc_html_e( 'Site template', 'cooked' ); ?></span>
+                            <?php elseif ( 'modern' === $cooked_key && ! $cooked_recipes ) : ?>
+                                <span class="cooked-templates-label is-new"><?php esc_html_e( 'New', 'cooked' ); ?></span>
                             <?php endif; ?>
                         </div>
                         <p>

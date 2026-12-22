@@ -12,6 +12,7 @@ const HOLIDAY = 'e2e-holiday';
 const OWN_LAYOUT = '<p>E2E own layout</p>';
 const created: string[] = [];
 let originalSettings: Record<string, unknown> = {};
+let originalSiteTemplate = '';
 
 function createRecipe({ template = '', content = '', author = ADMIN_USER.user, status = 'publish' } = {}): string {
   const id = wpCliArgs(['post', 'create', '--post_type=cp_recipe', `--post_status=${status}`, `--post_title=E2E Template ${Date.now()}`, `--user=${author}`, '--porcelain',
@@ -49,12 +50,15 @@ test.beforeAll(() => {
   originalSettings = getCookedSettings();
   // Cooked Pro blocks every non-admin role from wp-admin when no roles are selected.
   setCookedSettings({ ...originalSettings, disable_dashboard_access: [] });
+  originalSiteTemplate = wpCliArgs(['eval', "echo get_option( 'cooked_site_template', '' );"]);
+  wpCliArgs(['option', 'update', 'cooked_site_template', 'classic']);
   created.push(wpCliArgs(['post', 'create', '--post_type=cp_recipe_template', '--post_status=publish', '--post_title=E2E Holiday', `--post_name=${HOLIDAY}`, '--post_content=<p>E2E holiday layout</p>', '--porcelain']));
 });
 
 test.afterAll(() => {
   created.forEach((id) => deletePost(id));
   setCookedSettings(originalSettings);
+  wpCliArgs(originalSiteTemplate ? ['option', 'update', 'cooked_site_template', originalSiteTemplate] : ['eval', "delete_option( 'cooked_site_template' );"]);
 });
 
 test('a recipe without a layout follows the site template, and can follow another', async ({ adminContext }) => {

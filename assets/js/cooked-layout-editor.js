@@ -10,6 +10,8 @@
         BLOCK_ELEMENTS = /^(?:address|article|aside|blockquote|details|div|dl|fieldset|figure|footer|form|h[1-6]|header|hr|main|nav|ol|p|pre|script|section|style|table|ul)$/,
         PARAGRAPH = /^(<p(?:\s(?:"[^"]*"|'[^']*'|[^'">])*)?>)([\s\S]*)(<\/p>)$/i,
         SHORTCODES = /\[([\w-]+)(?=[\s\]\/])[^\]]*\]/g,
+        // A shortcode with content between two tags, and the paragraph around it.
+        ENCLOSING = /(<p(?:\s(?:"[^"]*"|'[^']*'|[^'">])*)?>\s*)?(\[([\w-]+)(?=[\s\]])[^\]]*\])([\s\S]*?\[\/\3\])(\s*<\/p>)?/gi,
         // The same three ways to write an attribute as in WordPress, then anything else.
         ATTRIBUTES = /([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s'"\]]+))(?=\s|$)|"[^"]*"|'[^']*'|\S+/g;
 
@@ -82,17 +84,59 @@
         return codes.length && !rest.replace(/<br\s*\/?>|&nbsp;|\s/gi, '') ? codes : null;
     }
 
-    /** Splits a layout at its outer elements: paragraphs, headings and so on, and the text between them. */
-    function splitLayout(text) {
+    /** The known shortcodes in a text that have content between two tags. */
+    function enclosingShortcodes(text, items) {
+        var found = [];
+        text.replace(ENCLOSING, function(match, open, code, tag, rest, close, position) {
+            open = open || '';
+            close = close || '';
+            if (!Object.prototype.hasOwnProperty.call(items, tag) || (open && !close)) {
+                return;
+            }
+            // Without its first tag, the last tag of a paragraph is not part of it.
+            close = open ? close : '';
+            found.push({
+                start: position,
+                end: position + open.length + code.length + rest.length + close.length,
+                block: { open: open, code: code, rest: rest, close: close, tag: tag }
+            });
+        });
+        return found;
+    }
+
+    /**
+     * Splits a layout at its outer elements (paragraphs, headings and so on) and at the shortcodes
+     * that have content.
+     */
+    function splitLayout(text, items) {
         var pieces = [],
+            enclosing = enclosingShortcodes(text, items),
             start = 0,
             element = '',
             depth = 0,
             tag,
             name;
 
+        /** Adds the shortcodes that start before a position. One inside an element is part of it. */
+        function addEnclosing(position) {
+            var first = start,
+                next;
+            while (enclosing.length && enclosing[0].start <= position) {
+                next = enclosing.shift();
+                if (next.start >= start) {
+                    pieces.push({ text: text.slice(start, next.start) }, { block: next.block });
+                    start = next.end;
+                }
+            }
+            return start !== first;
+        }
+
         TAGS.lastIndex = 0;
         while ((tag = TAGS.exec(text))) {
+            if (!element && addEnclosing(tag.index)) {
+                TAGS.lastIndex = start;
+                continue;
+            }
             name = (tag[2] || '').toLowerCase();
             if (element) {
                 if (name === element) {
@@ -110,6 +154,9 @@
                 element = '';
             }
         }
+        if (!element) {
+            addEnclosing(text.length);
+        }
         // An element that is never closed takes the rest.
         pieces.push({ element: !!element, text: text.slice(start) });
         return pieces;
@@ -118,7 +165,7 @@
     /**
      * Reads a layout: its blocks, the text before and after them, and the gaps between them (line
      * breaks and empty paragraphs), which stay where they are when a block moves. A block is a
-     * known shortcode on its own, with the paragraph around it; anything else is an HTML block.
+     * known shortcode on its own, with its content and the paragraph around it; anything else is an HTML block.
      */
     function parseLayout(text, items) {
         var layout = { before: '', blocks: [], gaps: [], after: '' },
@@ -131,14 +178,18 @@
                 layout.before = gap;
             }
             gap = '';
-            layout.blocks.push($.extend({ open: '', close: '', tag: '', isText: false }, block));
+            layout.blocks.push($.extend({ open: '', rest: '', close: '', tag: '', isText: false }, block));
         }
 
-        splitLayout(text).forEach(function(piece) {
+        splitLayout(text, items).forEach(function(piece) {
             var paragraph = piece.element && piece.text.match(PARAGRAPH),
                 codes = paragraph && onlyShortcodes(paragraph[2], items),
                 textBlock = null;
 
+            if (piece.block) {
+                add(piece.block);
+                return;
+            }
             if (codes) {
                 codes.forEach(function(code) {
                     add($.extend({ open: paragraph[1], close: paragraph[3] }, code));
@@ -207,7 +258,7 @@
                     gap = '\n';
                 }
             }
-            text += gap + block.open + block.code + block.close;
+            text += gap + block.open + block.code + block.rest + block.close;
             previous = block;
         });
         return text + layout.after;
@@ -329,11 +380,11 @@
 
         function buildOptions(block, $row, optionsId) {
             var item = items[block.tag],
-                $code = $('<code>').text(block.code),
+                $code = $('<code>').text(block.code + block.rest),
                 $options = $('<div class="cooked-layout-options">').attr('id', optionsId).append($code),
                 change = function(name, value) {
                     block.code = setAttribute(block.code, name, value);
-                    $code.text(block.code);
+                    $code.text(block.code + block.rest);
                     $row.find('.cooked-layout-desc').text(description(block));
                     write();
                 };
@@ -448,7 +499,9 @@
         }
 
         function addBlock(tag) {
-            var block = { open: '<p>', code: items[tag].code, close: '</p>', tag: tag, isText: false },
+            var code = items[tag].code,
+                length = code.indexOf(']') + 1,
+                block = { open: '<p>', code: code.slice(0, length), rest: code.slice(length), close: '</p>', tag: tag, isText: false },
                 $row = buildRow(block);
 
             layout.blocks.push(block);

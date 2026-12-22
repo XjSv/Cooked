@@ -1,0 +1,95 @@
+/* Key numbers of the nutrition label ([cooked-nutrition style="tiles"],
+   templates/front/nutrition-tiles.php) */
+
+.cooked-nutrition-tiles {
+    container: cooked-nutrition-tiles / inline-size;
+    margin: 0 0 2rem;
+}
+
+.cooked-nutrition-tiles-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+
+    span {
+        color: var(--cooked-color-text-muted);
+        font-size: 0.875rem;
+    }
+}
+
+.cooked-nutrition-tiles-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+
+    > div {
+        display: flex;
+        flex-direction: column-reverse;
+        justify-content: flex-end;
+        padding: 12px;
+        border: 1px solid var(--cooked-color-border);
+        border-radius: var(--cooked-radius);
+        background-color: var(--cooked-color-surface-muted);
+    }
+
+    dt,
+    dd {
+        margin: 0 !important; // Themes set it with an ID.
+        padding: 0;
+        border: 0;
+        line-height: 1.4;
+    }
+
+    dt {
+        color: var(--cooked-color-text-muted);
+        font-size: 0.8rem;
+        font-weight: 400;
+    }
+
+    dd {
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+}
+
+@container cooked-nutrition-tiles (min-width: 680px) {
+    .cooked-nutrition-tiles-list {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+
+.cooked-nutrition-tiles > .cooked-nutrition-edamam {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.75rem;
+
+    img {
+        height: 2rem;
+    }
+}
+
+.cooked-nutrition-tiles-more {
+    margin: 0.75rem 0 0;
+
+    summary {
+        display: list-item;
+        width: fit-content;
+        list-style: inside disclosure-closed;
+        padding: 0.5rem 0;
+        color: color-mix(in srgb, var(--cooked-main-color, #128666) 95%, #000);
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    &[open] > summary {
+        list-style-type: disclosure-open;
+    }
+
+    .cooked-nutrition-label {
+        margin: 0.5rem 0 0;
+    }
+}

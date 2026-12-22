@@ -46,9 +46,10 @@ class Templates {
     const SITE_OPTION = 'cooked_site_template';
 
     /**
-     * Template used when the site has not chosen one.
+     * Template used when the site has not chosen one: a new site. The update to 2.0.0 chooses one
+     * for every site that has recipes.
      */
-    const FALLBACK = 'classic';
+    const FALLBACK = 'modern';
 
     /**
      * Registers the template hooks.
@@ -93,6 +94,10 @@ class Templates {
      */
     private static function built_in() {
         return [
+            'modern'  => [
+                'name'    => __( 'Modern', 'cooked' ),
+                'content' => \Cooked_Recipes::modern_content(),
+            ],
             'classic' => [
                 'name'    => __( 'Classic', 'cooked' ),
                 'content' => \Cooked_Recipes::default_content(),

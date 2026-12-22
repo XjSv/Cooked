@@ -48,8 +48,8 @@ class LayoutEditorTest extends FilterTestCase {
         $this->assertArrayHasKey( 'cooked-next-previous', $blocks );
     }
 
-    public function test_every_shortcode_of_classic_is_a_block() {
-        preg_match_all( '/\[([\w-]+)/', Cooked_Recipes::default_content(), $tags );
+    public function test_every_shortcode_of_the_built_in_templates_is_a_block() {
+        preg_match_all( '/\[([\w-]+)/', Cooked_Recipes::default_content() . Cooked_Recipes::modern_content(), $tags );
         $this->assertNotEmpty( $tags[1] );
         $this->assertSame( [], array_diff( $tags[1], array_keys( LayoutEditor::shortcodes()['template']['items'] ) ) );
     }

@@ -1836,6 +1836,22 @@ endif;
     }
 
     /**
+     * The layout of the Modern template (filterable).
+     *
+     * @since 2.0.0
+     * @return string
+     */
+    public static function modern_content() {
+        /**
+         * Filters the layout of the Modern template.
+         *
+         * @since 2.0.0
+         * @param string $content Layout.
+         */
+        return apply_filters( 'cooked_modern_content', '<p>[cooked-info left="author,taxonomies,difficulty" right="print,cook_mode"]</p><p>[cooked-excerpt]</p><p>[cooked-image]</p><p>[cooked-info left="servings" right="prep_time,rest_time,cook_time,total_time"]</p><p>[cooked-info left="allergens"]</p><p>[cooked-columns sticky="left"][cooked-ingredients show_header=true][cooked-directions show_header=true][/cooked-columns]</p><p>[cooked-notes show_header=true]</p><p>[cooked-nutrition style="tiles"]</p><p>[cooked-gallery]</p>' );
+    }
+
+    /**
      * The print view template (filterable).
      *
      * @return string

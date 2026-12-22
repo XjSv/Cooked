@@ -43,6 +43,13 @@ test('reads every kind of layout and leaves the text alone', async ({ adminConte
     ['[e2e-unknown]\n[[cooked-image]]\n[cooked-notes]', ['HTML', 'Notes']],
     ['<p>[cooked-image]</p><p>never closed [cooked-notes]', ['Featured image', 'HTML']],
     ['<!-- a <p> --><p title="</p>">[cooked-image]</p>', ['HTML', 'Featured image']],
+    // A shortcode with content is one block, also when the content is in other paragraphs.
+    ['<p>[cooked-image]</p><p>[cooked-columns sticky="left"][cooked-ingredients][cooked-directions][/cooked-columns]</p>\n<p>[cooked-notes]</p>', ['Featured image', 'Ingredients and directions', 'Notes']],
+    ['<p>[cooked-columns]</p><p>[cooked-ingredients]</p><h2>Steps</h2><p>[cooked-directions]</p><p>[/cooked-columns]</p>[cooked-notes]', ['Ingredients and directions', 'Notes']],
+    ['[cooked-image]\n[cooked-columns]\n[cooked-ingredients]\n[cooked-directions]\n[/cooked-columns]\n\nText', ['Featured image', 'Ingredients and directions', 'HTML']],
+    ['<div>[cooked-columns][cooked-notes][/cooked-columns]</div><p>[cooked-image]</p>', ['HTML', 'Featured image']],
+    // Without its last tag, WordPress runs it on its own too.
+    ['<p>[cooked-columns][cooked-ingredients]</p><p>[cooked-image]</p>', ['Ingredients and directions', 'Ingredients', 'Featured image']],
   ];
   for (const [layout, titles] of cases) {
     await setLayout(page, TEMPLATE_LAYOUT, layout);
@@ -161,6 +168,28 @@ test('options change one attribute and keep the rest', async ({ adminContext }) 
   await setLayout(page, TEMPLATE_LAYOUT, `${await layoutOf(page)}<p>[cooked-image]</p>`);
   await block(page, 'Gallery').locator('.cooked-layout-toggle').click();
   await expect(width).toHaveValue('<"600px"> & [x]');
+});
+
+test('a block with content keeps it when it is changed, moved and added', async ({ adminContext }) => {
+  const page = await openNew(adminContext, '<p>[cooked-columns sticky="left" id=5][cooked-ingredients checkboxes=false][cooked-directions][/cooked-columns]</p><p>[cooked-image]</p>');
+  const columns = block(page, 'Ingredients and directions');
+  await columns.locator('.cooked-layout-toggle').click();
+  await columns.getByLabel(/stays in view/).selectOption('right');
+  await expect(columns.locator('.cooked-layout-options > code')).toHaveText('[cooked-columns sticky="right" id=5][cooked-ingredients checkboxes=false][cooked-directions][/cooked-columns]');
+  await columns.locator('.cooked-layout-down').click();
+  expect(await layoutOf(page)).toBe('<p>[cooked-image]</p><p>[cooked-columns sticky="right" id=5][cooked-ingredients checkboxes=false][cooked-directions][/cooked-columns]</p>');
+
+  await setLayout(page, TEMPLATE_LAYOUT, '');
+  await page.locator('.cooked-layout-add').click();
+  await page.locator('.cooked-layout-choices button', { hasText: 'Ingredients and directions' }).click();
+  const added = await layoutOf(page);
+  expect(added).toMatch(/^<p>\[cooked-columns sticky="left"\]\[cooked-ingredients .*\[\/cooked-columns\]<\/p>$/);
+
+  // The visual editor keeps it one block.
+  await showShortcodes(page, TEMPLATE_LAYOUT);
+  await page.evaluate((id) => window.tinyMCE.get(id)!.setContent(`${window.tinyMCE.get(id)!.getContent()}<p>Hi</p>`), TEMPLATE_LAYOUT);
+  await showBlocks(page);
+  expect(await blockTitles(page)).toContain('Ingredients and directions');
 });
 
 test('changes to the shortcodes show in the blocks and the other way round', async ({ adminContext }) => {

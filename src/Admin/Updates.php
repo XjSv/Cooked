@@ -1011,7 +1011,7 @@ class Updates {
             return;
         }
 
-        $key      = Templates::FALLBACK;
+        $key      = 'classic';
         $settings = get_option( 'cooked_settings' );
         if ( is_array( $settings ) && isset( $settings['default_content'] ) && is_string( $settings['default_content'] ) ) {
             $layout     = wp_kses_post( wp_unslash( $settings['default_content'] ) );
@@ -1028,7 +1028,7 @@ class Updates {
     }
 
     /**
-     * Get the existing templates by layout. The first of several with the same layout wins, so Classic comes first.
+     * Get the existing templates by layout. The first of several with the same layout wins, so the built-in ones come first.
      *
      * @since 2.0.0
      * @return array<string|int, string> Template keys by comparable layout.

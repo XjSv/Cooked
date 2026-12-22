@@ -89,6 +89,7 @@ class Shortcodes {
         add_shortcode( 'cooked-ingredients', [ $this, 'cooked_ingredients_shortcode' ] );
         add_shortcode( 'cooked-directions', [ $this, 'cooked_directions_shortcode' ] );
         add_shortcode( 'cooked-nutrition', [ $this, 'cooked_nutrition_shortcode' ] );
+        add_shortcode( 'cooked-columns', [ $this, 'cooked_columns_shortcode' ] );
 
         // Add preprocessing filter for shortcodes for Elementor, Divi, and other builders compatibility.
         add_filter( 'pre_do_shortcode_tag', [ $this, 'preprocess_shortcode' ], 10, 4 );
@@ -1653,7 +1654,8 @@ class Shortcodes {
         // Shortcode Attributes.
         $atts = shortcode_atts(
             [
-				'checkboxes' => true,
+				'checkboxes'  => true,
+				'show_header' => false,
 			],
             (array) $atts
         );
@@ -1667,6 +1669,9 @@ class Shortcodes {
 
         if ( isset( $recipe_settings['ingredients'] ) && ! empty( $recipe_settings['ingredients'] ) ) :
             echo '<div class="cooked-recipe-ingredients">';
+            if ( rest_sanitize_boolean( $atts['show_header'] ) ) {
+                echo '<h2 class="cooked-block-title">' . esc_html__( 'Ingredients', 'cooked' ) . '</h2>';
+            }
 			foreach ( $recipe_settings['ingredients'] as $ing ) :
 				\Cooked_Recipes::single_ingredient( $ing, $checkboxes );
                 endforeach;
@@ -1692,7 +1697,8 @@ class Shortcodes {
             apply_filters(
                 'cooked_directions_shortcode_atts',
                 [
-					'numbers' => true,
+					'numbers'     => true,
+					'show_header' => false,
 				]
             ),
             (array) $atts
@@ -1726,6 +1732,9 @@ class Shortcodes {
             $steps_html = (string) ob_get_clean();
 
             echo '<div class="cooked-recipe-directions' . ( $checkable ? ' cooked-directions-checkable' : '' ) . '">';
+            if ( rest_sanitize_boolean( (string) ( $atts['show_header'] ?? '' ) ) ) {
+                echo '<h2 class="cooked-block-title">' . esc_html__( 'Directions', 'cooked' ) . '</h2>';
+            }
             if ( $checkable ) {
                 $total = substr_count( $steps_html, 'class="cooked-direction-number"' );
                 echo '<div class="cooked-directions-progress" aria-live="polite">' . sprintf(
@@ -1743,7 +1752,40 @@ class Shortcodes {
     }
 
     /**
-     * [cooked-nutrition]: the nutrition facts label.
+     * [cooked-columns]...[/cooked-columns]: two columns side by side, one below the other where
+     * there is no room. The first shortcode in it is the left column, the rest is the right one.
+     *
+     * @since 2.0.0
+     * @param array<int|string, mixed>|string $atts    Shortcode attributes.
+     * @param string|null                     $content Content between the shortcode tags.
+     * @return string
+     */
+    public function cooked_columns_shortcode( $atts, $content = null ) {
+        $atts    = shortcode_atts( [ 'sticky' => '' ], (array) $atts );
+        $content = (string) $content;
+
+        // The split can leave half a paragraph on each side, and a line break between them.
+        $column = function ( $text ) {
+            $text = (string) preg_replace( '#^(?:\s|</p>|<br\s*/?>)+|(?:\s|<p>|<br\s*/?>)+$#i', '', $text );
+            return trim( do_shortcode( shortcode_unautop( force_balance_tags( $text ) ) ) );
+        };
+
+        $split = preg_match( '/' . get_shortcode_regex() . '/', $content, $first, PREG_OFFSET_CAPTURE ) ? $first[0][1] + strlen( $first[0][0] ) : 0;
+        $left  = $column( substr( $content, 0, $split ) );
+        $right = $column( substr( $content, $split ) );
+
+        if ( '' === $left || '' === $right ) {
+            return $left . $right;
+        }
+
+        $sticky = in_array( $atts['sticky'], [ 'left', 'right' ], true ) ? ' cooked-columns-sticky-' . $atts['sticky'] : '';
+
+        return '<div class="cooked-columns' . $sticky . '"><div class="cooked-columns-row"><div class="cooked-column">' . $left . '</div><div class="cooked-column">' . $right . '</div></div></div>';
+    }
+
+    /**
+     * [cooked-nutrition]: the nutrition facts label, or with style="tiles" its key numbers with
+     * the label behind a button.
      *
      * @param array<int|string, mixed>|string $atts    Shortcode attributes.
      * @return string
@@ -1756,6 +1798,7 @@ class Shortcodes {
             [
 				'id'    => false,
 				'float' => false,
+				'style' => '',
 			],
             (array) $atts
         );
@@ -1791,9 +1834,61 @@ class Shortcodes {
 
         $template = isset( $_cooked_settings['nutrition_style'] ) && 'classic' === $_cooked_settings['nutrition_style'] ? 'nutrition-label-classic.php' : 'nutrition-label.php';
 
+        $nutrition_tiles = 'tiles' === $atts['style'] ? self::nutrition_tiles( $nutrition_label ) : [];
+
         ob_start();
-        include COOKED_DIR . 'templates/front/' . $template;
+        if ( $nutrition_tiles ) {
+            include COOKED_DIR . 'templates/front/nutrition-tiles.php';
+        } else {
+            include COOKED_DIR . 'templates/front/' . $template;
+        }
         return (string) ob_get_clean();
+    }
+
+    /**
+     * The key numbers of a Nutrition Facts label, rounded, without the ones the recipe has no value for.
+     *
+     * @since 2.0.0
+     * @param array<string, mixed> $nutrition_label Values from nutrition_label_data().
+     * @return array<string, array{name: string, value: string}> Name and value by nutrient.
+     */
+    public static function nutrition_tiles( $nutrition_label ) {
+        global $_cooked_settings;
+
+        $names = [
+            'calories' => __( 'Calories', 'cooked' ),
+            'protein'  => __( 'Protein', 'cooked' ),
+            'carbs'    => isset( $_cooked_settings['carb_format'] ) && 'total' === $_cooked_settings['carb_format'] ? __( 'Carbs', 'cooked' ) : __( 'Net Carbs', 'cooked' ),
+            'fat'      => __( 'Fat', 'cooked' ),
+            'fiber'    => __( 'Fiber', 'cooked' ),
+            'sodium'   => __( 'Sodium', 'cooked' ),
+        ];
+
+        $amounts = array_column( $nutrition_label['headline'], 'value', 'slug' );
+        $units   = [];
+        foreach ( $nutrition_label['groups'] as $group ) {
+            $amounts += array_column( $group, 'amount', 'slug' );
+            $units   += array_column( $group, 'unit', 'slug' );
+        }
+
+        $tiles = [];
+        foreach ( $names as $slug => $name ) {
+            if ( ! isset( $amounts[ $slug ] ) ) {
+                continue;
+            }
+
+            $amount = (string) $amounts[ $slug ];
+            if ( is_numeric( $amount ) ) {
+                $number = round( (float) $amount, $amount < 10 ? 1 : 0 );
+                $amount = number_format_i18n( $number, floor( $number ) === $number ? 0 : 1 );
+            }
+            $tiles[ $slug ] = [
+                'name'  => $name,
+                'value' => trim( $amount . ' ' . ( $units[ $slug ] ?? '' ) ),
+            ];
+        }
+
+        return $tiles;
     }
 
     /**

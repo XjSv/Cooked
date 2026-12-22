@@ -13,6 +13,7 @@ class TemplatesScreenTest extends FilterTestCase {
 
     protected function setUp(): void {
         parent::setUp();
+        update_option( Templates::SITE_OPTION, 'classic' );
         $GLOBALS['_cooked_test_json']    = [];
         $GLOBALS['_cooked_test_get_col'] = function () {
             return [ '5' ];
@@ -160,6 +161,18 @@ class TemplatesScreenTest extends FilterTestCase {
         $this->assertStringContainsString( '3 recipes have their own customized layout', $html );
         $this->assertSame( 1, substr_count( $html, 'Site template' ) );
         $this->assertStringNotContainsString( '<form', $html );
+    }
+
+    public function test_modern_is_new_until_it_is_used() {
+        $new = '<span class="cooked-templates-label is-new">';
+        $this->assertSame( 1, substr_count( $this->screen(), $new ) );
+
+        $GLOBALS['_cooked_test_wpdb_results'] = [ (object) [ 'template' => 'modern', 'recipes' => '1' ] ];
+        $this->assertStringNotContainsString( $new, $this->screen() );
+
+        $GLOBALS['_cooked_test_wpdb_results'] = [];
+        update_option( Templates::SITE_OPTION, 'modern' );
+        $this->assertStringNotContainsString( $new, $this->screen() );
     }
 
     public function test_the_editor_only_offers_what_is_possible() {

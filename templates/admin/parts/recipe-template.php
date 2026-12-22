@@ -48,7 +48,7 @@ $cooked_template_value = $cooked_is_custom ? get_post_meta( $post_id, \Cooked\Re
     <p class="cooked-template-saved" role="status"></p>
 
     <div class="cooked-template-card cooked-template-following"<?php echo $cooked_is_custom ? ' hidden' : ''; ?>>
-        <div class="cooked-template-thumb" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="cooked-template-thumb<?php echo 'modern' === $cooked_template['key'] ? ' is-modern' : ''; ?>" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
         <div class="cooked-template-info">
             <strong class="cooked-template-title">
                 <?php

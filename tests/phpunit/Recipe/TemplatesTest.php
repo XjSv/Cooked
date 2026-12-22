@@ -97,6 +97,22 @@ class TemplatesTest extends FilterTestCase {
         $this->assertSame( [ 'key' => 'classic', 'name' => 'Classic', 'content' => '[cooked-notes]' ], $filtered );
     }
 
+    public function test_modern_has_its_own_filter() {
+        $this->assertSame( Cooked_Recipes::modern_content(), Templates::get( 'modern' )['content'] );
+
+        $filtered = $this->with_filter(
+            'cooked_modern_content',
+            function ( $content ) {
+                return $content . '[e2e]';
+            },
+            function () {
+                return Templates::get( 'modern' );
+            }
+        );
+
+        $this->assertSame( [ 'key' => 'modern', 'name' => 'Modern', 'content' => Cooked_Recipes::modern_content() . '[e2e]' ], $filtered );
+    }
+
     public function test_a_saved_template_replaces_the_built_in_one() {
         $this->save_template( 'classic', '[cooked-image]' );
 
@@ -112,11 +128,14 @@ class TemplatesTest extends FilterTestCase {
         $this->assertNull( Templates::get( '' ) );
     }
 
-    public function test_the_site_template_falls_back_to_classic() {
+    public function test_a_new_site_uses_modern() {
+        $this->assertSame( 'modern', Templates::site_template()['key'] );
+
+        update_option( Templates::SITE_OPTION, 'classic' );
         $this->assertSame( 'classic', Templates::site_template()['key'] );
 
         update_option( Templates::SITE_OPTION, 'holiday' );
-        $this->assertSame( 'classic', Templates::site_template()['key'] );
+        $this->assertSame( 'modern', Templates::site_template()['key'] );
 
         $this->save_template( 'holiday', '[cooked-image]' );
         $this->assertSame( 'holiday', Templates::site_template()['key'] );
@@ -164,11 +183,11 @@ class TemplatesTest extends FilterTestCase {
     public function test_names_lists_the_built_in_templates_first_and_saved_names_win() {
         $this->save_template( 'holiday', 'HOLIDAY' );
         $GLOBALS['_cooked_test_get_posts'] = [ $GLOBALS['_cooked_test_posts'][900] ];
-        $this->assertSame( [ 'classic' => 'Classic', 'holiday' => 'Saved holiday' ], Templates::names() );
+        $this->assertSame( [ 'modern' => 'Modern', 'classic' => 'Classic', 'holiday' => 'Saved holiday' ], Templates::names() );
 
         $this->save_template( 'classic', 'MINE' );
         $GLOBALS['_cooked_test_get_posts'] = [ $GLOBALS['_cooked_test_posts'][900] ];
-        $this->assertSame( [ 'classic' => 'Saved classic' ], Templates::names() );
+        $this->assertSame( [ 'modern' => 'Modern', 'classic' => 'Saved classic' ], Templates::names() );
     }
 
     public function test_a_new_template_gets_its_key_from_wordpress() {

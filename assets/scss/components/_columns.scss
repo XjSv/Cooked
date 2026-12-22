@@ -1,0 +1,65 @@
+/* Two columns ([cooked-columns]). The room the theme gives the recipe decides, not the screen:
+   below 600px the columns are one below the other. */
+
+.cooked-columns {
+    container: cooked-columns / inline-size;
+    margin: 0 0 2rem;
+}
+
+.cooked-columns .cooked-column {
+    min-width: 0;
+}
+
+.cooked-columns .cooked-column:last-child > :last-child {
+    margin-bottom: 0;
+}
+
+@container cooked-columns (min-width: 600px) {
+    .cooked-columns-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 32px;
+    }
+
+    .cooked-columns-sticky-left .cooked-columns-row {
+        grid-template-columns: minmax(230px, 34%) minmax(0, 1fr);
+    }
+
+    .cooked-columns-sticky-right .cooked-columns-row {
+        grid-template-columns: minmax(0, 1fr) minmax(230px, 34%);
+    }
+
+    .cooked-column > :last-child {
+        margin-bottom: 0;
+    }
+
+    // Scrolls by itself when it is taller than the screen, so its end can be reached.
+    .cooked-columns-sticky-left .cooked-column:first-child,
+    .cooked-columns-sticky-right .cooked-column:last-child {
+        position: sticky;
+        top: calc(var(--wp-admin--admin-bar--height, 0px) + 24px);
+        box-sizing: border-box;
+        max-height: calc(100vh - var(--wp-admin--admin-bar--height, 0px) - 48px);
+        padding: 20px;
+        overflow-y: auto;
+        border: 1px solid var(--cooked-color-border);
+        border-radius: var(--cooked-radius);
+        background-color: var(--cooked-color-surface-muted);
+    }
+}
+
+@container cooked-columns (min-width: 900px) {
+    .cooked-columns-row {
+        gap: 48px;
+    }
+}
+
+@media print {
+    .cooked-columns-sticky-left .cooked-column:first-child,
+    .cooked-columns-sticky-right .cooked-column:last-child {
+        position: static;
+        max-height: none;
+        overflow: visible;
+    }
+}

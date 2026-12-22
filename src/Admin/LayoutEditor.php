@@ -32,7 +32,8 @@ class LayoutEditor {
      * Each shortcode: icon, title, description, the shortcode to add or copy, and optional options
      * (attribute => [ what it does, its values ]) with an example. In a block, the values can be
      * choices ([ value => label ]), with true after them if several can be chosen; otherwise the
-     * option takes any text.
+     * option takes any text. A shortcode with content between two tags is one block; its options
+     * are those of the first tag.
      *
      * @param int $recipe_id Recipe ID, or 0 without a saved recipe.
      * @return array<string, array<string, mixed>>
@@ -107,7 +108,8 @@ class LayoutEditor {
                 'desc'    => __( 'The ingredient list from the Ingredients tab.', 'cooked' ),
                 'code'    => '[cooked-ingredients]',
                 'options' => [
-                    'checkboxes' => [ __( 'Checkboxes to tick off each ingredient. Shown by default.', 'cooked' ), $yes_no ],
+                    'checkboxes'  => [ __( 'Checkboxes to tick off each ingredient. Shown by default.', 'cooked' ), $yes_no ],
+                    'show_header' => [ __( 'An "Ingredients" heading above them. Hidden by default.', 'cooked' ), $yes_no ],
                 ],
             ],
             'cooked-directions'  => [
@@ -116,7 +118,17 @@ class LayoutEditor {
                 'desc'    => __( 'The steps from the Directions tab.', 'cooked' ),
                 'code'    => '[cooked-directions]',
                 'options' => [
-                    'numbers' => [ __( 'Step numbers. Shown by default.', 'cooked' ), $yes_no ],
+                    'numbers'     => [ __( 'Step numbers. Shown by default.', 'cooked' ), $yes_no ],
+                    'show_header' => [ __( 'A "Directions" heading above them. Hidden by default.', 'cooked' ), $yes_no ],
+                ],
+            ],
+            'cooked-columns'     => [
+                'icon'    => 'list',
+                'title'   => __( 'Ingredients and directions', 'cooked' ),
+                'desc'    => __( 'Side by side where there is room for two columns.', 'cooked' ),
+                'code'    => '[cooked-columns sticky="left"][cooked-ingredients show_header=true][cooked-directions show_header=true][/cooked-columns]',
+                'options' => [
+                    'sticky' => [ __( 'The column that is narrower and stays in view while you scroll.', 'cooked' ), $sides ],
                 ],
             ],
             'cooked-notes'       => [
@@ -130,10 +142,11 @@ class LayoutEditor {
             ],
             'cooked-nutrition'   => [
                 'icon'    => 'heart',
-                'title'   => __( 'Nutrition label', 'cooked' ),
+                'title'   => __( 'Nutrition', 'cooked' ),
                 'desc'    => __( 'The Nutrition Facts label, when the Nutrition tab has values.', 'cooked' ),
                 'code'    => '[cooked-nutrition]',
                 'options' => [
+                    'style' => [ __( 'The label, or its key numbers with the label behind a button.', 'cooked' ), [ 'tiles' => __( 'Key numbers', 'cooked' ) ] ],
                     'float' => [ __( 'Float the label so text wraps beside it.', 'cooked' ), $sides ],
                 ],
             ],

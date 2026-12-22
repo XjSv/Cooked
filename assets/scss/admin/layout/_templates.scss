@@ -97,6 +97,11 @@
     font-size: 11px;
     font-weight: 600;
     line-height: 1.5;
+
+    &.is-new {
+        background: var(--cooked-color-accent-fill);
+        color: #fff;
+    }
 }
 
 .cooked-templates-grid {
@@ -153,6 +158,36 @@
 
     span:nth-child(6) {
         width: 70%;
+    }
+
+    // Two columns under the photo.
+    &.is-modern {
+        display: grid;
+        grid-template-columns: 36% minmax(0, 1fr);
+        grid-template-rows: 9px 36px 46px;
+
+        span:nth-child(-n + 2) {
+            grid-column: 1 / -1;
+        }
+
+        span:nth-child(2) {
+            width: auto;
+            height: auto;
+            background: rgba(125, 130, 135, 0.3);
+        }
+
+        span:nth-child(3),
+        span:nth-child(4) {
+            height: auto;
+        }
+
+        span:nth-child(3) {
+            background: rgba(0, 192, 134, 0.22);
+        }
+
+        span:nth-child(n + 5) {
+            display: none;
+        }
     }
 }
 

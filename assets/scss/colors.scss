@@ -334,6 +334,23 @@
     color: inherit;
 }
 
+@include cooked-dark(
+    '.cooked-columns-sticky-left .cooked-column:first-child',
+    '.cooked-columns-sticky-right .cooked-column:last-child',
+    '.cooked-nutrition-tiles-list > div'
+) {
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+@include cooked-dark('.cooked-nutrition-tiles-head span', '.cooked-nutrition-tiles-list dt') {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+@include cooked-dark('.cooked-nutrition-tiles-more summary') {
+    color: color-mix(in srgb, var(--cooked-main-color, #128666) 45%, #fff);
+}
+
 @include cooked-dark('.cooked-recipe-card-modern .cooked-recipe-card-sep', '.cooked-recipe-card-modern-centered .cooked-recipe-card-sep') {
     background: rgba(255, 255, 255, 0.25);
 }

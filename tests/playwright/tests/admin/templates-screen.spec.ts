@@ -47,6 +47,7 @@ test.beforeAll(() => {
   const edited = wpCliArgs(['post', 'list', '--post_type=cp_recipe_template', '--name=classic', '--format=count']);
   expect(edited, 'This site has its own version of Classic, which these tests would change').toBe('0');
   originalTemplates = templateIds();
+  wpCliArgs(['option', 'update', 'cooked_site_template', 'classic']);
 });
 
 test.afterAll(() => {

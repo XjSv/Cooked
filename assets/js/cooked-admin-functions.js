@@ -214,6 +214,7 @@ var cookedSortableTouchHandler = function(event) {
 
                 $templateKey.val(key);
                 $templateError.prop('hidden', true);
+                $_CookedRecipeTemplate.find('.cooked-template-thumb').toggleClass('is-modern', 'modern' === key);
                 $_CookedRecipeTemplate.find('.cooked-template-title').text(withName(key === siteTemplate ? templateVars.i18n_uses_site_template : templateVars.i18n_uses_template));
                 $_CookedRecipeTemplate.find('.cooked-template-text').text(withName(templateVars.i18n_follows_template));
                 $templateGoBack.text(withName(templateVars.i18n_go_back_to_template));

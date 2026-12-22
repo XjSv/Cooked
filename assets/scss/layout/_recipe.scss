@@ -16,6 +16,15 @@ body .cooked-post-featured-image img {
     border-radius: var(--cooked-radius);
 }
 
+/* The heading above a part of the recipe (show_header=true) */
+.cooked-block-title {
+    margin: 0 0 1rem;
+    padding: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
 /* Ingredients */
 .cooked-recipe-ingredients {
     display: block;

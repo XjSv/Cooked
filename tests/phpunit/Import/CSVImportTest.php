@@ -183,7 +183,7 @@ class CSVImportTest extends TestCase {
             unset( $GLOBALS['_cooked_test_post_meta'][1] );
         }
 
-        $this->assertSame( 'classic', $saved[ \Cooked\Recipe\Templates::META_KEY ] );
+        $this->assertSame( 'modern', $saved[ \Cooked\Recipe\Templates::META_KEY ] );
         $this->assertArrayNotHasKey( 'content', $saved['_recipe_settings'] );
     }
 

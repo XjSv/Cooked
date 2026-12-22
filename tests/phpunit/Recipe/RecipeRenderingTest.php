@@ -201,6 +201,61 @@ class RecipeRenderingTest extends FilterTestCase {
         $this->assertSame( [ 'sat_fat', 'fiber' ], array_column( $label['groups'][0], 'slug' ) );
     }
 
+    public function test_nutrition_tiles_are_rounded_key_numbers() {
+        $label = Cooked_Shortcodes::nutrition_label_data( [ 'calories' => '851', 'protein' => '27.83', 'fiber' => '2.13', 'fat' => '0', 'carbs' => '3.0', 'sodium' => 'low', 'iron' => '5' ] );
+
+        $this->assertSame(
+            [
+                'calories' => '851',
+                'protein'  => '28 g',
+                'carbs'    => '3 g',
+                'fat'      => '0 g',
+                'fiber'    => '2.1 g',
+                'sodium'   => 'low mg',
+            ],
+            array_map(
+                function ( $tile ) {
+                    return $tile['value'];
+                },
+                Cooked_Shortcodes::nutrition_tiles( $label )
+            )
+        );
+    }
+
+    public function test_nutrition_tiles_come_with_the_label() {
+        $GLOBALS['recipe_settings'] = [ 'nutrition' => [ 'calories' => '851', 'protein' => '27.83' ] ];
+
+        $html = $this->shortcodes->cooked_nutrition_shortcode( [ 'style' => 'tiles' ] );
+        $this->assertStringContainsString( '<dt>Protein</dt><dd>28 g</dd>', $html );
+        $this->assertStringContainsString( '27.83g', substr( $html, (int) strpos( $html, '<details' ) ) );
+        $this->assertStringNotContainsString( 'cooked-nutrition-tiles', $this->shortcodes->cooked_nutrition_shortcode( [] ) );
+
+        // Without a key number, the label is not hidden behind a button.
+        $GLOBALS['recipe_settings'] = [ 'nutrition' => [ 'iron' => '5' ] ];
+        $html                       = $this->shortcodes->cooked_nutrition_shortcode( [ 'style' => 'tiles' ] );
+        $this->assertStringContainsString( 'cooked-nutrition-label', $html );
+        $this->assertStringNotContainsString( '<details', $html );
+    }
+
+    public function test_ingredients_and_directions_have_a_heading_only_when_asked() {
+        $GLOBALS['recipe_settings'] = [
+            'ingredients' => [ [ 'section_heading_name' => 'Dough' ] ],
+            'directions'  => [ [ 'content' => 'Mix' ] ],
+        ];
+
+        foreach ( [ 'Ingredients', 'Directions' ] as $title ) {
+            $shortcode = 'cooked_' . strtolower( $title ) . '_shortcode';
+            $heading   = '<h2 class="cooked-block-title">' . $title . '</h2>';
+            $this->assertStringContainsString( $heading, $this->shortcodes->$shortcode( [ 'show_header' => 'true' ] ) );
+            $this->assertStringNotContainsString( $heading, $this->shortcodes->$shortcode( [ 'show_header' => 'false' ] ) );
+            $this->assertStringNotContainsString( $heading, $this->shortcodes->$shortcode( [] ) );
+        }
+
+        $GLOBALS['recipe_settings'] = [];
+        $this->assertSame( '', $this->shortcodes->cooked_ingredients_shortcode( [ 'show_header' => 'true' ] ) );
+        $this->assertSame( '', $this->shortcodes->cooked_directions_shortcode( [ 'show_header' => 'true' ] ) );
+    }
+
     public function test_changelog_without_a_heading_and_with_asterisks() {
         $file = tempnam( sys_get_temp_dir(), 'cooked' ) . '.txt';
         file_put_contents( $file, "* **FIX:** Multiply 2 * 3 * 4\n* An *italic* word, a = b = c\n" );

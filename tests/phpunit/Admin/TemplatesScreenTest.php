@@ -160,7 +160,25 @@ class TemplatesScreenTest extends FilterTestCase {
         $this->assertStringContainsString( 'Not in use', $html );
         $this->assertStringContainsString( '3 recipes have their own customized layout', $html );
         $this->assertSame( 1, substr_count( $html, 'Site template' ) );
-        $this->assertStringNotContainsString( '<form', $html );
+        $this->assertStringNotContainsString( 'value="save"', $html );
+    }
+
+    public function test_the_switch_dialog_lists_templates_in_use() {
+        $this->add_template( 'holiday' );
+        $GLOBALS['_cooked_test_wpdb_results'] = [
+            (object) [ 'template' => 'custom', 'recipes' => '3' ],
+            (object) [ 'template' => 'holiday', 'recipes' => '1' ],
+            (object) [ 'template' => 'classic', 'recipes' => '12' ],
+        ];
+
+        $html = $this->screen();
+
+        preg_match_all( '/name="from\[\]" value="([^"]+)"/', $html, $matches );
+        $this->assertSame( [ 'classic', 'holiday', 'custom' ], $matches[1] );
+        $this->assertStringContainsString( '12 recipes on Classic', $html );
+        $this->assertStringContainsString( '1 recipe on Holiday', $html );
+        $this->assertStringContainsString( '3 customized recipes', $html );
+        $this->assertSame( 3, substr_count( $html, '>Preview</button>' ) );
     }
 
     public function test_modern_is_new_until_it_is_used() {

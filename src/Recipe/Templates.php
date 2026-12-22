@@ -219,22 +219,35 @@ class Templates {
     }
 
     /**
+     * The recipes that follow a template, in every status.
+     *
+     * @param string $key Template key, or self::CUSTOM for the customized recipes.
+     * @return string[] Recipe IDs.
+     */
+    public static function recipe_ids( $key ) {
+        global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- One query for any number of recipes.
+        return $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s", self::META_KEY, $key ) );
+    }
+
+    /**
      * Lets every recipe that follows one template follow another.
      *
      * @param string $from Template key.
      * @param string $to   Template key.
-     * @return void
+     * @return bool False when the recipes could not be changed.
      */
     public static function move_recipes( $from, $to ) {
         global $wpdb;
 
-        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.SlowDBQuery -- One query for any number of recipes; the caches are cleared below.
-        $recipe_ids = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s", self::META_KEY, $from ) );
+        $recipe_ids = self::recipe_ids( $from );
         if ( ! $recipe_ids ) {
-            return;
+            return true;
         }
 
-        $wpdb->update(
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.SlowDBQuery -- One query for any number of recipes; the caches are cleared below.
+        $updated = $wpdb->update(
             $wpdb->postmeta,
             [ 'meta_value' => $to ],
             [
@@ -246,6 +259,8 @@ class Templates {
 
         wp_cache_delete_multiple( $recipe_ids, 'post_meta' );
         wp_cache_set_posts_last_changed();
+
+        return false !== $updated;
     }
 
     /**

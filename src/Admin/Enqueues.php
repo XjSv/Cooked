@@ -615,6 +615,7 @@ class Enqueues {
                 // The minified admin bundle already includes these scripts.
                 if ( COOKED_DEV ) {
                     wp_enqueue_script( 'cooked-layout-editor', COOKED_URL . 'assets/js/cooked-layout-editor.js', [ 'cooked-admin-functions' ], COOKED_VERSION, true );
+                    wp_enqueue_script( 'cooked-template-switch', COOKED_URL . 'assets/js/cooked-template-switch.js', [ 'cooked-admin-functions' ], COOKED_VERSION, true );
                     wp_enqueue_script( 'cooked-migration', COOKED_URL . 'assets/js/cooked-migration.js', [ 'cooked-admin-functions' ], COOKED_VERSION, true );
                 }
             endif;

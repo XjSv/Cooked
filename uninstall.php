@@ -29,6 +29,8 @@ $cooked_uninstall_site = static function () {
 		'cooked_version',
 		'cooked_settings_version',
 		'cooked_site_template',
+		'cooked_template_switch',
+		'cooked_modern_notice',
 		'cooked_pro_settings_version',
 		'cooked_delicious_recipes_imported',
 		'cooked_wp_recipe_maker_imported',

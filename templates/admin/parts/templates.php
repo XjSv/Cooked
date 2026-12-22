@@ -14,6 +14,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Cooked\Admin\TemplatesScreen;
 use Cooked\Recipe\Templates;
+use Cooked\Recipe\TemplateSwitch;
 
 $cooked_names    = Templates::names();
 $cooked_usage    = Templates::usage();
@@ -131,7 +132,37 @@ $cooked_form_fields = function ( $action, $key ) {
             <h2><?php esc_html_e( 'Recipe Templates', 'cooked' ); ?></h2>
             <a class="button cooked-templates-add" href="<?php echo esc_url( TemplatesScreen::url( [ 'add' => '1' ] ) ); ?>"><?php esc_html_e( 'Add New Template', 'cooked' ); ?></a>
         </div>
+        <?php $cooked_last_switch = TemplateSwitch::last(); ?>
         <p class="cooked-templates-intro"><?php esc_html_e( 'A template sets the order of the parts on a recipe page. Recipes follow their template unless you customize one recipe on its own.', 'cooked' ); ?></p>
+
+        <?php if ( $cooked_last_switch ) : ?>
+            <div class="cooked-templates-notice cooked-templates-switched">
+                <div role="status">
+                    <strong><?php echo esc_html( TemplatesScreen::switch_text( $cooked_last_switch ) ); ?></strong>
+                    <p><?php esc_html_e( 'The other templates are kept, so you can switch back here at any time.', 'cooked' ); ?></p>
+                </div>
+                <form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+                    <?php $cooked_form_fields( 'undo', $cooked_last_switch['to'] ); ?>
+                    <button type="submit" class="button"><?php esc_html_e( 'Undo', 'cooked' ); ?></button>
+                </form>
+                <form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+                    <?php $cooked_form_fields( 'keep', $cooked_last_switch['to'] ); ?>
+                    <button type="submit" class="button-link"><?php esc_html_e( 'Keep it', 'cooked' ); ?></button>
+                </form>
+            </div>
+        <?php elseif ( TemplatesScreen::shows_modern_notice() ) : ?>
+            <div class="cooked-templates-notice">
+                <div>
+                    <strong><?php esc_html_e( 'The new Modern layout is ready', 'cooked' ); ?></strong>
+                    <p><?php esc_html_e( 'Try it on one of your recipes first. Nothing changes until you choose which recipes to switch.', 'cooked' ); ?></p>
+                </div>
+                <button type="button" class="button button-primary cooked-template-preview" data-template="modern" data-name="<?php echo esc_attr( $cooked_names['modern'] ); ?>" aria-haspopup="dialog"><?php esc_html_e( 'Preview and switch', 'cooked' ); ?></button>
+                <form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+                    <?php $cooked_form_fields( 'dismiss', 'modern' ); ?>
+                    <button type="submit" class="button-link"><?php esc_html_e( 'Not now', 'cooked' ); ?></button>
+                </form>
+            </div>
+        <?php endif; ?>
 
         <ul class="cooked-templates-grid">
             <?php
@@ -158,8 +189,12 @@ $cooked_form_fields = function ( $action, $key ) {
                                 <?php echo esc_html( $cooked_text ); ?>
                             <?php endif; ?>
                         </p>
-                        <?php /* translators: %s: name of a recipe template. */ ?>
-                        <a class="button" href="<?php echo esc_url( TemplatesScreen::url( [ 'template' => $cooked_key ] ) ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Edit %s', 'cooked' ), $cooked_name ) ); ?>"><?php esc_html_e( 'Edit', 'cooked' ); ?></a>
+                        <div class="cooked-templates-card-buttons">
+                            <?php /* translators: %s: name of a recipe template. */ ?>
+                            <a class="button" href="<?php echo esc_url( TemplatesScreen::url( [ 'template' => $cooked_key ] ) ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Edit %s', 'cooked' ), $cooked_name ) ); ?>"><?php esc_html_e( 'Edit', 'cooked' ); ?></a>
+                            <?php /* translators: %s: name of a recipe template. */ ?>
+                            <button type="button" class="button cooked-template-preview" data-template="<?php echo esc_attr( $cooked_key ); ?>" data-name="<?php echo esc_attr( $cooked_name ); ?>" aria-haspopup="dialog" aria-label="<?php echo esc_attr( sprintf( __( 'Preview %s', 'cooked' ), $cooked_name ) ); ?>"><?php esc_html_e( 'Preview', 'cooked' ); ?></button>
+                        </div>
                     </div>
                 </li>
             <?php endforeach; ?>
@@ -179,5 +214,7 @@ $cooked_form_fields = function ( $action, $key ) {
                 <a href="<?php echo esc_url( TemplatesScreen::recipes_url( Templates::CUSTOM ) ); ?>"><?php esc_html_e( 'Show them', 'cooked' ); ?></a>
             </div>
         <?php endif; ?>
+
+        <?php require COOKED_DIR . 'templates/admin/parts/template-switch-dialog.php'; ?>
     <?php endif; ?>
 </div>

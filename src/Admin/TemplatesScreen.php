@@ -9,7 +9,9 @@
 
 namespace Cooked\Admin;
 
+use Cooked\Recipe\TemplatePreview;
 use Cooked\Recipe\Templates;
+use Cooked\Recipe\TemplateSwitch;
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -40,6 +42,11 @@ class TemplatesScreen {
      * Action and nonce of the screen's forms.
      */
     const ACTION = 'cooked_template';
+
+    /**
+     * Option that hides the notice about the Modern template.
+     */
+    const NOTICE_OPTION = 'cooked_modern_notice';
 
     /**
      * Registers the hooks.
@@ -91,6 +98,7 @@ class TemplatesScreen {
             'site'     => [ 'success', __( 'Site template changed. New recipes start with it.', 'cooked' ) ],
             'restored' => [ 'success', __( 'The original template is back.', 'cooked' ) ],
             'deleted'  => [ 'success', __( 'Template deleted.', 'cooked' ) ],
+            'undone'   => [ 'success', __( 'The switch was undone. Your recipes have their previous layouts again.', 'cooked' ) ],
             'failed'   => [ 'error', __( 'The template could not be changed. It is safe to try again.', 'cooked' ) ],
         ];
 
@@ -124,6 +132,61 @@ class TemplatesScreen {
     }
 
     /**
+     * Whether to point out the Modern template: until the site uses it, or "Not now" was chosen.
+     *
+     * @return bool
+     */
+    public static function shows_modern_notice() {
+        return 'modern' !== Templates::site_template()['key'] && ! get_option( self::NOTICE_OPTION ) && ! TemplateSwitch::last();
+    }
+
+    /**
+     * What the last switch did, in words.
+     *
+     * @param array{to: string, count: int} $last_switch Switch, from TemplateSwitch::last().
+     * @return string
+     */
+    public static function switch_text( $last_switch ) {
+        $template = Templates::get( $last_switch['to'] );
+        $name     = $template ? $template['name'] : '';
+        if ( ! $last_switch['count'] ) {
+            /* translators: %s: name of a recipe template. */
+            return sprintf( __( 'New recipes now start with %s.', 'cooked' ), $name );
+        }
+
+        /* translators: 1: number of recipes, 2: name of a recipe template. */
+        return sprintf( _n( '%1$s recipe now uses %2$s, and so do new ones.', '%1$s recipes now use %2$s, and so do new ones.', $last_switch['count'], 'cooked' ), number_format_i18n( $last_switch['count'] ), $name );
+    }
+
+    /**
+     * The recipes a template can be previewed on: the last changed ones that visitors can see.
+     *
+     * @return array<int, array{title: string, url: string}> By recipe ID. A template's key can be added to the URL.
+     */
+    public static function preview_recipes() {
+        $posts = get_posts(
+            [
+                'post_type'      => 'cp_recipe',
+                'post_status'    => 'publish',
+                'has_password'   => false,
+                'posts_per_page' => 50,
+                'orderby'        => 'modified',
+            ]
+        );
+
+        $recipes = [];
+        foreach ( $posts as $post ) {
+            $title                = get_the_title( $post );
+            $recipes[ $post->ID ] = [
+                'title' => '' === $title ? '#' . $post->ID : $title,
+                'url'   => add_query_arg( [ TemplatePreview::QUERY_ARG => '' ], (string) get_permalink( $post ) ),
+            ];
+        }
+
+        return $recipes;
+    }
+
+    /**
      * Handles the screen's forms and goes back to the screen.
      *
      * @return void
@@ -141,10 +204,11 @@ class TemplatesScreen {
     /**
      * Does what a form asks for.
      *
-     * @param array<string, mixed> $form Submitted form, unslashed: 'do' and the template's key, name, content and 'move_to'.
+     * @param array<string, mixed> $form Submitted form, unslashed: 'do' and the template's key, name, content, 'move_to' and 'from'.
      * @return array<string, string> Query arguments of the view to show next.
      */
     public static function process( $form ) {
+        $from     = isset( $form['from'] ) && is_array( $form['from'] ) ? array_filter( $form['from'], 'is_string' ) : [];
         $form     = array_filter( $form, 'is_string' ) + array_fill_keys( [ 'do', 'template', 'name', 'content', 'move_to' ], '' );
         $template = Templates::get( $form['template'] );
         $key      = $template ? $template['key'] : '';
@@ -185,6 +249,26 @@ class TemplatesScreen {
                 $move_to = Templates::get( $form['move_to'] );
                 Templates::move_recipes( $key, $move_to && $move_to['key'] !== $key ? $move_to['key'] : $site_template['key'] );
                 return [ 'message' => Templates::delete( $key ) ? 'deleted' : 'failed' ];
+
+            case 'switch':
+                return TemplateSwitch::run( $key, array_diff( array_unique( $from ), [ $key ] ) ) ? [] : [ 'message' => 'failed' ];
+
+            case 'undo':
+            case 'keep':
+                // The notice may be from an older switch, in another tab.
+                $last_switch = TemplateSwitch::last();
+                if ( ! $last_switch || $last_switch['to'] !== $key ) {
+                    return [ 'message' => 'failed' ];
+                }
+                if ( 'keep' === $form['do'] ) {
+                    TemplateSwitch::forget();
+                    return [];
+                }
+                return [ 'message' => TemplateSwitch::undo() ? 'undone' : 'failed' ];
+
+            case 'dismiss':
+                update_option( self::NOTICE_OPTION, 'hidden', false );
+                return [];
         }
 
         return [ 'message' => 'failed' ];

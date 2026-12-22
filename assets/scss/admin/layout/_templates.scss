@@ -69,6 +69,34 @@
     }
 }
 
+// "Modern is ready", and what the last switch did.
+.cooked-templates-notice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    align-items: center;
+    margin-top: 18px;
+    padding: 14px 16px;
+    border: 1px solid var(--cooked-color-border);
+    border-left: 4px solid var(--cooked-color-accent);
+    border-radius: 0 var(--cooked-radius-sm) var(--cooked-radius-sm) 0;
+    background: var(--cooked-color-surface);
+
+    > div {
+        flex: 1 1 260px;
+    }
+
+    strong {
+        color: var(--cooked-color-text);
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .button-link {
+        color: var(--cooked-color-accent-strong);
+    }
+}
+
 .cooked-templates-title {
     display: flex;
     flex-wrap: wrap;
@@ -199,13 +227,16 @@
     align-items: flex-start;
     padding: 14px 16px;
 
-    .button {
-        margin-top: auto;
-    }
-
     p {
         margin-bottom: 8px;
     }
+}
+
+.cooked-templates-card-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
 }
 
 .cooked-templates-card-title {
@@ -289,4 +320,181 @@
             display: none;
         }
     }
+}
+
+// The dialog that previews a template and switches recipes to it
+// (templates/admin/parts/template-switch-dialog.php).
+.cooked-dialog.cooked-template-switch {
+    width: min(1240px, calc(100vw - 32px));
+}
+
+.cooked-template-switch-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+
+    @media screen and (max-width: 960px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.cooked-template-switch-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 20px;
+
+    .cooked-compare {
+        aspect-ratio: auto;
+        height: clamp(260px, calc(100vh - 260px), 640px);
+    }
+
+    iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        border: 0;
+        background: #fff;
+        transform-origin: 0 0;
+    }
+
+    // Over the frames, with their scrollbar beside it.
+    .cooked-compare-range {
+        touch-action: pan-y;
+    }
+
+    [data-view="today"] :is(.cooked-compare-divider, .cooked-compare-range, .is-new),
+    [data-view="template"] :is(.cooked-compare-divider, .cooked-compare-range, .is-classic) {
+        display: none;
+    }
+
+    .cooked-template-switch-error {
+        color: var(--cooked-color-danger-strong);
+    }
+}
+
+.cooked-template-switch-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    align-items: center;
+
+    > select,
+    > .ts-wrapper {
+        flex: 0 1 280px;
+        min-width: 0;
+    }
+}
+
+.cooked-template-switch-views {
+    display: flex;
+    gap: 2px;
+    margin-left: auto;
+    padding: 2px;
+    border-radius: var(--cooked-radius-sm);
+    background: var(--cooked-color-border);
+
+    button {
+        overflow: hidden;
+        max-width: 160px;
+        padding: 4px 12px;
+        border: 0;
+        border-radius: var(--cooked-radius-sm);
+        background: transparent;
+        color: var(--cooked-color-text);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.6;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: pointer;
+
+        &[aria-pressed="true"] {
+            background: var(--cooked-color-surface);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+            color: var(--cooked-color-accent-strong);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--cooked-color-accent-strong);
+            outline-offset: 1px;
+        }
+    }
+}
+
+.cooked-template-switch-scroll {
+    height: 100%;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+
+    &:focus-visible {
+        outline: 2px solid var(--cooked-color-accent-strong);
+        outline-offset: -2px;
+    }
+}
+
+.cooked-template-switch-frames {
+    position: sticky;
+    top: 0;
+    overflow: hidden;
+    height: 100%;
+}
+
+.cooked-template-switch-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px 20px;
+    border-left: 1px solid var(--cooked-color-border);
+
+    @media screen and (max-width: 960px) {
+        border-top: 1px solid var(--cooked-color-border);
+        border-left: 0;
+    }
+
+    fieldset {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        overflow-y: auto;
+        max-height: max(180px, calc(100vh - 280px));
+        padding: 2px;
+    }
+
+    legend {
+        padding: 0 0 12px;
+        color: var(--cooked-color-text);
+        font-weight: 600;
+    }
+
+    label {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        color: var(--cooked-color-text-muted);
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    input[type="checkbox"] {
+        flex: none;
+        margin: 2px 0 0;
+    }
+
+    strong {
+        display: block;
+        overflow-wrap: anywhere;
+        color: var(--cooked-color-text);
+    }
+}
+
+.cooked-template-switch-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--cooked-color-border);
 }

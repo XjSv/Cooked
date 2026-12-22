@@ -72,6 +72,15 @@ for (const theme of ['light', 'dark'] as const) {
       });
     }
 
+    test('template preview and switch dialog', async ({ adminContext }) => {
+      const page = await adminContext.newPage();
+      await openScreen(page, 'cooked_templates');
+      await page.locator('.cooked-template-preview').first().click();
+      await page.frameLocator('iframe.cooked-compare-new').locator('.cooked-recipe-info, .cooked-recipe-ingredients').first().waitFor();
+      // The recipe pages in the frames belong to the theme.
+      await expectAccessible(page, { include: ['#cooked-template-switch'], exclude: ['iframe'] });
+    });
+
     for (const screen of ['cooked_welcome', 'cooked_pro']) {
       test(`${screen}`, async ({ adminContext }) => {
         // Upgrade to Pro is not registered while Cooked Pro is active.

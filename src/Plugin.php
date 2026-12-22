@@ -238,6 +238,14 @@ final class Plugin {
     public $templates;
 
     /**
+     * Template preview Object.
+     *
+     * @var \Cooked\Recipe\TemplatePreview
+     * @since 2.0.0
+     */
+    public $template_preview;
+
+    /**
      * Templates screen Object.
      *
      * @var \Cooked\Admin\TemplatesScreen
@@ -306,6 +314,8 @@ final class Plugin {
 
             if ( is_admin() ) {
                 self::$instance->templates_screen = new \Cooked\Admin\TemplatesScreen();
+            } else {
+                self::$instance->template_preview = new \Cooked\Recipe\TemplatePreview();
             }
 
             self::$instance->module_setup();

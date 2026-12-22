@@ -543,6 +543,12 @@ class Recipes {
             endif;
         endif;
 
+        // A layout stored with the recipe is only used while it follows no template.
+        $template = Templates::for_recipe( $post_id );
+        if ( $template ) {
+            $recipe_settings['content'] = $template['content'];
+        }
+
         // Get the author information.
         $recipe_settings['author'] = \Cooked_Users::get( (int) $recipe_post->post_author, true );
 

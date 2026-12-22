@@ -23,7 +23,7 @@ else :
 	$recipe_settings  = Cooked_Recipes::get_settings( $cooked_recipe_id );
 endif;
 
-$cooked_recipe_content = ( isset( $recipe_settings['content'] ) ? $recipe_settings['content'] : Cooked_Recipes::default_content() );
+$cooked_recipe_content = ( isset( $recipe_settings['content'] ) ? $recipe_settings['content'] : \Cooked\Recipe\Templates::site_template()['content'] );
 $cooked_recipe_content = apply_filters( 'cooked_pre_recipe_content', $cooked_recipe_content, $cooked_recipe_id );
 
 global $cooked_recipe_layout_content;

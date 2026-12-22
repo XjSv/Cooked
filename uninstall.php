@@ -28,6 +28,7 @@ $cooked_uninstall_site = static function () {
 		'cooked_settings_saved',
 		'cooked_version',
 		'cooked_settings_version',
+		'cooked_site_template',
 		'cooked_pro_settings_version',
 		'cooked_delicious_recipes_imported',
 		'cooked_wp_recipe_maker_imported',
@@ -79,7 +80,7 @@ $cooked_uninstall_site = static function () {
 
 	$cooked_recipe_ids = get_posts(
 		[
-			'post_type'      => 'cp_recipe',
+			'post_type'      => [ 'cp_recipe', 'cp_recipe_template' ],
 			'post_status'    => 'any',
 			'posts_per_page' => -1,
 			'fields'         => 'ids',

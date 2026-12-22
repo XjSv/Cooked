@@ -230,6 +230,14 @@ final class Plugin {
     public $pro_compat;
 
     /**
+     * Recipe templates Object.
+     *
+     * @var \Cooked\Recipe\Templates
+     * @since 2.0.0
+     */
+    public $templates;
+
+    /**
      * Main Cooked_Plugin Instance.
      *
      * Insures that only one instance of Cooked_Plugin exists in memory at any one
@@ -273,6 +281,7 @@ final class Plugin {
             self::$instance->updates         = new \Cooked_Updates();
             self::$instance->post_types      = new \Cooked_Post_Types();
             self::$instance->recipe_meta     = new \Cooked_Recipe_Meta();
+            self::$instance->templates       = new \Cooked\Recipe\Templates();
             self::$instance->measurements    = new \Cooked_Measurements();
             self::$instance->users           = new \Cooked_Users();
             self::$instance->recipes         = $GLOBALS['Cooked_Recipes'];

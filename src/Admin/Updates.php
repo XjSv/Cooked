@@ -247,6 +247,9 @@ class Updates {
             return;
         }
 
+        // A network activation runs the activation hook on one site only.
+        \Cooked_Post_Types::init_roles();
+
         // Run version-specific updates.
         $attempts = self::run_version_updates( $due['runnable'], $attempts );
 
@@ -386,11 +389,34 @@ class Updates {
     }
 
     /**
-     * Get the update methods added since the stored version.
+     * Whether Cooked never ran on this site: no stored version and no recipes in any status.
+     *
+     * @return bool
+     */
+    private static function is_new_site() {
+        global $wpdb;
+
+        if ( false !== get_option( 'cooked_settings_version' ) ) {
+            return false;
+        }
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Only runs until the version is stored.
+        $recipe_id = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s LIMIT 1", 'cp_recipe' ) );
+
+        // A failed query also returns null, and must not skip the updates.
+        return null === $recipe_id && ! $wpdb->last_error;
+    }
+
+    /**
+     * Get the update methods added since the stored version. A new site has no old data to update.
      *
      * @return string[]
      */
     private static function get_pending_methods() {
+        if ( self::is_new_site() ) {
+            return [];
+        }
+
         $methods = [];
 
         foreach ( self::get_version_updates() as $version => $update_methods ) {

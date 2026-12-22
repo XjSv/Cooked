@@ -3,7 +3,7 @@
 class UpdatesTest extends FilterTestCase {
 
     protected function tearDown(): void {
-        unset( $GLOBALS['_cooked_test_locked_options'], $GLOBALS['_cooked_test_locked_users'], $GLOBALS['_cooked_test_update_post_meta_fails'], $GLOBALS['_cooked_test_users'], $GLOBALS['_cooked_test_user_meta'][5], $GLOBALS['_cooked_test_user_meta'][6], $GLOBALS['_cooked_test_post_meta'][7], $GLOBALS['_cooked_test_blog_id'], $GLOBALS['_cooked_test_wpdb_results'] );
+        unset( $GLOBALS['_cooked_test_get_var'], $GLOBALS['_cooked_test_is_multisite'], $GLOBALS['_cooked_test_sites'], $GLOBALS['_cooked_test_blog_options'], $GLOBALS['_cooked_test_locked_options'], $GLOBALS['_cooked_test_locked_users'], $GLOBALS['_cooked_test_update_post_meta_fails'], $GLOBALS['_cooked_test_users'], $GLOBALS['_cooked_test_user_meta'][5], $GLOBALS['_cooked_test_user_meta'][6], $GLOBALS['_cooked_test_post_meta'][7], $GLOBALS['_cooked_test_blog_id'], $GLOBALS['_cooked_test_wpdb_results'] );
         $GLOBALS['wpdb']->last_error = '';
         parent::tearDown();
     }
@@ -179,6 +179,57 @@ class UpdatesTest extends FilterTestCase {
         Cooked_Post_Types::deactivation();
 
         $this->assertFalse( get_option( 'rewrite_rules' ) );
+    }
+
+    public function test_core_deactivation_clears_every_site_only_when_network_wide() {
+        $GLOBALS['_cooked_test_is_multisite']              = true;
+        $GLOBALS['_cooked_test_sites']                     = [ 1, 2 ];
+        $GLOBALS['_cooked_test_options']['rewrite_rules'] = [ 'a' => 'b' ];
+        $rules                                             = [
+            1 => [ 'rewrite_rules' => [ 'a' => 'b' ] ],
+            2 => [ 'rewrite_rules' => [ 'a' => 'b' ] ],
+        ];
+        $GLOBALS['_cooked_test_blog_options']              = $rules;
+
+        Cooked_Post_Types::deactivation( false );
+        $this->assertFalse( get_option( 'rewrite_rules' ) );
+        $this->assertSame( $rules, $GLOBALS['_cooked_test_blog_options'] );
+
+        Cooked_Post_Types::deactivation( true );
+        $this->assertSame( [ 1 => [], 2 => [] ], $GLOBALS['_cooked_test_blog_options'] );
+        $this->assertSame( 0, $GLOBALS['_cooked_test_get_sites_args']['number'] );
+    }
+
+    public function test_a_new_site_gets_its_roles_and_version_without_old_updates() {
+        $GLOBALS['_cooked_test_registered_roles']                  = [];
+        $GLOBALS['_cooked_test_options']['cooked_related_version'] = '5';
+
+        Cooked_Updates::init();
+
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+        $this->assertArrayHasKey( 'cooked_recipe_editor', $GLOBALS['_cooked_test_registered_roles'] );
+        $this->assertSame( 1, $GLOBALS['_cooked_test_flush_rewrite_count'] );
+        // The 1.13.0 update deletes this option.
+        $this->assertSame( '5', get_option( 'cooked_related_version' ) );
+    }
+
+    public function test_a_site_with_recipes_and_no_stored_version_runs_the_updates() {
+        $GLOBALS['_cooked_test_get_var']                           = '7';
+        $GLOBALS['_cooked_test_options']['cooked_related_version'] = '5';
+
+        Cooked_Updates::init();
+
+        $this->assertFalse( get_option( 'cooked_related_version' ) );
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+    }
+
+    public function test_a_failed_recipe_query_does_not_skip_the_updates() {
+        $GLOBALS['wpdb']->last_error                               = 'Lost connection';
+        $GLOBALS['_cooked_test_options']['cooked_related_version'] = '5';
+
+        Cooked_Updates::init();
+
+        $this->assertFalse( get_option( 'cooked_related_version' ) );
     }
 
     public function test_missing_saved_flag_does_not_rewrite_existing_settings() {

@@ -68,6 +68,7 @@ class ProCompat {
         remove_action( 'init', [ $pro, 'initialize_plugin_support' ], 20 );
 
         add_action( 'admin_notices', [ $this, 'outdated_notice' ] );
+        add_action( 'network_admin_notices', [ $this, 'outdated_notice' ] );
     }
 
     /**
@@ -85,7 +86,7 @@ class ProCompat {
             __( '<strong>Cooked Pro is paused.</strong> Version %1$s does not work with this version of Cooked, which requires Cooked Pro %2$s or newer. Your recipes and settings are safe; Pro\'s features come back as soon as it is updated. %3$s', 'cooked' ),
             esc_html( self::pro_version() ),
             esc_html( COOKED_REQUIRES_PRO ),
-            '<a href="' . esc_url( admin_url( 'plugins.php?plugin_status=upgrade' ) ) . '">' . esc_html__( 'Update Cooked Pro', 'cooked' ) . '</a>'
+            '<a href="' . esc_url( network_admin_url( 'plugins.php?plugin_status=upgrade' ) ) . '">' . esc_html__( 'Update Cooked Pro', 'cooked' ) . '</a>'
         );
 
         $allowed = [

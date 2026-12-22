@@ -380,10 +380,24 @@ class PostTypes {
     /**
      * Flushes rewrite rules on deactivation.
      *
+     * @param bool $network_wide Whether the plugin is deactivated for the whole network.
      * @return void
      */
-    public static function deactivation() {
-        delete_option( 'rewrite_rules' );
+    public static function deactivation( $network_wide = false ) {
+        if ( ! is_multisite() || ! $network_wide ) {
+            delete_option( 'rewrite_rules' );
+            return;
+        }
+
+        $site_ids = get_sites(
+            [
+                'fields' => 'ids',
+                'number' => 0,
+            ]
+        );
+        foreach ( $site_ids as $site_id ) {
+            delete_blog_option( $site_id, 'rewrite_rules' );
+        }
     }
 
     /**

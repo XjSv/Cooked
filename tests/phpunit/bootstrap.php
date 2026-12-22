@@ -12,6 +12,7 @@
 define( 'ABSPATH', __DIR__ . '/../../' );
 define( 'COOKED_DIR', __DIR__ . '/../../' );
 define( 'COOKED_VERSION', '1.16.0' );
+define( 'COOKED_REQUIRES_PRO', '2.0.0' );
 define( 'COOKED_DEV', false );
 define( 'COOKED_URL', 'http://example.com/wp-content/plugins/cooked/' );
 define( 'COOKED_FOLDER', 'cooked' );
@@ -132,6 +133,16 @@ function get_site_option( $option, $default = false ) {
     return isset( $GLOBALS['_cooked_test_site_options'][ $option ] ) ? $GLOBALS['_cooked_test_site_options'][ $option ] : $default;
 }
 
+function get_sites( $args = [] ) {
+    $GLOBALS['_cooked_test_get_sites_args'] = $args;
+    return $GLOBALS['_cooked_test_sites'] ?? [];
+}
+
+function delete_blog_option( $id, $option ) {
+    unset( $GLOBALS['_cooked_test_blog_options'][ $id ][ $option ] );
+    return true;
+}
+
 function get_current_blog_id() {
     return isset( $GLOBALS['_cooked_test_blog_id'] ) ? (int) $GLOBALS['_cooked_test_blog_id'] : 1;
 }
@@ -202,6 +213,7 @@ function sanitize_text_field( $str ) { return strip_tags( $str ); }
 function plugin_dir_path( $file ) { return trailingslashit( dirname( $file ) ); }
 function plugin_basename( $file ) { return 'cooked/cooked.php'; }
 function admin_url( $path = '' ) { return 'http://example.com/wp-admin/' . ltrim( $path, '/' ); }
+function network_admin_url( $path = '' ) { return is_multisite() ? 'http://example.com/wp-admin/network/' . ltrim( $path, '/' ) : admin_url( $path ); }
 function get_home_url() { return 'http://example.com/'; }
 function get_template_directory() { return '/fake/theme/dir'; }
 function get_stylesheet_directory() { return '/fake/theme/dir'; }
@@ -971,7 +983,7 @@ class Cooked_Test_wpdb {
 
     public function get_var( $query ) {
         $this->queries[] = $query;
-        return null;
+        return $GLOBALS['_cooked_test_get_var'] ?? null;
     }
 
     public function get_blog_prefix( $blog_id = null ) {

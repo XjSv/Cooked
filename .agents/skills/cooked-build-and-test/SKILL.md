@@ -1,78 +1,113 @@
 ---
 name: cooked-build-and-test
 description: >-
-  How to run Cooked's checks (PHPUnit, PHPStan, PHPCS, Playwright),
-  the local WordPress environments (wp-env, DDEV) and the asset build. Use when
-  testing a change, adding tests, adding CSS/JS files, or setting up the dev
+  How to run the checks for Cooked and Cooked Pro (PHPUnit, PHPStan, PHPCS,
+  Playwright) and the asset build (Gulp, SCSS, JS minification). Use when testing
+  a change, adding tests, adding CSS/JS files to the build, or setting up the dev
   environment.
 ---
 # Cooked Build & Test
 
-Scripts run with [Bun](https://bun.sh) (`bun run <script>`), PHP tools from
-`vendor/bin/`. `readme.md` (Development section) has the full command list.
+Applies to `wp-content/plugins/cooked/` and `wp-content/plugins/cooked-pro/`. Run scripts from the plugin's root with [Bun](https://bun.sh) (`bun run <script>`). The `ddev phpunit` and `ddev playwright` commands exist only in the Mimis Recipes project and run from its root.
 
 ## Checks to run after a PHP change
 
-| Check | Command | Needs WordPress running? |
-|-------|---------|--------------------------|
-| PHPUnit 9.6 | `bun run test:php` | No. `tests/phpunit/bootstrap.php` stubs WordPress functions. |
-| PHPStan (level 8, PHP 7.4) | `bun run phpstan` | No |
-| PHPCS (WPCS + PHPCompatibility, targeting PHP 7.4+) | `bun run lint` (`bun run lint-fix` to auto-fix) | No |
+None of these need WordPress running.
 
-- PHPStan has many existing findings. Compare against a run on the unchanged
-  code and only fix what the change introduced.
-- PHPCS may insert tabs when auto-fixing. The project uses 4 spaces (`.editorconfig`); convert them back.
-- New PHPUnit tests: `tests/phpunit/*Test.php`. Data providers are `public static`
-  and attached with `/** @dataProvider name */` (annotations, so the suite runs on
-  PHPUnit 9.6 through 12). Stub any missing WordPress function in
-  `tests/phpunit/bootstrap.php`.
+| Check | Cooked | Cooked Pro |
+|-------|--------|------------|
+| PHPUnit 9.6 | `bun run test:php` | `bun run test:php` |
+| PHPStan (level 8, PHP 7.4) | `bun run analyze:php` | `bun run analyze:php` |
+| PHPCS | `bun run lint:php` | `bun run lint` |
+| PHPCS auto-fix | `bun run lint:php:fix` | `bun run lint-fix` |
 
-## Browser tests (need wp-env or DDEV running)
+PHPUnit through DDEV:
 
-| Suite | Command |
-|-------|---------|
-| Playwright E2E | `bun run test:e2e` (first time: `bun run test:e2e:install`) |
-| Playwright accessibility | `bun run test:e2e:a11y` |
+```bash
+ddev phpunit                              # Cooked
+ddev phpunit cooked --filter MeasurementsTest
+ddev phpunit cooked-pro                   # or: ddev phpunit pro
+```
 
-Playwright specs live in `tests/playwright/tests/` (`admin`, `browse`, `home`,
-`security`, `accessibility`). CSV fixtures are in `tests/test_data/`.
+- PHPStan has a baseline (`phpstan-baseline.neon`) of existing findings. Fix what your change introduces instead of adding to the baseline.
+- PHPCS may insert tabs when auto-fixing. The project uses 4 spaces; convert them back.
+- PHPUnit tests are in `tests/phpunit/{Group}/{Name}Test.php`, grouped like `src/`. `tests/phpunit/bootstrap.php` stubs the WordPress functions; add any that are missing.
+- Data providers are `public static` and attached with a `/** @dataProvider name */` annotation.
+
+## Browser tests (Playwright)
+
+They need the site running. Specs are in `tests/playwright/tests/`; read that directory before adding one.
+
+| Plugin | Suites |
+|--------|--------|
+| Cooked | `accessibility/`, `admin/`, `frontend/` (`browse`, `home`, `recipe`), `security/` |
+| Cooked Pro | `accessibility/`, `admin/`, `frontend/` (`add-recipe`, `browse`, `interactions`, `profiles`, `recipe`), `modules/` (`meal-planner`, `shopping-list`, `social`), `security/` |
+
+Test a feature in the plugin that implements it: Cooked's specs stay off Pro-only UI.
+
+Through DDEV, paths are relative to `tests/playwright/`:
+
+```bash
+ddev playwright test                                    # Cooked
+ddev playwright cooked test tests/accessibility
+ddev playwright cooked-pro test                         # or: ddev playwright pro test
+ddev playwright pro test tests/frontend/add-recipe
+```
+
+From the plugin root: `bun run test:e2e`, `bun run test:e2e:a11y`, `bun run test:e2e:report` (first time: `bun run test:e2e:install`).
+
+- **Serial:** `workers: 1`, Chromium only. Admin specs change settings that later specs depend on.
+- **Users:** `global-setup.ts` creates `e2e_admin`, `e2e_contributor` and, in Pro, `e2e_subscriber`. The password is `password`. `WP_ADMIN_USER` / `WP_ADMIN_PASSWORD` override the admin.
+- **Site:** `WP_BASE_URL` if set, else `https://dev.mimisrecipes.ddev.site` inside DDEV, else `http://localhost:8888` (wp-env). To override, copy `tests/playwright/.env.example` to `tests/playwright/.env`.
+- **Accessibility:** axe checks through `utils/a11y.ts` (`expectAccessible( page )`). Any WCAG violation fails the test. Each run writes `a11y-report.html` and `.json` to `tests/playwright/test-results/`.
+- **CSV import:** specs use the plugin's `sample-data/` directory.
+
+Cooked and Cooked Pro have no BackstopJS suite. Basil does; see the `basil-build` skill.
 
 ## Local WordPress
 
-- **wp-env:** `bun run start:wp-env`. PHP 7.4 (the lowest supported version), site on port 8888, Cooked mounted from the repo root.
-- **DDEV:** `bun run init:ddev` once, then `bun run start:ddev`. Prints the URL and credentials.
+- **Mimis Recipes project:** use its DDEV site (see the `ddev-environment` skill). Do not run the plugins' own `init:ddev` script there.
+- **Standalone checkout:** `bun run init:ddev` once, then `bun run start:ddev`.
+- **PHP 7.4, the lowest supported version:** `bun run start:wp-env` in `cooked/` (port 8888).
 
-## Assets
+## Asset build (Gulp)
 
-- Do not run the build after editing CSS/JS (rule `no-build-process`). Edit the
-  source file only; the `.min` files are regenerated at release time.
-- Compiled CSS is always minified: enqueue `assets/css/<bundle>.min.css`. Load JS with the
-  `COOKED_DEV` switch:
-  ```php
-  $min = COOKED_DEV ? '' : '.min';
-  wp_enqueue_script( 'cooked-my-js', COOKED_URL . 'assets/js/my-file' . $min . '.js', [ 'jquery' ], COOKED_VERSION, true );
-  ```
-  With `COOKED_DEV` on, Cooked's asset URLs are versioned by file modification time.
-- Styles are SCSS, all under `assets/scss/`: front-end entries and partials at the
-  top, admin partials in `assets/scss/admin/`, each with `base/`, `layout/` and
-  `components/` folders; `abstracts/` holds the shared tokens. Four entries, which only
-  `@use` partials, compile to `assets/css/`: `essentials` (icon font and admin menu/bar
-  icons, loaded everywhere), `style` (front end), `print` and `admin/admin`. Never edit
-  the compiled CSS; `bun run watch` writes source maps for debugging. New styles go in a partial added to the entry's `@use`
-  list. One declaration per line, 4-space indent, and nest media queries inside the
-  selector (`.x { @media (...) { ... } }`).
-- Colours and radii come from the design tokens in `assets/scss/abstracts/_variables.scss`
-  (`--cooked-color-*`, `--cooked-radius`, `--cooked-radius-sm` custom properties); use them
-  instead of new hex values or radii.
-- A new first-party JS file needs a minify entry in `gulpfile.js` (`src()` list,
-  `watch()` line, and the `build` series).
-- Third-party libraries go in `assets/vendor/<lib>/`, unmodified, with their
-  licence and a README naming the version and source. The enqueue version is the
-  library's version, not `COOKED_VERSION`.
+| Command | What it does |
+|---------|-------------|
+| `bun run build` | Compile SCSS and minify JS once |
+| `bun run watch` | Build, then rebuild on change |
+
+Edit the source files, not the generated `.min` files.
+
+### JavaScript
+
+- Core sources are in `assets/js/`. `cooked-admin-functions.js` and `cooked-migration.js` ship as one bundle, `cooked-admin-functions.min.js`. `cooked-admin-app.js`, `cooked-conditions.js`, `cooked-gallery.js` and `cooked-widgets.js` are not minified.
+- Pro sources are in `assets/js/cooked-pro-functions.js` and `modules/{module}/`.
+- Add a new file to `gulpfile.js`. In core, add it to `frontendScripts` or `adminScripts`. In Pro, add a task, a `watch()` line, and an entry in both the `build` and `default` series.
+- Load minified files through the `COOKED_DEV` switch. When it is `true`, the sources load (the Mimis Recipes DDEV site sets it) and Cooked's asset URLs are versioned by file modification time:
+
+```php
+$min = COOKED_DEV ? '' : '.min';
+wp_enqueue_script( 'cooked-my-js', COOKED_URL . 'assets/js/my-file' . $min . '.js', [ 'jquery' ], COOKED_VERSION, true );
+```
+
+### Styles
+
+Styles are SCSS in `assets/scss/`, compiled to `assets/css/{name}.min.css`. Only the minified file exists, so enqueue it directly, without the `COOKED_DEV` switch. A style change shows up only after a build.
+
+| Plugin | Entries |
+|--------|---------|
+| Cooked | `essentials` (icon font, admin menu/bar icons), `style` (front end), `colors`, `print`, `admin/admin` |
+| Cooked Pro | `style`, `colors`, `admin/admin`, `shopping-list`, `meal-planner` |
+
+- Put new styles in a partial under `base/`, `layout/` or `components/` (admin ones under `admin/`) and add it to the entry's `@use` list.
+- One declaration per line, 4-space indent, media queries nested inside the selector.
+- Use the design tokens in `cooked/assets/scss/abstracts/_variables.scss` (`--cooked-color-*`, `--cooked-radius`, `--cooked-radius-sm`) instead of new hex values or radii.
+
+### Third-party libraries
+
+They go in `assets/vendor/<lib>/` with their licence and a README naming the version and source. Enqueue them with the library's version, not `COOKED_VERSION`.
 
 ## Release zip
 
-`bun run bundle` builds `build/cooked.zip` from an explicit folder list in
-`package.json`. A new top-level folder that the plugin needs at runtime must be
-added to that list, and anything dev-only must be in `.distignore` (used by the
-WordPress.org deploy).
+`bun run bundle` builds the zip from an explicit list in `package.json`. Add any new top-level file or folder the plugin needs at runtime. In Cooked, also add anything dev-only to `.distignore` (used by the WordPress.org deploy).

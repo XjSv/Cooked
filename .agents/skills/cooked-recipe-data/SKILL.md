@@ -8,12 +8,14 @@ description: >-
 ---
 # Cooked Recipe Data Model
 
+The classes live in `cooked/src/` under the `Cooked\` namespace. This page uses their old names (`Cooked_Recipes` is `Cooked\Recipe\Recipes`), which still work. In namespaced code, write them as `\Cooked_Recipes`.
+
 ## Post Type
 
 - Slug: `cp_recipe`
-- Registered in: `Cooked_Post_Types`
+- Registered in: `Cooked_Post_Types` (`src/Recipe/PostTypes.php`)
 - Custom capabilities: `edit_cooked_recipes`, etc.
-- Image sizes: `cooked-featured`, `cooked-thumbnail`, `cooked-large`
+- Image sizes: `cooked-square`, `cooked-medium`, `cooked-large`, `cooked-profile-photo`
 
 ## Taxonomies
 
@@ -29,7 +31,7 @@ Taxonomy registration is filterable via `cooked_taxonomies`.
 
 ## Recipe Meta Structure
 
-All recipe data is stored in a single post meta key: `_recipe_settings` (serialized array).
+The recipe's fields are stored in a single post meta key: `_recipe_settings` (serialized array). Pro's rating and favorite totals have their own keys (`_recipe_rating`, `_recipe_favorites`).
 
 ```php
 $recipe_settings = get_post_meta( $post_id, '_recipe_settings', true );
@@ -44,36 +46,70 @@ $recipe_settings = get_post_meta( $post_id, '_recipe_settings', true );
 | `excerpt` | string | Short description |
 | `notes` | string | Recipe notes |
 | `prep_time` | int | Prep time in minutes |
+| `rest_time` | int | Rest time in minutes |
 | `cook_time` | int | Cook time in minutes |
 | `total_time` | int | Total time in minutes |
-| `difficulty_level` | string | Difficulty setting |
-| `servings` | int | Number of servings |
-| `ingredients` | array | Indexed array of ingredient groups/items |
-| `directions` | array | Indexed array of direction steps |
-| `nutrition` | array | Nutrition facts (`servings`, `calories`, `fat`, etc.) |
-| `gallery` | array | Gallery image IDs |
-| `seo` | array | SEO-specific data |
+| `difficulty_level` | string | `1` beginner, `2` intermediate, `3` advanced (filterable) |
+| `ingredients` | array | Associative items and section headings, keyed by random strings |
+| `directions` | array | Associative steps and section headings, keyed by random strings |
+| `nutrition` | array | `servings` (the recipe's yield) and nutrition facts (`calories`, `fat`, etc.) |
+| `gallery` | array | `type`, `items` (attachment IDs), `video_url`, and an optional Envira, Soliloquy, or Slider Revolution post ID |
+| `allergens` | array | Selected allergens |
+| `products` | array | WooCommerce product IDs (Pro) |
+| `seo_description` | string | SEO description |
+| `guest_name`, `guest_email` | string | Author of a guest submission (Pro) |
 
-### Ingredient structure:
+Saving drops any key not in `Cooked_Recipe_Meta::allowed_keys()`. An add-on that stores its own field must add the key through the `cooked_recipe_settings_keys` filter.
+
+### Ingredient structure
+
+Items and section headings are separate entries. A heading entry has `section_heading_name` and `section_heading_element` (`div` by default, or `h2` through `h6`). Substitutes are in the `substitutions` list. The first one is also kept in the pre-2.0 `sub_amount`, `sub_measurement` and `sub_name` fields. Read them with `Cooked_Recipes::ingredient_substitutions( $ingredient )`, which handles both formats, and set them with `Cooked_Recipes::with_substitutions()`. Pro adds `url` and `description`.
+
 ```php
 $recipe_settings['ingredients'] = [
-    'ingredient_key_1' => [
+    'a1b2c3' => [
         'name' => 'flour',
         'amount' => '2',
         'measurement' => 'cups',
-        'section_heading_name' => '',  // Non-empty = section divider
+        'substitutions' => [
+            [ 'amount' => '2', 'measurement' => 'cups', 'name' => 'almond flour' ],
+        ],
+        'sub_amount' => '2',
+        'sub_measurement' => 'cups',
+        'sub_name' => 'almond flour',
+    ],
+    'd4e5f6' => [
+        'section_heading_name' => 'Sauce',
+        'section_heading_element' => 'div',
     ],
 ];
 ```
 
-### Direction structure:
+### Direction structure
+
 ```php
 $recipe_settings['directions'] = [
-    'direction_key_1' => [
+    'a1b2c3' => [
         'content' => 'Preheat oven to 350°F.',
-        'image' => '',           // Attachment ID
-        'section_heading_name' => '',
+        'image' => '', // Attachment ID
+        'video' => '', // Attachment ID
     ],
+    'd4e5f6' => [
+        'section_heading_name' => 'Bake',
+        'section_heading_element' => 'div',
+    ],
+];
+```
+
+### Gallery structure
+
+`items` is the Cooked gallery (attachment IDs). `type` is `cooked`, `envira`, `soliloquy`, or `revslider`. For a plugin gallery, the key of that name (such as `$gallery['envira']`) holds the other plugin's gallery ID, or the slider alias for `revslider`.
+
+```php
+$recipe_settings['gallery'] = [
+    'type' => 'cooked',
+    'items' => [ 123, 456 ],
+    'video_url' => '',
 ];
 ```
 
@@ -101,6 +137,8 @@ $recipes = Cooked_Recipes::get([
 ]);
 ```
 
+`get()` returns published recipes unless you pass `$post_status` (sixth argument) or your own query args. It returns `null` when the query has no posts. A multi-recipe result includes a `raw` key with the `WP_Query`. `$single = true` returns the first recipe only, without `raw`.
+
 ### Using `Cooked_Recipes::get_settings()`
 
 Fetches and normalizes the `_recipe_settings` meta for a single recipe:
@@ -113,22 +151,27 @@ $settings = Cooked_Recipes::get_settings( $post_id );
 
 ## Saving Recipe Data
 
-Recipe meta is saved via `Cooked_Recipe_Meta::save_recipe_meta_box()`:
+The editor saves through `Cooked_Recipe_Meta::save_recipe_meta_box()` (`src/Recipe/RecipeMeta.php`):
 
-1. Verifies nonce (`cooked_recipe_custom_box`)
-2. Checks `current_user_can('edit_cooked_recipes', $post_id)`
-3. Runs `Cooked_Recipe_Meta::meta_cleanup()` for sanitization
-4. Calls `update_post_meta( $post_id, '_recipe_settings', $recipe_settings )`
-5. Updates `post_excerpt` and `post_content` (SEO content with shortcodes)
+1. Verifies the nonce (`cooked_recipe_custom_box`) and skips autosaves
+2. Checks the post type and `current_user_can( 'edit_post', $post_id )`. `edit_cooked_recipes` is a general capability and says nothing about a specific recipe
+3. `meta_cleanup()` sanitizes the submitted values
+4. `keep_permitted_values()` drops images and videos the user may not read, limits the guest author fields to users who can edit others' posts, and keeps stored values of fields the editor did not show
+5. Calls `update_post_meta( $post_id, '_recipe_settings', wp_slash( $recipe_settings ) )`
+6. Updates `post_excerpt`. Updates `post_content` (rendered SEO content) unless `cooked_should_update_post_content` returns false
 
-### Sanitization rules in `meta_cleanup()`:
-- `content`, `excerpt`, `notes`: `wp_kses_post()` for allowed roles, `wp_strip_all_tags()` for others
+`update_post_meta()` unslashes its value, so always pass recipe settings through `wp_slash()`.
+
+### Sanitization rules in `meta_cleanup()`
+- `content`, `excerpt`, `notes`: `wp_kses_post()` for the roles in the `recipe_wp_editor_roles` setting, plain text for everyone else
 - Ingredient `name`, direction `content`, section headings: same role-based sanitization
-- Everything else: `Cooked_Functions::sanitize_text_field()`
+- `prep_time`, `rest_time`, `cook_time`, `total_time`: `Cooked_Measurements::normalize_minutes()`
+- `post_title`: `wp_kses_post()`. `seo_description`: `wp_strip_all_tags()`
+- Everything else: `Cooked_Functions::sanitize_text_field()`, up to four levels deep
 
 ## Plugin Settings
 
-Global settings stored in `cooked_settings` option:
+Global settings are stored in the `cooked_settings` option. `Cooked_Settings::get()` merges them with the defaults and applies the `cooked_get_settings` filter:
 
 ```php
 $_cooked_settings = Cooked_Settings::get();

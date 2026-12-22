@@ -1,118 +1,114 @@
 ---
 name: cooked-architecture
 description: >-
-  Explains the Cooked plugin architecture: bootstrap sequence, core/pro
-  relationship, class structure, constants, and singleton pattern. Use when
-  creating new classes, understanding plugin load order, or modifying bootstrap
-  behavior.
+  Explains the Cooked and Cooked Pro plugin architecture: bootstrap sequence,
+  core/pro relationship, namespaces and class aliases, constants, and singleton
+  pattern. Use when creating new classes, understanding plugin load order, or
+  modifying bootstrap behavior.
 ---
 # Cooked Plugin Architecture
+
+Since 2.0 both plugins keep their classes in `src/`, loaded by Composer (PSR-4):
+`Cooked\` in core, `Cooked\Pro\` in Pro.
 
 ## Bootstrap Sequence
 
 ### Cooked Core (`cooked.php` + `src/Plugin.php`)
-1. `cooked.php`: `require_once vendor/autoload.php` (Composer: the bundled libraries and the `Cooked\` PSR-4 classes in `src/`), then `src/aliases.php` (keeps the old `Cooked_*` names working)
-2. `cooked.php`: define `COOKED_VERSION`, `COOKED_DEV`
+1. `cooked.php` requires `vendor/autoload.php`, then `src/aliases.php` (keeps the old `Cooked_*` names working)
+2. Defines `COOKED_DEV` (if not already set), `COOKED_VERSION`, `COOKED_REQUIRES_PRO`
 3. `Cooked\Plugin::instance()` (singleton, alias `Cooked_Plugin`):
-   - `setup_constants()` — defines `COOKED_DIR`, `COOKED_URL`, `COOKED_FOLDER`, etc. from `cooked.php`'s path
-   - `includes()` — creates the `$Cooked_Recipes` global, requires `src/functions.php` (global recipe-editor functions), hooks `Cooked_Allergens::init`, registers the WP-CLI command
-   - Instantiates all core objects (roles, menus, enqueues, settings, post_types, recipe_meta, shortcodes, ajax, widgets, gutenberg, elementor, etc.)
-   - `module_setup()` — scans `COOKED_DIR/modules/`, parent theme `cooked-modules/`, child theme `cooked-modules/`
-   - Conditionally loads Yoast/RankMath support on `init`
-   - Fires `do_action('cooked_loaded')`
-4. `Cooked()` global helper returns the singleton; `cooked.php` stores it in `$CookedPlugin`
+   - `setup_constants()`: `COOKED_DIR`, `COOKED_URL`, `COOKED_FOLDER`, etc.
+   - `includes()`: creates the `$Cooked_Recipes` global, requires `src/functions.php` (global recipe-editor functions), hooks `Cooked_Allergens::init`, registers the WP-CLI command
+   - Instantiates the core objects. `admin_enqueues` exists only in the admin, `enqueues` only on the front end
+   - `module_setup()`: scans `COOKED_DIR/modules/`, then `cooked-modules/` in the parent and child themes
+   - Hooks `initialize_plugin_support()` (Yoast, Rank Math) to `init`
+   - Fires `do_action( 'cooked_loaded' )`
+4. `Cooked()` returns the singleton; `cooked.php` stores it in `$CookedPlugin`
 
-### Cooked Pro (`cooked-pro.php`)
-1. Define `COOKED_PRO_VERSION`, `COOKED_PRO_FILE`
-2. Load EDD license handler (`license/license.php`)
-3. `Cooked_Pro_Plugin::instance()` (singleton):
-   - `setup_constants()` — `COOKED_PRO_DIR`, `COOKED_PRO_URL`, `COOKED_PRO_FOLDER`
-   - `includes()` — loads enqueues, session-functions, core-tweaks
-   - Hooks `init()` to `plugins_loaded`
-4. On `plugins_loaded` → `init()`:
-   - Checks `Cooked_Plugin` exists; shows admin notice + deactivates if not
-   - `module_setup()` — scans `COOKED_PRO_DIR/modules/`
-   - Instantiates enqueues and session objects
-5. `Cooked_Pro()` global helper returns the singleton
+### Cooked Pro (`cooked-pro.php` + `src/Plugin.php`)
+1. `cooked-pro.php` requires `vendor/autoload.php`, then `src/aliases.php`
+2. Defines `COOKED_PRO_VERSION`, `COOKED_PRO_FILE`; loads `license/license.php`
+3. `Cooked\Pro\Plugin::instance()` (singleton, alias `Cooked_Pro_Plugin`) sets up constants, registers the activation hooks, and hooks `init()` to `plugins_loaded`
+4. `init()`:
+   - Core missing, or older than `Plugin::REQUIRES_COOKED`: shows an admin notice and returns. Pro stays active but does not boot
+   - Requires `includes/session-functions.php` and `includes/core-tweaks.php`
+   - `module_setup()`: scans `COOKED_PRO_DIR/modules/`
+   - Creates the front-end or admin enqueues, and the session
+5. `Cooked_Pro()` returns the singleton; `cooked-pro.php` stores it in `$_Cooked_Pro`
 
 ### Load Order
-Cooked core loads first → fires `cooked_loaded` → Pro hooks into `plugins_loaded` → loads Pro modules. Pro modules hook into `cooked_*` actions/filters defined by core.
+Core boots as its file loads and fires `cooked_loaded`. Pro boots later, on `plugins_loaded`. Pro modules hook into `cooked_*` actions and filters defined by core.
+
+Core checks Pro's version too (`COOKED_REQUIRES_PRO`, `Cooked\Admin\ProCompat`).
 
 ## Constants
 
 | Constant | Source | Purpose |
 |----------|--------|---------|
 | `COOKED_VERSION` | cooked.php | Current core version |
-| `COOKED_DEV` | cooked.php | `true` = load unminified assets |
+| `COOKED_REQUIRES_PRO` | cooked.php | Oldest Pro version core works with |
+| `COOKED_DEV` | cooked.php, or `wp-config.php` | `true` = load unminified JS |
 | `COOKED_DIR` | core | Plugin dir path (trailing slash) |
 | `COOKED_URL` | core | Plugin dir URL |
 | `COOKED_FOLDER` | core | Plugin basename folder |
-| `COOKED_PLUGIN_FILE` | core | `__FILE__` of cooked.php |
-| `COOKED_AJAX_URL` | core | `admin_url('admin-ajax.php')` |
+| `COOKED_PLUGIN_FILE` | core | Path of cooked.php |
+| `COOKED_AJAX_URL` | core | `admin_url( 'admin-ajax.php' )` |
 | `COOKED_PRO_VERSION` | cooked-pro.php | Current Pro version |
+| `COOKED_PRO_FILE` | cooked-pro.php | Path of cooked-pro.php |
 | `COOKED_PRO_DIR` | Pro | Pro plugin dir path |
 | `COOKED_PRO_URL` | Pro | Pro plugin dir URL |
-| `COOKED_PRO_FILE` | Pro | `__FILE__` of cooked-pro.php |
 
-## Class Naming & File Naming
+## Classes and Files
 
-Since Cooked 2.0 every class lives in `src/` under the `Cooked\` namespace, loaded
-by Composer (PSR-4). `src/aliases.php` maps every pre-2.0 `Cooked_*` name to its
-class. Each class kept its name without the `Cooked_` prefix (`Cooked_Recipes` →
-`Cooked\Recipe\Recipes`). `includes/` only holds deprecated placeholders that keep
-old `require_once` calls working.
+| Kind | Class | Old name (alias) | File |
+|------|-------|------------------|------|
+| Core | `Cooked\Recipe\Recipes` | `Cooked_Recipes` | `cooked/src/Recipe/Recipes.php` |
+| Pro | `Cooked\Pro\Admin\Enqueues` | `Cooked_Pro_Admin_Enqueues` | `cooked-pro/src/Admin/Enqueues.php` |
+| Pro module | `Cooked\Pro\Modules\Interactions\Interactions` | `Cooked_Interactions` | `cooked-pro/src/Modules/Interactions/Interactions.php` |
 
-Groups in `src/`: `Recipe` (recipes, meta, post types, taxonomies, related,
-allergens, SEO schema), `Measurement`, `User` (users, roles), `Admin` (menus,
-admin enqueues, settings, migration, updates), `Frontend` (enqueues, shortcodes,
-widgets), `Import` (all importers), `Integrations` (Gutenberg, Elementor, Yoast,
-Rank Math, Pixwell, multilingual), `System` (AJAX, CLI, functions). The main class
-is `Cooked\Plugin` (`src/Plugin.php`).
+Core groups in `src/`:
 
-| Pattern | Example class | Example file |
-|---------|--------------|-------------|
-| Core class | `Cooked\Recipe\Recipes` (alias `Cooked_Recipes`) | `src/Recipe/Recipes.php` |
-| Pro class | `Cooked_Pro_Enqueues` | `includes/class.cooked-enqueues.php` (Pro repo) |
-| Pro module | `Cooked_Interactions` | `modules/interactions/interactions.php` (Pro repo) |
+| Group | Contents |
+|-------|----------|
+| `Recipe` | Recipes, meta, post types, taxonomies, related recipes, allergens, SEO schema |
+| `Measurement` | Measurements, unit conversion, ingredient density |
+| `User` | Users, roles |
+| `Admin` | Menus, enqueues, settings, migration, updates, Pro version check |
+| `Frontend` | Enqueues, shortcodes, widgets |
+| `Import` | CSV and competitor importers |
+| `Integrations` | Gutenberg, Elementor, Yoast, Rank Math, Pixwell, multilingual |
+| `System` | AJAX, WP-CLI, shared functions |
 
-- Every class keeps its old name as an alias in `src/aliases.php`. The old
-  names are public API (Cooked Pro and themes use them): never remove an alias.
-- Inside namespaced code, prefix other class names with `\` (`\Cooked_Settings::get()`,
-  `\WP_Query`, `catch ( \Exception $e )`). An unqualified name resolves to the
-  current namespace and fails, or in a `catch` silently catches nothing.
-- Register static hook callbacks with the old class name as a string
-  (`[ 'Cooked_Recipes', 'method' ]`), not `__CLASS__`: WordPress identifies a static
-  callback by that string, so third-party `remove_action()` calls keep matching.
-- Hooks, option keys, meta keys and `COOKED_*` constants never change.
-- Pro modules live in the Cooked Pro repo; see its `cooked-modules` skill.
+Pro has `Admin`, `Frontend`, `Integrations` and `Modules`. The `shopping-list` and `meal-planner` modules are the exception: their classes are still un-namespaced files in `modules/` (see `cooked-modules`).
+
+Core's `includes/` only holds deprecated placeholders that keep old `require_once` calls working. Do not add code there.
+
+### Rules
+- The old names in `src/aliases.php` are public API, used by Pro, Basil and other themes. Never remove one.
+- In namespaced code, prefix global class names with `\` (`\Cooked_Settings::get()`, `\WP_Query`, `catch ( \Exception $e )`) or import them with `use`. An unqualified name resolves to the current namespace and fails, or in a `catch` silently catches nothing.
+- When a class has an old name, register its static hook callbacks with that name as a string (`[ 'Cooked_Allergens', 'method' ]`), not `__CLASS__`. WordPress identifies a static callback by that string, so third-party `remove_action()` calls keep matching.
+- Do not rename hooks, option keys, meta keys or `COOKED_*` constants.
 
 ## Key Singleton Access
 
 ```php
-// Get plugin instances
-$cooked = Cooked();                    // Cooked_Plugin
-$pro    = Cooked_Pro();                // Cooked_Pro_Plugin
+$cooked = Cooked();       // Cooked\Plugin
+$pro    = Cooked_Pro();   // Cooked\Pro\Plugin
 
-// Access core objects
-$cooked->recipes                       // Cooked_Recipes
-$cooked->recipe_meta                   // Cooked_Recipe_Meta
-$cooked->shortcodes                    // Cooked_Shortcodes
-$cooked->ajax                          // Cooked_Ajax
-$cooked->admin_settings                // Cooked_Settings
+$cooked->recipes          // Cooked_Recipes
+$cooked->recipe_meta      // Cooked_Recipe_Meta
+$cooked->shortcodes       // Cooked_Shortcodes
+$cooked->ajax             // Cooked_Ajax
+$cooked->admin_settings   // Cooked_Settings
 
-// Global settings array
 global $_cooked_settings;
 $_cooked_settings = Cooked_Settings::get();
 ```
 
-## Adding a New Core Class
+## Adding a New Class
 
-1. Create `src/{Group}/{Name}.php` with `namespace Cooked\{Group};` and class
-   `{Name}`, in one of the groups above.
-2. Prefix global classes with `\` (`\WP_Query`, `\WP_Error`) or import them with `use`.
-3. No `require_once`: Composer loads it. Run `composer dump-autoload` if a new
-   folder is not picked up.
-4. Keep file-scope code out of the file (no `new`, `add_action()` at the bottom):
-   an autoloaded file only runs when its class is first used. Instantiate and hook
-   it from `Cooked\Plugin::instance()`.
-5. A brand-new class has no old name, so it gets no alias.
+1. Create `src/{Group}/{Name}.php` with `namespace Cooked\{Group};` (Pro: `Cooked\Pro\{Group}`) and class `{Name}`.
+2. No `require_once`: Composer finds it. If it does not, run `composer dump-autoload`.
+3. Keep file-scope code out of the file (no `new` or `add_action()` at the bottom). An autoloaded file only runs when its class is first used.
+4. Instantiate it from `Plugin::instance()` in core or `Plugin::init()` in Pro. A Pro module is created by its entry file instead (see `cooked-modules`).
+5. A new class has no old name, so it gets no alias.

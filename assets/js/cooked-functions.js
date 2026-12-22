@@ -33,14 +33,33 @@ var cooked_loading = false;
         }
 
         function init_cooked_ingredients( Cooked_Ingredient_Boxes ){
+            // Set here, not in PHP: wp_kses_post() strips aria-checked.
+            Cooked_Ingredient_Boxes.each(function() {
+                var $row = $(this).parent(),
+                    label = $row.children('.cooked-ing-amount, .cooked-ing-measurement, .cooked-ing-name').map(function() {
+                        return $(this).text().trim() || null;
+                    }).get().join(' ');
+
+                $(this).attr({
+                    role: 'checkbox',
+                    tabindex: '0',
+                    'aria-checked': $(this).hasClass('cooked-checked') ? 'true' : 'false',
+                    'aria-label': label || $row.text().trim()
+                });
+            });
+
             Cooked_Ingredient_Boxes.on( 'click',function(e){
-                var thisCheckbox = $(this);
-                if ( thisCheckbox.hasClass( 'cooked-checked' ) ){
-                    thisCheckbox.parent().removeClass( 'cooked-checked' );
-                    thisCheckbox.removeClass( 'cooked-checked' );
-                } else {
-                    thisCheckbox.parent().addClass( 'cooked-checked' );
-                    thisCheckbox.addClass( 'cooked-checked' );
+                var thisCheckbox = $(this),
+                    checked = !thisCheckbox.hasClass( 'cooked-checked' );
+
+                thisCheckbox.toggleClass( 'cooked-checked', checked ).attr( 'aria-checked', checked ? 'true' : 'false' );
+                thisCheckbox.parent().toggleClass( 'cooked-checked', checked );
+            });
+
+            Cooked_Ingredient_Boxes.on( 'keydown', function(e) {
+                if ('Enter' === e.key || ' ' === e.key) {
+                    e.preventDefault();
+                    $(this).trigger('click');
                 }
             });
         }

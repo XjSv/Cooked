@@ -43,6 +43,7 @@ class Recipes {
         add_action( 'parse_query', [ &$this, 'custom_taxonomy_in_query' ], 10 );
 
         add_action( 'template_redirect', [ &$this, 'print_recipe_template' ], 99 );
+        add_action( 'wp_head', [ 'Cooked_SEO', 'print_page_schema' ] );
         add_filter( 'rest_cp_recipe_query', [ &$this, 'rest_hide_private_recipes' ], 10, 1 );
         add_filter( 'rest_prepare_cp_recipe', [ &$this, 'rest_hide_private_recipe' ], 10, 1 );
         add_action( 'cooked_check_recipe_query', [ &$this, 'check_recipe_query' ], 10 );

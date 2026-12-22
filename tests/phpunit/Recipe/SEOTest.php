@@ -44,6 +44,36 @@ class SEOTest extends TestCase {
         $this->assertStringContainsString( 'application/ld+json', $result );
     }
 
+    public function test_page_schema_is_printed_only_for_a_recipe_the_visitor_can_view() {
+        $GLOBALS['_cooked_settings']['advanced']            = [];
+        $GLOBALS['_cooked_settings']['recipe_taxonomies']   = [];
+        $GLOBALS['_cooked_test_queried_object_id']          = 1;
+        $GLOBALS['_cooked_test_posts'][1]                   = $GLOBALS['post'];
+        $GLOBALS['_cooked_test_post_meta'][1]['_recipe_settings'] = [
+            'cooked_version' => '2.0.0',
+            'ingredients'    => [ [ 'amount' => '2', 'measurement' => 'cup', 'name' => 'Flour' ] ],
+            'nutrition'      => [ 'servings' => 2 ],
+        ];
+        $page_schema = function () {
+            ob_start();
+            Cooked_SEO::print_page_schema();
+            return ob_get_clean();
+        };
+
+        $GLOBALS['_cooked_test_is_singular'] = false;
+        $this->assertSame( '', $page_schema() );
+
+        $GLOBALS['_cooked_test_is_singular'] = true;
+        $this->assertSame( 1, substr_count( $page_schema(), '"@type":"Recipe"' ) );
+        $this->assertStringContainsString( 'Flour', $page_schema() );
+        $this->assertSame( [ 'nutrition' => [ 'servings' => 4 ] ], $GLOBALS['recipe_settings'] );
+
+        $GLOBALS['_cooked_test_password_required'] = true;
+        $this->assertSame( '', $page_schema() );
+
+        unset( $GLOBALS['_cooked_test_is_singular'], $GLOBALS['_cooked_test_password_required'], $GLOBALS['_cooked_test_queried_object_id'], $GLOBALS['_cooked_test_posts'][1], $GLOBALS['_cooked_test_post_meta'][1] );
+    }
+
     public function test_schema_values_returns_array() {
         $GLOBALS['_cooked_settings']['advanced'] = [];
         $GLOBALS['_cooked_settings']['recipe_taxonomies'] = [ 'cp_recipe_category' ];

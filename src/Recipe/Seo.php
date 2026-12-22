@@ -33,7 +33,12 @@ class Seo {
         global $_cooked_settings;
 
         if ( ! isset( $_cooked_settings['advanced'] ) || ( isset( $_cooked_settings['advanced'] ) && ! in_array( 'disable_schema_output', $_cooked_settings['advanced'], true ) ) ) {
-            $schema_values_json = wp_json_encode( self::schema_values( $recipe ), JSON_HEX_TAG );
+            $schema_values = self::schema_values( $recipe );
+            if ( empty( $schema_values ) ) {
+                return '';
+            }
+
+            $schema_values_json = wp_json_encode( $schema_values, JSON_HEX_TAG );
 
             $schema_html      = '<script type="application/ld+json">';
                 $schema_html .= $schema_values_json;
@@ -43,6 +48,30 @@ class Seo {
         } else {
             return '';
         }
+    }
+
+    /**
+     * Prints the schema of the recipe a page is for, whatever template shows the recipe.
+     *
+     * @since 2.0.0
+     * @return void
+     */
+    public static function print_page_schema() {
+        global $recipe_settings;
+
+        $recipe_id = get_queried_object_id();
+
+        if ( ! is_singular( 'cp_recipe' ) || post_password_required( $recipe_id ) || ! \Cooked_Recipes::visitor_can_view( $recipe_id ) ) {
+            return;
+        }
+
+        // Ingredient amounts depend on this global.
+        $previous_settings = $recipe_settings;
+        $recipe_settings   = (array) \Cooked_Recipes::get_settings( $recipe_id );
+
+        echo self::json_ld( $recipe_settings ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-LD from wp_json_encode.
+
+        $recipe_settings = $previous_settings;
     }
 
     /**

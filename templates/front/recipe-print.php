@@ -13,6 +13,8 @@ defined( 'ABSPATH' ) || exit;
 
 global $post, $recipe_settings;
 
+remove_action( 'wp_head', [ 'Cooked_SEO', 'print_page_schema' ] );
+
 // Print Screen Enqueues.
 add_action( 'wp_enqueue_scripts', 'cooked_print_enqueues', 99, 1 );
 /**

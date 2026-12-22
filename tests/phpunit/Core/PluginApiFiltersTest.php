@@ -349,6 +349,47 @@ class PluginApiFiltersTest extends FilterTestCase {
         $this->assertStringContainsString( 'Sentinel Tab', $html );
     }
 
+    private function editor_tabs( $interface ) {
+        $settings_before                                          = $GLOBALS['_cooked_settings'] ?? null;
+        $GLOBALS['_cooked_settings']['admin_interface']           = $interface;
+        $GLOBALS['_cooked_test_post_meta'][1]['_recipe_settings'] = [ 'cooked_version' => COOKED_VERSION ];
+
+        try {
+            $html = $this->with_filter(
+                'cooked_recipe_admin_tabs',
+                function ( $tabs ) {
+                    $tabs['sentinel'] = [ 'icon' => 'star', 'name' => 'Sentinel', 'conditional' => false, 'value' => false ];
+                    return $tabs;
+                },
+                function () {
+                    return $this->capture_output(
+                        function () {
+                            cooked_render_recipe_fields( 1 );
+                        }
+                    );
+                }
+            );
+        } finally {
+            $GLOBALS['_cooked_settings'] = $settings_before;
+        }
+
+        preg_match_all( "/<li id='cooked-recipe-tab-([a-z]+)'/", $html, $tabs );
+        foreach ( array_diff( $tabs[1], [ 'sentinel' ] ) as $tab ) {
+            $this->assertStringContainsString( 'id="cooked-recipe-tab-content-' . $tab . '"', $html );
+        }
+        $this->assertSame( 1, substr_count( $html, 'name="_cooked_template"' ) );
+
+        return $tabs[1];
+    }
+
+    public function test_layout_is_the_last_editor_tab_after_add_on_tabs() {
+        $this->assertSame( [ 'details', 'ingredients', 'directions', 'nutrition', 'gallery', 'sentinel', 'content' ], $this->editor_tabs( [] ) );
+    }
+
+    public function test_the_classic_interface_keeps_its_editor_tabs() {
+        $this->assertSame( [ 'content', 'ingredients', 'directions', 'nutrition', 'gallery', 'shortcodes', 'sentinel' ], $this->editor_tabs( [ 'classic' ] ) );
+    }
+
     public function test_cooked_ingredient_field_classes_appear_in_meta() {
         $GLOBALS['_cooked_test_post_meta'][1]['_recipe_settings'] = [
             'cooked_version' => COOKED_VERSION,

@@ -1,6 +1,6 @@
 // Recipe editor, new layout (body.cooked-recipe-editor, set by Enqueues::admin_body_class()
 // unless Settings > General > Admin Screens is set to Classic). The tab row matches the admin
-// frame's page tabs; the Layout tab uses templates/admin/frame/recipe-layout.php. Tabs that
+// frame's page tabs; the Details and Layout tabs use templates/admin/frame/recipe-details.php and recipe-layout.php. Tabs that
 // have not been redesigned yet keep their classic content styles.
 
 body.cooked-recipe-editor {
@@ -260,7 +260,8 @@ body.cooked-recipe-editor {
         transform: translateX(-50%) scaleX(1);
     }
 
-    /* Layout and Gallery tabs */
+    /* Details, Layout and Gallery tabs */
+    #cooked-recipe-tab-content-details,
     #cooked-recipe-tab-content-content,
     #cooked-recipe-tab-content-gallery {
         padding: 0;
@@ -281,6 +282,11 @@ body.cooked-recipe-editor {
         & + .cooked-recipe-section {
             border-top: 1px solid var(--cooked-color-border);
         }
+    }
+
+    // The Layout tab's shortcode lists continue its sections.
+    .cooked-recipe-fields + .cooked-recipe-fields > .cooked-recipe-section {
+        border-top: 1px solid var(--cooked-color-border);
     }
 
     .cooked-recipe-section-head {
@@ -353,31 +359,6 @@ body.cooked-recipe-editor {
         margin-top: -8px; // the head's row gap already separates them
     }
 
-    .cooked-recipe-section-actions {
-        display: flex;
-        gap: 8px;
-    }
-
-    // The gap spaces the buttons: drop the classic Save as Default / Reset offsets.
-    #cooked_recipe_settings .cooked-recipe-section-actions .button {
-        top: auto;
-        margin: 0;
-        padding: 0 12px;
-    }
-
-    // Shortcode: description on the left, the code and its copy button on the right.
-    .cooked-recipe-section-inline {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px 24px;
-        align-items: center;
-        justify-content: space-between;
-
-        .cooked-recipe-section-head {
-            margin-bottom: 0;
-        }
-    }
-
     .cooked-shortcode-copy {
         display: inline-flex;
         gap: 8px;
@@ -394,7 +375,7 @@ body.cooked-recipe-editor {
         }
     }
 
-    // Buttons in the Layout tab and under the builders, in the frame's green outline style.
+    // Buttons in the Details and Layout tabs and under the builders, in the frame's green outline style.
     .cooked-recipe-fields .button,
     .cooked-builder-buttons .button {
         min-height: 32px;
@@ -420,7 +401,7 @@ body.cooked-recipe-editor {
         }
     }
 
-    .cooked-recipe-fields .button.cooked-layout-load-default,
+    .cooked-recipe-fields .button.cooked-template-go-back,
     .cooked-builder-buttons .button.cooked-bulk-add-button {
         border-color: #8c8f94;
         color: var(--cooked-color-text-muted);

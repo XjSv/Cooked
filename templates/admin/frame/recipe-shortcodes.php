@@ -1,11 +1,12 @@
 <?php
 /**
- * Recipe editor: Shortcodes tab
+ * Recipe editor: the shortcode lists on the Layout tab
  *
- * Included by cooked_render_recipe_fields(), which provides $post_id and $recipe_settings. Two
- * lists: the shortcodes that show this recipe anywhere on the site (once it is saved), and the
- * parts of a recipe the Recipe Template is built from. Each row copies its shortcode; its options
- * open below it with an example. The 1.x reference is classic/recipe-shortcodes.php.
+ * Included by frame/recipe-layout.php, with $post_id, $recipe_settings and $cooked_is_custom. Two
+ * lists: the parts a layout is built from (shown while the recipe has its own layout), and the
+ * shortcodes that show this recipe anywhere on the site (once it is saved). Each row copies its
+ * shortcode; its options open below it with an example. The 1.x reference is
+ * classic/recipe-shortcodes.php.
  *
  * @package     Cooked
  * @subpackage  Admin
@@ -54,7 +55,7 @@ if ( ! empty( $recipe_settings ) ) {
             'cooked-recipe'          => [
                 'icon'  => 'recipe-icon',
                 'title' => __( 'Full recipe', 'cooked' ),
-                'desc'  => __( 'The whole recipe, laid out by its Recipe Template on the Layout tab.', 'cooked' ),
+                'desc'  => __( 'The whole recipe, laid out by its template.', 'cooked' ),
                 'code'  => '[cooked-recipe id="' . $cooked_recipe_id . '"]',
             ],
             'cooked-recipe-card'     => [
@@ -118,7 +119,7 @@ $cooked_template_items = [
     'cooked-excerpt'     => [
         'icon'  => 'bars',
         'title' => __( 'Excerpt', 'cooked' ),
-        'desc'  => __( 'The Recipe Excerpt from the Layout tab.', 'cooked' ),
+        'desc'  => __( 'The Recipe Excerpt from the Details tab.', 'cooked' ),
         'code'  => '[cooked-excerpt]',
     ],
     'cooked-ingredients' => [
@@ -144,7 +145,7 @@ $cooked_template_items = [
     'cooked-notes'       => [
         'icon'    => 'pencil',
         'title'   => __( 'Notes', 'cooked' ),
-        'desc'    => __( 'The Recipe Notes from the Layout tab.', 'cooked' ),
+        'desc'    => __( 'The Recipe Notes from the Details tab.', 'cooked' ),
         'code'    => '[cooked-notes]',
         'options' => [
             'show_header' => [ __( 'A "Notes" heading above them. Hidden by default.', 'cooked' ), $cooked_true ],
@@ -201,14 +202,16 @@ if ( shortcode_exists( 'cooked-next-previous' ) ) {
     ];
 }
 
-$cooked_shortcode_groups['template'] = [
-    'title' => __( 'Recipe Template parts', 'cooked' ),
-    'desc'  => __( 'The pieces the Recipe Template on the Layout tab is built from. Arrange them there to change how every part of the recipe is laid out.', 'cooked' ),
-    'items' => $cooked_template_items,
-];
+$cooked_shortcode_groups = [
+    'template' => [
+        'title' => __( 'Recipe Template parts', 'cooked' ),
+        'desc'  => __( 'The pieces a layout is built from. Arrange them in the editor above to change how every part of the recipe is laid out.', 'cooked' ),
+        'items' => $cooked_template_items,
+    ],
+] + $cooked_shortcode_groups;
 
 /**
- * Filters the Shortcodes tab's lists (new layout). Groups are keyed, each with a title,
+ * Filters the Layout tab's shortcode lists (new layout). Groups are keyed, each with a title,
  * a description and items keyed by shortcode tag (icon, title, desc, code, options, example, names).
  *
  * @since 2.0.0
@@ -222,7 +225,7 @@ $cooked_shortcode_groups = apply_filters( 'cooked_recipe_editor_shortcodes', $co
     <?php do_action( 'cooked_recipe_shortcodes_before' ); ?>
 
     <?php foreach ( $cooked_shortcode_groups as $cooked_group_key => $cooked_group ) : ?>
-        <section class="cooked-recipe-section">
+        <section class="cooked-recipe-section<?php echo 'template' === $cooked_group_key ? ' cooked-template-custom' : ''; ?>"<?php echo 'template' === $cooked_group_key && ! $cooked_is_custom ? ' hidden' : ''; ?>>
             <div class="cooked-recipe-section-head">
                 <h3 class="cooked-recipe-section-title"><?php echo esc_html( $cooked_group['title'] ); ?></h3>
                 <?php if ( ! empty( $cooked_group['desc'] ) ) : ?>

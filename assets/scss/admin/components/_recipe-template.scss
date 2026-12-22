@@ -1,0 +1,124 @@
+// Recipe editor: the template a recipe follows, or the editor for its own layout
+// (templates/admin/parts/recipe-template.php), in the classic and the new layout.
+// The ID outweighs the classic layout's paragraph styles.
+
+#cooked_recipe_settings .cooked-recipe-template {
+    [hidden] {
+        display: none !important;
+    }
+
+    p {
+        margin: 0;
+    }
+
+    .cooked-template-head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 24px;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 14px;
+    }
+
+    .cooked-template-desc,
+    .cooked-template-text {
+        color: var(--cooked-color-text-muted);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .cooked-template-desc {
+        margin-top: 4px;
+    }
+
+    .cooked-template-card {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        padding: 16px;
+        border: 1px solid var(--cooked-color-border);
+        border-radius: var(--cooked-radius);
+        background: var(--cooked-color-surface-muted);
+
+        @media screen and (max-width: 600px) {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    // A small drawing of a recipe page: title, photo, times, ingredients and directions.
+    .cooked-template-thumb {
+        display: grid;
+        flex: none;
+        grid-template-columns: 38% minmax(0, 1fr);
+        gap: 4px;
+        box-sizing: border-box;
+        width: 112px;
+        padding: 7px;
+        border: 1px solid var(--cooked-color-border);
+        border-radius: 6px;
+        background: var(--cooked-color-surface);
+
+        span {
+            height: 38px;
+            border-radius: 3px;
+            background: rgba(125, 130, 135, 0.2);
+        }
+
+        span:nth-child(-n + 3) {
+            grid-column: 1 / -1;
+            height: 6px;
+        }
+
+        span:nth-child(1) {
+            width: 70%;
+            background: rgba(125, 130, 135, 0.6);
+        }
+
+        span:nth-child(2) {
+            height: 28px;
+        }
+
+        span:nth-child(3),
+        span:nth-child(4) {
+            background: rgba(0, 192, 134, 0.22);
+        }
+    }
+
+    .cooked-template-info {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .cooked-template-title {
+        color: var(--cooked-color-text);
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .cooked-template-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-top: 6px;
+    }
+
+    .cooked-template-error {
+        color: var(--cooked-color-danger-strong);
+    }
+
+    .cooked-template-notice {
+        margin: 0 0 14px;
+        padding: 10px 14px;
+        border-left: 4px solid var(--cooked-color-warning);
+        border-radius: 0 var(--cooked-radius-sm) var(--cooked-radius-sm) 0;
+        background: #fff8e5;
+        color: var(--cooked-color-text);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+}

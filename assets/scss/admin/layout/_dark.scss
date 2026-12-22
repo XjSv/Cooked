@@ -398,7 +398,8 @@
             border-color: #5c636b;
         }
 
-        .cooked-recipe-notice {
+        .cooked-recipe-notice,
+        #cooked_recipe_settings .cooked-template-notice {
             background: rgba(255, 173, 24, 0.12);
         }
 
@@ -420,8 +421,8 @@
             color: var(--cooked-color-text);
         }
 
-        // Reset and Bulk Add are secondary actions: neutral outline, unlike the green Save as Default.
-        #cooked_recipe_settings .cooked-recipe-fields .button.cooked-layout-load-default,
+        // Go back and Bulk Add are secondary actions: neutral outline.
+        #cooked_recipe_settings .cooked-recipe-fields .button.cooked-template-go-back,
         #cooked_recipe_settings .cooked-builder-buttons .button.cooked-bulk-add-button {
             border-color: #5c636b;
             color: var(--cooked-color-text-muted);

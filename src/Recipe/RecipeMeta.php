@@ -465,7 +465,21 @@ class RecipeMeta {
         // OK, it's safe for us to validate/sanitize the data now.
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in meta_cleanup().
         $recipe_settings = isset( $_POST['_recipe_settings'] ) ? self::meta_cleanup( wp_unslash( $_POST['_recipe_settings'] ) ) : [];
-        $recipe_settings = self::keep_permitted_values( $recipe_settings, get_post_meta( $post_id, '_recipe_settings', true ) );
+        $stored_settings = get_post_meta( $post_id, '_recipe_settings', true );
+        $recipe_settings = self::keep_permitted_values( $recipe_settings, $stored_settings );
+
+        if ( isset( $_POST['_cooked_template'] ) && is_string( $_POST['_cooked_template'] ) ) {
+            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only the key of an existing template is saved; sanitize_text_field() would strip percent-encoded keys.
+            Templates::set_for_recipe( $post_id, wp_unslash( $_POST['_cooked_template'] ) );
+        }
+
+        // While the recipe follows a template, its own layout stays as it is stored.
+        if ( Templates::for_recipe( $post_id ) ) {
+            unset( $recipe_settings['content'] );
+            if ( isset( $stored_settings['content'] ) ) {
+                $recipe_settings['content'] = $stored_settings['content'];
+            }
+        }
 
         if ( isset( $recipe_settings['content'] ) ) {
             $recipe_settings['content'] = str_replace( [ "\r\n", "\r" ], "\n", $recipe_settings['content'] );
@@ -560,6 +574,11 @@ class RecipeMeta {
         }
 
         $recipe_settings = get_post_meta( $post->ID, '_recipe_settings', true );
+        $template        = Templates::for_recipe( $post->ID );
+        if ( $template && is_array( $recipe_settings ) ) {
+            $recipe_settings['content'] = $template['content'];
+        }
+
         if ( ! \Cooked_Recipes::settings_have_self_recipe_embed_shortcode( $recipe_settings, $post->ID ) ) {
             return;
         }

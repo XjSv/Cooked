@@ -185,6 +185,94 @@ var cookedSortableTouchHandler = function(event) {
             }
         }
 
+        // Recipe Template: follow one, or give this recipe its own layout.
+        var $_CookedRecipeTemplate = $('#cooked-recipe-template');
+        if ($_CookedRecipeTemplate.length) {
+            var templateVars = cooked_admin_functions_js_vars,
+                $templateKey = $_CookedRecipeTemplate.find('input[name="_cooked_template"]'),
+                $templateMenu = $('#cooked-template-menu'),
+                $templateCustomize = $_CookedRecipeTemplate.find('.cooked-template-customize'),
+                $templateGoBack = $_CookedRecipeTemplate.find('.cooked-template-go-back'),
+                $templateError = $_CookedRecipeTemplate.find('.cooked-template-error'),
+                siteTemplate = $_CookedRecipeTemplate.attr('data-site-template'),
+                // The template the editor's layout started from.
+                editorTemplate = $_CookedRecipeTemplate.attr('data-editor-template');
+
+            var cooked_show_template_view = function(custom) {
+                $('.cooked-template-following').prop('hidden', custom);
+                $('.cooked-template-custom').prop('hidden', !custom);
+                $templateKey.val(custom ? 'custom' : $templateMenu.val());
+            };
+
+            $templateMenu.on('change', function() {
+                var key = $templateMenu.val(),
+                    name = $templateMenu.find('option:selected').text(),
+                    withName = function(text) {
+                        return text.replace('%s', function() {
+                            return name;
+                        });
+                    };
+
+                $templateKey.val(key);
+                $templateError.prop('hidden', true);
+                $_CookedRecipeTemplate.find('.cooked-template-title').text(withName(key === siteTemplate ? templateVars.i18n_uses_site_template : templateVars.i18n_uses_template));
+                $_CookedRecipeTemplate.find('.cooked-template-text').text(withName(templateVars.i18n_follows_template));
+                $templateGoBack.text(withName(templateVars.i18n_go_back_to_template));
+            });
+
+            $templateCustomize.on('click', function() {
+                var key = $templateMenu.val(),
+                    open = function() {
+                        cooked_show_template_view(true);
+                        $templateGoBack.trigger('focus');
+                    };
+
+                $templateError.prop('hidden', true);
+
+                // After "Go back", the editor still has the layout this recipe had.
+                if (key === editorTemplate) {
+                    open();
+                    return;
+                }
+
+                $templateCustomize.prop('disabled', true);
+                $.post(
+                    templateVars.ajax_url,
+                    {
+                        action: 'cooked_get_template',
+                        template: key,
+                        nonce: templateVars.cooked_get_template_nonce
+                    },
+                    null,
+                    'json'
+                ).then(function(result) {
+                    return result && result.success ? result.data.content : $.Deferred().reject();
+                }).done(function(content) {
+                    var editor = window.tinymce ? window.tinymce.get('_recipe_settings_content') : null;
+
+                    // Another template was picked in the meantime.
+                    if (key !== $templateMenu.val()) {
+                        return;
+                    }
+                    $('#_recipe_settings_content').val(content);
+                    if (editor) {
+                        editor.setContent(content);
+                    }
+                    editorTemplate = key;
+                    open();
+                }).fail(function() {
+                    $templateError.text(templateVars.i18n_get_template_failed).prop('hidden', false);
+                }).always(function() {
+                    $templateCustomize.prop('disabled', false);
+                });
+            });
+
+            $templateGoBack.on('click', function() {
+                cooked_show_template_view(false);
+                $templateCustomize.trigger('focus');
+            });
+        }
+
         // Save as Default (click-toggle popover anchored to the button, see #cooked-save-default-panel)
         if ($_CookedRecipeSaveDefault.length) {
             var $_CookedSaveDefaultPanel = $('#cooked-save-default-panel'),
@@ -1434,12 +1522,12 @@ var cookedSortableTouchHandler = function(event) {
             });
         }
 
-        /****   Recipe editor (new layout): Tom Select on the Layout tab (after the selects are wrapped) and Author   ****/
+        /****   Recipe editor (new layout): Tom Select on the Details and Layout tabs (after the selects are wrapped) and Author   ****/
         if ($('body').hasClass('cooked-recipe-editor')) {
             window.cookedEnhanceSelects('.cooked-recipe-fields select, #post_author_override');
         }
 
-        /****   Shortcodes tab (new layout): options ease open and closed instead of jumping   ****/
+        /****   Layout tab's shortcodes (new layout): options ease open and closed instead of jumping   ****/
         $(document).on('click', '.cooked-shortcode-options > summary', function(e) {
             var details = this.parentNode,
                 body = details.querySelector('.cooked-shortcode-options-body'),
@@ -1940,7 +2028,7 @@ function cooked_direction_editor_settings(textareaName) {
         quicktags: true,
         mediaButtons: false
     };
-    // New layout: the same look inside the editor as the Layout tab's (font, scrollbar, dark mode).
+    // New layout: the same look inside the editor as the Details tab's (font, scrollbar, dark mode).
     if ( cooked_admin_functions_js_vars.editor_content_style ) {
         settings.tinymce.content_style = cooked_admin_functions_js_vars.editor_content_style;
     }

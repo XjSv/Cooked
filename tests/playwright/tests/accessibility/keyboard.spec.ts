@@ -79,7 +79,7 @@ test.describe('Keyboard: recipe editor', () => {
 
     // Only the active tab is in the Tab order.
     await tabTo(page, '#cooked-recipe-tabs [role="tab"]');
-    await expect(page.locator('#cooked-recipe-tab-content')).toBeFocused();
+    await expect(page.locator('#cooked-recipe-tab-details')).toBeFocused();
 
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('#cooked-recipe-tab-ingredients')).toBeFocused();
@@ -87,13 +87,13 @@ test.describe('Keyboard: recipe editor', () => {
     await expect(page.locator('#cooked-recipe-tab-content-ingredients')).toBeVisible();
 
     await page.keyboard.press('End');
-    await expect(page.locator('#cooked-recipe-tab-shortcodes')).toBeFocused();
-    await expect(page.locator('#cooked-recipe-tab-content-shortcodes')).toBeVisible();
-
-    await page.keyboard.press('Home');
     await expect(page.locator('#cooked-recipe-tab-content')).toBeFocused();
     await expect(page.locator('#cooked-recipe-tab-content-content')).toBeVisible();
-    await expect(page.locator('#cooked-recipe-tab-shortcodes')).toHaveAttribute('tabindex', '-1');
+
+    await page.keyboard.press('Home');
+    await expect(page.locator('#cooked-recipe-tab-details')).toBeFocused();
+    await expect(page.locator('#cooked-recipe-tab-content-details')).toBeVisible();
+    await expect(page.locator('#cooked-recipe-tab-content')).toHaveAttribute('tabindex', '-1');
   });
 
   test('ingredient row actions are reachable and work', async ({ adminContext }) => {
@@ -112,11 +112,14 @@ test.describe('Keyboard: recipe editor', () => {
     await expect(row.locator('.cooked-substitution-row input[data-substitution-part="amount"]')).toBeFocused();
   });
 
-  test('shortcode options open with Enter', async ({ adminContext }) => {
+  test('customizing the layout, and its shortcode options, work with Enter', async ({ adminContext }) => {
     const page = await adminContext.newPage();
     await page.goto('/wp-admin/post-new.php?post_type=cp_recipe', { waitUntil: 'networkidle' });
-    await page.locator('#cooked-recipe-tab-shortcodes').focus();
+    await page.locator('#cooked-recipe-tab-content').focus();
     await page.keyboard.press('Enter');
+    await tabTo(page, '.cooked-template-customize', 5);
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.cooked-template-go-back')).toBeFocused();
     const options = page.locator('.cooked-shortcode-options').first();
     await options.locator('summary').focus();
     await page.keyboard.press('Enter');

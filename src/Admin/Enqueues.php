@@ -501,6 +501,15 @@ class Enqueues {
                     /* translators: 1: number of recipes updated, 2: total number of recipes. */
                     'i18n_apply_default_skipped'     => __( 'The template was applied to %1$s of %2$s recipes. The others have no Cooked recipe data yet: migrate them, or open and save them, then try again.', 'cooked' ),
                     'i18n_confirm_load_default'      => __( 'Are you sure you want to reset this recipe template to the Cooked plugin default?', 'cooked' ),
+                    /* translators: %s: name of a recipe template. */
+                    'i18n_uses_site_template'        => __( 'Uses the site template: %s', 'cooked' ),
+                    /* translators: %s: name of a recipe template. */
+                    'i18n_uses_template'             => __( 'Uses the %s template', 'cooked' ),
+                    /* translators: %s: name of a recipe template. */
+                    'i18n_follows_template'          => __( 'This recipe follows the %s template. Nothing to do here unless this one recipe needs a different layout.', 'cooked' ),
+                    /* translators: %s: name of a recipe template. */
+                    'i18n_go_back_to_template'       => __( 'Go back to %s', 'cooked' ),
+                    'i18n_get_template_failed'       => __( 'The template could not be loaded. Nothing was changed, so it is safe to try again.', 'cooked' ),
                     'i18n_confirm_clear_nutrition'   => __( 'Clear every nutrition value for this recipe? Nothing is saved until you update the recipe.', 'cooked' ),
                     /* translators: confirmation for migrating all ### recipes, where ### displays the total number for the migration. */
                     'i18n_confirm_migrate_recipes'   => sprintf( __( 'Please confirm that you are ready to migrate all %s recipes.', 'cooked' ), number_format( $total_old_recipes ) ),
@@ -536,6 +545,7 @@ class Enqueues {
                     'cooked_migrate_nonce'           => wp_create_nonce( 'cooked_migrate_recipes' ),
                     'cooked_import_recipes_nonce'    => wp_create_nonce( 'cooked_import_recipes' ),
                     'cooked_load_default_nonce'      => wp_create_nonce( 'cooked_load_default' ),
+                    'cooked_get_template_nonce'      => wp_create_nonce( 'cooked_get_template' ),
                     'cooked_gallery_preview_nonce'   => wp_create_nonce( 'cooked_gallery_preview' ),
                 ];
 

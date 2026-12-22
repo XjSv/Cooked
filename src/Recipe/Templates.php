@@ -36,6 +36,11 @@ class Templates {
     const META_KEY = '_cooked_template';
 
     /**
+     * Value of that meta when the recipe has its own layout.
+     */
+    const CUSTOM = 'custom';
+
+    /**
      * Option with the key of the site template.
      */
     const SITE_OPTION = 'cooked_site_template';
@@ -110,7 +115,7 @@ class Templates {
         $post = get_page_by_path( $key, OBJECT, [ self::POST_TYPE ] );
         if ( $post instanceof \WP_Post && 'publish' === $post->post_status ) {
             return [
-                'key'     => $key,
+                'key'     => $post->post_name,
                 'name'    => $post->post_title,
                 'content' => $post->post_content,
             ];
@@ -118,6 +123,33 @@ class Templates {
 
         $built_in = self::built_in();
         return isset( $built_in[ $key ] ) ? [ 'key' => $key ] + $built_in[ $key ] : null;
+    }
+
+    /**
+     * The names of all templates, the built-in ones first.
+     *
+     * @return array<string|int, string> Names by template key.
+     */
+    public static function names() {
+        $names = [];
+        foreach ( self::built_in() as $key => $template ) {
+            $names[ $key ] = $template['name'];
+        }
+
+        $posts = get_posts(
+            [
+                'post_type'      => self::POST_TYPE,
+                'post_status'    => 'publish',
+                'posts_per_page' => -1,
+                'orderby'        => 'title',
+                'order'          => 'ASC',
+            ]
+        );
+        foreach ( $posts as $post ) {
+            $names[ $post->post_name ] = $post->post_title;
+        }
+
+        return $names;
     }
 
     /**
@@ -141,5 +173,24 @@ class Templates {
         $key = get_post_meta( $recipe_id, self::META_KEY, true );
 
         return is_string( $key ) ? self::get( $key ) : null;
+    }
+
+    /**
+     * Sets the template a recipe follows. An unknown template changes nothing.
+     *
+     * @param int    $recipe_id Recipe ID.
+     * @param string $key       Template key, or self::CUSTOM for the recipe's own layout.
+     * @return void
+     */
+    public static function set_for_recipe( $recipe_id, $key ) {
+        if ( self::CUSTOM !== $key ) {
+            $template = self::get( $key );
+            if ( ! $template ) {
+                return;
+            }
+            $key = $template['key'];
+        }
+
+        update_post_meta( $recipe_id, self::META_KEY, $key );
     }
 }

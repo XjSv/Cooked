@@ -5,9 +5,9 @@ import { ADMIN_USER } from '../../utils/users';
 import { wpCliArgs } from '../../utils/wp-cli';
 
 // The recipe editor's new layout, on the seed's full recipe so every tab has content: the Cooked
-// meta box (Layout tab) and the Allergens box, in light and dark mode, with the Difficulty select
+// meta box (Details tab) and the Allergens box, in light and dark mode, with the Difficulty select
 // open and a help tooltip showing; the Ingredients, Directions, Nutrition and Gallery tabs; and
-// the Shortcodes tab with every options table open. TinyMCE's
+// the Layout tab, customized with every options table open and following a template. TinyMCE's
 // toolbars are WordPress core markup (unnamed buttons nested in role="button" containers on
 // every classic editor), so the scans skip them.
 
@@ -31,7 +31,7 @@ for (const theme of ['light', 'dark'] as const) {
       }
     });
 
-    test('Layout tab and Allergens', async ({ adminContext }) => {
+    test('Details tab and Allergens', async ({ adminContext }) => {
       const page = await adminContext.newPage();
       await page.goto(`/wp-admin/post.php?post=${seedRecipeId()}&action=edit`, { waitUntil: 'networkidle' });
       await page.locator('body.cooked-recipe-editor').waitFor();
@@ -84,18 +84,22 @@ for (const theme of ['light', 'dark'] as const) {
       await expectAccessible(page, { include: ['#cooked-recipe-tab-content-nutrition'] });
     });
 
-    test('Shortcodes tab', async ({ adminContext }) => {
+    test('Layout tab', async ({ adminContext }) => {
       const page = await adminContext.newPage();
       await page.goto(`/wp-admin/post.php?post=${seedRecipeId()}&action=edit`, { waitUntil: 'networkidle' });
-      await page.locator('#cooked-recipe-tab-shortcodes').click();
-      await page.locator('#cooked-recipe-tab-content-shortcodes .cooked-shortcode-list').first().waitFor();
+      await page.locator('#cooked-recipe-tab-content').click();
+      await page.locator('#cooked-recipe-tab-content-content .cooked-shortcode-list').first().waitFor();
 
       for (const summary of await page.locator('.cooked-shortcode-options > summary').all()) {
         await summary.click();
       }
       // Scan once they have eased open (they fade in).
       await page.waitForFunction(() => document.getAnimations().length === 0);
-      await expectAccessible(page, { include: ['#cooked-recipe-tab-content-shortcodes'] });
+      await expectAccessible(page, { include: ['#cooked-recipe-tab-content-content'], exclude: [TINYMCE_TOOLBARS] });
+
+      await page.locator('.cooked-template-go-back').click();
+      await page.locator('.cooked-template-card').waitFor();
+      await expectAccessible(page, { include: ['#cooked-recipe-tab-content-content'] });
     });
   });
 }

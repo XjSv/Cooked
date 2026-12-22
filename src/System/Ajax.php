@@ -42,6 +42,9 @@ class Ajax {
         // Load Default Template.
         add_action( 'wp_ajax_cooked_load_default', [ &$this, 'load_default' ] );
 
+        // Get a Recipe Template's layout.
+        add_action( 'wp_ajax_cooked_get_template', [ &$this, 'get_template' ] );
+
         // Get JSON list of Recipe IDs.
         add_action( 'wp_ajax_cooked_get_recipe_ids', [ &$this, 'get_recipe_ids' ] );
 
@@ -670,6 +673,26 @@ class Ajax {
         }
 
         wp_send_json_success( [ 'content' => wp_kses_post( $default_content ) ] );
+    }
+
+    /**
+     * Sends a recipe template's layout, for a recipe that is customized from it.
+     *
+     * @return void
+     */
+    public function get_template() {
+        if ( ! check_ajax_referer( 'cooked_get_template', 'nonce', false ) || ! current_user_can( 'edit_cooked_recipes' ) ) {
+            wp_send_json_error();
+        }
+
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared with the keys of existing templates; sanitize_text_field() would strip percent-encoded keys.
+        $key      = isset( $_POST['template'] ) && is_string( $_POST['template'] ) ? wp_unslash( $_POST['template'] ) : '';
+        $template = \Cooked\Recipe\Templates::get( $key );
+        if ( ! $template ) {
+            wp_send_json_error();
+        }
+
+        wp_send_json_success( [ 'content' => wp_kses_post( $template['content'] ) ] );
     }
 
     /**

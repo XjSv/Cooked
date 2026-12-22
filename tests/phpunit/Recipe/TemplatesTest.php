@@ -20,7 +20,11 @@ class TemplatesTest extends FilterTestCase {
             $GLOBALS['recipe_settings'],
             $GLOBALS['recipe'],
             $GLOBALS['post'],
-            $GLOBALS['wp_embed']
+            $GLOBALS['wp_embed'],
+            $GLOBALS['_cooked_test_get_posts'],
+            $_POST['cooked_recipe_custom_box_nonce'],
+            $_POST['_recipe_settings'],
+            $_POST['_cooked_template']
         );
         parent::tearDown();
     }
@@ -147,6 +151,57 @@ class TemplatesTest extends FilterTestCase {
         $this->seed_recipe( [] );
 
         $this->assertArrayNotHasKey( 'content', Cooked_Recipes::get_settings( 5 ) );
+    }
+
+    public function test_names_lists_the_built_in_templates_first_and_saved_names_win() {
+        $this->save_template( 'holiday', 'HOLIDAY' );
+        $GLOBALS['_cooked_test_get_posts'] = [ $GLOBALS['_cooked_test_posts'][900] ];
+        $this->assertSame( [ 'classic' => 'Classic', 'holiday' => 'Saved holiday' ], Templates::names() );
+
+        $this->save_template( 'classic', 'MINE' );
+        $GLOBALS['_cooked_test_get_posts'] = [ $GLOBALS['_cooked_test_posts'][900] ];
+        $this->assertSame( [ 'classic' => 'Saved classic' ], Templates::names() );
+    }
+
+    // Saves recipe 5 from the editor; returns its template and its stored layout.
+    private function submit( $content, $template = null ) {
+        $GLOBALS['_cooked_test_posts'][5]->post_type = 'cp_recipe';
+
+        $_POST['cooked_recipe_custom_box_nonce'] = 'test_nonce';
+        $_POST['_recipe_settings']               = [ 'content' => $content, 'excerpt' => 'Saved' ];
+        if ( null !== $template ) {
+            $_POST['_cooked_template'] = $template;
+        }
+
+        ( new Cooked_Recipe_Meta() )->save_recipe_meta_box( 5 );
+
+        $meta = $GLOBALS['_cooked_test_post_meta'][5];
+        $this->assertSame( 'Saved', $meta['_recipe_settings']['excerpt'] );
+
+        return [ $meta[ Templates::META_KEY ] ?? null, $meta['_recipe_settings']['content'] ?? null ];
+    }
+
+    /**
+     * @dataProvider saved_templates
+     */
+    public function test_saving_a_recipe( $settings, $template, $submitted, $expected ) {
+        $this->save_template( 'holiday', 'HOLIDAY' );
+        $this->seed_recipe( $settings, $template );
+
+        $this->assertSame( $expected, $this->submit( 'EDITOR', $submitted ) );
+    }
+
+    public function saved_templates() {
+        return [
+            'new recipe follows a template'               => [ [], null, 'classic', [ 'classic', null ] ],
+            'own layout is kept while following'          => [ [ 'content' => 'OWN' ], 'custom', 'holiday', [ 'holiday', 'OWN' ] ],
+            'customized'                                  => [ [ 'content' => 'OWN' ], 'holiday', 'custom', [ 'custom', 'EDITOR' ] ],
+            'saved before templates existed'              => [ [ 'content' => 'OWN' ], null, '', [ null, 'EDITOR' ] ],
+            'unknown template'                            => [ [ 'content' => 'OWN' ], 'custom', 'gone', [ 'custom', 'EDITOR' ] ],
+            'not a string'                                => [ [ 'content' => 'OWN' ], 'holiday', [ 'custom' ], [ 'holiday', 'OWN' ] ],
+            'form without the field, follows a template'  => [ [ 'content' => 'OWN' ], 'holiday', null, [ 'holiday', 'OWN' ] ],
+            'form without the field, customized'          => [ [ 'content' => 'OWN' ], 'custom', null, [ 'custom', 'EDITOR' ] ],
+        ];
     }
 
     public function test_every_change_to_a_saved_template_needs_the_template_capability() {

@@ -42,39 +42,11 @@ global $_cooked_settings;
 <?php endif; ?>
 
 <?php do_action( 'cooked_recipe_meta_before_fields', $recipe_settings ); ?>
-<?php $cooked_nonce = wp_create_nonce( 'cooked_save_default' ); ?>
-<?php $cooked_nonce_bulk = wp_create_nonce( 'cooked_save_default_bulk' ); ?>
 
 <div class="recipe-setting-block">
 
-    <?php if ( current_user_can( 'edit_cooked_default_template' ) ) : ?>
-        <h3 class="cooked-settings-title cooked-bm-30-up"><?php esc_html_e( 'Recipe Template', 'cooked' ); ?><span class="button cooked-layout-save-default" role="button" tabindex="0" aria-expanded="false" aria-controls="cooked-save-default-panel"><?php esc_html_e( 'Save as Default', 'cooked' ); ?></span><span class="button button-cooked-reset cooked-layout-load-default"><?php esc_html_e( 'Reset', 'cooked' ); ?></span><span class="cooked-tooltip cooked-tooltip-icon" data-tooltip="<?php echo esc_attr( '<strong class="cooked-tooltip-heading">' . esc_html__( 'Recipe Template', 'cooked' ) . '</strong>' . esc_html__( 'Using the built-in recipe shortcodes found on the "Shortcodes" tab, you can create the layout of your recipe below. Use the "Save as Default" button to save your template.', 'cooked' ) ); ?>" data-positions="top"><i class="cooked-icon cooked-icon-question"></i></span></h3>
-        <div id="cooked-save-default-panel" class="cooked-save-default-panel" hidden>
-            <strong class="cooked-tooltip-heading"><?php esc_html_e( 'Default Recipe Template', 'cooked' ); ?></strong>
-            <p><?php esc_html_e( 'Choose from the options below to use this layout as the default for new recipes or for all recipes.', 'cooked' ); ?></p>
-            <span class="cooked-tooltip-buttons"><a href="#" class="cooked-save-default-new button" data-nonce="<?php echo esc_attr( $cooked_nonce ); ?>"><?php esc_html_e( 'Save as Default', 'cooked' ); ?></a><a href="#" class="cooked-save-default-all button-primary" data-nonce="<?php echo esc_attr( $cooked_nonce ); ?>" data-bulk-nonce="<?php echo esc_attr( $cooked_nonce_bulk ); ?>"><?php esc_html_e( 'Apply to All', 'cooked' ); ?></a></span>
-            <span id="cooked-template-progress" class="cooked-progress"><span class="cooked-progress-bar"></span></span>
-            <span id="cooked-template-progress-text" class="cooked-progress-text">0 / 0</span>
-            <p class="cooked-save-default-error" role="alert" hidden></p>
-        </div>
-    <?php endif; ?>
-
-    <div class="recipe-setting-block cooked-bm-30">
-        <?php $cooked_recipe_content = isset( $recipe_settings['content'] ) ? wp_specialchars_decode( $recipe_settings['content'] ) : ( isset( $_cooked_settings['default_content'] ) ? wp_unslash( wp_specialchars_decode( $_cooked_settings['default_content'] ) ) : Cooked_Recipes::default_content() ); ?>
-        <?php
-        wp_editor(
-            $cooked_recipe_content,
-            '_recipe_settings_content',
-            [
-                'teeny'         => false,
-                'media_buttons' => false,
-                'wpautop'       => false,
-                'editor_height' => 400,
-                'textarea_name' => '_recipe_settings[content]',
-                'quicktags'     => true,
-            ]
-        );
-        ?>
+    <div class="cooked-bm-30">
+        <?php include COOKED_DIR . 'templates/admin/parts/recipe-template.php'; ?>
     </div>
 
     <div class="recipe-setting-block">

@@ -195,9 +195,11 @@ function cooked_render_recipe_fields( $post_id ) {
     $c2_recipe_settings     = Cooked_Recipes::get_c2_recipe_meta( $post_id );
     $recipe_review_required = false;
 
+    $classic_ui = Cooked_Admin_Enqueues::use_classic_ui();
+
     // Classic layout: this recipe's shortcodes at the end of the Shortcodes tab, once it is saved
     // (the new layout lists them itself, in frame/recipe-shortcodes.php).
-    if ( ! empty( $recipe_settings ) && Cooked_Admin_Enqueues::use_classic_ui() ) :
+    if ( ! empty( $recipe_settings ) && $classic_ui ) :
         add_action( 'cooked_recipe_shortcodes_after', 'cooked_recipe_shortcodes_content', 10 );
     endif;
 
@@ -206,47 +208,66 @@ function cooked_render_recipe_fields( $post_id ) {
         $recipe_settings        = Cooked_Recipes::sync_c2_recipe_settings( $c2_recipe_settings, $post_id );
     endif;
 
-    $recipe_tabs = apply_filters(
-        'cooked_recipe_admin_tabs',
-        [
-			'content'     => [
-				'icon'        => 'desktop',
-				'name'        => __( 'Layout', 'cooked' ),
-				'conditional' => false,
-				'value'       => false,
-			],
-			'ingredients' => [
-				'icon'        => 'list',
-				'name'        => __( 'Ingredients', 'cooked' ),
-				'conditional' => false,
-				'value'       => false,
-			],
-			'directions'  => [
-				'icon'        => 'directions',
-				'name'        => __( 'Directions', 'cooked' ),
-				'conditional' => false,
-				'value'       => false,
-			],
-			'nutrition'   => [
-				'icon'        => 'heart',
-				'name'        => __( 'Nutrition', 'cooked' ),
-				'conditional' => false,
-				'value'       => false,
-			],
-			'gallery'     => [
-				'icon'        => 'image',
-				'name'        => __( 'Gallery', 'cooked' ),
-				'conditional' => false,
-				'value'       => false,
-			],
-			'shortcodes'  => [
-				'icon'        => 'code',
-				'name'        => __( 'Shortcodes', 'cooked' ),
-				'conditional' => false,
-				'value'       => false,
-			],
-		]
-    );
+    $recipe_tabs = [
+        'content'     => [
+            'icon'        => 'desktop',
+            'name'        => __( 'Layout', 'cooked' ),
+            'conditional' => false,
+            'value'       => false,
+        ],
+        'ingredients' => [
+            'icon'        => 'list',
+            'name'        => __( 'Ingredients', 'cooked' ),
+            'conditional' => false,
+            'value'       => false,
+        ],
+        'directions'  => [
+            'icon'        => 'directions',
+            'name'        => __( 'Directions', 'cooked' ),
+            'conditional' => false,
+            'value'       => false,
+        ],
+        'nutrition'   => [
+            'icon'        => 'heart',
+            'name'        => __( 'Nutrition', 'cooked' ),
+            'conditional' => false,
+            'value'       => false,
+        ],
+        'gallery'     => [
+            'icon'        => 'image',
+            'name'        => __( 'Gallery', 'cooked' ),
+            'conditional' => false,
+            'value'       => false,
+        ],
+        'shortcodes'  => [
+            'icon'        => 'code',
+            'name'        => __( 'Shortcodes', 'cooked' ),
+            'conditional' => false,
+            'value'       => false,
+        ],
+    ];
+
+    // New layout: a Details tab first, and the shortcodes are on the Layout tab.
+    if ( ! $classic_ui ) :
+        unset( $recipe_tabs['shortcodes'] );
+        $recipe_tabs = [
+            'details' => [
+                'icon'        => 'clock',
+                'name'        => __( 'Details', 'cooked' ),
+                'conditional' => false,
+                'value'       => false,
+            ],
+        ] + $recipe_tabs;
+    endif;
+
+    $recipe_tabs = apply_filters( 'cooked_recipe_admin_tabs', $recipe_tabs );
+
+    // New layout: Layout comes last, after the tabs that add-ons put in.
+    if ( ! $classic_ui && isset( $recipe_tabs['content'] ) ) :
+        $layout_tab = $recipe_tabs['content'];
+        unset( $recipe_tabs['content'] );
+        $recipe_tabs['content'] = $layout_tab;
+    endif;
 
     $measurements = Cooked_Measurements::get();
 
@@ -259,7 +280,7 @@ function cooked_render_recipe_fields( $post_id ) {
 
     if ( ! empty( $recipe_tabs ) ) :
         // New layout: arrows either side scroll the tabs when they don't fit (cooked-admin-functions.js).
-        $tab_arrows = ! Cooked_Admin_Enqueues::use_classic_ui();
+        $tab_arrows = ! $classic_ui;
         if ( $tab_arrows ) :
             echo '<div class="cooked-recipe-tabs-bar">';
             echo '<button type="button" class="cooked-recipe-tabs-arrow is-left" aria-label="' . esc_attr__( 'Scroll tabs left', 'cooked' ) . '" disabled><i class="cooked-icon cooked-icon-angle-left" aria-hidden="true"></i></button>';
@@ -297,12 +318,10 @@ endif;
 
         <?php do_action( 'cooked_recipe_tabs_before' ); ?>
 
-        <section class="cooked-recipe-tab-content" id="cooked-recipe-tab-content-content">
+        <?php // The first tab: Layout in the classic layout, Details in the new one (Settings > General > Admin Screens). ?>
+        <section class="cooked-recipe-tab-content" id="cooked-recipe-tab-content-<?php echo $classic_ui ? 'content' : 'details'; ?>">
 
-            <?php
-            // The Layout tab has a classic and a new layout (Settings > General > Admin Screens).
-            include COOKED_DIR . 'templates/admin/' . ( Cooked_Admin_Enqueues::use_classic_ui() ? 'classic' : 'frame' ) . '/recipe-layout.php';
-            ?>
+            <?php include COOKED_DIR . 'templates/admin/' . ( $classic_ui ? 'classic/recipe-layout' : 'frame/recipe-details' ) . '.php'; ?>
 
         </section>
 
@@ -780,12 +799,10 @@ endif;
 
         </section>
 
-        <section class="cooked-recipe-tab-content" id="cooked-recipe-tab-content-shortcodes">
+        <?php // The last tab: Shortcodes in the classic layout, Layout in the new one. ?>
+        <section class="cooked-recipe-tab-content" id="cooked-recipe-tab-content-<?php echo $classic_ui ? 'shortcodes' : 'content'; ?>">
 
-            <?php
-            // The Shortcodes tab has a classic and a new layout (Settings > General > Admin Screens).
-            include COOKED_DIR . 'templates/admin/' . ( Cooked_Admin_Enqueues::use_classic_ui() ? 'classic' : 'frame' ) . '/recipe-shortcodes.php';
-            ?>
+            <?php include COOKED_DIR . 'templates/admin/' . ( $classic_ui ? 'classic/recipe-shortcodes' : 'frame/recipe-layout' ) . '.php'; ?>
 
         </section>
 

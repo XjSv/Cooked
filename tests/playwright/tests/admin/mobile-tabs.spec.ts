@@ -60,8 +60,8 @@ test.describe('Tab rows on a phone (390px)', () => {
     expect(seen.sort()).toEqual(all.sort());
 
     // A tab reached this way opens.
-    await page.locator('#cooked-recipe-tab-shortcodes').click();
-    await expect(page.locator('#cooked-recipe-tab-content-shortcodes')).toBeVisible();
+    await page.locator('#cooked-recipe-tab-content').click();
+    await expect(page.locator('#cooked-recipe-tab-content-content')).toBeVisible();
   });
 
   test('Settings sections page through whole sections', async ({ adminContext }) => {

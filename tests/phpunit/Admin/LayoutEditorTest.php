@@ -46,6 +46,7 @@ class LayoutEditorTest extends FilterTestCase {
         $blocks                             = LayoutEditor::shortcodes()['template']['items'];
         $this->assertArrayHasKey( 'cooked-sharing', $blocks );
         $this->assertArrayHasKey( 'cooked-next-previous', $blocks );
+        $this->assertSame( [ 'true', 'false' ], array_keys( $blocks['cooked-next-previous']['options']['show_image'][1] ) );
     }
 
     public function test_every_shortcode_of_the_built_in_templates_is_a_block() {

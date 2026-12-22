@@ -207,6 +207,8 @@ function ensureFullRecipe(): void {
   };
 
   wpCliArgs(['post', 'meta', 'update', String(recipeId), '_recipe_settings', JSON.stringify(settings), '--format=json']);
+  // Its own layout, also after a migration moved that to a template.
+  wpCliArgs(['post', 'meta', 'update', String(recipeId), '_cooked_template', 'custom']);
 
   // Notes are off by default in Global Recipe Toggles; turn them on so the notes render.
   // A fresh site has no saved toggles, so read the effective list (saved or default).

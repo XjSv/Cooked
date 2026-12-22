@@ -177,10 +177,13 @@ class LayoutEditor {
         }
         if ( shortcode_exists( 'cooked-next-previous' ) ) {
             $blocks['cooked-next-previous'] = [
-                'icon'  => 'angle-right',
-                'title' => __( 'Next and previous recipe', 'cooked' ),
-                'desc'  => __( 'Links to the recipes before and after this one.', 'cooked' ),
-                'code'  => '[cooked-next-previous]',
+                'icon'    => 'angle-right',
+                'title'   => __( 'Next and previous recipe', 'cooked' ),
+                'desc'    => __( 'Links to the recipes before and after this one.', 'cooked' ),
+                'code'    => '[cooked-next-previous]',
+                'options' => [
+                    'show_image' => [ __( 'Their photos next to the links. Hidden by default.', 'cooked' ), $yes_no ],
+                ],
             ];
         }
 

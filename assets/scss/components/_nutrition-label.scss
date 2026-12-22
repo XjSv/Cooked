@@ -205,8 +205,9 @@
 }
 
 .cooked-nutrition-label .cooked-nutrition-edamam {
+    display: flex;
+    justify-content: flex-end;
     margin-top: 0.75rem;
-    text-align: right;
 
     img {
         height: 2rem;

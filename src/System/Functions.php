@@ -425,7 +425,7 @@ class Functions {
 
         echo '<div id="cooked-print-options" class="cooked-clearfix">';
 
-            echo '<button class="cooked-button" onclick="window.print();">' . esc_html__( 'Print', 'cooked' ) . '</button>';
+            echo '<button class="cooked-button has-background has-text-color" onclick="window.print();">' . esc_html__( 'Print', 'cooked' ) . '</button>';
             echo '<h3>' . esc_html__( 'Print Options:', 'cooked' ) . '</h3>';
 
             echo '<input id="print_options_title" type="checkbox" name="print_options" value="1" ' . esc_attr( isset( $default_print_options['print_options_title'] ) ? $default_print_options['print_options_title'] : '' ) . ' /> <label for="print_options_title">' . esc_html__( 'Title', 'cooked' ) . '</label>';

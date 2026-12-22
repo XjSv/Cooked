@@ -953,7 +953,7 @@ class Shortcodes {
 
             if ( 'video' === $slide['type'] ) {
                 $html .= ' data-video-embed="' . esc_url( $slide['embed'] ) . '">';
-                $html .= '<button type="button" class="cooked-gallery-play" aria-label="' . esc_attr__( 'Play video', 'cooked' ) . '"><span class="cooked-gallery-play-icon" aria-hidden="true"></span></button>';
+                $html .= '<button type="button" class="cooked-gallery-play has-background has-text-color" aria-label="' . esc_attr__( 'Play video', 'cooked' ) . '"><span class="cooked-gallery-play-icon" aria-hidden="true"></span></button>';
                 $html .= '<noscript><a href="' . esc_url( $slide['url'] ) . '">' . esc_html__( 'Watch the video', 'cooked' ) . '</a></noscript>';
             } else {
                 $html .= '>';
@@ -979,8 +979,8 @@ class Shortcodes {
         $html .= '</div>';
 
         if ( $count > 1 ) {
-            $html .= '<button type="button" class="cooked-gallery-arrow cooked-gallery-prev" aria-label="' . esc_attr__( 'Previous slide', 'cooked' ) . '"><i class="cooked-icon cooked-icon-angle-left" aria-hidden="true"></i></button>';
-            $html .= '<button type="button" class="cooked-gallery-arrow cooked-gallery-next" aria-label="' . esc_attr__( 'Next slide', 'cooked' ) . '"><i class="cooked-icon cooked-icon-angle-right" aria-hidden="true"></i></button>';
+            $html .= '<button type="button" class="cooked-gallery-arrow cooked-gallery-prev has-background has-text-color" aria-label="' . esc_attr__( 'Previous slide', 'cooked' ) . '"><i class="cooked-icon cooked-icon-angle-left" aria-hidden="true"></i></button>';
+            $html .= '<button type="button" class="cooked-gallery-arrow cooked-gallery-next has-background has-text-color" aria-label="' . esc_attr__( 'Next slide', 'cooked' ) . '"><i class="cooked-icon cooked-icon-angle-right" aria-hidden="true"></i></button>';
         }
 
         $html .= '</div>';

@@ -1,9 +1,8 @@
 <?php
 /**
- * Global recipe editor functions
+ * Global functions
  *
- * These stay in the global namespace because themes and add-ons call
- * cooked_recipe_shortcodes_content() and cooked_render_recipe_fields() by name.
+ * These stay in the global namespace because themes and add-ons call them by name.
  *
  * @package     Cooked
  * @subpackage  Recipe Meta
@@ -822,3 +821,17 @@ endif;
 }
 
 add_action( 'cooked_recipe_fields', 'cooked_render_recipe_fields', 10 );
+
+/**
+ * Replaces the front-end styles with the print view's. Hooked by Cooked\Recipe\Recipes while the
+ * print view renders.
+ *
+ * @return void
+ */
+function cooked_print_enqueues() {
+	wp_enqueue_style( 'cooked-print', COOKED_URL . 'assets/css/print.min.css', [], COOKED_VERSION, 'screen,print' );
+
+	foreach ( [ 'cooked-essentials', 'cooked-styling', 'cooked-pro-style', 'cooked-pro-shopping-list', 'cooked-pro-meal-planner' ] as $handle ) {
+		wp_dequeue_style( $handle );
+	}
+}

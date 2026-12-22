@@ -1,4 +1,13 @@
 /* Positioning */
+// Some themes put spacing or a background on every <section>.
+.cooked-left,
+.cooked-right,
+.cooked-recipe-loader {
+    margin: 0;
+    padding: 0;
+    background: none;
+}
+
 .cooked-left {
     float: left;
     display: inline-block;

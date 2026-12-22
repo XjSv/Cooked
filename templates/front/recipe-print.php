@@ -13,21 +13,6 @@ defined( 'ABSPATH' ) || exit;
 
 global $post, $recipe_settings;
 
-remove_action( 'wp_head', [ 'Cooked_SEO', 'print_page_schema' ] );
-
-// Print Screen Enqueues.
-add_action( 'wp_enqueue_scripts', 'cooked_print_enqueues', 99, 1 );
-/**
- * Loads the print view stylesheet.
- *
- * @return void
- */
-function cooked_print_enqueues() {
-	wp_enqueue_style( 'cooked-print', COOKED_URL . 'assets/css/print.min.css', [], COOKED_VERSION, 'screen,print' );
-	wp_dequeue_style( 'cooked-essentials' );
-	wp_dequeue_style( 'cooked-styling' );
-}
-
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>

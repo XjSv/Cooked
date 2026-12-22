@@ -15,7 +15,7 @@ body .cooked-timer a:hover {
 }
 
 body .cooked-timer a:focus-visible {
-    outline: 2px solid var(--cooked-main-color, #128666);
+    outline: var(--cooked-focus-ring);
     outline-offset: 2px;
     border-radius: 2px;
 }

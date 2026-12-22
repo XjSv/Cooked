@@ -946,6 +946,8 @@ endif;
      */
     private static function render_print_template() {
         self::$rendering_print = true;
+        remove_action( 'wp_head', [ 'Cooked_SEO', 'print_page_schema' ] );
+        add_action( 'wp_enqueue_scripts', 'cooked_print_enqueues', 99 );
         load_template( COOKED_DIR . 'templates/front/recipe-print.php', false );
         exit;
     }
@@ -2890,7 +2892,7 @@ endif;
             $browse_panel_id = wp_unique_id( 'cooked-browse-panel-' );
 
             $taxonomy_search_fields  = '<div class="cooked-field-wrap cooked-field-wrap-select' . ( $selected_filter_count ? ' cooked-taxonomy-selected' : '' ) . '">';
-            $taxonomy_search_fields .= '<button type="button" class="cooked-browse-select" aria-expanded="false" aria-controls="' . esc_attr( $browse_panel_id ) . '" aria-label="' . esc_attr( $browse_aria_label ) . '">';
+            $taxonomy_search_fields .= '<button type="button" class="cooked-browse-select has-background has-text-color" aria-expanded="false" aria-controls="' . esc_attr( $browse_panel_id ) . '" aria-label="' . esc_attr( $browse_aria_label ) . '">';
             $taxonomy_search_fields .= '<span class="cooked-field-title">' . esc_html( $browse_label ) . '</span>';
             $taxonomy_search_fields .= '</button>';
             $taxonomy_search_fields .= '<div class="cooked-browse-select-block" id="' . esc_attr( $browse_panel_id ) . '">' . wp_kses( $browse_html, $browse_allowed_html ) . '</div>';
@@ -2949,7 +2951,7 @@ endif;
 
                         echo '<input aria-label="' . esc_attr__( 'Find a recipe...', 'cooked' ) . '" class="cooked-browse-search" type="text" name="cooked_search_s" value="' . ( ! empty( $cooked_search_s ) ? esc_attr( $cooked_search_s ) : '' ) . '" placeholder="' . esc_attr__( 'Find a recipe...', 'cooked' ) . '" />';
 
-                        echo '<button type="submit" aria-label="' . esc_attr__( 'Search', 'cooked' ) . '" class="cooked-browse-search-button"><i class="cooked-icon cooked-icon-search" aria-hidden="true"></i></button>';
+                        echo '<button type="submit" aria-label="' . esc_attr__( 'Search', 'cooked' ) . '" class="cooked-browse-search-button has-background has-text-color"><i class="cooked-icon cooked-icon-search" aria-hidden="true"></i></button>';
 
                     echo '</div>';
 
@@ -2985,6 +2987,10 @@ endif;
                 );
 
 		if ( empty( $options['hide_sorting'] ) ) :
+
+			// Frontend\Enqueues only finds search boxes in the page content, not in widgets or page builders.
+			wp_enqueue_style( 'cooked-tom-select' );
+			wp_enqueue_script( 'cooked-tom-select' );
 
 			echo '<span class="cooked-sortby-wrap"><select class="cooked-sortby-select" name="cooked_browse_sort_by" aria-label="' . esc_attr__( 'Sort recipes by', 'cooked' ) . '">';
 			foreach ( $sorting_types as $value => $type ) :

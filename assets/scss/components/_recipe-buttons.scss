@@ -53,7 +53,7 @@ span.cooked-print > button:hover,
 span.cooked-print > a:focus-visible,
 span.cooked-print > button:focus-visible,
 .cooked-recipe-info span.cooked-fsm-button:focus-visible {
-    outline: 2px solid var(--cooked-main-color, #128666);
+    outline: var(--cooked-focus-ring);
     outline-offset: 2px;
 }
 

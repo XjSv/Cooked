@@ -744,7 +744,7 @@ endif;
         $style_class = $style ? ' cooked-recipe-card-' . esc_attr( $style ) : '';
 
         // A password-protected or members-only recipe keeps its excerpt private.
-        $hide_excerpt = $hide_excerpt || ! self::visitor_can_view( (int) $rid );
+        $hide_excerpt = $hide_excerpt || empty( $recipe['excerpt'] ) || ! self::visitor_can_view( (int) $rid );
 
         $width = \Cooked_Functions::css_width( $width );
 
@@ -1190,6 +1190,27 @@ endif;
     }
 
     /**
+     * Empties the excerpt of recipes the visitor may not view, until the returned filter is
+     * removed from 'cooked_single_recipe_settings' (priority PHP_INT_MAX).
+     *
+     * For lists: theme copies of older list templates print the excerpt without a check.
+     *
+     * @since 2.0.0
+     * @return callable The filter.
+     */
+    public static function hide_private_excerpts() {
+        $filter = static function ( $recipe_settings, $recipe_id ) {
+            if ( ! empty( $recipe_settings['excerpt'] ) && ! self::visitor_can_view( (int) $recipe_id ) ) {
+                $recipe_settings['excerpt'] = '';
+            }
+            return $recipe_settings;
+        };
+        add_filter( 'cooked_single_recipe_settings', $filter, PHP_INT_MAX, 2 );
+
+        return $filter;
+    }
+
+    /**
      * Whether a recipe's post status lets a user read it. Passwords and memberships are not checked.
      *
      * Not is_post_publicly_viewable(): that is false for embedded recipes when public recipes are disabled.
@@ -1584,6 +1605,8 @@ endif;
         $previous_recipe          = $recipe;
         $previous_recipe_settings = $recipe_settings;
 
+        $excerpt_filter = self::hide_private_excerpts();
+
         try {
             ob_start();
             $recipes                 = \Cooked_Recipes::get( $recipe_args );
@@ -1594,6 +1617,7 @@ endif;
 
             return ob_get_clean();
         } finally {
+            remove_filter( 'cooked_single_recipe_settings', $excerpt_filter, PHP_INT_MAX );
             if ( $suspend_cache ) {
                 wp_suspend_cache_addition( $cache_suspended );
             }

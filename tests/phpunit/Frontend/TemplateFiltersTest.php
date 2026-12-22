@@ -234,6 +234,76 @@ class TemplateFiltersTest extends FilterTestCase {
         }
     }
 
+    /** The excerpts a copied list template can read, for each recipe of a list. */
+    private function excerpts_in_list() {
+        $excerpts = [];
+        $collect  = function ( $recipe ) use ( &$excerpts ) {
+            $excerpts[ $recipe['id'] ] = [
+                'row'           => $recipe['excerpt'],
+                'card_settings' => Cooked_Recipes::card_settings( $recipe )['excerpt'],
+                'loaded by ID'  => Cooked_Recipes::get( $recipe['id'], true )['excerpt'],
+            ];
+        };
+
+        add_action( 'cooked_recipe_grid_before_recipe', $collect );
+        try {
+            Cooked_Recipes::list_view(
+                $this->list_view_atts(
+                    [
+                        'search'     => false,
+                        'pagination' => false,
+                    ]
+                )
+            );
+        } finally {
+            remove_action( 'cooked_recipe_grid_before_recipe', $collect );
+        }
+
+        return $excerpts;
+    }
+
+    /**
+     * @dataProvider private_recipe_globals
+     */
+    public function test_copied_list_templates_get_no_private_excerpt( $restriction ) {
+        $this->seed_recipe();
+        $GLOBALS['wp_query'] = (object) [ 'query' => [] ];
+
+        $this->assertSame( [ 'A short excerpt' ], array_values( array_unique( $this->excerpts_in_list()[1] ) ) );
+
+        $GLOBALS[ $restriction ]                  = [ 1 ];
+        $GLOBALS['_cooked_test_current_user_can'] = function () {
+            return false;
+        };
+        $this->assertSame( [ '' ], array_values( array_unique( $this->excerpts_in_list()[1] ) ) );
+
+        // Only while a list renders.
+        $this->assertSame( 'A short excerpt', Cooked_Recipes::get( 1, true )['excerpt'] );
+
+        $GLOBALS['_cooked_test_current_user_can'] = function () {
+            return true;
+        };
+        $this->assertSame( [ 'A short excerpt' ], array_values( array_unique( $this->excerpts_in_list()[1] ) ) );
+    }
+
+    public function private_recipe_globals() {
+        return [
+            'members only' => [ '_cooked_test_members_only' ],
+            'password'     => [ '_cooked_test_password_required' ],
+        ];
+    }
+
+    public function test_recipe_card_without_an_excerpt_leaves_it_out() {
+        $this->seed_recipe();
+        unset( $GLOBALS['_cooked_test_post_meta'][1]['_recipe_settings']['excerpt'] );
+
+        $html = (string) Cooked_Recipes::card( 1 );
+
+        $this->assertStringContainsString( 'Test Recipe', $html );
+        $this->assertStringNotContainsString( 'cooked-recipe-card-excerpt', $html );
+        $this->assertSame( 1, substr_count( $html, 'cooked-recipe-card-sep' ) );
+    }
+
     public function test_members_only_recipe_hides_its_seo_description() {
         $this->seed_recipe();
         $GLOBALS['_cooked_test_post_meta'][1]['_recipe_settings']['seo_description'] = 'Search text';

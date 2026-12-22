@@ -69,7 +69,7 @@
         box-shadow: 0 0 0 1px var(--cooked-color-border);
     }
 
-    .cooked-admin-logo {
+    .cooked-admin-logo:not(.is-pro) {
         background: #0d0f12;
     }
 
@@ -337,6 +337,38 @@
             background: var(--cooked-color-surface-muted);
         }
 
+        // Comments box.
+        #commentsdiv .comments-box,
+        #commentsdiv .comments-box tr {
+            border-color: var(--cooked-color-border);
+            background: var(--cooked-color-surface);
+        }
+
+        #commentsdiv .comments-box > tbody > :nth-child(odd) {
+            background: var(--cooked-color-surface-muted);
+        }
+
+        #commentsdiv .comments-box th,
+        #commentsdiv .comments-box td,
+        #commentsdiv .comments-box p,
+        #commentsdiv .comments-box strong {
+            border-color: var(--cooked-color-border);
+            color: var(--cooked-color-text);
+        }
+
+        #commentsdiv #the-comment-list .unapproved th,
+        #commentsdiv #the-comment-list .unapproved td {
+            background-color: rgba(255, 173, 24, 0.12);
+        }
+
+        #commentsdiv .row-actions {
+            color: var(--cooked-color-text-muted);
+        }
+
+        #commentsdiv .button-link {
+            color: var(--cooked-color-accent-strong);
+        }
+
         // Editors: toolbar and Code view (the content inside TinyMCE is styled in its iframe).
         .mce-panel,
         div.mce-toolbar-grp,
@@ -373,6 +405,8 @@
         // Tom Select.
         .cooked-recipe-fields .ts-wrapper.single .ts-control,
         .cooked-recipe-fields .ts-dropdown,
+        #cooked-ingredients-builder .ts-wrapper.single .ts-control,
+        #cooked-ingredients-builder .ts-dropdown,
         #authordiv .ts-wrapper.single .ts-control,
         #authordiv .ts-dropdown {
             border-color: #5c636b;
@@ -381,6 +415,7 @@
         }
 
         .cooked-recipe-fields .ts-wrapper.single .ts-control input,
+        #cooked-ingredients-builder .ts-wrapper.single .ts-control input,
         #authordiv .ts-wrapper.single .ts-control input {
             color: var(--cooked-color-text);
         }

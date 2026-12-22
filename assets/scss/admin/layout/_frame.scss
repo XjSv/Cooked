@@ -173,6 +173,12 @@ body.cooked-admin-page #wpbody-content > :is(.notice, div.updated, div.error) {
     font-size: 26px;
 }
 
+// Cooked Pro's logo: a white hat on orange.
+.cooked-admin-logo.is-pro {
+    background: #ffad10;
+    color: #fff;
+}
+
 #cooked-admin-app .cooked-admin-title {
     margin: 0;
     padding: 0;

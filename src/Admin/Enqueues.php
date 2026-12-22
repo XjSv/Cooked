@@ -282,6 +282,7 @@ class Enqueues {
             'cooked_admin_app_js_vars',
             [
 				'version' => COOKED_VERSION,
+				'isPro'   => class_exists( 'Cooked_Pro_Plugin' ),
 				'docsUrl' => 'https://github.com/XjSv/Cooked/wiki',
 				'current' => $current,
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),

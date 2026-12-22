@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
     <div id="cooked-settings-wrap">
         <form action="options.php" method="post">
 
-        <div class="cooked-settings-header">
+        <div class="cooked-settings-header<?php echo class_exists( 'Cooked_Pro_Plugin' ) ? ' is-pro' : ''; ?>">
             <i class="cooked-icon cooked-icon-cooked-icon"></i><?php esc_html_e( 'Cooked Import', 'cooked' ); ?>
         </div>
         <div id="cooked-settings-panel" class="wrap">

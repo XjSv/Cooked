@@ -279,7 +279,7 @@
     function Header( props ) {
         return el( 'div', { className: 'cooked-admin-header' },
             el( 'div', { className: 'cooked-admin-brand' },
-                el( 'span', { className: 'cooked-admin-logo' }, icon( 'cooked-icon' ) ),
+                el( 'span', { className: 'cooked-admin-logo' + ( vars.isPro ? ' is-pro' : '' ) }, icon( 'cooked-icon' ) ),
                 el( 'div', null,
                     el( 'h1', { className: 'cooked-admin-title' }, vars.i18n.title ),
                     el( 'p', { className: 'cooked-admin-subtitle' }, props.subtitle )

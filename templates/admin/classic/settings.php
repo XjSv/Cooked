@@ -21,7 +21,7 @@ $cooked_settings_tabs_fields = $cooked_settings->tabs_fields();
         <?php submit_button( __( 'Update Settings', 'cooked' ), 'primary', 'submit', false ); ?>
     </div>
 
-    <div class="cooked-settings-header">
+    <div class="cooked-settings-header<?php echo class_exists( 'Cooked_Pro_Plugin' ) ? ' is-pro' : ''; ?>">
         <i class="cooked-icon cooked-icon-cooked-icon"></i><?php esc_html_e( 'Cooked Settings', 'cooked' ); ?>
     </div>
     <div id="cooked-settings-panel" class="wrap">

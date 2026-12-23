@@ -99,7 +99,8 @@ $cooked_uninstall_site = static function () use ( &$cooked_shared_user_meta_need
 	$cooked_recipe_ids = get_posts(
 		[
 			'post_type'      => [ 'cp_recipe', 'cp_recipe_template' ],
-			'post_status'    => 'any',
+			// 'any' skips the statuses that are excluded from searches, such as trash and auto-draft.
+			'post_status'    => array_merge( [ 'any' ], array_values( get_post_stati( [ 'exclude_from_search' => true ] ) ) ),
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
 			'nopaging'       => true,

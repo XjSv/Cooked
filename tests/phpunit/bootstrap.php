@@ -757,6 +757,10 @@ function get_posts( $args = [] ) {
     $GLOBALS['_cooked_test_get_posts_args'] = $args;
     return isset( $GLOBALS['_cooked_test_get_posts'] ) ? $GLOBALS['_cooked_test_get_posts'] : [];
 }
+function get_post_stati( $args = [] ) {
+    $hidden = [ 'trash' => 'trash', 'auto-draft' => 'auto-draft' ];
+    return ! empty( $args['exclude_from_search'] ) ? $hidden : [ 'publish' => 'publish', 'draft' => 'draft' ] + $hidden;
+}
 function wp_delete_post( $postid = 0, $force_delete = false ) {
     if ( ! empty( $GLOBALS['_cooked_test_delete_post_throws'] ) ) {
         throw new RuntimeException( 'Interrupted' );

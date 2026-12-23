@@ -77,6 +77,7 @@ class UninstallTest extends FilterTestCase {
         $this->assertArrayNotHasKey( 'cooked_template_switch', $GLOBALS['_cooked_test_options'] );
         $this->assertArrayNotHasKey( 'cooked_modern_notice', $GLOBALS['_cooked_test_options'] );
         $this->assertContains( \Cooked\Recipe\Templates::POST_TYPE, $GLOBALS['_cooked_test_get_posts_args']['post_type'] );
+        $this->assertSame( [ 'any', 'trash', 'auto-draft' ], $GLOBALS['_cooked_test_get_posts_args']['post_status'] );
         $this->assertSame( 'Mimis', $GLOBALS['_cooked_test_options']['blogname'] );
         $this->assertSame( [ 42, 43 ], $GLOBALS['_cooked_test_deleted_posts'] );
         $this->assertFileDoesNotExist( $upload . '/cooked/images/recipes/photo.jpg' );

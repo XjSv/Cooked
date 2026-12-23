@@ -22,7 +22,8 @@ $stat-text: var(--cooked-color-accent-text);
     align-items: center;
     justify-content: flex-start;
     gap: $info-gap-y $info-gap-x;
-    margin: 0 0 ck(1.5);
+    margin-top: 0; // The side margins are the theme's: some center the content with them.
+    margin-bottom: ck(1.5);
     padding: 0;
 }
 

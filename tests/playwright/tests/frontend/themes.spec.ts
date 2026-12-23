@@ -251,6 +251,24 @@ test.describe('Theme styles that must not leak in', () => {
     expect((await style(page, 'section.cooked-recipe-loader')).padding).toBe('0px');
   });
 
+  for (const width of [1280, 600]) {
+    test(`Twenty Twenty, info bar in line with the text, ${width}px`, async ({ page, context, baseURL }) => {
+      const preview = LIGHT_THEMES['Twenty Twenty'];
+      skipMissing(preview);
+      await page.setViewportSize({ width, height: 900 });
+      await previewTheme(context, baseURL!, { ...preview, layout: 'classic', withoutPro: true, settings: DEFAULTS });
+      await recipe(page);
+      const edges = (selector: string) => page.locator(selector).evaluateAll((elements) => elements.map((element) => {
+        const { left, right } = element.getBoundingClientRect();
+        return [left, right];
+      }));
+      const [text] = await edges('.cooked-recipe-ingredients');
+      const bars = await edges('.cooked-recipe-info');
+      expect(bars.length).toBeGreaterThan(0);
+      expect(bars).toEqual(bars.map(() => text));
+    });
+  }
+
   for (const [mode, darkMode, background] of [['light', 'off', 'd1e4dd'], ['dark', 'enabled', '28303d']]) {
     test(`Twenty Twenty-One, colors of every button, ${mode}`, async ({ page, context, baseURL }) => {
       const preview = { theme: 'twentytwentyone', mods: { background_color: background } };

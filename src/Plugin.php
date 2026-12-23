@@ -533,6 +533,7 @@ final class Plugin {
         $Cooked_Recipes = new \Cooked_Recipes();
         require_once COOKED_DIR . 'src/functions.php';
         add_action( 'init', [ 'Cooked_Allergens', 'init' ] );
+        add_action( 'init', [ \Cooked\Recipe\Checklist::class, 'init' ] );
 
         if ( defined( 'WP_CLI' ) && WP_CLI ) {
             \WP_CLI::add_command( 'cooked tools', 'Cooked_CLI_Tools_Command' );

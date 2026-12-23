@@ -19,7 +19,7 @@ Since 2.0 both plugins keep their classes in `src/`, loaded by Composer (PSR-4):
 2. Defines `COOKED_DEV` (if not already set), `COOKED_VERSION`, `COOKED_REQUIRES_PRO`
 3. `Cooked\Plugin::instance()` (singleton, alias `Cooked_Plugin`):
    - `setup_constants()`: `COOKED_DIR`, `COOKED_URL`, `COOKED_FOLDER`, etc.
-   - `includes()`: creates the `$Cooked_Recipes` global, requires `src/functions.php` (global recipe-editor functions), hooks `Cooked_Allergens::init`, registers the WP-CLI command
+   - `includes()`: creates the `$Cooked_Recipes` global, requires `src/functions.php` (global recipe-editor functions), hooks `Cooked_Allergens::init` and `Cooked\Recipe\Checklist::init`, registers the WP-CLI command
    - Instantiates the core objects. `admin_enqueues` exists only in the admin, `enqueues` only on the front end
    - `module_setup()`: scans `COOKED_DIR/modules/`, then `cooked-modules/` in the parent and child themes
    - Hooks `initialize_plugin_support()` (Yoast, Rank Math) to `init`

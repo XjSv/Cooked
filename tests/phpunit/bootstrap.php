@@ -375,7 +375,9 @@ function get_permalink( $post_id = 0 ) {
     $id = is_object( $post_id ) ? $post_id->ID : $post_id;
     return 'http://example.com/recipe/' . (int) $id . '/';
 }
-function has_post_thumbnail( $post_id = 0 ) { return false; }
+function has_post_thumbnail( $post_id = 0 ) { return ! empty( $GLOBALS['_cooked_test_thumbnails'][ $post_id ] ); }
+function post_type_supports( $post_type, $feature ) { return true; }
+function current_theme_supports( $feature, ...$args ) { return $GLOBALS['_cooked_test_theme_support'] ?? true; }
 function get_the_post_thumbnail( $post_id = 0, $size = 'post-thumbnail', $attr = [] ) { return ''; }
 function get_the_post_thumbnail_url( $post_id = 0, $size = 'post-thumbnail' ) { return ''; }
 function get_post( $post_id = null, $output = OBJECT, $filter = 'raw' ) {

@@ -583,6 +583,8 @@ class Enqueues {
                     'i18n_confirm_calculate_related' => __( 'Pre-calculate related recipes for all published recipes? This may take a while on large sites.', 'cooked' ),
                     /* translators: 1: date and time, 2: number of recipes */
                     'i18n_last_calculated'           => __( 'Last: %1$s · %2$s recipes', 'cooked' ),
+                    'i18n_needs_attention'           => __( 'Needs attention', 'cooked' ),
+                    'checklist_states'               => \Cooked\Recipe\Checklist::states(),
                     'wp_editor_roles_allowed'        => $wp_editor_roles_allowed ? '1' : '',
                     'cooked_import_nonce'            => wp_create_nonce( 'cooked_admin_import' ),
                     'cooked_migrate_nonce'           => wp_create_nonce( 'cooked_migrate_recipes' ),
@@ -617,6 +619,7 @@ class Enqueues {
                     wp_enqueue_script( 'cooked-layout-editor', COOKED_URL . 'assets/js/cooked-layout-editor.js', [ 'cooked-admin-functions' ], COOKED_VERSION, true );
                     wp_enqueue_script( 'cooked-template-switch', COOKED_URL . 'assets/js/cooked-template-switch.js', [ 'cooked-admin-functions' ], COOKED_VERSION, true );
                     wp_enqueue_script( 'cooked-migration', COOKED_URL . 'assets/js/cooked-migration.js', [ 'cooked-admin-functions' ], COOKED_VERSION, true );
+                    wp_enqueue_script( 'cooked-recipe-assistant', COOKED_URL . 'assets/js/cooked-recipe-assistant.js', [ 'cooked-admin-functions' ], COOKED_VERSION, true );
                 }
             endif;
         }

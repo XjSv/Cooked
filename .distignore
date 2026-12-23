@@ -44,4 +44,7 @@ notes
 /composer.lock
 /.npmrc
 .gitattributes
+.pcpignore
+/test-results
+/playwright-report
 phpstan-baseline.neon

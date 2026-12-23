@@ -557,7 +557,7 @@ class Settings {
     }
 
     /**
-     * Deletes all Cooked settings.
+     * Reloads the global settings. The saved settings stay as they are.
      *
      * @return void
      */

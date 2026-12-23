@@ -19,6 +19,7 @@ define( 'COOKED_FOLDER', 'cooked' );
 define( 'COOKED_PLUGIN_FILE', COOKED_DIR . 'cooked.php' );
 define( 'OBJECT', 'OBJECT' );
 define( 'HOUR_IN_SECONDS', 3600 );
+define( 'KB_IN_BYTES', 1024 );
 
 /**
  * Translation stubs
@@ -250,6 +251,7 @@ function network_admin_url( $path = '' ) { return is_multisite() ? 'http://examp
 function get_home_url() { return 'http://example.com/'; }
 function get_template_directory() { return '/fake/theme/dir'; }
 function get_stylesheet_directory() { return '/fake/theme/dir'; }
+function get_theme_root() { return dirname( $GLOBALS['_cooked_test_theme_dirs'][0] ?? '/fake/theme' ); }
 function trailingslashit( $string ) { return rtrim( $string, '/' ) . '/'; }
 function untrailingslashit( $string ) { return rtrim( $string, '/' ); }
 

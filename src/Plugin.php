@@ -230,6 +230,14 @@ final class Plugin {
     public $pro_compat;
 
     /**
+     * Site Health test Object.
+     *
+     * @var \Cooked\Admin\SiteHealth
+     * @since 2.0.0
+     */
+    public $site_health;
+
+    /**
      * Recipe templates Object.
      *
      * @var \Cooked\Recipe\Templates
@@ -311,6 +319,7 @@ final class Plugin {
             self::$instance->multilingual    = new \Cooked_Multilingual();
             self::$instance->pixwell         = new \Cooked_Pixwell();
             self::$instance->pro_compat      = new \Cooked\Admin\ProCompat();
+            self::$instance->site_health     = new \Cooked\Admin\SiteHealth();
 
             if ( is_admin() ) {
                 self::$instance->templates_screen = new \Cooked\Admin\TemplatesScreen();

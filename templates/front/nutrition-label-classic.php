@@ -8,6 +8,7 @@
  * @package     Cooked
  * @subpackage  Templates
  * @since       2.0.0
+ * @version     2.0.0
  */
 
 defined( 'ABSPATH' ) || exit;

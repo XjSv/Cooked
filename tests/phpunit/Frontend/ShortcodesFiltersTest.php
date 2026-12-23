@@ -450,6 +450,65 @@ class ShortcodesFiltersTest extends FilterTestCase {
         $this->assertStringNotContainsString( 'cooked-directions-progress', $amp );
     }
 
+    /** A recipe whose ingredients and steps can both be ticked. */
+    private function seed_tickable_recipe() {
+        $GLOBALS['_cooked_settings']['direction_checkboxes'] = [ 'enabled' ];
+        $GLOBALS['recipe_settings']['ingredients'] = [
+            'h1' => [ 'section_heading_name' => 'Dough' ],
+            'a7' => [ 'amount' => '2', 'measurement' => 'cup', 'name' => 'flour' ],
+        ];
+        $GLOBALS['recipe_settings']['directions'] = [
+            'h2' => [ 'section_heading_name' => 'Prep' ],
+            'b9' => [ 'content' => 'Mix well' ],
+        ];
+    }
+
+    private function assert_no_progress_markup( $html ) {
+        $this->assertStringNotContainsString( 'data-recipe-id', $html );
+        $this->assertStringNotContainsString( 'data-key', $html );
+        $this->assertStringNotContainsString( 'cooked-progress-clear', $html );
+    }
+
+    public function test_tickable_lists_carry_the_recipe_and_item_keys() {
+        $this->seed_tickable_recipe();
+
+        $ingredients = $this->shortcodes->cooked_ingredients_shortcode( [] );
+        $directions  = $this->shortcodes->cooked_directions_shortcode( [] );
+
+        foreach ( [ 'a7' => $ingredients, 'b9' => $directions ] as $key => $html ) {
+            $this->assertStringContainsString( 'data-recipe-id="1"', $html );
+            $this->assertStringContainsString( 'data-key="' . $key . '"', $html );
+            $this->assertSame( 1, substr_count( $html, 'data-key=' ) );
+            $this->assertSame( 1, preg_match_all( '/<button[^>]*cooked-progress-clear[^>]* hidden>/', $html ) );
+        }
+    }
+
+    public function test_lists_that_cannot_be_ticked_have_no_progress_markup() {
+        $this->seed_tickable_recipe();
+
+        $this->assert_no_progress_markup( $this->shortcodes->cooked_ingredients_shortcode( [ 'checkboxes' => 'false' ] ) );
+        $this->assert_no_progress_markup( $this->shortcodes->cooked_directions_shortcode( [ 'numbers' => 'false' ] ) );
+
+        unset( $GLOBALS['_cooked_settings']['direction_checkboxes'] );
+        $this->assert_no_progress_markup( $this->shortcodes->cooked_directions_shortcode( [] ) );
+    }
+
+    public function test_print_view_and_feeds_have_no_progress_markup() {
+        $this->seed_tickable_recipe();
+
+        $_GET['print'] = '1';
+        $GLOBALS['_cooked_test_is_singular'] = true;
+        $print = $this->shortcodes->cooked_ingredients_shortcode( [] ) . $this->shortcodes->cooked_directions_shortcode( [] );
+        unset( $_GET['print'], $GLOBALS['_cooked_test_is_singular'] );
+
+        $GLOBALS['_cooked_test_is_feed'] = true;
+        $feed = $this->shortcodes->cooked_ingredients_shortcode( [] ) . $this->shortcodes->cooked_directions_shortcode( [] );
+        unset( $GLOBALS['_cooked_test_is_feed'] );
+
+        $this->assert_no_progress_markup( $print );
+        $this->assert_no_progress_markup( $feed );
+    }
+
     protected function seed_related_recipe( $post_id ) {
         $post = (object) [
             'ID'           => $post_id,

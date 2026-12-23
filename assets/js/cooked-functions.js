@@ -48,12 +48,8 @@ var cooked_loading = false;
                 });
             });
 
-            Cooked_Ingredient_Boxes.on( 'click',function(e){
-                var thisCheckbox = $(this),
-                    checked = !thisCheckbox.hasClass( 'cooked-checked' );
-
-                thisCheckbox.toggleClass( 'cooked-checked', checked ).attr( 'aria-checked', checked ? 'true' : 'false' );
-                thisCheckbox.parent().toggleClass( 'cooked-checked', checked );
+            Cooked_Ingredient_Boxes.on( 'click', function() {
+                toggle_cooked_checkbox( $(this) );
             });
 
             Cooked_Ingredient_Boxes.on( 'keydown', function(e) {
@@ -65,19 +61,140 @@ var cooked_loading = false;
         }
 
         $(document).on('click', '.cooked-directions-checkable .cooked-direction-number', function() {
-            var $number = $(this),
-                $directions = $number.closest('.cooked-directions-checkable'),
-                checked = !$number.hasClass('cooked-checked');
-
-            $number.toggleClass('cooked-checked', checked).attr('aria-checked', checked ? 'true' : 'false');
-            $number.closest('.cooked-direction').toggleClass('cooked-checked', checked);
-            $directions.find('.cooked-directions-done-count').text($directions.find('.cooked-direction-number.cooked-checked').length);
+            toggle_cooked_checkbox( $(this) );
         });
 
         $(document).on('keydown', '.cooked-directions-checkable .cooked-direction-number', function(e) {
             if ('Enter' === e.key || ' ' === e.key) {
                 e.preventDefault();
                 $(this).trigger('click');
+            }
+        });
+
+        // Ticked ingredients and steps, kept in the browser: { recipeId: { t, ingredients: [keys], steps: [keys] } }
+        var progressKey = 'cooked:v1:' + cooked_functions_js_vars.blog_id + ':progress';
+        var progressLifetime = 48 * 60 * 60 * 1000;
+        var progressStored = true;
+        var progress = {};
+
+        // Read again before each change, as another tab may have saved since.
+        function read_cooked_progress() {
+            if (!progressStored) {
+                return;
+            }
+            try {
+                var stored = JSON.parse(window.localStorage.getItem(progressKey));
+                progress = $.isPlainObject(stored) ? stored : {};
+            } catch (err) {
+                progress = {};
+            }
+        }
+
+        function save_cooked_progress() {
+            try {
+                if ($.isEmptyObject(progress)) {
+                    window.localStorage.removeItem(progressKey);
+                } else {
+                    window.localStorage.setItem(progressKey, JSON.stringify(progress));
+                }
+            } catch (err) {
+                // Without storage, ticks last until the page is closed.
+                progressStored = false;
+            }
+        }
+
+        function set_cooked_checkbox( $box, checked ) {
+            $box.toggleClass('cooked-checked', checked).attr('aria-checked', checked ? 'true' : 'false');
+            $box.parent().toggleClass('cooked-checked', checked);
+        }
+
+        function count_cooked_steps( $list ) {
+            var $count = $list.find('.cooked-directions-done-count'),
+                done = String($list.find('.cooked-direction-number.cooked-checked').length);
+
+            // Screen readers announce the counter whenever it is written.
+            if ($count.text() !== done) {
+                $count.text(done);
+            }
+        }
+
+        // Shows the stored ticks in every copy of the recipe: the page, embeds and Cook Mode.
+        function apply_cooked_progress( recipeId ) {
+            var entry = progress[recipeId] || {};
+
+            $('.cooked-recipe-ingredients, .cooked-recipe-directions').filter(function() {
+                return $(this).attr('data-recipe-id') === String(recipeId);
+            }).each(function() {
+                var $list = $(this),
+                    keys = entry[$list.hasClass('cooked-recipe-ingredients') ? 'ingredients' : 'steps'] || [];
+
+                $list.find('[data-key]').each(function() {
+                    set_cooked_checkbox(
+                        $(this).children('.cooked-ingredient-checkbox, .cooked-direction-number'),
+                        keys.indexOf($(this).attr('data-key')) !== -1
+                    );
+                });
+
+                count_cooked_steps($list);
+                $list.children('.cooked-progress-clear').prop('hidden', !$list.find('.cooked-checked').length);
+            });
+        }
+
+        function toggle_cooked_checkbox( $box ) {
+            var $list = $box.closest('.cooked-recipe-ingredients, .cooked-recipe-directions'),
+                recipeId = $list.attr('data-recipe-id'),
+                key = $box.parent().attr('data-key'),
+                checked = !$box.hasClass('cooked-checked');
+
+            if (!recipeId || !key) {
+                set_cooked_checkbox($box, checked);
+                count_cooked_steps($list);
+                return;
+            }
+
+            read_cooked_progress();
+
+            var type = $list.hasClass('cooked-recipe-ingredients') ? 'ingredients' : 'steps',
+                entry = $.extend({ ingredients: [], steps: [] }, progress[recipeId]);
+
+            entry.t = Date.now();
+            entry[type] = entry[type].filter(function(stored) {
+                return stored !== key;
+            });
+            if (checked) {
+                entry[type].push(key);
+            }
+
+            if (entry.ingredients.length || entry.steps.length) {
+                progress[recipeId] = entry;
+            } else {
+                delete progress[recipeId];
+            }
+
+            save_cooked_progress();
+            apply_cooked_progress(recipeId);
+        }
+
+        $(document).on('click', '.cooked-progress-clear', function() {
+            var $list = $(this).parent(),
+                recipeId = $list.attr('data-recipe-id');
+
+            read_cooked_progress();
+            delete progress[recipeId];
+            save_cooked_progress();
+            apply_cooked_progress(recipeId);
+
+            // The button is hidden now, so keyboard focus moves to the checkbox above it.
+            $list.find('.cooked-ingredient-checkbox, .cooked-direction-number').last().trigger('focus');
+        });
+
+        read_cooked_progress();
+        $.each(progress, function(recipeId, entry) {
+            if (!entry || !(entry.t > Date.now() - progressLifetime)) {
+                delete progress[recipeId];
+                save_cooked_progress();
+            } else {
+                apply_cooked_progress(recipeId);
             }
         });
 
@@ -1165,6 +1282,7 @@ var cooked_loading = false;
                 var Cooked_Ingredient_Boxes = New_FSM_Container.find('.cooked-ingredient-checkbox');
                 init_cooked_timers(Cooked_Timers);
                 init_cooked_ingredients(Cooked_Ingredient_Boxes);
+                apply_cooked_progress($(this).data('recipe-id'));
 
                 // Enable wake lock aka "Hands Free Cooking Mode" (Keeps the screen from going dark).
                 noSleep.enable();

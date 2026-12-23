@@ -1679,13 +1679,18 @@ class Shortcodes {
         do_action( 'cooked_ingredients_shortcode_before', $recipe_settings );
 
         if ( isset( $recipe_settings['ingredients'] ) && ! empty( $recipe_settings['ingredients'] ) ) :
-            echo '<div class="cooked-recipe-ingredients">';
+            $remember = $checkboxes && self::can_remember_progress();
+
+            echo '<div class="cooked-recipe-ingredients"' . ( $remember ? ' data-recipe-id="' . esc_attr( (string) $recipe_settings['id'] ) . '"' : '' ) . '>';
             if ( rest_sanitize_boolean( $atts['show_header'] ) ) {
                 echo '<h2 class="cooked-block-title">' . esc_html__( 'Ingredients', 'cooked' ) . '</h2>';
             }
-			foreach ( $recipe_settings['ingredients'] as $ing ) :
-				\Cooked_Recipes::single_ingredient( $ing, $checkboxes );
+			foreach ( $recipe_settings['ingredients'] as $key => $ing ) :
+				\Cooked_Recipes::single_ingredient( $ing, $checkboxes, false, $remember ? (string) $key : '' );
                 endforeach;
+            if ( $remember ) {
+                self::clear_progress_button();
+            }
             echo '</div>';
         endif;
 
@@ -1725,12 +1730,15 @@ class Shortcodes {
             && in_array( 'enabled', $_cooked_settings['direction_checkboxes'], true );
 
         $atts['checkable'] = $checkable;
+        $remember          = $checkable && self::can_remember_progress();
 
         ob_start();
 
         if ( isset( $recipe_settings['directions'] ) && ! empty( $recipe_settings['directions'] ) ) {
             ob_start();
-			foreach ( $recipe_settings['directions'] as $dir ) {
+			foreach ( $recipe_settings['directions'] as $key => $dir ) {
+				$atts['key'] = $remember ? (string) $key : '';
+
 				if ( ! isset( $dir['section_heading_name'] ) ) {
 					++$step;
 					$number = $numbers ? $step : false;
@@ -1742,7 +1750,7 @@ class Shortcodes {
 			}
             $steps_html = (string) ob_get_clean();
 
-            echo '<div class="cooked-recipe-directions' . ( $checkable ? ' cooked-directions-checkable' : '' ) . '">';
+            echo '<div class="cooked-recipe-directions' . ( $checkable ? ' cooked-directions-checkable' : '' ) . '"' . ( $remember ? ' data-recipe-id="' . esc_attr( (string) $recipe_settings['id'] ) . '"' : '' ) . '>';
             if ( rest_sanitize_boolean( (string) ( $atts['show_header'] ?? '' ) ) ) {
                 echo '<h2 class="cooked-block-title">' . esc_html__( 'Directions', 'cooked' ) . '</h2>';
             }
@@ -1756,10 +1764,33 @@ class Shortcodes {
                 ) . '</div>';
             }
             echo $steps_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in single_direction().
+            if ( $remember ) {
+                self::clear_progress_button();
+            }
             echo '</div>';
         }
 
         return (string) ob_get_clean();
+    }
+
+    /**
+     * Whether the browser can remember the ticks of the recipe being shown.
+     *
+     * @return bool
+     */
+    private static function can_remember_progress() {
+        global $recipe_settings;
+
+        return ! empty( $recipe_settings['id'] ) && ! \Cooked_Recipes::is_print_request() && ! is_feed();
+    }
+
+    /**
+     * Prints the button that clears a recipe's ticks. The script shows it once something is ticked.
+     *
+     * @return void
+     */
+    private static function clear_progress_button() {
+        echo '<button type="button" class="cooked-progress-clear has-background has-text-color" aria-label="' . esc_attr__( 'Clear all checkmarks', 'cooked' ) . '" hidden>' . esc_html__( 'Clear', 'cooked' ) . '</button>';
     }
 
     /**

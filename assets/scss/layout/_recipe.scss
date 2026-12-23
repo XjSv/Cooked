@@ -237,6 +237,40 @@ body .cooked-post-featured-image img {
     opacity: 0.5;
 }
 
+/* Clears the ticks. Each list shows its own below it, so nothing above a tick moves. */
+button.cooked-progress-clear[type="button"].has-background.has-text-color {
+    width: auto;
+    min-width: 0;
+    min-height: ck(1.5);
+    margin: ck(1) 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--cooked-radius-sm);
+    background: none !important; // Themes style every button this way.
+    box-shadow: none;
+    color: var(--cooked-color-text-soft) !important;
+    font: inherit;
+    font-size: ck(0.875);
+    line-height: ck(1.5);
+    letter-spacing: normal;
+    text-decoration: underline !important;
+    text-transform: none;
+    cursor: pointer;
+}
+
+button.cooked-progress-clear[type="button"].has-background.has-text-color:hover {
+    color: inherit !important;
+}
+
+button.cooked-progress-clear[type="button"].has-background.has-text-color:focus-visible {
+    outline: var(--cooked-focus-ring);
+    outline-offset: 2px;
+}
+
+.cooked-progress-clear[hidden] {
+    display: none;
+}
+
 /* Recipe Excerpt */
 .cooked-recipe-excerpt {
     display: block;

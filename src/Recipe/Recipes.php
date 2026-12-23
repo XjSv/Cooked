@@ -2483,9 +2483,10 @@ endif;
      * @param array<string, mixed> $ing        Ingredient.
      * @param bool|string          $checkboxes Show a checkbox.
      * @param bool                 $plain_text Return plain text instead of printing HTML.
+     * @param string               $key        Ingredient key, to remember its tick.
      * @return string|void
      */
-    public static function single_ingredient( $ing, $checkboxes = true, $plain_text = false ) {
+    public static function single_ingredient( $ing, $checkboxes = true, $plain_text = false, $key = '' ) {
         global $recipe_settings;
 
         $Cooked_Measurements = new \Cooked_Measurements();
@@ -2598,7 +2599,7 @@ endif;
 				ob_end_clean(); // Plain text is returned, not buffered.
 				return $output;
 			} else {
-				echo '<div itemprop="recipeIngredient" class="cooked-single-ingredient cooked-ingredient' . ( ! $checkboxes ? ' cooked-ing-no-checkbox' : '' ) . '">';
+				echo '<div itemprop="recipeIngredient" class="cooked-single-ingredient cooked-ingredient' . ( ! $checkboxes ? ' cooked-ing-no-checkbox' : '' ) . '"' . ( '' !== $key ? ' data-key="' . esc_attr( $key ) . '"' : '' ) . '>';
 					echo ( $checkboxes ? '<span class="cooked-ingredient-checkbox"></span>' : '' );
 					do_action( 'cooked_ingredient_after_checkbox', $ing );
 					echo ( $amount ? '<span class="cooked-ing-amount" data-decimal="' . esc_attr( (string) $float_amount ) . '">' . wp_kses_post( (string) $amount ) . '</span> <span class="cooked-ing-measurement">' . wp_kses_post( (string) $measurement ) . '</span> ' : '' );
@@ -2726,7 +2727,7 @@ endif;
                 /* translators: singular and plural "steps" */
                 $step_string = sprintf( __( 'Step %d', 'cooked' ), $step );
 
-                echo '<div id="cooked-single-direction-step-' . esc_attr( (string) ( $step ? $step : $number ) ) . '" class="cooked-single-direction cooked-direction' . ( $image ? ' cooked-direction-has-image' : '' ) . ( $number ? ' cooked-direction-has-number' . ( $number > 9 ? '-wide' : '' ) : '' ) . '"' . ( $step ? ' data-step="' . esc_attr( $step_string ) . '"' : '' ) . '>';
+                echo '<div id="cooked-single-direction-step-' . esc_attr( (string) ( $step ? $step : $number ) ) . '" class="cooked-single-direction cooked-direction' . ( $image ? ' cooked-direction-has-image' : '' ) . ( $number ? ' cooked-direction-has-number' . ( $number > 9 ? '-wide' : '' ) : '' ) . '"' . ( $step ? ' data-step="' . esc_attr( $step_string ) . '"' : '' ) . ( isset( $atts['key'] ) && '' !== $atts['key'] ? ' data-key="' . esc_attr( $atts['key'] ) . '"' : '' ) . '>';
 				if ( $number && ! empty( $atts['checkable'] ) ) {
 					/* translators: %d: step number. */
 					$check_label = sprintf( __( 'Mark step %d as done', 'cooked' ), $number );

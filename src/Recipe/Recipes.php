@@ -1482,7 +1482,7 @@ endif;
         do_action( 'cooked_check_recipe_query' );
 
         $list_filters          = self::list_tax_query( $atts );
-        self::$list_taxonomies = array_column( array_filter( $list_filters, [ __CLASS__, 'is_inclusion_clause' ] ), 'taxonomy' );
+        self::$list_taxonomies = self::inclusion_taxonomies( $list_filters );
         $use_defaults          = ! isset( $atts['browse_defaults'] ) || $atts['browse_defaults'];
 
         if ( isset( $_cooked_settings['recipe_taxonomies'] ) && ! empty( $_cooked_settings['recipe_taxonomies'] ) ) :
@@ -1684,6 +1684,27 @@ endif;
         }
 
         return $chosen;
+    }
+
+    /**
+     * The taxonomies a taxonomy query limits recipes by, including those in nested groups.
+     *
+     * @since 2.0.0
+     * @param array<int|string, mixed> $tax_query Taxonomy query.
+     * @return string[]
+     */
+    private static function inclusion_taxonomies( $tax_query ) {
+        $taxonomies = [];
+
+        foreach ( $tax_query as $clause ) {
+            if ( self::is_inclusion_clause( $clause ) ) {
+                $taxonomies[] = $clause['taxonomy'];
+            } elseif ( is_array( $clause ) && ! isset( $clause['taxonomy'] ) ) {
+                $taxonomies = array_merge( $taxonomies, self::inclusion_taxonomies( $clause ) );
+            }
+        }
+
+        return $taxonomies;
     }
 
     /**

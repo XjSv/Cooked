@@ -1724,6 +1724,32 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertSame( $either, $tax_query[1] );
     }
 
+    public function test_a_nested_filter_added_by_code_replaces_the_default() {
+        $either = [
+            'relation' => 'OR',
+            [ 'taxonomy' => 'cp_recipe_category', 'terms' => [ 6 ] ],
+            [ 'taxonomy' => 'cp_recipe_cuisine', 'terms' => [ 7 ] ],
+        ];
+        $add    = function ( $clause ) {
+            return function ( $tax_query ) use ( $clause ) {
+                $tax_query[] = $clause;
+                return $tax_query;
+            };
+        };
+
+        $this->assertSame( [ $either ], $this->list_filters( [], [], $add( $either ) ) );
+
+        $chosen = $this->list_filters( [], [ 'cp_recipe_category' => 'mains' ], $add( $either ) );
+        $this->assertSame( [ 5 ], $chosen[0]['terms'] );
+        $this->assertSame( $either, $chosen[1] );
+
+        // A group that only leaves recipes out keeps the default.
+        $exclusion = [ [ 'taxonomy' => 'cp_recipe_category', 'terms' => [ 6 ], 'operator' => 'NOT IN' ] ];
+        $tax_query = $this->list_filters( [], [], $add( $exclusion ) );
+        $this->assertSame( [ 5 ], $tax_query[0]['terms'] );
+        $this->assertSame( $exclusion, $tax_query[1] );
+    }
+
     public function test_the_single_direction_html_filter() {
         $output = $this->with_filter(
             'cooked_single_direction_html',

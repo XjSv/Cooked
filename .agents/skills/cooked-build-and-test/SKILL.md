@@ -32,6 +32,7 @@ ddev phpunit cooked-pro                   # or: ddev phpunit pro
 - PHPStan has a baseline (`phpstan-baseline.neon`) of existing findings. Fix what your change introduces instead of adding to the baseline.
 - PHPCS may insert tabs when auto-fixing. The project uses 4 spaces; convert them back.
 - PHPUnit tests are in `tests/phpunit/{Group}/{Name}Test.php`, grouped like `src/`. `tests/phpunit/bootstrap.php` stubs the WordPress functions; add any that are missing.
+- Use single ingredient amounts (`2`, `1 1/2`) in test data, here and in Playwright. Ranges such as `2-3` are not supported by design (see `cooked-recipe-data`); use one only to test that it is detected and flagged.
 - Data providers are `public static` and attached with a `/** @dataProvider name */` annotation.
 
 ## Browser tests (Playwright)

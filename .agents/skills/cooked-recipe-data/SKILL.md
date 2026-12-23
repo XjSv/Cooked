@@ -85,6 +85,14 @@ $recipe_settings['ingredients'] = [
 ];
 ```
 
+#### Amounts are single numbers
+
+`amount` (also a substitute's) holds one number: `2`, `0.5`, `1/2`, `1 1/2` or `½`. Ranges such as `2-3` are not supported, by design: servings scaling and unit conversion need one number. Do not add support for them or use them as sample data.
+
+A range that is entered anyway is flagged, not converted: `Cooked_Measurements::is_range()` detects it, the editor and Bulk Add show a warning, and the importers list it in their results (`range_report()`). Bulk Add keeps such a line whole as the ingredient's name. The range belongs in the name, with one number or nothing as the amount.
+
+This is only about amounts. A step's text can say "25 to 30 minutes".
+
 ### Direction structure
 
 ```php

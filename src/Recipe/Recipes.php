@@ -9,6 +9,8 @@
 
 namespace Cooked\Recipe;
 
+use Cooked\System\TemplateLoader;
+
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -948,7 +950,7 @@ endif;
         self::$rendering_print = true;
         remove_action( 'wp_head', [ 'Cooked_SEO', 'print_page_schema' ] );
         add_action( 'wp_enqueue_scripts', 'cooked_print_enqueues', 99 );
-        load_template( COOKED_DIR . 'templates/front/recipe-print.php', false );
+        load_template( TemplateLoader::locate( 'recipe-print.php', COOKED_DIR . 'templates/front/recipe-print.php' ), false );
         exit;
     }
 
@@ -1611,9 +1613,8 @@ endif;
 
         try {
             ob_start();
-            $recipes                 = \Cooked_Recipes::get( $recipe_args );
-            $theme_template_override = locate_template( 'recipe-list.php' );
-            $theme_template_override ? load_template( $theme_template_override, false ) : load_template( COOKED_DIR . 'templates/front/recipe-list.php', false );
+            $recipes = \Cooked_Recipes::get( $recipe_args );
+            load_template( TemplateLoader::locate( 'recipe-list.php', COOKED_DIR . 'templates/front/recipe-list.php' ), false );
             wp_reset_postdata();
             \Cooked_Settings::reset();
 
@@ -1722,7 +1723,7 @@ endif;
      * @return void
      */
     public static function list_style_grid( $atts = [] ) {
-        load_template( COOKED_DIR . 'templates/front/recipe-single.php', false, $atts );
+        load_template( TemplateLoader::locate( 'recipe-single.php', COOKED_DIR . 'templates/front/recipe-single.php' ), false, $atts );
     }
 
     /**
@@ -3316,7 +3317,7 @@ endif;
 
         ob_start();
 
-        include COOKED_DIR . 'templates/front/recipe.php';
+        include TemplateLoader::locate( 'recipe.php', COOKED_DIR . 'templates/front/recipe.php' );
 
         $recipe_content = ob_get_clean();
         global $cooked_recipe_layout_content;

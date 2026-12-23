@@ -1135,7 +1135,15 @@ function load_template( $template, $load_once = true, $args = [] ) {
     }
 }
 
+// Looks in the folders a test sets: the child theme's first, then the parent's.
 function locate_template( $template_names, $load = false, $require_once = true, $args = [] ) {
+    foreach ( (array) $template_names as $name ) {
+        foreach ( $GLOBALS['_cooked_test_theme_dirs'] ?? [] as $dir ) {
+            if ( file_exists( $dir . '/' . $name ) ) {
+                return $dir . '/' . $name;
+            }
+        }
+    }
     return '';
 }
 

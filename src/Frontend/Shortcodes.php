@@ -10,6 +10,7 @@
 namespace Cooked\Frontend;
 
 use Cooked\Recipe\Templates;
+use Cooked\System\TemplateLoader;
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -578,7 +579,7 @@ class Shortcodes {
 
         try {
             ob_start();
-            load_template( COOKED_DIR . 'templates/front/recipe.php', false );
+            load_template( TemplateLoader::locate( 'recipe.php', COOKED_DIR . 'templates/front/recipe.php' ), false );
             $output = do_shortcode( (string) ob_get_clean() );
 
             if ( $output ) {
@@ -1848,9 +1849,9 @@ class Shortcodes {
 
         ob_start();
         if ( $nutrition_tiles ) {
-            include COOKED_DIR . 'templates/front/nutrition-tiles.php';
+            include TemplateLoader::locate( 'nutrition-tiles.php', COOKED_DIR . 'templates/front/nutrition-tiles.php' );
         } else {
-            include COOKED_DIR . 'templates/front/' . $template;
+            include TemplateLoader::locate( $template, COOKED_DIR . 'templates/front/' . $template );
         }
         return (string) ob_get_clean();
     }

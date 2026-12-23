@@ -37,6 +37,6 @@ $nutrition_label['powered_by'] = false;
 
     <details class="cooked-nutrition-tiles-more">
         <summary><?php esc_html_e( 'Full Nutrition Facts label', 'cooked' ); ?></summary>
-        <?php include COOKED_DIR . 'templates/front/' . $template; ?>
+        <?php include \Cooked\System\TemplateLoader::locate( $template, COOKED_DIR . 'templates/front/' . $template ); ?>
     </details>
 </div>

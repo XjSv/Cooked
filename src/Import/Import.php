@@ -317,4 +317,53 @@ class Import {
         echo '<div class="cooked-import-warnings" role="status" style="display:none;"></div>';
         echo '</form>';
     }
+
+    /**
+     * Copies the comments of another plugin's recipe to an imported recipe.
+     *
+     * @since 2.0.0
+     * @param int    $from_id    The other plugin's recipe ID.
+     * @param int    $to_id      The imported recipe ID.
+     * @param string $rating_key The comment meta key that holds a rating.
+     * @return array<int, mixed> The ratings.
+     */
+    public static function copy_comments( $from_id, $to_id, $rating_key ) {
+        $ratings = [];
+        $new_ids = [];
+
+        // By ID, so that a comment is copied before its replies.
+        $comments = get_comments(
+            [
+                'post_id' => $from_id,
+                'orderby' => 'comment_ID',
+                'order'   => 'ASC',
+            ]
+        );
+
+        foreach ( $comments as $comment ) {
+            $new_ids[ (int) $comment->comment_ID ] = (int) wp_insert_comment(
+                [
+                    'comment_post_ID'      => $to_id,
+                    'comment_author'       => $comment->comment_author,
+                    'comment_author_email' => $comment->comment_author_email,
+                    'comment_author_url'   => $comment->comment_author_url,
+                    'comment_content'      => $comment->comment_content,
+                    'comment_type'         => $comment->comment_type,
+                    'comment_parent'       => $new_ids[ (int) $comment->comment_parent ] ?? 0,
+                    'user_id'              => (int) $comment->user_id,
+                    'comment_author_IP'    => $comment->comment_author_IP,
+                    'comment_agent'        => $comment->comment_agent,
+                    'comment_date'         => $comment->comment_date,
+                    'comment_approved'     => $comment->comment_approved,
+                ]
+            );
+
+            $rating = get_comment_meta( $comment->comment_ID, $rating_key, true );
+            if ( ! empty( $rating ) ) {
+                $ratings[] = $rating;
+            }
+        }
+
+        return $ratings;
+    }
 }

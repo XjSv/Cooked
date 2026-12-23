@@ -1402,10 +1402,11 @@ var cookedSortableTouchHandler = function(event) {
                 return;
             }
             window.navigator.clipboard.writeText(code.textContent).then(function() {
-                var label = button.textContent;
+                button.cookedLabel = button.cookedLabel || button.textContent;
                 button.textContent = cooked_admin_functions_js_vars.i18n_copied;
-                window.setTimeout(function() {
-                    button.textContent = label;
+                window.clearTimeout(button.cookedLabelTimer);
+                button.cookedLabelTimer = window.setTimeout(function() {
+                    button.textContent = button.cookedLabel;
                 }, 2000);
             });
         });

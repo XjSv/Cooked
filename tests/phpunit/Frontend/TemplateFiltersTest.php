@@ -234,6 +234,23 @@ class TemplateFiltersTest extends FilterTestCase {
         }
     }
 
+    public function test_list_without_a_hide_excerpt_attribute_shows_excerpts() {
+        $this->seed_recipe();
+        $GLOBALS['wp_query']       = (object) [ 'query' => [] ];
+        $GLOBALS['recipe_classes'] = false;
+        $atts                      = $this->list_view_atts(
+            [
+                'search'     => false,
+                'pagination' => false,
+            ]
+        );
+        $hidden                    = [ 'hide_excerpt' => 'true' ] + $atts;
+        unset( $atts['hide_excerpt'] );
+
+        $this->assertStringContainsString( 'A short excerpt', Cooked_Recipes::list_view( $atts ) );
+        $this->assertStringNotContainsString( 'A short excerpt', Cooked_Recipes::list_view( $hidden ) );
+    }
+
     /** The excerpts a copied list template can read, for each recipe of a list. */
     private function excerpts_in_list() {
         $excerpts = [];

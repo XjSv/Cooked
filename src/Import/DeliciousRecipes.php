@@ -295,33 +295,7 @@ class DeliciousRecipes {
         update_post_meta( $new_recipe_id, '_thumbnail_id', $thumbnail_id );
 
         // Copy comments from old recipe to new recipe.
-        $ratings  = [];
-        $comments = get_comments( [ 'post_id' => $id ] );
-        if ( ! empty( $comments ) ) {
-            foreach ( $comments as $comment ) {
-                $commentdata = [
-                    'comment_post_ID'      => $new_recipe_id,
-                    'comment_author'       => $comment->comment_author,
-                    'comment_author_email' => $comment->comment_author_email,
-                    'comment_author_url'   => $comment->comment_author_url,
-                    'comment_content'      => $comment->comment_content,
-                    'comment_type'         => $comment->comment_type,
-                    'comment_parent'       => (int) $comment->comment_parent,
-                    'user_id'              => (int) $comment->user_id,
-                    'comment_author_IP'    => $comment->comment_author_IP,
-                    'comment_agent'        => $comment->comment_agent,
-                    'comment_date'         => $comment->comment_date,
-                    'comment_approved'     => $comment->comment_approved,
-                ];
-                wp_insert_comment( $commentdata );
-
-                // Rating are stored in the wp_commentmeta table with the key: 'rating'.
-                $rating = get_comment_meta( $comment->comment_ID, 'rating', true );
-                if ( ! empty( $rating ) ) {
-                    $ratings[] = $rating;
-                }
-            }
-        }
+        $ratings = Import::copy_comments( $id, $new_recipe_id, 'rating' );
 
         // Insert recipe ratings meta data.
         $rating_sum     = array_sum( $ratings );

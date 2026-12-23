@@ -800,7 +800,24 @@ function get_post_custom( $post_id = 0 ) {
         $meta
     );
 }
-function get_comments( $args = '' ) { return []; }
+function get_comments( $args = '' ) {
+    $comments = $GLOBALS['_cooked_test_comments'] ?? [];
+    $by_id    = 'comment_ID' === ( $args['orderby'] ?? '' ) && 'ASC' === ( $args['order'] ?? '' );
+    usort(
+        $comments,
+        function ( $a, $b ) use ( $by_id ) {
+            return $by_id ? $a->comment_ID <=> $b->comment_ID : strcmp( $b->comment_date, $a->comment_date );
+        }
+    );
+    return $comments;
+}
+function get_comment_meta( $comment_id, $key = '', $single = false ) {
+    return $GLOBALS['_cooked_test_comment_meta'][ $comment_id ][ $key ] ?? '';
+}
+function wp_insert_comment( $commentdata ) {
+    $GLOBALS['_cooked_test_inserted_comments'][] = $commentdata;
+    return 100 + count( $GLOBALS['_cooked_test_inserted_comments'] );
+}
 function get_object_taxonomies( $object_type, $output = 'names' ) { return []; }
 function wp_insert_post( $postarr = [], $wp_error = false, $fire_after_hooks = true ) {
     $GLOBALS['_cooked_test_inserted_posts'][] = wp_unslash( $postarr );

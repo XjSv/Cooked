@@ -185,4 +185,32 @@ class SEOTest extends TestCase {
         $this->assertSame( 'PT1H45M', $result['totalTime'] );
         $this->assertArrayNotHasKey( 'restTime', $result );
     }
+
+    /**
+     * @dataProvider unsaturated_fats
+     */
+    public function test_schema_values_adds_unsaturated_fats_stored_as_text( $mono, $poly, $expected ) {
+        $GLOBALS['_cooked_settings']['advanced']          = [];
+        $GLOBALS['_cooked_settings']['recipe_taxonomies'] = [];
+
+        $result = Cooked_SEO::schema_values(
+            [
+                'id'        => 1,
+                'nutrition' => [ 'monounsaturated_fat' => $mono, 'polyunsaturated_fat' => $poly ],
+            ]
+        );
+
+        $this->assertSame( $expected, $result['nutrition']['unsaturatedFatContent'] );
+    }
+
+    public function unsaturated_fats() {
+        return [
+            'numbers'       => [ '1.5', '2', '3.5 g' ],
+            'decimal comma' => [ '1,5', '2', '3.5 g' ],
+            'with a unit'   => [ '0.5g', '', '0.5 g' ],
+            'less than'     => [ '<1', '2', '3 g' ],
+            'only text'     => [ 'trace', 'n/a', '' ],
+            'empty'         => [ '', false, '' ],
+        ];
+    }
 }

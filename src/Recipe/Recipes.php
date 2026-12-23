@@ -1454,7 +1454,7 @@ endif;
 
         // Get the attributes for this view.
         // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public globals shared with Cooked Pro and theme templates.
-        $atts = array_change_key_case( (array) $list_atts, CASE_LOWER );
+        $atts = array_change_key_case( (array) $list_atts, CASE_LOWER ) + [ 'hide_excerpt' => false ];
 
         $ls_method = 'list_style_grid';
         $ls_class  = 'Cooked_Recipes';

@@ -2,7 +2,7 @@ import type { BrowserContext, Locator, Page } from '@playwright/test';
 import { test, expect } from '../../utils/fixtures';
 import { blockTitles, getLayout, setLayout, showBlocks, showShortcodes, RECIPE_LAYOUT, TEMPLATE_LAYOUT } from '../../utils/layout-editor';
 import { ADMIN_USER } from '../../utils/users';
-import { deletePost, wpCliArgs } from '../../utils/wp-cli';
+import { deletePost, getCookedSettings, setCookedSettings, wpCliArgs } from '../../utils/wp-cli';
 
 // The blocks and shortcodes views of a layout, on the Templates screen and in the recipe editor.
 
@@ -231,4 +231,23 @@ test('the recipe editor saves the blocks', async ({ adminContext }) => {
   await block(page, 'Featured image').locator('.cooked-layout-down').click();
   await Promise.all([page.waitForURL(/message=\d+/), page.locator('#publish').click()]);
   expect(wpCliArgs(['eval', `echo get_post_meta( ${id}, '_recipe_settings', true )['content'];`])).toBe('<p>[cooked-notes]</p><p>[cooked-image]</p>');
+});
+
+test('a copy button gets its label back after two quick clicks', async ({ adminContext }) => {
+  const settings = getCookedSettings();
+  setCookedSettings({ ...settings, admin_interface: [] });
+  try {
+    const page = await adminContext.newPage();
+    await page.goto('/wp-admin/post-new.php?post_type=cp_recipe', { waitUntil: 'networkidle' });
+    await page.evaluate(() => {
+      Object.defineProperty(window.navigator, 'clipboard', { value: { writeText: () => Promise.resolve() } });
+    });
+    const button = page.locator('.cooked-copy-code').first();
+    await button.dispatchEvent('click');
+    await expect(button).toHaveText('Copied');
+    await button.dispatchEvent('click');
+    await expect(button).toHaveText('Copy');
+  } finally {
+    setCookedSettings(settings);
+  }
 });

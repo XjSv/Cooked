@@ -128,6 +128,15 @@ load_template( TemplateLoader::locate( 'recipe-list.php', COOKED_DIR . 'template
 - Every template has an `@version` line in its header. Raise it to the release's version only when a copy would need the change. Tests fail when the line is missing.
 - `Cooked\Admin\SiteHealth` lists the copies in use that are older than the plugin's file or have no version. It finds core's templates by itself; Pro adds its own through the filter `cooked_overridable_templates`.
 
+## Data Kept in the Browser
+
+`localStorage` keys are `cooked:v1:{blog ID}:{name}` in core and `cookedPro:v1:{blog ID}:{name}` in Pro.
+
+- `v1` is the version of the stored data's format, never the plugin version. Each key has its own.
+- Raise it only when new code can't read what older code saved: a field was renamed or removed or means something else, or the structure changed. Not for a release, and not for a new optional field.
+- When raising it, convert the old data if the visitor would miss it (a shopping list), and remove the old key either way.
+- `sessionStorage` values that only last for one page load need no version.
+
 ## Adding a New Class
 
 1. Create `src/{Group}/{Name}.php` with `namespace Cooked\{Group};` (Pro: `Cooked\Pro\{Group}`) and class `{Name}`.

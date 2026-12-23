@@ -242,14 +242,16 @@
         var previous = null,
             text = layout.before;
 
-        layout.blocks.filter(function(block) {
-            return !block.hidden;
-        }).forEach(function(block, index) {
-            var gap = index ? layout.gaps[index - 1] || '' : '',
+        layout.blocks.forEach(function(block, index) {
+            // A hidden block takes the gap before it along; the other gaps stay with their blocks.
+            var gap = previous ? layout.gaps[index - 1] || '' : '',
                 isPlain = function(neighbor) {
                     return neighbor.tag && !neighbor.open;
                 };
 
+            if (block.hidden) {
+                return;
+            }
             if (previous) {
                 // Text must not run into the block next to it.
                 if ((previous.isText || block.isText) && -1 === gap.indexOf('\n')) {

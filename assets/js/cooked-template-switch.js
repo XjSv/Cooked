@@ -149,6 +149,9 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     form.addEventListener('change', updateSubmit);
+    form.addEventListener('submit', function() {
+        submit.disabled = true;
+    });
 
     each('.cooked-dialog-close, .cooked-template-switch-cancel', function(button) {
         button.addEventListener('click', function() {

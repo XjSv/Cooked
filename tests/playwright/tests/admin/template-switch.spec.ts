@@ -130,6 +130,12 @@ test('switching the recipes of the site template, and undoing it', async ({ admi
   await group(page, 'e2e-old').uncheck();
   await expect(button).toHaveText('Use for new recipes only');
   await group(page, 'e2e-old').check();
+  // It cannot be sent twice, but works again when the dialog is opened again.
+  await page.locator('.cooked-template-switch-form').evaluate((form) => form.addEventListener('submit', (e) => e.preventDefault(), { once: true }));
+  await button.click();
+  await expect(button).toBeDisabled();
+  await page.locator('.cooked-template-switch-cancel').click();
+  await page.getByRole('button', { name: 'Preview e2e-new' }).click();
   await submit(page, button);
 
   const notice = page.locator('.cooked-templates-switched');

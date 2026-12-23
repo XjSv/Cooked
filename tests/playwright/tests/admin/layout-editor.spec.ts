@@ -140,6 +140,16 @@ test('hiding and adding blocks', async ({ adminContext }) => {
   expect(await layoutOf(page)).toBe('<p>[cooked-image]</p><p>[cooked-notes]</p><p>[cooked-gallery]</p><p>[cooked-ingredients]</p>');
 });
 
+test('hiding a block leaves the gaps of the others alone', async ({ adminContext }) => {
+  const gap = '<p>&nbsp;</p>';
+  const page = await openNew(adminContext, `<p>[cooked-image]</p>${gap}<p>[cooked-notes]</p><p>[cooked-gallery]</p>\n<p>[cooked-excerpt]</p>`);
+  await page.getByRole('button', { name: 'Hide Featured image' }).click();
+  expect(await layoutOf(page)).toBe('<p>[cooked-notes]</p><p>[cooked-gallery]</p>\n<p>[cooked-excerpt]</p>');
+  await page.getByRole('button', { name: 'Show Featured image' }).click();
+  await page.getByRole('button', { name: 'Hide Gallery' }).click();
+  expect(await layoutOf(page)).toBe(`<p>[cooked-image]</p>${gap}<p>[cooked-notes]</p>\n<p>[cooked-excerpt]</p>`);
+});
+
 test('options change one attribute and keep the rest', async ({ adminContext }) => {
   const page = await openNew(adminContext, '<p>[cooked-gallery ratio=\'2/1\' id=5 width="50%" nav="dots"]</p><p>[cooked-info left="fullscreen, author"]</p>');
   const gallery = block(page, 'Gallery');

@@ -204,6 +204,19 @@ class TemplateMigrationTest extends FilterTestCase {
         $this->assertSame( [ 'layout-1', 'layout-2' ], array_keys( $this->saved_layouts() ) );
     }
 
+    public function test_imported_recipes_follow_a_template_too() {
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = '2.0.0';
+        $this->add_recipes( [ 1 => '[cooked-image]', 2 => '[cooked-image]', 3 => null ] );
+
+        new Cooked_Updates();
+        do_action( 'import_end' );
+
+        $this->assertSame( [ 1 => 'layout-1', 2 => 'layout-1', 3 => 'modern' ], $this->followed() );
+        // A new site starts with Modern, and an import does not change that.
+        $this->assertSame( 'modern', Templates::site_template()['key'] );
+        $this->assertFalse( get_option( Templates::SITE_OPTION ) );
+    }
+
     /**
      * @dataProvider failures
      */

@@ -247,8 +247,8 @@ class TemplatesScreen {
                 }
 
                 $move_to = Templates::get( $form['move_to'] );
-                Templates::move_recipes( $key, $move_to && $move_to['key'] !== $key ? $move_to['key'] : $site_template['key'] );
-                return [ 'message' => Templates::delete( $key ) ? 'deleted' : 'failed' ];
+                $moved   = Templates::move_recipes( $key, $move_to && $move_to['key'] !== $key ? $move_to['key'] : $site_template['key'] );
+                return [ 'message' => $moved && Templates::delete( $key ) ? 'deleted' : 'failed' ];
 
             case 'switch':
                 return TemplateSwitch::run( $key, array_diff( array_unique( $from ), [ $key ] ) ) ? [] : [ 'message' => 'failed' ];

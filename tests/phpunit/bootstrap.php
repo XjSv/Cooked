@@ -1053,6 +1053,9 @@ class Cooked_Test_wpdb {
     }
 
     public function update( $table, $data, $where, $format = null, $where_format = null ) {
+        if ( ! empty( $GLOBALS['_cooked_test_wpdb_update_fails'] ) ) {
+            return false;
+        }
         $GLOBALS['_cooked_test_wpdb_updates'][] = [ $table, $data, $where ];
         return 1;
     }

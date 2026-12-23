@@ -16,7 +16,8 @@ defined( 'ABSPATH' ) || exit;
 
 use Cooked\Recipe\Templates;
 
-$cooked_previews = Cooked\Admin\TemplatesScreen::preview_recipes();
+$cooked_no_pages = Cooked_Recipes::public_recipes_disabled();
+$cooked_previews = $cooked_no_pages ? [] : Cooked\Admin\TemplatesScreen::preview_recipes();
 
 // The site template's recipes first: only those are switched unless more is chosen.
 $cooked_groups = [];
@@ -84,6 +85,8 @@ foreach ( [ $cooked_site_key => '' ] + $cooked_names + [ Templates::CUSTOM => ''
                     <a class="cooked-template-switch-open" href="#" target="_blank"><?php esc_html_e( 'Open it in a new tab', 'cooked' ); ?></a>
                 </p>
                 <p class="cooked-template-switch-error" role="alert" hidden><?php esc_html_e( 'The preview could not be shown here. Open it in a new tab instead.', 'cooked' ); ?></p>
+            <?php elseif ( $cooked_no_pages ) : ?>
+                <p><?php esc_html_e( 'There is no preview because "Disable Public Recipes" is on, so recipes have no page of their own. You can still switch templates.', 'cooked' ); ?></p>
             <?php else : ?>
                 <p><?php esc_html_e( 'Publish a recipe to see it here with this template.', 'cooked' ); ?></p>
             <?php endif; ?>

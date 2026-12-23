@@ -95,6 +95,7 @@ class Updates {
         add_action( 'admin_init', [ 'Cooked_Updates', 'maybe_backfill_settings' ] );
         add_action( 'init', [ 'Cooked_Updates', 'maybe_heal_rewrite_rules' ], 99 );
         add_action( 'admin_notices', [ 'Cooked_Updates', 'failed_updates_notice' ] );
+        add_action( 'import_end', [ 'Cooked_Updates', 'move_imported_layouts' ] );
     }
 
     /**
@@ -111,6 +112,16 @@ class Updates {
         }
 
         self::maybe_flush_queued_rewrite_rules();
+    }
+
+    /**
+     * Let imported recipes from before 2.0 follow a template, as the update to 2.0.0 does.
+     *
+     * @since 2.0.0
+     * @return void
+     */
+    public static function move_imported_layouts() {
+        self::run_tool( 'move_recipe_layouts_to_templates' );
     }
 
     /**
@@ -1014,7 +1025,7 @@ class Updates {
     }
 
     /**
-     * Choose the site template of a site that has none: its saved default layout, or Classic.
+     * Choose the site template of a site from before 2.0 that has none: its saved default layout, or Classic.
      *
      * @since 2.0.0
      * @param array<string|int, string> $templates Template keys by comparable layout. A new template is added.
@@ -1022,7 +1033,8 @@ class Updates {
      * @return void
      */
     private static function set_site_template( &$templates ) {
-        if ( false !== get_option( Templates::SITE_OPTION ) ) {
+        // A site that started with 2.0 keeps Templates::FALLBACK.
+        if ( false !== get_option( Templates::SITE_OPTION ) || version_compare( get_option( 'cooked_settings_version', '1.0.0' ), '2.0.0', '>=' ) ) {
             return;
         }
 

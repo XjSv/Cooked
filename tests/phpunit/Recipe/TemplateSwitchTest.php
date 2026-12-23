@@ -94,6 +94,17 @@ class TemplateSwitchTest extends FilterTestCase {
         $this->assertFalse( TemplateSwitch::undo() );
     }
 
+    public function test_a_switch_sent_twice_can_still_be_undone() {
+        TemplateSwitch::run( 'modern', [ 'classic' ] );
+        $switch                          = TemplateSwitch::last();
+        $GLOBALS['_cooked_test_get_col'] = function () {
+            return [];
+        };
+
+        $this->assertTrue( TemplateSwitch::run( 'modern', [ 'classic' ] ) );
+        $this->assertSame( $switch, TemplateSwitch::last() );
+    }
+
     public function test_undo_keeps_a_site_template_chosen_since() {
         $this->add_template( 'holiday' );
         TemplateSwitch::run( 'modern', [] );

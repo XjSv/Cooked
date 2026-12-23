@@ -47,10 +47,16 @@ class TemplateSwitch {
             }
         }
 
+        $site = Templates::site_template()['key'];
+        if ( $site === $to && ! $recipes ) {
+            // A form that was sent twice must not replace what Undo needs.
+            return true;
+        }
+
         delete_option( self::OPTION );
         $switch = [
             'to'      => $to,
-            'site'    => Templates::site_template()['key'],
+            'site'    => $site,
             'count'   => $count,
             'recipes' => $recipes,
         ];

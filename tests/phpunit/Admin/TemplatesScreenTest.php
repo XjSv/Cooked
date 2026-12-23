@@ -34,6 +34,8 @@ class TemplatesScreenTest extends FilterTestCase {
             $GLOBALS['_cooked_test_get_col'],
             $GLOBALS['_cooked_test_wpdb_results'],
             $GLOBALS['_cooked_test_wpdb_updates'],
+            $GLOBALS['_cooked_test_wpdb_update_fails'],
+            $GLOBALS['_cooked_settings']['advanced'],
             $GLOBALS['_cooked_test_cache_deleted'],
             $GLOBALS['_cooked_test_current_user_can'],
             $GLOBALS['_cooked_test_is_admin'],
@@ -104,6 +106,14 @@ class TemplatesScreenTest extends FilterTestCase {
         $this->assertSame( [ 'message' => 'deleted' ], TemplatesScreen::process( [ 'do' => 'delete', 'template' => 'holiday', 'move_to' => 'summer' ] ) );
         $this->assertSame( [ 'meta_value' => 'summer' ], $GLOBALS['_cooked_test_wpdb_updates'][0][1] );
         $this->assertSame( [ 900 ], $GLOBALS['_cooked_test_deleted_posts'] );
+    }
+
+    public function test_a_template_stays_when_its_recipes_cannot_be_moved() {
+        $this->add_template( 'holiday' );
+        $GLOBALS['_cooked_test_wpdb_update_fails'] = true;
+
+        $this->assertSame( [ 'message' => 'failed' ], TemplatesScreen::process( [ 'do' => 'delete', 'template' => 'holiday' ] ) );
+        $this->assertArrayNotHasKey( '_cooked_test_deleted_posts', $GLOBALS );
     }
 
     /**
@@ -179,6 +189,17 @@ class TemplatesScreenTest extends FilterTestCase {
         $this->assertStringContainsString( '1 recipe on Holiday', $html );
         $this->assertStringContainsString( '3 customized recipes', $html );
         $this->assertSame( 3, substr_count( $html, '>Preview</button>' ) );
+    }
+
+    public function test_there_is_no_preview_while_recipes_have_no_page() {
+        $this->add_template( 'holiday' );
+        $this->assertStringContainsString( '<iframe', $this->screen() );
+
+        $GLOBALS['_cooked_settings']['advanced'] = [ 'disable_public_recipes' ];
+        $html                                    = $this->screen();
+        $this->assertStringNotContainsString( '<iframe', $html );
+        $this->assertStringContainsString( 'There is no preview because', $html );
+        $this->assertStringContainsString( 'value="switch"', $html );
     }
 
     public function test_modern_is_new_until_it_is_used() {

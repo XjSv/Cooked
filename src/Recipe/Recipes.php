@@ -2478,6 +2478,50 @@ endif;
     }
 
     /**
+     * The amount of an ingredient or substitute as shown to the visitor: scaled to the chosen
+     * servings and converted to the chosen measurement system.
+     *
+     * @since 2.0.0
+     * @param array<string, mixed> $item Ingredient or substitute, with an amount, measurement and name.
+     * @return array{amount: string, decimal: float, unit: string} The amount is '' or '0' when there is none to show.
+     */
+    public static function display_amount( $item ) {
+        global $recipe_settings;
+
+        $Cooked_Measurements = new \Cooked_Measurements();
+        $measurements        = $Cooked_Measurements->get();
+
+        $default_serving_size = \Cooked_Measurements::servings_number( $recipe_settings['nutrition']['servings'] ?? 1 );
+        $servings             = (float) esc_html( get_query_var( 'servings', $default_serving_size ) );
+        $multiplier           = $servings ? $servings / (float) $default_serving_size : 1.0;
+
+        $amount  = (string) $Cooked_Measurements->cleanup_amount( ! empty( $item['amount'] ) ? esc_html( $item['amount'] ) : '' );
+        $format  = false === strpos( $amount, '/' ) && false !== strpbrk( $amount, '.,' ) ? 'decimal' : 'fraction';
+        $decimal = (float) $Cooked_Measurements->calculate( $amount, 'decimal' );
+
+        if ( 1.0 === $multiplier ) {
+            $amount = $Cooked_Measurements->format_amount( $decimal, $format, true );
+        } elseif ( $decimal ) {
+            $decimal *= $multiplier;
+            $amount   = $Cooked_Measurements->format_amount( $decimal, $format );
+        }
+
+        $unit_key  = ! empty( $item['measurement'] ) ? esc_html( $item['measurement'] ) : false;
+        $converted = self::maybe_convert_ingredient_amount( $decimal, $unit_key, $item['name'] ?? '', get_query_var( 'measurement_system', '' ), $measurements );
+        if ( $converted ) {
+            $decimal  = (float) $converted['amount'];
+            $unit_key = $converted['unit'];
+            $amount   = $converted['formatted'];
+        }
+
+        return [
+            'amount'  => (string) $amount,
+            'decimal' => $decimal,
+            'unit'    => $unit_key && $decimal && isset( $measurements[ $unit_key ] ) ? (string) $Cooked_Measurements->singular_plural( $measurements[ $unit_key ]['singular_abbr'], $measurements[ $unit_key ]['plural_abbr'], $decimal ) : '',
+        ];
+    }
+
+    /**
      * Outputs (or returns, as plain text) one ingredient or section heading.
      *
      * @param array<string, mixed> $ing        Ingredient.
@@ -2487,11 +2531,6 @@ endif;
      * @return string|void
      */
     public static function single_ingredient( $ing, $checkboxes = true, $plain_text = false, $key = '' ) {
-        global $recipe_settings;
-
-        $Cooked_Measurements = new \Cooked_Measurements();
-        $measurements        = $Cooked_Measurements->get();
-
         ob_start();
 
         if ( isset( $ing['section_heading_name'] ) && $ing['section_heading_name'] ) {
@@ -2512,87 +2551,22 @@ endif;
             }
 		} elseif ( isset( $ing['name'] ) && $ing['name'] ) {
 
-            $default_serving_size = \Cooked_Measurements::servings_number( $recipe_settings['nutrition']['servings'] ?? 1 );
-            $multiplier           = (float) esc_html( get_query_var( 'servings', $default_serving_size ) );
-            $multiplier           = ( ! $multiplier ? $default_serving_size : $multiplier );
-
-            if ( ! $multiplier || (float) $multiplier === (float) $default_serving_size ) {
-                $multiplier = 1;
-			} else {
-                $multiplier = $multiplier / (float) $default_serving_size;
-			}
-
-			if ( 1.0 === (float) $multiplier ) {
-				$amount       = ( isset( $ing['amount'] ) && $ing['amount'] ? esc_html( $ing['amount'] ) : false );
-				$amount       = (string) $Cooked_Measurements->cleanup_amount( $amount );
-				$format       = ( strpos( $amount, '/' ) === false ? ( strpos( $amount, '.' ) !== false || strpos( $amount, ',' ) !== false ? 'decimal' : 'fraction' ) : 'fraction' );
-				$float_amount = $Cooked_Measurements->calculate( $amount, 'decimal' );
-				$amount       = $Cooked_Measurements->format_amount( $float_amount, $format, true );
-			} else {
-				$amount       = ( isset( $ing['amount'] ) && $ing['amount'] ? esc_html( $ing['amount'] ) : false );
-				$amount       = (string) $Cooked_Measurements->cleanup_amount( $amount );
-				$format       = ( strpos( $amount, '/' ) === false ? ( strpos( $amount, '.' ) !== false || strpos( $amount, ',' ) !== false ? 'decimal' : 'fraction' ) : 'fraction' );
-				$float_amount = $Cooked_Measurements->calculate( $amount, 'decimal' );
-
-				if ( $float_amount ) {
-					$float_amount = (float) $float_amount * $multiplier;
-					$amount       = $Cooked_Measurements->format_amount( $float_amount, $format );
-				}
-			}
-
-            $measurement_key = ( isset( $ing['measurement'] ) && $ing['measurement'] ? esc_html( $ing['measurement'] ) : false );
-
-            $measurement_system = get_query_var( 'measurement_system', '' );
-			$converted          = self::maybe_convert_ingredient_amount( $float_amount, $measurement_key, isset( $ing['name'] ) ? $ing['name'] : '', $measurement_system, $measurements );
-			if ( $converted ) {
-				$float_amount    = $converted['amount'];
-				$measurement_key = $converted['unit'];
-				$amount          = $converted['formatted'];
-			}
-
-            $measurement = ( $measurement_key && $float_amount && isset( $measurements[ $measurement_key ] ) ? $Cooked_Measurements->singular_plural( $measurements[ $measurement_key ]['singular_abbr'], $measurements[ $measurement_key ]['plural_abbr'], (float) $float_amount ) : false );
+            $display = self::display_amount( $ing );
 
             $name = ( ! empty( $ing['name'] ) ? apply_filters( 'cooked_ingredient_name', wp_kses_post( $ing['name'] ), $ing ) : false );
 
             // Substitutes, each scaled and converted like the ingredient itself.
             $substitutions = [];
             foreach ( self::ingredient_substitutions( $ing ) as $substitution ) {
-                $sub_name         = wp_kses_post( $substitution['name'] );
-                $sub_amount       = $substitution['amount'] ? esc_html( $substitution['amount'] ) : false;
-                $sub_amount       = (string) $Cooked_Measurements->cleanup_amount( $sub_amount );
-                $sub_format       = ( strpos( $sub_amount, '/' ) === false ? ( strpos( $sub_amount, '.' ) !== false || strpos( $sub_amount, ',' ) !== false ? 'decimal' : 'fraction' ) : 'fraction' );
-                $sub_float_amount = $Cooked_Measurements->calculate( $sub_amount, 'decimal' );
-
-                if ( 1.0 === (float) $multiplier ) {
-                    $sub_amount = $Cooked_Measurements->format_amount( $sub_float_amount, $sub_format, true );
-                } elseif ( $sub_float_amount ) {
-                    $sub_float_amount = (float) $sub_float_amount * $multiplier;
-                    $sub_amount       = $Cooked_Measurements->format_amount( $sub_float_amount, $sub_format );
-                }
-
-                $sub_measurement_key = $substitution['measurement'] ? esc_html( $substitution['measurement'] ) : false;
-
-                $sub_converted = self::maybe_convert_ingredient_amount( $sub_float_amount, $sub_measurement_key, $substitution['name'], $measurement_system, $measurements );
-                if ( $sub_converted ) {
-                    $sub_float_amount    = $sub_converted['amount'];
-                    $sub_measurement_key = $sub_converted['unit'];
-                    $sub_amount          = $sub_converted['formatted'];
-                }
-
-                $substitutions[] = [
-                    'name'         => $sub_name,
-                    'amount'       => $sub_amount,
-                    'float_amount' => $sub_float_amount,
-                    'measurement'  => ( $sub_measurement_key && $sub_float_amount && isset( $measurements[ $sub_measurement_key ] ) ? $Cooked_Measurements->singular_plural( $measurements[ $sub_measurement_key ]['singular_abbr'], $measurements[ $sub_measurement_key ]['plural_abbr'], (float) $sub_float_amount ) : false ),
-                ];
+                $substitutions[] = self::display_amount( $substitution ) + [ 'name' => wp_kses_post( $substitution['name'] ) ];
             }
 
 			if ( $plain_text ) {
-				$output = ( $amount ? $amount . ' ' : '' ) . ( $measurement ? $measurement . ' ' : '' ) . ( $name ? $name : '' );
+				$output = ( $display['amount'] ? $display['amount'] . ' ' : '' ) . ( $display['unit'] ? $display['unit'] . ' ' : '' ) . ( $name ? $name : '' );
 				if ( $substitutions ) {
 					$alternatives = [];
 					foreach ( $substitutions as $sub ) {
-						$alternatives[] = __( 'or', 'cooked' ) . ' ' . ( $sub['amount'] ? $sub['amount'] . ' ' : '' ) . ( $sub['measurement'] ? $sub['measurement'] . ' ' : '' ) . $sub['name'];
+						$alternatives[] = __( 'or', 'cooked' ) . ' ' . ( $sub['amount'] ? $sub['amount'] . ' ' : '' ) . ( $sub['unit'] ? $sub['unit'] . ' ' : '' ) . $sub['name'];
 					}
 					$output .= ' (' . implode( ', ', $alternatives ) . ')';
 				}
@@ -2602,7 +2576,7 @@ endif;
 				echo '<div itemprop="recipeIngredient" class="cooked-single-ingredient cooked-ingredient' . ( ! $checkboxes ? ' cooked-ing-no-checkbox' : '' ) . '"' . ( '' !== $key ? ' data-key="' . esc_attr( $key ) . '"' : '' ) . '>';
 					echo ( $checkboxes ? '<span class="cooked-ingredient-checkbox"></span>' : '' );
 					do_action( 'cooked_ingredient_after_checkbox', $ing );
-					echo ( $amount ? '<span class="cooked-ing-amount" data-decimal="' . esc_attr( (string) $float_amount ) . '">' . wp_kses_post( (string) $amount ) . '</span> <span class="cooked-ing-measurement">' . wp_kses_post( (string) $measurement ) . '</span> ' : '' );
+					echo ( $display['amount'] ? '<span class="cooked-ing-amount" data-decimal="' . esc_attr( (string) $display['decimal'] ) . '">' . wp_kses_post( $display['amount'] ) . '</span> <span class="cooked-ing-measurement">' . wp_kses_post( $display['unit'] ) . '</span> ' : '' );
 					do_action( 'cooked_ingredient_after_amount', $ing );
 					echo ( $name ? '<span class="cooked-ing-name">' . wp_kses_post( $name ) . '</span>' : '' );
 					do_action( 'cooked_ingredient_after_name', $ing );
@@ -2610,7 +2584,7 @@ endif;
 				foreach ( $substitutions as $sub ) {
 					echo '<span class="cooked-ingredient-substitution">';
 						echo ' <span class="cooked-ing-sub-label">' . esc_html__( 'or', 'cooked' ) . '</span> ';
-						echo ( $sub['amount'] ? '<span class="cooked-ing-amount" data-decimal="' . esc_attr( (string) $sub['float_amount'] ) . '">' . wp_kses_post( (string) $sub['amount'] ) . '</span> <span class="cooked-ing-measurement">' . wp_kses_post( (string) $sub['measurement'] ) . '</span> ' : '' );
+						echo ( $sub['amount'] ? '<span class="cooked-ing-amount" data-decimal="' . esc_attr( (string) $sub['decimal'] ) . '">' . wp_kses_post( $sub['amount'] ) . '</span> <span class="cooked-ing-measurement">' . wp_kses_post( $sub['unit'] ) . '</span> ' : '' );
 						echo '<span class="cooked-ing-name">' . wp_kses_post( $sub['name'] ) . '</span>';
 					echo '</span>';
 				}

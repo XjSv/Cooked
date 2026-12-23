@@ -64,11 +64,8 @@
 .cooked-nutrition-label .cooked-nut-servings {
     padding: 0 0 ck(0.75);
     border-bottom: 1px solid var(--cooked-nut-line);
-    color: var(--cooked-color-text-muted);
-}
-
-.cooked-nutrition-label .cooked-nut-servings-count .cooked-nut-value {
-    color: var(--cooked-color-text);
+    font-size: ck(1.15);
+    line-height: 1.4;
 }
 
 .cooked-nutrition-label .cooked-nut-serving-size {
@@ -76,9 +73,9 @@
     justify-content: space-between;
     gap: ck(1);
     margin-top: ck(0.15);
+    font-weight: 700;
 
     .cooked-nut-value {
-        color: var(--cooked-color-text);
         text-align: right;
     }
 }
@@ -86,7 +83,7 @@
 /* Calories */
 .cooked-nutrition-label .cooked-nut-headline {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: ck(1);
     padding: ck(0.75) 0 ck(0.5);

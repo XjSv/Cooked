@@ -310,7 +310,6 @@
 }
 
 @include cooked-dark(
-    '.cooked-nutrition-label .cooked-nut-servings',
     '.cooked-nutrition-label .cooked-nut-per',
     '.cooked-nutrition-label .cooked-nut-table thead th',
     '.cooked-nutrition-label .cooked-nut-table .cooked-nut-level-1 th',
@@ -318,13 +317,6 @@
     '.cooked-nutrition-label .cooked-daily-value-text'
 ) {
     color: rgba(255, 255, 255, 0.7);
-}
-
-@include cooked-dark(
-    '.cooked-nutrition-label .cooked-nut-servings-count .cooked-nut-value',
-    '.cooked-nutrition-label .cooked-nut-serving-size .cooked-nut-value'
-) {
-    color: #fff;
 }
 
 @include cooked-dark('.cooked-nutrition-label .cooked-nut-table tbody + tbody tr:first-child > *') {
@@ -338,10 +330,7 @@
     color: #333;
 }
 
-@include cooked-dark(
-    '.cooked-nutrition-label.cooked-nutrition-label-classic .cooked-nut-servings',
-    '.cooked-nutrition-label.cooked-nutrition-label-classic .cooked-daily-value-text'
-) {
+@include cooked-dark('.cooked-nutrition-label.cooked-nutrition-label-classic .cooked-daily-value-text') {
     color: inherit;
 }
 

@@ -36,32 +36,21 @@ foreach ( $nutrition_label['groups'] as $cooked_nut_group ) {
 <div class="<?php echo esc_attr( $cooked_nut_classes ); ?>">
     <p class="cooked-nutrition-title"><?php esc_html_e( 'Nutrition Facts', 'cooked' ); ?></p>
 
+    <?php // Rows are divs on one line: themes restyle <p>, and the print view's wpautop() turns line breaks into <br>. ?>
     <?php if ( $nutrition_label['servings'] ) : ?>
         <div class="cooked-nut-servings">
             <?php foreach ( $nutrition_label['servings'] as $cooked_nut_item ) : ?>
                 <?php if ( 'serving_size' === $cooked_nut_item['slug'] ) : ?>
-                    <p class="cooked-nut-serving-size">
-                        <span><?php echo esc_html( $cooked_nut_item['name'] ); ?></span>
-                        <strong class="cooked-nut-value" data-labeltype="serving_size"><?php echo esc_html( $cooked_nut_item['value'] ); ?></strong>
-                    </p>
+                    <div class="cooked-nut-serving-size"><span><?php echo esc_html( $cooked_nut_item['name'] ); ?></span> <strong class="cooked-nut-value" data-labeltype="serving_size"><?php echo esc_html( $cooked_nut_item['value'] ); ?></strong></div>
                 <?php else : ?>
-                    <p class="cooked-nut-servings-count">
-                        <strong class="cooked-nut-value" data-labeltype="<?php echo esc_attr( $cooked_nut_item['slug'] ); ?>"><?php echo esc_html( $cooked_nut_item['value'] ); ?></strong>
-                        <?php echo esc_html( strtolower( $cooked_nut_item['name'] ) ); ?>
-                    </p>
+                    <div class="cooked-nut-servings-count"><strong class="cooked-nut-value" data-labeltype="<?php echo esc_attr( $cooked_nut_item['slug'] ); ?>"><?php echo esc_html( $cooked_nut_item['value'] ); ?></strong> <?php echo esc_html( strtolower( $cooked_nut_item['name'] ) ); ?></div>
                 <?php endif; ?>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
 
     <?php foreach ( $nutrition_label['headline'] as $cooked_nut_item ) : ?>
-        <p class="cooked-nut-headline">
-            <span class="cooked-nut-headline-name">
-                <?php echo esc_html( $cooked_nut_item['name'] ); ?>
-                <span class="cooked-nut-per"><?php esc_html_e( 'per serving', 'cooked' ); ?></span>
-            </span>
-            <strong class="cooked-nut-value" data-labeltype="<?php echo esc_attr( $cooked_nut_item['slug'] ); ?>"><?php echo esc_html( $cooked_nut_item['value'] ); ?></strong>
-        </p>
+        <div class="cooked-nut-headline"><span class="cooked-nut-headline-name"><?php echo esc_html( $cooked_nut_item['name'] ); ?> <span class="cooked-nut-per"><?php esc_html_e( 'per serving', 'cooked' ); ?></span></span> <strong class="cooked-nut-value" data-labeltype="<?php echo esc_attr( $cooked_nut_item['slug'] ); ?>"><?php echo esc_html( $cooked_nut_item['value'] ); ?></strong></div>
     <?php endforeach; ?>
 
     <?php if ( $nutrition_label['groups'] ) : ?>

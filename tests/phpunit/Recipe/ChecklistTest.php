@@ -143,4 +143,23 @@ class ChecklistTest extends FilterTestCase {
         Checklist::register_meta_box( 'cp_recipe' );
         $this->assertSame( 'cooked_recipe_checklist', $GLOBALS['_cooked_test_meta_boxes'][0]['id'] );
     }
+
+    /** @dataProvider box_orders */
+    public function test_the_box_follows_the_publish_box( $order, $expected ) {
+        $this->assertSame( $expected, Checklist::place_after_publish_box( $order ) );
+    }
+
+    public static function box_orders() {
+        $moved      = [ 'side' => 'submitdiv,postimagediv,cooked_recipe_checklist' ];
+        $other      = [ 'side' => 'submitdiv', 'normal' => 'cooked_recipe_checklist' ];
+        $no_publish = [ 'side' => 'postimagediv', 'normal' => 'submitdiv' ];
+
+        return [
+            'nothing saved'            => [ false, [ 'side' => 'submitdiv,cooked_recipe_checklist' ] ],
+            'saved before the box'     => [ [ 'side' => 'postimagediv,submitdiv,tagsdiv', 'normal' => 'slugdiv' ], [ 'side' => 'postimagediv,submitdiv,cooked_recipe_checklist,tagsdiv', 'normal' => 'slugdiv' ] ],
+            'moved by the user'        => [ $moved, $moved ],
+            'moved to another column'  => [ $other, $other ],
+            'publish not in the side'  => [ $no_publish, $no_publish ],
+        ];
+    }
 }

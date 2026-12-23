@@ -43,8 +43,33 @@ class Checklist {
      */
     public static function register_meta_box( $post_type ) {
         if ( in_array( $post_type, RecipeMeta::post_types(), true ) ) {
-            add_meta_box( 'cooked_recipe_checklist', __( 'Recipe Checklist', 'cooked' ), [ __CLASS__, 'render_meta_box' ], $post_type, 'side', 'high' );
+            add_meta_box( 'cooked_recipe_checklist', __( 'Recipe Checklist', 'cooked' ), [ __CLASS__, 'render_meta_box' ], $post_type, 'side', 'core' );
+            add_filter( 'get_user_option_meta-box-order_' . $post_type, [ __CLASS__, 'place_after_publish_box' ] );
         }
+    }
+
+    /**
+     * Puts the checklist right after the Publish box, until the user moves it.
+     *
+     * @since 2.0.0
+     * @param array<string, string>|false $order Saved box order, context => comma-separated IDs.
+     * @return array<string, string>|false
+     */
+    public static function place_after_publish_box( $order ) {
+        if ( ! is_array( $order ) || ! array_filter( $order ) ) {
+            return [ 'side' => 'submitdiv,cooked_recipe_checklist' ];
+        }
+
+        $side    = explode( ',', $order['side'] ?? '' );
+        $publish = array_search( 'submitdiv', $side, true );
+        if ( false === $publish || in_array( 'cooked_recipe_checklist', explode( ',', implode( ',', $order ) ), true ) ) {
+            return $order;
+        }
+
+        array_splice( $side, $publish + 1, 0, 'cooked_recipe_checklist' );
+        $order['side'] = implode( ',', $side );
+
+        return $order;
     }
 
     /**

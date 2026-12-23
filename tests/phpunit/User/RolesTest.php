@@ -9,6 +9,7 @@ class RolesTest extends TestCase {
             $GLOBALS['_cooked_test_roles'],
             $GLOBALS['_cooked_test_userdata'],
             $GLOBALS['_cooked_test_super_admins'],
+            $GLOBALS['_cooked_test_logged_in'],
             $GLOBALS['_cooked_test_filters']['cooked_recipe_editor_caps'],
             $GLOBALS['_cooked_test_filters']['cooked_recipe_editor_post_types']
         );
@@ -137,18 +138,25 @@ class RolesTest extends TestCase {
     }
 
     /**
-     * What the limit makes of a check on another user's post, for a user with these roles and capabilities.
+     * A user with these roles and capabilities.
      */
-    private function limited( array $user_caps, $post_type, $cap = 'edit_post', $needed = [ 'edit_others_posts', 'edit_published_posts' ] ) {
+    private function user_with( $user_id, array $user_caps ) {
         $this->existing_role( array_fill_keys( \Cooked\User\Roles::POST_CAPS, true ) );
         $this->existing_role( [ 'edit_posts' => true ], 'author' );
         $this->existing_role( [ 'edit_others_posts' => true, 'delete_others_posts' => true, 'read_private_posts' => true ], 'editor' );
 
-        $GLOBALS['_cooked_test_userdata'][7] = (object) [
-            'ID'    => 7,
+        $GLOBALS['_cooked_test_userdata'][ $user_id ] = (object) [
+            'ID'    => $user_id,
             'roles' => array_values( array_intersect( [ 'cooked_recipe_editor', 'author', 'editor' ], $user_caps ) ),
             'caps'  => array_fill_keys( $user_caps, true ),
         ];
+    }
+
+    /**
+     * What the limit makes of a check on another user's post, for a user with these roles and capabilities.
+     */
+    private function limited( array $user_caps, $post_type, $cap = 'edit_post', $needed = [ 'edit_others_posts', 'edit_published_posts' ] ) {
+        $this->user_with( 7, $user_caps );
         $GLOBALS['_cooked_test_posts'] = [
             50 => (object) [ 'ID' => 50, 'post_type' => $post_type, 'post_parent' => 0 ],
             51 => (object) [ 'ID' => 51, 'post_type' => 'revision', 'post_parent' => 50 ],
@@ -194,5 +202,42 @@ class RolesTest extends TestCase {
         );
 
         $this->assertSame( [ 'edit_others_posts', 'edit_published_posts' ], $this->limited( [ 'cooked_recipe_editor' ], 'post' ) );
+        $this->assertSame( 9, $this->saved_author( [ 'cooked_recipe_editor' ], 'post' ) );
+    }
+
+    /**
+     * The author stored when the current user, who has ID 1, saves a post as user 9.
+     */
+    private function saved_author( array $user_caps, $post_type, $post_id = 0 ) {
+        $GLOBALS['_cooked_test_logged_in'] = true;
+        $GLOBALS['_cooked_test_posts']     = [
+            50 => (object) [ 'ID' => 50, 'post_type' => $post_type, 'post_author' => '1' ],
+            51 => (object) [ 'ID' => 51, 'post_type' => $post_type, 'post_author' => '9' ],
+        ];
+        $this->user_with( 1, $user_caps );
+
+        $data  = [ 'post_type' => $post_type, 'post_author' => 9, 'post_title' => 'Title' ];
+        $saved = Cooked_Roles::limit_post_author( $data, [ 'ID' => $post_id ] );
+        $this->assertSame( 'Title', $saved['post_title'] );
+        return $saved['post_author'];
+    }
+
+    public function test_a_recipe_editor_cannot_save_posts_under_another_name() {
+        $this->assertSame( 1, $this->saved_author( [ 'cooked_recipe_editor' ], 'post' ) );
+        $this->assertSame( 1, $this->saved_author( [ 'cooked_recipe_editor', 'author' ], 'post' ) );
+        $this->assertSame( 1, $this->saved_author( [ 'cooked_recipe_editor' ], 'post', 50 ) );
+    }
+
+    public function test_other_saves_keep_the_requested_author() {
+        $this->assertSame( 9, $this->saved_author( [ 'cooked_recipe_editor' ], 'cp_recipe' ) );
+        $this->assertSame( 9, $this->saved_author( [ 'cooked_recipe_editor' ], 'cp_recipe', 50 ) );
+        $this->assertSame( 9, $this->saved_author( [ 'cooked_recipe_editor' ], 'post', 51 ), 'author not changed' );
+        $this->assertSame( 9, $this->saved_author( [ 'cooked_recipe_editor' ], 'page' ), 'own capabilities' );
+        $this->assertSame( 9, $this->saved_author( [ 'author' ], 'post' ) );
+        $this->assertSame( 9, $this->saved_author( [ 'cooked_recipe_editor', 'editor' ], 'post' ) );
+        $this->assertSame( 9, $this->saved_author( [ 'cooked_recipe_editor', 'edit_others_posts' ], 'post' ) );
+
+        $GLOBALS['_cooked_test_super_admins'] = [ 1 ];
+        $this->assertSame( 9, $this->saved_author( [ 'cooked_recipe_editor' ], 'post' ) );
     }
 }

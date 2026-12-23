@@ -54,4 +54,26 @@ test.describe('Recipe Editor role', () => {
     await expect(page.locator(`#post-${otherPost}`)).toHaveCount(1);
     await expect(page.locator(`#post-${otherPost} .row-actions .trash`)).toHaveCount(0);
   });
+
+  test('saves blog posts only under its own name', async ({ contribContext }) => {
+    const userId = (login: string) => Number(wpCliArgs(['user', 'get', login, '--field=ID']));
+    const admin = userId(ADMIN_USER.user);
+    const page = await contribContext.newPage();
+    const nonce = (await (await page.request.get('/wp-admin/admin-ajax.php?action=rest-nonce')).text()).trim();
+
+    const response = await page.request.post('/?rest_route=/wp/v2/posts', {
+      headers: { 'X-WP-Nonce': nonce },
+      data: { title: 'E2E role byline', status: 'publish', author: admin },
+    });
+    const post = await response.json();
+    created.push(post.id);
+    expect(response.status()).toBe(201);
+    expect(post.author).toBe(userId(CONTRIB_USER.user));
+
+    const update = await page.request.post(`/?rest_route=/wp/v2/posts/${post.id}`, {
+      headers: { 'X-WP-Nonce': nonce },
+      data: { author: admin },
+    });
+    expect((await update.json()).author).toBe(userId(CONTRIB_USER.user));
+  });
 });

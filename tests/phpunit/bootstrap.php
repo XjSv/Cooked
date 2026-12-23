@@ -1253,6 +1253,7 @@ function get_post_type_object( $post_type ) {
     return (object) [
         'name'   => $post_type,
         'labels' => (object) [ 'not_found' => 'No recipes found.' ],
+        'cap'    => (object) [ 'edit_others_posts' => 'page' === $post_type ? 'edit_others_pages' : 'edit_others_posts' ],
     ];
 }
 

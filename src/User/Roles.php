@@ -45,6 +45,7 @@ class Roles {
      */
     public function __construct() {
         add_filter( 'map_meta_cap', [ __CLASS__, 'limit_recipe_editor' ], 10, 4 );
+        add_filter( 'wp_insert_post_data', [ __CLASS__, 'limit_post_author' ], 10, 2 );
     }
 
     /**
@@ -65,19 +66,12 @@ class Roles {
 
         $needed = array_intersect( [ 'edit_others_posts', 'delete_others_posts', 'read_private_posts' ], $caps );
         $user   = $needed ? get_userdata( $user_id ) : false;
-        if ( ! $user || ! in_array( 'cooked_recipe_editor', $user->roles, true ) || is_super_admin( $user_id ) ) {
+        if ( ! $user || ! self::is_limited( $user ) ) {
             return $caps;
         }
 
-        /**
-         * Filters the post types of which the Recipe Editor role can edit other people's posts.
-         *
-         * @since 2.0.0
-         * @param string[] $post_types Post types.
-         */
-        $post_types = (array) apply_filters( 'cooked_recipe_editor_post_types', array_merge( [ 'cp_recipe', 'attachment' ], \Cooked_Recipe_Meta::post_types() ) );
-        $parent_id  = wp_is_post_revision( $args[0] );
-        if ( in_array( get_post_type( $parent_id ? $parent_id : $args[0] ), $post_types, true ) ) {
+        $parent_id = wp_is_post_revision( $args[0] );
+        if ( in_array( get_post_type( $parent_id ? $parent_id : $args[0] ), self::recipe_editor_post_types(), true ) ) {
             return $caps;
         }
 
@@ -88,6 +82,61 @@ class Roles {
         }
 
         return $caps;
+    }
+
+    /**
+     * Keeps Recipe Editors from saving posts that are not recipes under another user's name:
+     * a new post becomes their own and an existing one keeps its author.
+     *
+     * @since 2.0.0
+     * @param mixed[] $data    Slashed post data to save.
+     * @param mixed[] $postarr Post data as passed to wp_insert_post().
+     * @return mixed[]
+     */
+    public static function limit_post_author( $data, $postarr ) {
+        $user_id   = get_current_user_id();
+        $author_id = empty( $postarr['ID'] ) ? $user_id : (int) get_post_field( 'post_author', $postarr['ID'] );
+        if ( ! $user_id || (int) $data['post_author'] === $author_id || in_array( $data['post_type'], self::recipe_editor_post_types(), true ) ) {
+            return $data;
+        }
+
+        // Post types with their own capabilities are not open to the role.
+        $post_type = get_post_type_object( $data['post_type'] );
+        if ( ! $post_type || 'edit_others_posts' !== $post_type->cap->edit_others_posts ) {
+            return $data;
+        }
+
+        $user = get_userdata( $user_id );
+        if ( $user && self::is_limited( $user ) && ! self::has_cap_elsewhere( $user, 'edit_others_posts' ) ) {
+            $data['post_author'] = $author_id;
+        }
+
+        return $data;
+    }
+
+    /**
+     * Whether the limits of the Recipe Editor role apply to a user.
+     *
+     * @param \WP_User $user User.
+     * @return bool
+     */
+    private static function is_limited( $user ) {
+        return in_array( 'cooked_recipe_editor', $user->roles, true ) && ! is_super_admin( $user->ID );
+    }
+
+    /**
+     * The post types of which the Recipe Editor role can edit other people's posts.
+     *
+     * @return string[]
+     */
+    private static function recipe_editor_post_types() {
+        /**
+         * Filters the post types of which the Recipe Editor role can edit other people's posts.
+         *
+         * @since 2.0.0
+         * @param string[] $post_types Post types.
+         */
+        return (array) apply_filters( 'cooked_recipe_editor_post_types', array_merge( [ 'cp_recipe', 'attachment' ], \Cooked_Recipe_Meta::post_types() ) );
     }
 
     /**

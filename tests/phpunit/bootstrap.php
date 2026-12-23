@@ -728,7 +728,12 @@ function wp_specialchars_decode( $string, $quote_style = ENT_QUOTES ) { return h
 function get_site_url() { return 'http://example.com/'; }
 function home_url( $path = '' ) { return 'http://example.com/' . ltrim( $path, '/' ); }
 function get_user_by( $field, $value ) { return (object) [ 'ID' => 1, 'user_login' => 'admin', 'user_nicename' => 'admin', 'display_name' => 'Admin User', 'user_email' => 'admin@example.com' ]; }
-function get_userdata( $user_id ) { return (object) [ 'ID' => $user_id, 'user_login' => 'admin', 'user_nicename' => 'admin', 'display_name' => 'Admin User', 'user_email' => 'admin@example.com', 'roles' => [ 'administrator' ] ]; }
+function get_userdata( $user_id ) { return $GLOBALS['_cooked_test_userdata'][ $user_id ] ?? (object) [ 'ID' => $user_id, 'user_login' => 'admin', 'user_nicename' => 'admin', 'display_name' => 'Admin User', 'user_email' => 'admin@example.com', 'roles' => [ 'administrator' ] ]; }
+function is_super_admin( $user_id = false ) { return in_array( $user_id, $GLOBALS['_cooked_test_super_admins'] ?? [], true ); }
+function wp_is_post_revision( $post ) {
+    $post = get_post( $post );
+    return $post && 'revision' === $post->post_type ? $post->post_parent : false;
+}
 function get_users( $args = [] ) { return isset( $GLOBALS['_cooked_test_users'] ) ? $GLOBALS['_cooked_test_users'] : []; }
 function get_user_meta( $user_id, $key = '', $single = false ) {
     if ( '' !== $key && isset( $GLOBALS['_cooked_test_user_meta'][ $user_id ] ) && array_key_exists( $key, $GLOBALS['_cooked_test_user_meta'][ $user_id ] ) ) {

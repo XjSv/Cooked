@@ -41,6 +41,75 @@ class Roles {
     ];
 
     /**
+     * Limits the Recipe Editor role to recipes and media.
+     */
+    public function __construct() {
+        add_filter( 'map_meta_cap', [ __CLASS__, 'limit_recipe_editor' ], 10, 4 );
+    }
+
+    /**
+     * Keeps Recipe Editors away from other people's posts that are not recipes, because the
+     * capabilities of recipes are those of posts. Access from another role stays.
+     *
+     * @since 2.0.0
+     * @param string[] $caps    Capabilities the user needs.
+     * @param string   $cap     Capability being checked.
+     * @param int      $user_id User ID.
+     * @param mixed[]  $args    Arguments of the check, starting with the post ID.
+     * @return string[]
+     */
+    public static function limit_recipe_editor( $caps, $cap, $user_id, $args ) {
+        if ( empty( $args[0] ) || ! in_array( $cap, [ 'edit_post', 'edit_page', 'delete_post', 'delete_page', 'read_post', 'read_page' ], true ) ) {
+            return $caps;
+        }
+
+        $needed = array_intersect( [ 'edit_others_posts', 'delete_others_posts', 'read_private_posts' ], $caps );
+        $user   = $needed ? get_userdata( $user_id ) : false;
+        if ( ! $user || ! in_array( 'cooked_recipe_editor', $user->roles, true ) || is_super_admin( $user_id ) ) {
+            return $caps;
+        }
+
+        /**
+         * Filters the post types of which the Recipe Editor role can edit other people's posts.
+         *
+         * @since 2.0.0
+         * @param string[] $post_types Post types.
+         */
+        $post_types = (array) apply_filters( 'cooked_recipe_editor_post_types', array_merge( [ 'cp_recipe', 'attachment' ], \Cooked_Recipe_Meta::post_types() ) );
+        $parent_id  = wp_is_post_revision( $args[0] );
+        if ( in_array( get_post_type( $parent_id ? $parent_id : $args[0] ), $post_types, true ) ) {
+            return $caps;
+        }
+
+        foreach ( $needed as $needed_cap ) {
+            if ( ! self::has_cap_elsewhere( $user, $needed_cap ) ) {
+                return [ 'do_not_allow' ];
+            }
+        }
+
+        return $caps;
+    }
+
+    /**
+     * Whether a user has a capability without the Recipe Editor role.
+     *
+     * @param \WP_User $user User.
+     * @param string   $cap  Capability.
+     * @return bool
+     */
+    private static function has_cap_elsewhere( $user, $cap ) {
+        // Holds the user's roles and the capabilities given to this user alone.
+        foreach ( array_keys( array_filter( $user->caps ) ) as $name ) {
+            $role = 'cooked_recipe_editor' === $name ? null : get_role( $name );
+            if ( $cap === $name || ( $role && $role->has_cap( $cap ) ) ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The capabilities of the Recipe Editor role, without Cooked's own (see add_caps()).
      *
      * @return array<string, bool>

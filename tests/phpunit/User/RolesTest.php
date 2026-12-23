@@ -5,14 +5,21 @@ use PHPUnit\Framework\TestCase;
 class RolesTest extends TestCase {
 
     protected function tearDown(): void {
-        unset( $GLOBALS['_cooked_test_roles'], $GLOBALS['_cooked_test_filters']['cooked_recipe_editor_caps'] );
+        unset(
+            $GLOBALS['_cooked_test_roles'],
+            $GLOBALS['_cooked_test_userdata'],
+            $GLOBALS['_cooked_test_super_admins'],
+            $GLOBALS['_cooked_test_filters']['cooked_recipe_editor_caps'],
+            $GLOBALS['_cooked_test_filters']['cooked_recipe_editor_post_types']
+        );
+        $GLOBALS['_cooked_test_posts'] = [];
         parent::tearDown();
     }
 
     /**
-     * An existing Recipe Editor role with the given capabilities.
+     * An existing role (Recipe Editor by default) with the given capabilities.
      */
-    private function existing_role( array $capabilities ) {
+    private function existing_role( array $capabilities, $name = 'cooked_recipe_editor' ) {
         $role = new class( $capabilities ) {
             public $capabilities;
 
@@ -33,7 +40,7 @@ class RolesTest extends TestCase {
             }
         };
 
-        $GLOBALS['_cooked_test_roles']['cooked_recipe_editor'] = $role;
+        $GLOBALS['_cooked_test_roles'][ $name ] = $role;
         return $role;
     }
 
@@ -127,5 +134,65 @@ class RolesTest extends TestCase {
         $denied             = 'edit_posts';
         Cooked_Roles::restore_post_caps();
         $this->assertSame( [], $role->capabilities );
+    }
+
+    /**
+     * What the limit makes of a check on another user's post, for a user with these roles and capabilities.
+     */
+    private function limited( array $user_caps, $post_type, $cap = 'edit_post', $needed = [ 'edit_others_posts', 'edit_published_posts' ] ) {
+        $this->existing_role( array_fill_keys( \Cooked\User\Roles::POST_CAPS, true ) );
+        $this->existing_role( [ 'edit_posts' => true ], 'author' );
+        $this->existing_role( [ 'edit_others_posts' => true, 'delete_others_posts' => true, 'read_private_posts' => true ], 'editor' );
+
+        $GLOBALS['_cooked_test_userdata'][7] = (object) [
+            'ID'    => 7,
+            'roles' => array_values( array_intersect( [ 'cooked_recipe_editor', 'author', 'editor' ], $user_caps ) ),
+            'caps'  => array_fill_keys( $user_caps, true ),
+        ];
+        $GLOBALS['_cooked_test_posts'] = [
+            50 => (object) [ 'ID' => 50, 'post_type' => $post_type, 'post_parent' => 0 ],
+            51 => (object) [ 'ID' => 51, 'post_type' => 'revision', 'post_parent' => 50 ],
+        ];
+
+        $caps = Cooked_Roles::limit_recipe_editor( $needed, $cap, 7, [ 50 ] );
+        $this->assertSame( $caps, Cooked_Roles::limit_recipe_editor( $needed, $cap, 7, [ 51 ] ), 'revision' );
+        return $caps;
+    }
+
+    public function test_a_recipe_editor_cannot_touch_the_posts_of_others() {
+        $this->assertSame( [ 'do_not_allow' ], $this->limited( [ 'cooked_recipe_editor' ], 'post' ) );
+        $this->assertSame( [ 'do_not_allow' ], $this->limited( [ 'cooked_recipe_editor', 'author' ], 'post' ) );
+        $this->assertSame( [ 'do_not_allow' ], $this->limited( [ 'cooked_recipe_editor' ], 'post', 'delete_post', [ 'delete_others_posts' ] ) );
+        $this->assertSame( [ 'do_not_allow' ], $this->limited( [ 'cooked_recipe_editor' ], 'post', 'read_post', [ 'read_private_posts' ] ) );
+        $this->assertSame( [ 'do_not_allow' ], $this->limited( [ 'cooked_recipe_editor' ], 'wp_block' ) );
+    }
+
+    public function test_a_recipe_editor_keeps_recipes_media_and_own_posts() {
+        $needed = [ 'edit_others_posts', 'edit_published_posts' ];
+        $this->assertSame( $needed, $this->limited( [ 'cooked_recipe_editor' ], 'cp_recipe' ) );
+        $this->assertSame( $needed, $this->limited( [ 'cooked_recipe_editor' ], 'attachment' ) );
+        $this->assertSame( [ 'edit_published_posts' ], $this->limited( [ 'cooked_recipe_editor' ], 'post', 'edit_post', [ 'edit_published_posts' ] ) );
+    }
+
+    public function test_access_from_elsewhere_is_not_limited() {
+        $needed = [ 'edit_others_posts', 'edit_published_posts' ];
+        $this->assertSame( $needed, $this->limited( [ 'editor' ], 'post' ) );
+        $this->assertSame( $needed, $this->limited( [ 'cooked_recipe_editor', 'editor' ], 'post' ) );
+        $this->assertSame( $needed, $this->limited( [ 'cooked_recipe_editor', 'edit_others_posts' ], 'post' ) );
+
+        $GLOBALS['_cooked_test_super_admins'] = [ 7 ];
+        $this->assertSame( $needed, $this->limited( [ 'cooked_recipe_editor' ], 'post' ) );
+    }
+
+    public function test_a_filter_can_allow_more_post_types() {
+        add_filter(
+            'cooked_recipe_editor_post_types',
+            function ( $post_types ) {
+                $post_types[] = 'post';
+                return $post_types;
+            }
+        );
+
+        $this->assertSame( [ 'edit_others_posts', 'edit_published_posts' ], $this->limited( [ 'cooked_recipe_editor' ], 'post' ) );
     }
 }

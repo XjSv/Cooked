@@ -40,6 +40,9 @@ $cooked_uninstall_site = static function () {
 		'cooked_pro_license_data',
 		'cooked_pro_version',
 		'cooked_pro_diet_terms_version',
+		'cooked_pro_user_meta_cleanup',
+		'cooked_pro_status_migration_tries',
+		'cooked_pro_status_migration_unmoved',
 		'cooked_use_php_sessions',
 		'cooked_flush_rewrite_rules',
 		'cooked_update_attempts',
@@ -112,6 +115,13 @@ $cooked_uninstall_site = static function () {
 	// Same key as Cooked_Users::meta_key(), which is not loaded here.
 	$cooked_prefix = $wpdb->get_blog_prefix();
 	delete_metadata( 'user', 0, $cooked_prefix === $wpdb->base_prefix ? 'cooked_user_meta' : $cooked_prefix . 'cooked_user_meta', '', true );
+
+	// Cooked Pro's own choice is deleted with the settings, so its uninstall could no longer follow it.
+	if ( in_array( 'delete_data_on_uninstall', $cooked_advanced, true ) ) {
+		foreach ( [ '_cooked_pro_shopping_list', '_cooked_pro_aisle_overrides', '_cooked_pro_meal_plan' ] as $cooked_pro_meta_key ) {
+			delete_metadata( 'user', 0, $cooked_prefix . $cooked_pro_meta_key, '', true );
+		}
+	}
 
 	$cooked_upload_dir = wp_upload_dir();
 	$cooked_dirs       = ( is_array( $cooked_upload_dir ) && ! empty( $cooked_upload_dir['basedir'] ) ) ? [ $cooked_upload_dir['basedir'] . '/cooked', $cooked_upload_dir['basedir'] . '/cooked-imports' ] : [];

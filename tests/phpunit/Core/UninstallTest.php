@@ -95,6 +95,33 @@ class UninstallTest extends FilterTestCase {
         $this->assertTrue( $deleted['delete_all'] );
     }
 
+    /**
+     * @dataProvider pro_choices
+     */
+    public function test_pro_user_data_goes_with_the_settings_only_when_asked( $advanced, $blog_id, $deleted_meta_keys ) {
+        $GLOBALS['_cooked_test_blog_id'] = $blog_id;
+        $GLOBALS['_cooked_test_options']['cooked_settings']                   = [ 'advanced' => $advanced ];
+        $GLOBALS['_cooked_test_options']['cooked_pro_status_migration_tries'] = [ 42 => 1 ];
+        $this->use_temp_upload();
+
+        include COOKED_DIR . 'uninstall.php';
+
+        $keys = array_column( $GLOBALS['_cooked_test_deleted_metadata'], 'meta_key' );
+        $this->assertSame( $deleted_meta_keys, array_values( preg_grep( '/_cooked_pro_/', $keys ) ) );
+        $this->assertSame( ! in_array( 'delete_cooked_data_on_uninstall', $advanced, true ), isset( $GLOBALS['_cooked_test_options']['cooked_pro_status_migration_tries'] ) );
+    }
+
+    public static function pro_choices() {
+        $both = [ 'delete_cooked_data_on_uninstall', 'delete_data_on_uninstall' ];
+
+        return [
+            'both plugins'      => [ $both, 1, [ 'wp__cooked_pro_shopping_list', 'wp__cooked_pro_aisle_overrides', 'wp__cooked_pro_meal_plan' ] ],
+            'both on a subsite' => [ $both, 2, [ 'wp_2__cooked_pro_shopping_list', 'wp_2__cooked_pro_aisle_overrides', 'wp_2__cooked_pro_meal_plan' ] ],
+            'only Cooked'       => [ [ 'delete_cooked_data_on_uninstall' ], 1, [] ],
+            'only Pro'          => [ [ 'delete_data_on_uninstall' ], 1, [] ],
+        ];
+    }
+
     public function test_an_interrupted_uninstall_can_run_again() {
         $GLOBALS['_cooked_test_options']['cooked_settings'] = [
             'advanced' => [ 'delete_cooked_data_on_uninstall' ],

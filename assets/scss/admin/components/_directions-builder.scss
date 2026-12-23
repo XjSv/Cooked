@@ -127,3 +127,24 @@
         padding: 10px;
     }
 }
+
+// Buttons under a step that turn a time in its text into a timer (cooked-recipe-assistant.js).
+.cooked-timer-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+
+    &:empty {
+        display: none;
+    }
+
+    .button {
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+        max-width: 100%;
+        white-space: normal;
+        text-align: left;
+    }
+}

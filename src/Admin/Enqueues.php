@@ -585,6 +585,21 @@ class Enqueues {
                     'i18n_last_calculated'           => __( 'Last: %1$s · %2$s recipes', 'cooked' ),
                     'i18n_needs_attention'           => __( 'Needs attention', 'cooked' ),
                     'checklist_states'               => \Cooked\Recipe\Checklist::states(),
+                    /* translators: %s: a time found in a step, e.g. "30 minutes". */
+                    'i18n_add_timer'                 => __( 'Add timer: %s', 'cooked' ),
+                    // The script always knows the English words too.
+                    'timer_words'                    => [
+                        /* translators: comma-separated words and abbreviations for hours, used to find times in a step's text. */
+                        'hours'   => __( 'hours, hour, hrs, hr, h', 'cooked' ),
+                        /* translators: comma-separated words and abbreviations for minutes, used to find times in a step's text. */
+                        'minutes' => __( 'minutes, minute, mins, min', 'cooked' ),
+                        /* translators: comma-separated words and abbreviations for seconds, used to find times in a step's text. */
+                        'seconds' => __( 'seconds, second, secs, sec', 'cooked' ),
+                        /* translators: comma-separated words between the parts of a time, as in "1 hour and 15 minutes". */
+                        'and'     => _x( 'and', 'between the parts of a time', 'cooked' ),
+                        /* translators: comma-separated words between the two numbers of a range, as in "25 to 30 minutes". */
+                        'range'   => _x( 'to, or', 'between the numbers of a range', 'cooked' ),
+                    ],
                     'wp_editor_roles_allowed'        => $wp_editor_roles_allowed ? '1' : '',
                     'cooked_import_nonce'            => wp_create_nonce( 'cooked_admin_import' ),
                     'cooked_migrate_nonce'           => wp_create_nonce( 'cooked_migrate_recipes' ),

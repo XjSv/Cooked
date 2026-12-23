@@ -27,7 +27,8 @@ class Migration {
      * Registers the Cooked Classic migration hooks.
      */
     public function __construct() {
-        add_action( 'plugins_loaded', [ &$this, 'init' ] );
+        // After the translations, post types and settings, which reading a recipe needs.
+        add_action( 'init', [ &$this, 'init' ], 20 );
         add_action( 'import_end', [ 'Cooked_Migration', 'refresh_classic_recipes' ] );
     }
 

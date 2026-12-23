@@ -63,6 +63,26 @@ class MigrationTest extends FilterTestCase {
         $this->assertSame( [ 42 ], Cooked_Migration::pending_classic_recipes() );
     }
 
+    public function test_recipes_are_not_read_before_init() {
+        $GLOBALS['_cooked_test_is_admin']    = true;
+        $GLOBALS['_cooked_test_query_posts'] = [ 42 ];
+        $actions                             = $GLOBALS['_cooked_test_actions'] ?? [];
+        $GLOBALS['_cooked_test_actions']     = [];
+
+        try {
+            new Cooked_Migration();
+
+            do_action( 'plugins_loaded' );
+            $this->assertFalse( get_transient( 'cooked_classic_recipes' ) );
+
+            do_action( 'init' );
+            $this->assertSame( [ 42 ], get_transient( 'cooked_classic_recipes' ) );
+        } finally {
+            $GLOBALS['_cooked_test_actions'] = $actions;
+            unset( $GLOBALS['_cooked_test_is_admin'] );
+        }
+    }
+
     public function test_a_list_stored_during_the_query_is_kept() {
         $GLOBALS['_cooked_test_query_posts'] = [ 42 ];
         $GLOBALS['_cooked_test_on_query']    = function () {

@@ -419,7 +419,7 @@ final class Plugin {
     }
 
     /**
-     * Check for plugin updates and run migrations if needed
+     * Stores the current version after an update.
      *
      * @since 1.10.0
      * @return void
@@ -428,10 +428,6 @@ final class Plugin {
         $current_version = get_option( 'cooked_version', '0' );
 
         if ( version_compare( $current_version, COOKED_VERSION, '<' ) ) {
-            // Run migrations.
-            $this->migration->init();
-
-            // Update version in database.
             update_option( 'cooked_version', COOKED_VERSION );
         }
     }

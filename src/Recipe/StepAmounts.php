@@ -130,11 +130,13 @@ class StepAmounts {
      * @return array<string, string> 'main_word', and the other word lists as patterns.
      */
     private static function rules() {
+        $locale = determine_locale();
+
         /* translators: comma-separated words that start a note after an ingredient's name, as in "salt to taste" or "butter for the pan". */
         $notes = __( 'to, for, at, with, in, from, plus, or', 'cooked' );
 
         // Where the main word is depends on the language, so a language without its own words gets whole names only.
-        $known = 0 === strpos( determine_locale(), 'en' ) || 'to, for, at, with, in, from, plus, or' !== $notes;
+        $known = 0 === strpos( $locale, 'en' ) || 'to, for, at, with, in, from, plus, or' !== $notes;
 
         $defaults = [
             /* translators: which word of an ingredient's name also stands for it alone. Write "last" if it is the last word, as in "olive oil", or "first" if it is the first, as in "huile d'olive". Do not translate these two words. */
@@ -155,7 +157,7 @@ class StepAmounts {
         /**
          * Filters what the search for ingredients in the recipe's steps goes by.
          *
-         * The words are in the language of the page. Units come from the cooked_measurements filter.
+         * Units come from the cooked_measurements filter.
          *
          * @since 2.0.0
          * @param array<string, string|string[]> $rules {
@@ -170,8 +172,9 @@ class StepAmounts {
          *     @type string[] $links         Come between an amount and an ingredient: "half of the butter".
          *     @type string[] $other_meaning Come after a name that means something else: "flour mixture".
          * }
+         * @param string $locale Locale of the page, which the words are in.
          */
-        $rules    = array_merge( $defaults, (array) apply_filters( 'cooked_step_amount_rules', $defaults ) );
+        $rules    = array_merge( $defaults, (array) apply_filters( 'cooked_step_amount_rules', $defaults, $locale ) );
         $patterns = [ 'main_word' => is_string( $rules['main_word'] ) ? $rules['main_word'] : '' ];
 
         foreach ( [ 'notes', 'describing', 'joining', 'amounts', 'links', 'other_meaning' ] as $key ) {

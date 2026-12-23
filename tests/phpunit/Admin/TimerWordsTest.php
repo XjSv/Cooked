@@ -53,12 +53,14 @@ class TimerWordsTest extends FilterTestCase {
 
         $this->with_filter(
             'cooked_timer_words',
-            static function ( $words, $post_id ) {
-                $words['minutes'] .= ', minuti ' . $post_id;
+            static function ( $words, $post_id, $locale ) {
+                $words['minutes'] .= ", minuti {$post_id} {$locale}";
                 return $words;
             },
             function () {
-                $this->assertSame( 'minutes, minute, mins, min, minuti 5', $this->words()['minutes'] );
+                $GLOBALS['_cooked_test_locale']      = 'it_IT';
+                $GLOBALS['_cooked_test_user_locale'] = 'en_US';
+                $this->assertSame( 'minutes, minute, mins, min, minuti 5 it_IT', $this->words()['minutes'] );
             }
         );
     }

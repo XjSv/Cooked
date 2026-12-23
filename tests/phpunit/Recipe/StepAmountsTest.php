@@ -234,6 +234,14 @@ class StepAmountsTest extends FilterTestCase {
         $GLOBALS['_cooked_test_locale'] = 'es_ES';
         $this->assertSame( [ 'Una oliva, aceite de oliva {2 tbsp}.' ], $this->steps( ...$recipe ) );
 
+        $this->with_filter(
+            'cooked_step_amount_rules',
+            static fn( $rules, $locale ) => 'es_ES' === $locale ? [ 'main_word' => 'first' ] : $rules,
+            function () use ( $recipe ) {
+                $this->assertSame( [ 'Calentar el aceite {2 tbsp}.' ], $this->steps( $recipe[0], [ 'Calentar el aceite.' ] ) );
+            }
+        );
+
         $GLOBALS['_cooked_test_translations']['es_ES'] = [
             'to, for, at, with, in, from, plus, or' => 'para, al gusto',
             'last'                                  => 'first',

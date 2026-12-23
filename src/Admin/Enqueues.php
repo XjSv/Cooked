@@ -639,10 +639,11 @@ class Enqueues {
         global $post;
 
         $post_id = $post instanceof \WP_Post ? $post->ID : 0;
+        $locale  = \Cooked_Multilingual::get_post_locale( $post_id );
         $words   = self::translated_timer_words();
 
         // False when it is the user's language too, or not installed.
-        if ( $post_id && switch_to_locale( \Cooked_Multilingual::get_post_locale( $post_id ) ) ) {
+        if ( switch_to_locale( $locale ) ) {
             foreach ( self::translated_timer_words() as $key => $list ) {
                 $words[ $key ] .= ', ' . $list;
             }
@@ -656,8 +657,9 @@ class Enqueues {
          * @param array<string, string> $words   Comma-separated words: 'hours', 'minutes', 'seconds', 'and'
          *                                       ("1 hour and 15 minutes") and 'range' ("25 to 30 minutes").
          * @param int                   $post_id Recipe ID, or 0.
+         * @param string                $locale  Locale of the recipe.
          */
-        return (array) apply_filters( 'cooked_timer_words', $words, $post_id );
+        return (array) apply_filters( 'cooked_timer_words', $words, $post_id, $locale );
     }
 
     /**

@@ -30,8 +30,11 @@ jQuery(function($) {
         return editor ? editor.getContent() : textarea.value;
     }
 
-    function stepText(textarea) {
-        return stepHtml(textarea).replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim();
+    // Whether a step has text besides its tags.
+    function hasText(textarea) {
+        return stepHtml(textarea).split(/<[^>]*>|&nbsp;/).some(function(text) {
+            return text.trim() !== '';
+        });
     }
 
     function stepTextareas() {
@@ -55,9 +58,7 @@ jQuery(function($) {
             });
         },
         directions: function() {
-            return stepTextareas().some(function(textarea) {
-                return stepText(textarea) !== '';
-            });
+            return stepTextareas().some(hasText);
         },
         calories: function() {
             return ($('#calories').val() || '').trim() !== '';

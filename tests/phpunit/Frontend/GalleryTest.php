@@ -55,7 +55,7 @@ class GalleryTest extends FilterTestCase {
         $this->assertStringContainsString( 'data-pswp-width="900" data-pswp-height="900"', $html );
         $this->assertStringContainsString( 'data-nav="dots"', $html );
         $this->assertStringContainsString( '--cooked-gallery-ratio:800 / 600', $html );
-        $this->assertSame( 3, substr_count( $html, 'class="cooked-gallery-nav-item"' ) );
+        $this->assertSame( 3, substr_count( $html, 'class="cooked-gallery-nav-item ' ) );
     }
 
     public function test_video_last_option_moves_the_video_to_the_end() {

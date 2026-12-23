@@ -989,7 +989,7 @@ class Shortcodes {
             $html .= '<div class="cooked-gallery-nav cooked-gallery-nav-' . esc_attr( $nav ) . '">';
             foreach ( $slides as $index => $slide ) {
                 /* translators: %d: slide number. */
-                $html .= '<button type="button" class="cooked-gallery-nav-item" data-slide="' . (int) $index . '" aria-label="' . esc_attr( sprintf( __( 'Go to slide %d', 'cooked' ), $index + 1 ) ) . '">';
+                $html .= '<button type="button" class="cooked-gallery-nav-item has-background has-text-color" data-slide="' . (int) $index . '" aria-label="' . esc_attr( sprintf( __( 'Go to slide %d', 'cooked' ), $index + 1 ) ) . '">';
                 if ( 'thumbs' === $nav ) {
                     $html .= 'image' === $slide['type'] ? \Cooked_Functions::attachment_image(
                         $slide['id'],

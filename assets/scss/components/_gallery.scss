@@ -100,13 +100,17 @@
     padding: 0;
     border: 0;
     border-radius: 0;
-    background: none;
     box-shadow: none;
     color: inherit;
     font: inherit;
     line-height: 1;
     text-transform: none;
     cursor: pointer;
+}
+
+// Twenty Seventeen's hover and focus colors need a selector this specific.
+.cooked-gallery button[type="button"].has-background.has-text-color {
+    background: var(--cooked-gallery-button, transparent);
 }
 
 .cooked-gallery button:focus-visible {
@@ -124,7 +128,7 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    background: #222;
+    --cooked-gallery-button: #222;
 }
 
 .cooked-gallery-play-icon {
@@ -159,7 +163,7 @@
     height: 40px;
     transform: translateY(-50%);
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.92);
+    --cooked-gallery-button: rgba(255, 255, 255, 0.92);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     color: #1e1e1e;
     opacity: 0;
@@ -170,7 +174,7 @@
     }
 
     &:hover {
-        background-color: #fff;
+        --cooked-gallery-button: #fff;
     }
 
     // Cooked's own chevrons (the icon font).
@@ -222,7 +226,8 @@
     width: 8px;
     height: 8px;
     border-radius: 999px;
-    background: #c8c8c8;
+    --cooked-gallery-button: color-mix(in srgb, currentColor 25%, transparent);
+    color: inherit;
     transition: width 200ms ease, background-color 200ms ease;
 
     @media (prefers-reduced-motion: reduce) {
@@ -232,7 +237,7 @@
 
 .cooked-gallery .cooked-gallery-nav-dots .cooked-gallery-active {
     width: 22px;
-    background: #333;
+    --cooked-gallery-button: currentColor;
 }
 
 // One row; it scrolls sideways when the thumbnails are wider than the gallery.
@@ -255,7 +260,7 @@
     overflow: hidden;
     border: 0;
     border-radius: 8px;
-    background: #333;
+    --cooked-gallery-button: #333;
     opacity: 0.65;
     transition: opacity 200ms ease;
 
@@ -270,7 +275,7 @@
 
     // Dark only behind the video's play icon; image corners stay clean.
     &:has(img) {
-        background: transparent;
+        --cooked-gallery-button: transparent;
     }
 
     &:hover {

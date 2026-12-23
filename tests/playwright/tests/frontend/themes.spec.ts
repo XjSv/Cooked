@@ -265,6 +265,74 @@ test.describe('Theme styles that must not leak in', () => {
   }
 });
 
+test.describe('Gallery buttons keep their own background', () => {
+  let galleryId = '';
+
+  test.beforeAll(() => {
+    const { gallery } = JSON.parse(wpCliArgs(['post', 'meta', 'get', recipeId, '_recipe_settings', '--format=json']));
+    galleryId = wpCliArgs(['post', 'create', '--post_type=cp_recipe', '--post_status=publish', '--post_title=E2E Theme Gallery', '--porcelain']);
+    wpCliArgs(['post', 'meta', 'update', galleryId, '_cooked_template', 'custom']);
+    wpCliArgs(['post', 'meta', 'update', galleryId, '_recipe_settings', JSON.stringify({
+      content: '[cooked-gallery nav="dots"][cooked-gallery nav="thumbs"]',
+      gallery: { ...gallery, style: '', video_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
+    }), '--format=json']);
+  });
+
+  test.afterAll(() => deletePost(galleryId));
+
+  // Basil's own button color from the Customizer is left out: it is meant for every button.
+  const { Basil: _basil, ...otherThemes } = LIGHT_THEMES;
+  const galleryThemes: Record<string, ThemePreview> = {
+    ...otherThemes,
+    'Twenty Seventeen': { theme: 'twentyseventeen', mods: {} },
+    'Twenty Seventeen dark': DARK_THEMES['Twenty Seventeen dark'],
+    'Twenty Twenty-One dark': { theme: 'twentytwentyone', mods: { background_color: '28303d' } },
+  };
+  const faded = 'color-mix(in srgb, currentColor 25%, transparent)';
+  // At rest and focused, then under the mouse.
+  const buttons: Record<string, [string, string]> = {
+    '.cooked-gallery-prev': ['rgba(255, 255, 255, 0.92)', 'rgb(255, 255, 255)'],
+    '.cooked-gallery-play': ['rgb(34, 34, 34)', 'rgb(34, 34, 34)'],
+    // The dots follow the theme's text color.
+    '.cooked-gallery-nav-dots .cooked-gallery-active': ['currentColor', 'currentColor'],
+    '.cooked-gallery-nav-dots .cooked-gallery-nav-item:not(.cooked-gallery-active)': [faded, faded],
+    '.cooked-gallery-nav-thumbs .cooked-gallery-nav-item:has(img)': ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)'],
+    '.cooked-gallery-nav-thumbs .cooked-gallery-nav-item:not(:has(img))': ['rgb(51, 51, 51)', 'rgb(51, 51, 51)'],
+  };
+
+  for (const [name, preview] of Object.entries(galleryThemes)) {
+    test(name, async ({ page, context, baseURL }) => {
+      skipMissing(preview);
+      await previewTheme(context, baseURL!, { ...preview, withoutPro: true, settings: DEFAULTS });
+      await page.goto(`/?post_type=cp_recipe&p=${galleryId}`);
+      await page.addStyleTag({ content: '* { transition: none !important; }' });
+
+      const found: Record<string, string[]> = {};
+      const expected: Record<string, string[]> = {};
+      for (const [selector, [background, hovered]] of Object.entries(buttons)) {
+        const button = page.locator(selector).first();
+        const color = () => button.evaluate((element) => getComputedStyle(element).backgroundColor);
+        await page.mouse.move(0, 0);
+        const rest = await color();
+        await button.focus();
+        const focus = await color();
+        await button.blur();
+        await button.hover();
+        found[selector] = [rest, focus, await color()];
+        expected[selector] = await page.locator('.cooked-gallery').first().evaluate((gallery, colors) => colors.map((value) => {
+          const sample = gallery.appendChild(document.createElement('span'));
+          sample.style.backgroundColor = value;
+          const computed = getComputedStyle(sample).backgroundColor;
+          sample.remove();
+          return computed;
+        }), [background, background, hovered]);
+      }
+      await keepForComparison(page, found);
+      expect(found).toEqual(expected);
+    });
+  }
+});
+
 test.describe('Print view', () => {
   const themesToPrint: Record<string, ThemePreview> = {
     ...DARK_THEMES,

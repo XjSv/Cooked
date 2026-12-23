@@ -1,3 +1,5 @@
+@use '../abstracts/functions' as *;
+
 /* Cooked recipe gallery (assets/js/cooked-gallery.js) */
 .cooked-gallery {
     --cooked-gallery-ratio: 4 / 3;
@@ -6,7 +8,7 @@
     --cooked-gallery-thumb-height: 75px;
     --cooked-gallery-thumb-margin: 10px;
     width: 100%;
-    margin: 0 0 2rem;
+    margin: 0 0 ck(2);
 }
 
 .cooked-gallery-stage {

@@ -1,8 +1,10 @@
+@use '../abstracts/functions' as *;
+
 /* Recipe List Views */
 body p.cooked-none-found {
     display: block;
     margin: 0;
-    padding: 1rem 0 2rem;
+    padding: ck(1) 0 ck(2);
     color: var(--cooked-color-text-soft);
     text-align: center;
     font-style: italic;
@@ -13,8 +15,8 @@ body p.cooked-none-found {
    reach a readable width. That keeps three columns on wide screens while the same markup
    lays out as two columns in a narrow theme content column (and one on a phone). */
 .cooked-recipe-grid {
-    --cooked-grid-gap: 1.5rem;
-    --cooked-grid-min: 16rem;
+    --cooked-grid-gap: #{ck(1.5)};
+    --cooked-grid-min: #{ck(16)};
     --cooked-grid-columns: 3;
 
     -webkit-transform: translate3d(0, 0, 0);
@@ -29,7 +31,7 @@ body p.cooked-none-found {
     );
     gap: var(--cooked-grid-gap);
     padding: 0;
-    margin: 0 0 1.5rem;
+    margin: 0 0 ck(1.5);
     width: 100%;
 }
 

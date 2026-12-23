@@ -1,3 +1,5 @@
+@use '../abstracts/functions' as *;
+
 /* Taxonomy Blocks */
 .cooked-recipe-term-grid {
     margin: 3% -1%;
@@ -17,7 +19,7 @@
 }
 
 .cooked-term-block .cooked-recipe-card .cooked-recipe-card-sep {
-    margin: 0.65rem auto;
+    margin: ck(0.65) auto;
     height: 3px;
 }
 

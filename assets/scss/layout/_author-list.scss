@@ -1,15 +1,17 @@
+@use '../abstracts/functions' as *;
+
 /* Author List Page */
 .cooked-author-list-heading {
     display: block;
-    margin: 0 0 2rem;
+    margin: 0 0 ck(2);
 }
 
 .cooked-author-list-heading .cooked-author-avatar {
     float: left;
-    width: 3rem;
+    width: ck(3);
     height: auto;
     display: block;
-    margin: 0 1rem 0 0;
+    margin: 0 ck(1) 0 0;
 }
 
 .cooked-author-list-heading .cooked-author-avatar img {
@@ -22,11 +24,11 @@
 
 .cooked-author-list-heading .cooked-meta-title {
     display: inline-block;
-    font-size: 1.25rem;
+    font-size: ck(1.25);
     line-height: 1.4;
     margin: 0;
 }
 
 .cooked-author-list-heading a {
-    font-size: 0.9rem;
+    font-size: ck(0.9);
 }

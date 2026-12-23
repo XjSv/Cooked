@@ -32,6 +32,9 @@
     --cooked-color-tint: color-mix(in srgb, currentColor 2%, transparent);
     --cooked-color-accent-text: color-mix(in srgb, var(--cooked-main-color, #128666) 65%, currentColor);
 
+    // Sizes: rem, but never below the browser's normal text size (see ck() in _functions.scss)
+    --cooked-unit: max(1rem, 16px);
+
     // Shape
     --cooked-radius: 8px; // frames and cards
     --cooked-radius-sm: 4px; // buttons, badges, menu items, code blocks

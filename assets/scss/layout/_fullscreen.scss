@@ -1,3 +1,5 @@
+@use '../abstracts/functions' as *;
+
 /* Full-Screen Mode */
 .cooked-fsm {
     box-sizing: border-box;
@@ -24,7 +26,7 @@
 }
 
 .cooked-fsm .cooked-fsm-top {
-    font-size: 1.2rem;
+    font-size: ck(1.2);
     font-weight: 300;
     text-align: center;
     box-sizing: border-box;
@@ -33,19 +35,19 @@
     left: 0;
     width: 100%;
     color: #fff;
-    padding: 0 4rem;
+    padding: 0 ck(4);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    line-height: 3.5rem;
-    height: 3.5rem;
+    line-height: ck(3.5);
+    height: ck(3.5);
 }
 
 .cooked-fsm .cooked-fsm-ingredients {
     box-sizing: border-box;
-    padding: 5.5rem 2rem 1rem;
-    font-size: 1rem;
-    line-height: 1.6rem;
+    padding: ck(5.5) ck(2) ck(1);
+    font-size: ck(1);
+    line-height: ck(1.6);
     width: 30%;
     height: 100%;
     background: color-mix(in srgb, currentColor 3%, var(--cooked-color-surface));
@@ -57,30 +59,30 @@
 }
 
 .cooked-fsm .cooked-recipe-ingredients {
-    margin-top: -0.75rem;
+    margin-top: ck(-0.75);
 }
 
 .cooked-fsm .cooked-recipe-ingredients .cooked-ingredient {
-    padding: 0.75rem 0 0 2rem;
+    padding: ck(0.75) 0 0 ck(2);
 }
 
 .cooked-fsm .cooked-recipe-ingredients .cooked-heading {
-    font-size: 1.25rem;
+    font-size: ck(1.25);
 }
 
 .cooked-fsm .cooked-recipe-ingredients .cooked-heading:first-child {
-    padding-top: 0.75rem;
+    padding-top: ck(0.75);
 }
 
 .cooked-fsm .cooked-recipe-ingredients .cooked-ingredient-checkbox {
-    top: 0.75rem;
+    top: ck(0.75);
 }
 
 .cooked-fsm .cooked-fsm-directions-wrap {
     box-sizing: border-box;
-    padding: 5.5rem 2rem 1rem;
-    font-size: 1rem;
-    line-height: 1.6rem;
+    padding: ck(5.5) ck(2) ck(1);
+    font-size: ck(1);
+    line-height: ck(1.6);
     width: 70%;
     height: 100%;
     overflow-y: scroll;
@@ -91,25 +93,25 @@
 }
 
 .cooked-fsm .cooked-fsm-directions p {
-    margin: 0 0 1.5rem;
-    font-size: 1.2rem;
-    line-height: 1.6rem;
+    margin: 0 0 ck(1.5);
+    font-size: ck(1.2);
+    line-height: ck(1.6);
 }
 
 .cooked-fsm .cooked-recipe-directions .cooked-heading {
-    font-size: 1.5rem;
+    font-size: ck(1.5);
 }
 
 .cooked-fsm .cooked-recipe-directions .cooked-direction-number {
-    font-size: 1.8rem;
+    font-size: ck(1.8);
 }
 
 .cooked-fsm .cooked-recipe-directions .cooked-direction.cooked-direction-has-number .cooked-dir-content {
-    padding-left: 3.05rem;
+    padding-left: ck(3.05);
 }
 
 .cooked-fsm .cooked-recipe-directions .cooked-direction.cooked-direction-has-number-wide .cooked-dir-content {
-    padding-left: 3.05rem;
+    padding-left: ck(3.05);
 }
 
 .cooked-fsm .cooked-close-fsm {
@@ -117,15 +119,15 @@
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    right: 1.25rem;
+    right: ck(1.25);
 }
 
 .cooked-fsm h2 {
-    margin: 0 0 2rem;
+    margin: 0 0 ck(2);
     padding: 0;
-    font-size: 1rem;
+    font-size: ck(1);
     text-transform: uppercase;
-    letter-spacing: 0.05rem;
+    letter-spacing: ck(0.05);
     font-weight: 800;
 }
 
@@ -137,21 +139,21 @@
 }
 
 .cooked-fsm-notes .cooked-panel .cooked-recipe-notes {
-    font-size: 1.2rem;
-    line-height: 1.6rem;
+    font-size: ck(1.2);
+    line-height: ck(1.6);
 }
 
 .cooked-fsm-notes .cooked-panel .cooked-recipe-notes {
-    margin: 0 0 1rem;
+    margin: 0 0 ck(1);
 }
 
 .cooked-fsm-notes .cooked-panel .cooked-recipe-notes ol,
 .cooked-fsm-notes .cooked-panel .cooked-recipe-notes ul {
-    padding-left: 1.5rem;
+    padding-left: ck(1.5);
 }
 
 .cooked-fsm-notes .cooked-panel .cooked-recipe-notes ul li {
-    margin: 0 0 1rem 1rem;
+    margin: 0 0 ck(1) ck(1);
 }
 
 // Some themes color every heading.
@@ -162,20 +164,20 @@
 .cooked-fsm .cooked-fsm-mobile-nav {
     box-sizing: border-box;
     position: absolute;
-    top: 3.5rem;
+    top: ck(3.5);
     left: 0;
     margin: -1px 0 0 0;
     width: 100%;
     padding: 0;
-    line-height: 3.5rem;
+    line-height: ck(3.5);
     z-index: 9999999;
 }
 
 .cooked-fsm .cooked-fsm-mobile-nav a {
     text-transform: uppercase;
-    font-size: 0.9rem;
+    font-size: ck(0.9);
     font-weight: 700;
-    letter-spacing: 0.03rem;
+    letter-spacing: ck(0.03);
     display: block;
     float: left;
     width: 50%;

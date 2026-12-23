@@ -1,13 +1,15 @@
+@use '../abstracts/functions' as *;
+
 /* Pagination */
 .cooked-pagination-numbered {
     text-align: center;
     display: block;
-    margin: 0 0 2rem;
+    margin: 0 0 ck(2);
 }
 
 .cooked-pagination-numbered > span,
 .cooked-pagination-numbered > a {
-    font-size: 1.2rem;
+    font-size: ck(1.2);
     font-weight: 600;
     display: inline-block;
     padding: 0 5px;

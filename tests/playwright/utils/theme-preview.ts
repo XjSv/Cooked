@@ -31,6 +31,11 @@ if ( isset( $cooked_e2e['mods'] ) ) {
         return new WP_Theme_JSON_Data( $json, 'custom' );
     } );
 }
+foreach ( isset( $cooked_e2e['options'] ) ? $cooked_e2e['options'] : [] as $cooked_e2e_name => $cooked_e2e_value ) {
+    add_filter( 'pre_option_' . $cooked_e2e_name, function () use ( $cooked_e2e_value ) {
+        return $cooked_e2e_value;
+    } );
+}
 if ( ! empty( $cooked_e2e['withoutPro'] ) ) {
     add_filter( 'option_active_plugins', function ( $plugins ) {
         return array_values( array_diff( (array) $plugins, [ 'cooked-pro/cooked-pro.php' ] ) );
@@ -63,6 +68,8 @@ export type ThemePreview = {
   mods?: Record<string, unknown>;
   /** File name (without .json) of a style variation of a block theme. */
   variation?: string;
+  /** Options to use instead of the saved ones. */
+  options?: Record<string, string>;
   /** Cooked settings laid over the saved ones. */
   settings?: Record<string, unknown>;
   /** What a site returns from the cooked_dark_mode_auto_scope filter. */

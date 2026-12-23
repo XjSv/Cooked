@@ -1,12 +1,14 @@
+@use '../abstracts/functions' as *;
+
 /* Servings Switcher */
 .cooked-servings-switcher {
     display: block;
 }
 
 .cooked-servings-switcher .cooked-button:first-child {
-    margin-right: 1rem;
+    margin-right: ck(1);
 }
 
 .cooked-servings-switcher .cooked-button:last-child {
-    margin-left: 1rem;
+    margin-left: ck(1);
 }

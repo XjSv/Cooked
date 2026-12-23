@@ -197,12 +197,14 @@ test.describe('Dark Mode Auto', () => {
   });
 });
 
-test.describe('Text sizes', () => {
-  // The base text size a theme sets, and the sizes Cooked shows with a normal one.
+test.describe('Text sizes and spacing', () => {
+  // The base text size Cooked uses: the theme's, but at least 16px. Basil's is the owner's choice.
   const cases: [string, ThemePreview, number][] = [
     ['Twenty Twenty', { theme: 'twentytwenty', mods: {} }, 16],
     ['Twenty Nineteen', { theme: 'twentynineteen', mods: {} }, 22],
     ['Twenty Twenty-Five', { theme: 'twentytwentyfive', mods: {} }, 16],
+    ['Basil', { theme: 'basil', options: { basil_default_text_size: '16px' } }, 16],
+    ['Basil with a small Base Text Size', { theme: 'basil', options: { basil_default_text_size: '12px' } }, 12],
   ];
 
   for (const [name, preview, unit] of cases) {
@@ -217,12 +219,17 @@ test.describe('Text sizes', () => {
           button: size('span.cooked-print > a, span.cooked-print > button'),
           label: size('.cooked-recipe-info strong.cooked-meta-title'),
           heading: size('.cooked-recipe-ingredients .cooked-heading, .cooked-recipe-directions .cooked-heading'),
+          gap: parseFloat(getComputedStyle(document.querySelector('.cooked-recipe-info')!).columnGap),
         };
       });
       await keepForComparison(page, sizes);
       expect(sizes.button).toBeCloseTo(0.875 * unit, 0);
       expect(sizes.label).toBeCloseTo(0.75 * unit, 0);
-      expect(sizes.heading).toBeCloseTo(1.25 * unit, 0);
+      expect(sizes.gap).toBeCloseTo(1.5 * unit, 0);
+      // Basil has its own heading size.
+      if (preview.theme !== 'basil') {
+        expect(sizes.heading).toBeCloseTo(1.25 * unit, 0);
+      }
     });
   }
 });

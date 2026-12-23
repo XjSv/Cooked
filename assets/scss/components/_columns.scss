@@ -1,9 +1,11 @@
+@use '../abstracts/functions' as *;
+
 /* Two columns ([cooked-columns]). The room the theme gives the recipe decides, not the screen:
    below 600px the columns are one below the other. */
 
 .cooked-columns {
     container: cooked-columns / inline-size;
-    margin: 0 0 2rem;
+    margin: 0 0 ck(2);
 }
 
 .cooked-columns .cooked-column {

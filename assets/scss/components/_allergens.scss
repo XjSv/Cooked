@@ -1,3 +1,5 @@
+@use '../abstracts/functions' as *;
+
 /* Allergen Icons */
 .cooked-allergens {
     display: inline-flex;
@@ -15,7 +17,7 @@
 }
 
 .cooked-allergen .cooked-icon {
-    font-size: 1.5rem;
+    font-size: ck(1.5);
     line-height: 1;
 }
 
@@ -42,7 +44,7 @@
 
 .cooked-recipe-full .cooked-allergens {
     display: flex;
-    margin: 0 0 1rem;
+    margin: 0 0 ck(1);
 }
 
 .cooked-recipe-fitness .cooked-allergens,
@@ -50,7 +52,7 @@
     display: flex;
     justify-content: center;
     margin: 0;
-    padding: 0 1rem 0.4rem;
+    padding: 0 ck(1) ck(0.4);
 }
 
 /* The name is read out everywhere, and shown as a chip on the recipe page. */
@@ -66,24 +68,24 @@
 .cooked-recipe-info .cooked-allergens {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    margin: 0.35rem 0 0;
+    gap: ck(0.4);
+    margin: ck(0.35) 0 0;
 }
 
 // A soft warm chip, so the allergens stand out from the other details.
 .cooked-recipe-info .cooked-allergen {
-    gap: 0.35rem;
-    padding: 0.2rem 0.65rem 0.2rem 0.45rem;
+    gap: ck(0.35);
+    padding: ck(0.2) ck(0.65) ck(0.2) ck(0.45);
     border: 0;
     border-radius: 999px;
     background: #fdf2e9;
     color: #8a3a06;
-    font-size: 0.8rem;
+    font-size: ck(0.8);
     line-height: 1.4;
 
     .cooked-icon {
         color: inherit;
-        font-size: 1.1rem;
+        font-size: ck(1.1);
     }
 
     .cooked-allergen-name {

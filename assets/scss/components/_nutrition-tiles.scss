@@ -1,20 +1,22 @@
+@use '../abstracts/functions' as *;
+
 /* Key numbers of the nutrition label ([cooked-nutrition style="tiles"],
    templates/front/nutrition-tiles.php) */
 
 .cooked-nutrition-tiles {
     container: cooked-nutrition-tiles / inline-size;
-    margin: 0 0 2rem;
+    margin: 0 0 ck(2);
 }
 
 .cooked-nutrition-tiles-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: ck(0.5);
 
     span {
         color: var(--cooked-color-text-soft);
-        font-size: 0.875rem;
+        font-size: ck(0.875);
     }
 }
 
@@ -45,12 +47,12 @@
 
     dt {
         color: var(--cooked-color-text-soft);
-        font-size: 0.8rem;
+        font-size: ck(0.8);
         font-weight: 400;
     }
 
     dd {
-        font-size: 1.2rem;
+        font-size: ck(1.2);
         font-weight: 700;
     }
 }
@@ -64,23 +66,23 @@
 .cooked-nutrition-tiles > .cooked-nutrition-edamam {
     display: flex;
     justify-content: flex-end;
-    margin-top: 0.75rem;
+    margin-top: ck(0.75);
 
     img {
-        height: 2rem;
+        height: ck(2);
     }
 }
 
 .cooked-nutrition-tiles-more {
-    margin: 0.75rem 0 0;
+    margin: ck(0.75) 0 0;
 
     summary {
         display: list-item;
         width: fit-content;
         list-style: inside disclosure-closed;
-        padding: 0.5rem 0;
+        padding: ck(0.5) 0;
         color: var(--cooked-color-accent-text);
-        font-size: 0.95rem;
+        font-size: ck(0.95);
         font-weight: 600;
         cursor: pointer;
     }
@@ -90,6 +92,6 @@
     }
 
     .cooked-nutrition-label {
-        margin: 0.5rem 0 0;
+        margin: ck(0.5) 0 0;
     }
 }

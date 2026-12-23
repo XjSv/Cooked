@@ -182,6 +182,16 @@ class EnqueuesTest extends TestCase {
         $this->assertArrayNotHasKey( 'cooked-colors', $GLOBALS['_cooked_test_registered_styles'] ?? [] );
     }
 
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function test_sizes_follow_the_base_text_size_of_basil() {
+        define( 'BX_THEME_SLUG', 'basil' );
+
+        $this->assertContains( ':root{--cooked-unit:1rem;}', $this->printed_colors_css( 'off' ) );
+    }
+
     public function scopes_that_keep_the_file() {
         return [
             'no filter'           => [ 'auto', null ],

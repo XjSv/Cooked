@@ -1,3 +1,5 @@
+@use '../abstracts/functions' as *;
+
 /* Taxonomy List */
 .cooked-recipe-term-list {
 }
@@ -10,7 +12,7 @@
 
 /* Recipe List */
 .cooked-shortcode-recipe-list {
-    margin: 0 auto 1rem;
+    margin: 0 auto ck(1);
 }
 
 .cooked-shortcode-recipe-list .cooked-srl-single {
@@ -20,8 +22,8 @@
     border-top: 1px solid rgba(0, 0, 0, 0.15);
     position: relative;
     display: block;
-    padding: 0.6rem 0 0 0;
-    margin: 0 0 1rem;
+    padding: ck(0.6) 0 0 0;
+    margin: 0 0 ck(1);
 }
 
 .cooked-shortcode-recipe-list .cooked-srl-single:hover {
@@ -31,8 +33,8 @@
 }
 
 .cooked-shortcode-recipe-list .cooked-srl-single.cooked-srl-has-image {
-    padding-left: 4rem;
-    min-height: 3.75rem;
+    padding-left: ck(4);
+    min-height: ck(3.75);
 }
 
 .cooked-shortcode-recipe-list .cooked-srl-image {
@@ -41,11 +43,11 @@
 }
 
 .cooked-shortcode-recipe-list .cooked-srl-image img {
-    width: 3rem;
-    height: 3rem;
+    width: ck(3);
+    height: ck(3);
     border-radius: 3px;
     position: absolute;
-    top: 0.9rem;
+    top: ck(0.9);
     left: 0;
     display: block;
     margin: 0;
@@ -57,23 +59,23 @@
 }
 
 .cooked-shortcode-recipe-list .cooked-srl-content {
-    line-height: 1.4rem;
+    line-height: ck(1.4);
     padding: 0;
     margin: 0;
 }
 
 .cooked-shortcode-recipe-list .cooked-srl-title {
-    line-height: 1.4rem;
+    line-height: ck(1.4);
     display: block;
     font-weight: 600;
-    margin: 0.25rem 0;
-    font-size: 1rem;
+    margin: ck(0.25) 0;
+    font-size: ck(1);
 }
 
 .cooked-shortcode-recipe-list .cooked-srl-author {
-    line-height: 1.4rem;
-    margin: 0.25rem 0;
-    font-size: 0.9rem;
+    line-height: ck(1.4);
+    margin: ck(0.25) 0;
+    font-size: ck(0.9);
     opacity: 0.75;
 }
 
@@ -87,5 +89,5 @@
 }
 
 .cooked-shortcode-recipe-list .cooked-srl-single.cooked-srl-has-image:first-child {
-    min-height: 3rem;
+    min-height: ck(3);
 }

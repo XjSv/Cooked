@@ -151,6 +151,11 @@ class Enqueues {
 
         $settings = \Cooked_Settings::get();
         wp_add_inline_style( 'cooked-colors', self::get_colors_css( $settings ) );
+
+        // Basil's Base Text Size is the site owner's choice, so Cooked follows it, also below 16px.
+        if ( defined( 'BX_THEME_SLUG' ) && 'basil' === BX_THEME_SLUG ) {
+            wp_add_inline_style( 'cooked-colors', ':root{--cooked-unit:1rem;}' );
+        }
     }
 
     /**

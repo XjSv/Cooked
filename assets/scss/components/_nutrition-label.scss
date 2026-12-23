@@ -1,3 +1,5 @@
+@use '../abstracts/functions' as *;
+
 /* Nutrition Facts label ([cooked-nutrition], templates/front/nutrition-label.php)
    The same modern take as the recipe editor's preview: the calories as the headline, thin
    dividers, nutrient parts indented, and the % Daily Value as a pill in the main colour.
@@ -10,14 +12,14 @@
     --cooked-nut-line: var(--cooked-color-border);
 
     box-sizing: border-box;
-    max-width: 26rem;
-    margin: 0 0 2rem;
-    padding: 1.25rem 1.375rem 1rem;
+    max-width: ck(26);
+    margin: 0 0 ck(2);
+    padding: ck(1.25) ck(1.375) ck(1);
     border: 1px solid var(--cooked-color-border);
     border-radius: var(--cooked-radius);
     background: var(--cooked-color-surface);
     color: var(--cooked-color-text);
-    font-size: 0.9rem;
+    font-size: ck(0.9);
     line-height: 1.4;
 
     p {
@@ -28,13 +30,13 @@
     &.cooked-float-right {
         float: right;
         width: 45%;
-        margin: 0 0 2rem 2rem;
+        margin: 0 0 ck(2) ck(2);
     }
 
     &.cooked-float-left {
         float: left;
         width: 45%;
-        margin: 0 2rem 2rem 0;
+        margin: 0 ck(2) ck(2) 0;
     }
 }
 
@@ -43,8 +45,8 @@
 }
 
 .cooked-nutrition-label .cooked-nutrition-title {
-    margin: 0 0 0.75rem;
-    font-size: 1.35rem;
+    margin: 0 0 ck(0.75);
+    font-size: ck(1.35);
     font-weight: 700;
     line-height: 1.2;
 }
@@ -60,7 +62,7 @@
 
 /* Servings */
 .cooked-nutrition-label .cooked-nut-servings {
-    padding: 0 0 0.75rem;
+    padding: 0 0 ck(0.75);
     border-bottom: 1px solid var(--cooked-nut-line);
     color: var(--cooked-color-text-muted);
 }
@@ -72,8 +74,8 @@
 .cooked-nutrition-label .cooked-nut-serving-size {
     display: flex;
     justify-content: space-between;
-    gap: 1rem;
-    margin-top: 0.15rem;
+    gap: ck(1);
+    margin-top: ck(0.15);
 
     .cooked-nut-value {
         color: var(--cooked-color-text);
@@ -86,24 +88,24 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 0.75rem 0 0.5rem;
+    gap: ck(1);
+    padding: ck(0.75) 0 ck(0.5);
 
     .cooked-nut-headline-name {
-        font-size: 1.15rem;
+        font-size: ck(1.15);
         font-weight: 700;
     }
 
     .cooked-nut-per {
         display: block;
         color: var(--cooked-color-text-muted);
-        font-size: 0.75rem;
+        font-size: ck(0.75);
         font-weight: 400;
     }
 
     .cooked-nut-value {
         color: var(--cooked-nut-accent);
-        font-size: 2rem;
+        font-size: ck(2);
         font-weight: 700;
         line-height: 1;
     }
@@ -120,7 +122,7 @@
 
     th,
     td {
-        padding: 0.45rem 0;
+        padding: ck(0.45) 0;
         border: 0;
         border-top: 1px solid var(--cooked-nut-line);
         background: none;
@@ -131,16 +133,16 @@
 
     td {
         width: 1%;
-        padding-left: 0.75rem;
+        padding-left: ck(0.75);
         text-align: right;
         white-space: nowrap;
     }
 
     thead th {
-        padding: 0.5rem 0 0.35rem;
+        padding: ck(0.5) 0 ck(0.35);
         border-top: 0;
         color: var(--cooked-color-text-muted);
-        font-size: 0.7rem;
+        font-size: ck(0.7);
         font-weight: 600;
         letter-spacing: 0.06em;
         text-transform: uppercase;
@@ -171,46 +173,46 @@
     }
 
     .cooked-nut-level-1 th {
-        padding-left: 1rem;
+        padding-left: ck(1);
     }
 
     .cooked-nut-level-2 th {
-        padding-left: 2rem;
+        padding-left: ck(2);
     }
 
     .cooked-nut-amount {
-        margin-left: 0.25rem;
+        margin-left: ck(0.25);
     }
 }
 
 .cooked-nutrition-label .cooked-nut-pdv {
     display: inline-block;
-    min-width: 2.5rem;
-    padding: 0.05rem 0.5rem;
+    min-width: ck(2.5);
+    padding: ck(0.05) ck(0.5);
     border-radius: 999px;
     background: var(--cooked-color-accent-soft);
     background: color-mix(in srgb, var(--cooked-nut-accent) 12%, transparent);
     color: var(--cooked-nut-accent-text);
-    font-size: 0.75rem;
+    font-size: ck(0.75);
     font-weight: 700;
     text-align: center;
 }
 
 .cooked-nutrition-label .cooked-daily-value-text {
-    padding-top: 0.75rem;
+    padding-top: ck(0.75);
     border-top: 1px solid var(--cooked-nut-line);
     color: var(--cooked-color-text-muted);
-    font-size: 0.75rem;
+    font-size: ck(0.75);
     line-height: 1.5;
 }
 
 .cooked-nutrition-label .cooked-nutrition-edamam {
     display: flex;
     justify-content: flex-end;
-    margin-top: 0.75rem;
+    margin-top: ck(0.75);
 
     img {
-        height: 2rem;
+        height: ck(2);
     }
 }
 
@@ -219,6 +221,6 @@
     .cooked-nutrition-label.cooked-float-left {
         float: none;
         width: auto;
-        margin: 0 0 2rem;
+        margin: 0 0 ck(2);
     }
 }

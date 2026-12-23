@@ -1,3 +1,5 @@
+@use '../abstracts/functions' as *;
+
 /* Action buttons in the recipe info bar: print and Cook Mode (Cooked Pro adds its favorite and
    nutrition buttons in the same style). An outlined button with an icon and a label; on phones the
    label goes under the icon (components/_recipe-info.scss). */
@@ -11,16 +13,16 @@ span.cooked-print > button,
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: ck(0.5);
     box-sizing: border-box;
-    min-height: 2.5rem;
-    padding: 0 0.9rem;
+    min-height: ck(2.5);
+    padding: 0 ck(0.9);
     border: 1px solid var(--cooked-color-border-soft);
     border-radius: var(--cooked-radius-sm);
     background: transparent;
     color: inherit;
     font-family: inherit;
-    font-size: 0.875rem;
+    font-size: ck(0.875);
     font-weight: 500;
     line-height: 1.2;
     text-decoration: none;
@@ -59,6 +61,6 @@ span.cooked-print > button:focus-visible,
 
 span.cooked-print .cooked-icon,
 .cooked-recipe-info span.cooked-fsm-button .cooked-icon {
-    font-size: 1.15rem;
+    font-size: ck(1.15);
     line-height: 1;
 }

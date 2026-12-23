@@ -1,0 +1,9 @@
+// A size in Cooked's own unit instead of rem, so a theme with a small base text size can't shrink
+// it. Not for media and container queries, where custom properties don't work.
+@function ck($size) {
+    @if $size == 1 {
+        @return var(--cooked-unit);
+    }
+
+    @return calc($size * var(--cooked-unit));
+}

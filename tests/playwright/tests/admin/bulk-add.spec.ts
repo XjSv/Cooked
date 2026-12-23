@@ -192,6 +192,24 @@ test.describe('Ranges as an amount', () => {
     await expect(page.locator('#cooked-ingredients-builder .cooked-range-warning')).toHaveCount(1);
   });
 
+  test('the warning goes away when the name no longer starts with the range', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    const { paste, answer } = await openWithHeldParses(page);
+    const row = page.locator('.cooked-bulk-add-preview-row-ingredient').first();
+    const name = row.locator('.cooked-bulk-add-parsed-name');
+    const warning = row.locator('.cooked-range-warning');
+
+    await paste(['½–1 cup chopped nuts']);
+    await answer(0);
+    await expect(warning).toBeVisible();
+
+    await name.fill('½–1 cup nuts');
+    await expect(warning).toBeVisible();
+    await name.fill('nuts (½–1 cup)');
+    await expect(warning).toHaveCount(0);
+    await expect(row).not.toHaveClass(/cooked-bulk-add-has-range/);
+  });
+
   test('typing a range in an amount field shows a warning', async ({ adminContext }) => {
     const page = await adminContext.newPage();
     await page.goto('/wp-admin/post-new.php?post_type=cp_recipe', { waitUntil: 'networkidle' });

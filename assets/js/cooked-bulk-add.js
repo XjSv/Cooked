@@ -210,10 +210,11 @@ function cooked_init_bulk_add($) {
         }
     }
 
-    /** Marks a preview row whose line starts with a range, until it has a single amount. */
+    /** Marks a preview row whose line starts with a range, until it has a single amount or the name no longer starts with one. */
     function updateRowWarning($row) {
         var amount = $row.find('.cooked-bulk-add-parsed-amount').val().trim(),
-            hasRange = amount ? cooked_is_amount_range(amount) : !!$row.data('range');
+            nameStart = $row.find('.cooked-bulk-add-parsed-name').val().match(/^[\s\d\u00BC-\u00BE\u2150-\u215E\u2044\/.,\-\u2013\u2014]*/)[0],
+            hasRange = cooked_is_amount_range(amount || ($row.data('range') ? nameStart : ''));
         $row.toggleClass('cooked-bulk-add-has-range', hasRange);
         if (!hasRange) {
             $row.children('.cooked-range-warning').remove();

@@ -40,8 +40,8 @@ They need the site running. Specs are in `tests/playwright/tests/`; read that di
 
 | Plugin | Suites |
 |--------|--------|
-| Cooked | `accessibility/`, `admin/`, `frontend/` (`browse`, `home`, `recipe`), `multisite/`, `security/` |
-| Cooked Pro | `accessibility/`, `admin/`, `frontend/` (`add-recipe`, `browse`, `interactions`, `profiles`, `recipe`), `modules/` (`meal-planner`, `shopping-list`, `social`), `security/` |
+| Cooked | `accessibility/`, `admin/`, `frontend/` (`browse`, `home`, `recipe`, `themes.spec.ts`), `multisite/`, `security/` |
+| Cooked Pro | `accessibility/`, `admin/`, `frontend/` (`add-recipe`, `browse`, `interactions`, `profiles`, `recipe`, `themes.spec.ts`), `modules/` (`meal-planner`, `shopping-list`, `social`), `multisite/`, `security/` |
 
 Test a feature in the plugin that implements it: Cooked's specs stay off Pro-only UI.
 
@@ -60,6 +60,7 @@ From the plugin root: `bun run test:e2e`, `bun run test:e2e:a11y`, `bun run test
 - **Users:** `global-setup.ts` creates `e2e_admin`, `e2e_contributor` and, in Pro, `e2e_subscriber`. The password is `password`. `WP_ADMIN_USER` / `WP_ADMIN_PASSWORD` override the admin.
 - **Site:** `WP_BASE_URL` if set, else `https://dev.mimisrecipes.ddev.site` inside DDEV, else `http://localhost:8888` (wp-env). To override, copy `tests/playwright/.env.example` to `tests/playwright/.env`.
 - **Accessibility:** axe checks through `utils/a11y.ts` (`expectAccessible( page )`). Any WCAG violation fails the test. Each run writes `a11y-report.html` and `.json` to `tests/playwright/test-results/`.
+- **Themes:** `frontend/themes.spec.ts` checks contrast, sizes and spacing in light and dark themes. Run it after a style change. `utils/theme-preview.ts` shows another theme or other settings only to the test's browser, so the site itself never changes. A theme that is not installed is skipped.
 - **Multisite:** the `multisite/` specs skip themselves on a single site. To run them, start wp-env with `{ "multisite": true }` in `.wp-env.override.json` (git does not ignore that file). The plugin folder is the repository, so uninstall it only with `wp plugin uninstall --skip-delete`.
 - **CSV import:** specs use the plugin's `sample-data/` directory.
 
@@ -104,6 +105,14 @@ Styles are SCSS in `assets/scss/`, compiled to `assets/css/{name}.min.css`. Only
 - Put new styles in a partial under `base/`, `layout/` or `components/` (admin ones under `admin/`) and add it to the entry's `@use` list.
 - One declaration per line, 4-space indent, media queries nested inside the selector.
 - Use the design tokens in `cooked/assets/scss/abstracts/_variables.scss` (`--cooked-color-*`, `--cooked-radius`, `--cooked-radius-sm`) instead of new hex values or radii.
+
+Cooked runs in any theme, light or dark, with any base text size:
+
+- **Whoever sets the background also sets the text color.** A box with its own background gets `color: var(--cooked-color-text)`.
+- **Without a background of its own,** an element uses `color: inherit`. For softer text, borders, tints and the Main Color as text, use `--cooked-color-text-soft`, `--cooked-color-border-soft`, `--cooked-color-tint` and `--cooked-color-accent-text`. They mix with the current text color, so do not nest them, and use `currentColor` for a border on an element that already has one as its text color.
+- **Dark Mode** sets `--cooked-color-text` to `currentColor`, so the dark boxes in `colors.scss` are see-through or set their own text color.
+- **Front-end sizes use `ck()` instead of `rem`:** `font-size: ck(0.875)`. It needs `@use '../abstracts/functions' as *;`, and `#{ck(3)}` inside a custom property. Keep `rem` or `px` in media and container queries, the print view and the admin. Pro has its own copy of the function; the variable behind it, `--cooked-unit`, comes from Cooked's stylesheet.
+- **Buttons whose background a theme must not change** get WordPress's classes `has-background has-text-color`, which themes leave out of their button styles.
 
 ### Third-party libraries
 

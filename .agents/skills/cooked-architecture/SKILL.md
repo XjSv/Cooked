@@ -2,9 +2,10 @@
 name: cooked-architecture
 description: >-
   Explains the Cooked and Cooked Pro plugin architecture: bootstrap sequence,
-  core/pro relationship, namespaces and class aliases, constants, and singleton
-  pattern. Use when creating new classes, understanding plugin load order, or
-  modifying bootstrap behavior.
+  core/pro relationship, namespaces and class aliases, constants, singleton
+  pattern, and the loader for front-end templates that themes can replace. Use
+  when creating new classes, understanding plugin load order, modifying bootstrap
+  behavior, or adding or changing a front-end template file.
 ---
 # Cooked Plugin Architecture
 
@@ -73,11 +74,11 @@ Core groups in `src/`:
 | `Recipe` | Recipes, meta, templates (layouts, switch, preview), post types, taxonomies, related recipes, allergens, SEO schema |
 | `Measurement` | Measurements, unit conversion, ingredient density |
 | `User` | Users, roles |
-| `Admin` | Menus, enqueues, settings, Templates screen, layout editor, migration, updates, Pro version check |
+| `Admin` | Menus, enqueues, settings, Templates screen, layout editor, migration, updates, Pro version check, Site Health |
 | `Frontend` | Enqueues, shortcodes, widgets |
 | `Import` | CSV and competitor importers |
 | `Integrations` | Gutenberg, Elementor, Yoast, Rank Math, Pixwell, multilingual |
-| `System` | AJAX, WP-CLI, shared functions |
+| `System` | AJAX, WP-CLI, shared functions, template loader |
 
 Pro has `Admin`, `Frontend`, `Integrations` and `Modules`. The `shopping-list` and `meal-planner` modules are the exception: their classes are still un-namespaced files in `modules/` (see `cooked-modules`).
 
@@ -104,6 +105,28 @@ $cooked->admin_settings   // Cooked_Settings
 global $_cooked_settings;
 $_cooked_settings = Cooked_Settings::get();
 ```
+
+## Front-end Templates
+
+The files in `templates/front/` (and Pro's `modules/*/templates/`) print the front-end HTML. A theme can replace each one with a copy in its `cooked/` folder. They are not the recipe templates (layouts) of the `cooked-recipe-data` skill.
+
+`Cooked\System\TemplateLoader::locate( $name, $default_file )` returns the file to load, for both plugins:
+
+1. `cooked/{name}` in the child theme, then in the parent theme
+2. For the names in `TemplateLoader::ROOT_TEMPLATES` only: `{name}` in the root folder of either theme, as before 2.0
+3. The plugin's own file
+
+The filter `cooked_locate_template` can change the result. The caller loads the file:
+
+```php
+load_template( TemplateLoader::locate( 'recipe-list.php', COOKED_DIR . 'templates/front/recipe-list.php' ), false );
+```
+
+- Never load a front-end template by a fixed path, also not from inside another template.
+- Never add a name to `ROOT_TEMPLATES`. A theme's own `recipe.php` must not take over the recipe pages.
+- A copy can be years old. Keep the globals and variables a template gets, and keep permission checks, security code and enqueues out of it.
+- Every template has an `@version` line in its header. Raise it to the release's version only when a copy would need the change. Tests fail when the line is missing.
+- `Cooked\Admin\SiteHealth` lists the copies in use that are older than the plugin's file or have no version. It finds core's templates by itself; Pro adds its own through the filter `cooked_overridable_templates`.
 
 ## Adding a New Class
 

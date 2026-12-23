@@ -1,7 +1,9 @@
+import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
+import { getAuthPath } from './utils/auth';
 import { ADMIN_USER, CONTRIB_USER } from './utils/users';
-import { ensureUser } from './utils/wp-cli';
+import { ensureUser, wpCliArgs } from './utils/wp-cli';
 import { seedSite } from './utils/seed';
 
 dotenv.config({ path: path.resolve(__dirname, '.env'), quiet: true });
@@ -9,5 +11,9 @@ dotenv.config({ path: path.resolve(__dirname, '.env'), quiet: true });
 export default function globalSetup(): void {
   ensureUser(ADMIN_USER);
   ensureUser(CONTRIB_USER);
+  // WordPress remembers the editor's last tab, also in the saved login's cookies, and in "Code"
+  // TinyMCE does not start.
+  fs.rmSync(getAuthPath(ADMIN_USER.user), { force: true });
+  wpCliArgs(['eval', `delete_user_option( get_user_by( 'login', '${ADMIN_USER.user}' )->ID, 'user-settings' );`]);
   seedSite();
 }

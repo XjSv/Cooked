@@ -110,7 +110,7 @@ var cookedSortableTouchHandler = function(event) {
             $_CookedRecipeTabs 				= $('#cooked-recipe-tabs'),
             $_CookedRecipeSettingsWrap 		= $('#cooked-settings-wrap'),
             $_CookedRecipeSettings 			= $('#cooked_recipe_settings'),
-            $_CookedRecipeSettingsSubmit 	= $_CookedRecipeSettings.find( 'input#submit' )
+            $_CookedRecipeSettingsSubmit 	= $_CookedRecipeSettings.find( 'input#submit' ),
             $_CookedTooltips 				= $('.cooked-tooltip'),
             $_CookedConditionals			= $('.cooked-conditional-hidden'),
             $_CookedSortable				= $('.cooked-sortable'),
@@ -1598,6 +1598,7 @@ function cooked_update_has_substitution($block) {
 
 function cooked_reset_ingredient_builder() {
     var ingredientBlocks = jQuery('.cooked-ingredient-block'),
+        $_CookedAutoNutritionButton = jQuery('.cooked-auto-nutrition-button'),
         total_ingredients_blocks = 0,
         total_blocks = 0,
         ingredientNameValue = false;

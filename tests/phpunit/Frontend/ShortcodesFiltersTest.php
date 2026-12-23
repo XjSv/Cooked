@@ -435,19 +435,22 @@ class ShortcodesFiltersTest extends FilterTestCase {
         ];
 
         $numberless = $this->shortcodes->cooked_directions_shortcode( [ 'numbers' => 'false' ] );
-        $amp        = $this->with_filter(
-            'cooked_directions_shortcode_atts',
-            function ( $atts ) {
-                $atts['amp'] = false;
-                return $atts;
-            },
-            function () {
-                return $this->shortcodes->cooked_directions_shortcode( [ 'amp' => 'true' ] );
-            }
-        );
+        $with_amp   = function ( $amp ) {
+            return $this->with_filter(
+                'cooked_directions_shortcode_atts',
+                function ( $atts ) {
+                    $atts['amp'] = false;
+                    return $atts;
+                },
+                function () use ( $amp ) {
+                    return $this->shortcodes->cooked_directions_shortcode( [ 'amp' => $amp ] );
+                }
+            );
+        };
 
         $this->assertStringNotContainsString( 'cooked-directions-progress', $numberless );
-        $this->assertStringNotContainsString( 'cooked-directions-progress', $amp );
+        $this->assertStringNotContainsString( 'cooked-directions-progress', $with_amp( 'true' ) );
+        $this->assertStringContainsString( 'cooked-directions-progress', $with_amp( 'false' ) );
     }
 
     /** A recipe whose ingredients and steps can both be ticked. */

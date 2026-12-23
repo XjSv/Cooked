@@ -1726,7 +1726,7 @@ class Shortcodes {
         $numbers = ! $numbers || 'false' === $numbers ? false : $numbers;
 
         $checkable = $numbers
-            && empty( $atts['amp'] )
+            && ! rest_sanitize_boolean( (string) ( $atts['amp'] ?? '' ) )
             && isset( $_cooked_settings['direction_checkboxes'] ) && is_array( $_cooked_settings['direction_checkboxes'] )
             && in_array( 'enabled', $_cooked_settings['direction_checkboxes'], true );
 

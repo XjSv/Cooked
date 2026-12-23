@@ -379,7 +379,10 @@ class RecipeMeta {
             $text = false !== strpos( $text, '<' ) ? wp_kses_post( $text ) : $text;
             $text = (string) preg_replace( $patterns, '', $text );
             if ( $text === $value ) {
-                $text = (string) preg_replace( '/' . $unknown . '([^\[\]]*)\]/', '($1)', $text );
+                // One pair inside is allowed, such as a timer. Deeper ones take another pass.
+                for ( $depth = 0, $count = 1; $depth < 10 && $count > 0; $depth++ ) {
+                    $text = (string) preg_replace( '/' . $unknown . '((?:[^\[\]]++|\[[^\[\]]*+\])*+)\]/', '($1)', $text, -1, $count );
+                }
                 return (string) preg_replace( '/' . $unknown . '/', '(', $text );
             }
             $value = $text;

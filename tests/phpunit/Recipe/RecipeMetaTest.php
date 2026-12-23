@@ -528,7 +528,10 @@ class RecipeMetaTest extends TestCase {
             'timer holding a gallery' => [ '[timer minutes=5][gallery][/timer]', '[timer minutes=5][/timer]' ],
             'longer name'             => [ '[gallery-notes]', '(gallery-notes)' ],
             'not registered yet'      => [ 'Salt [optional] [late id=1]x[/late]', 'Salt (optional) (late id=1)x(/late)' ],
-            'bracket in an attribute' => [ '[late a=[b] c]', '(late a=(b) c]' ],
+            'bracket in an attribute' => [ '[late a=[b] c]', '(late a=(b) c)' ],
+            'brackets in brackets'    => [ '[a [b [c] d] [e]] f]', '(a (b (c) d) (e)) f]' ],
+            'timer in brackets'       => [ '[rest [timer minutes=5]5 minutes[/timer] first]', '(rest [timer minutes=5]5 minutes[/timer] first)' ],
+            'bracket never closed'    => [ '[late [timer minutes=5]5[/timer]', '(late [timer minutes=5]5[/timer]' ],
             'inside a timer'          => [ '[timer minutes=5][late][/timer]', '[timer minutes=5](late)[/timer]' ],
             'name like a timer'       => [ '[timer2]', '(timer2)' ],
         ];

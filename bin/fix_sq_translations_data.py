@@ -901,6 +901,18 @@ CORE_SINGULAR = {
     'Mark step %d as done': 'Vëri shenjë hapit %d si i kryer',
     'Measurement System Toggle': 'Çelës sistemi matjeje',
     'Servings Toggle': 'Çelës racionesh',
+    'hours, hour, hrs, hr, h': 'orë, ora, h',
+    'minutes, minute, mins, min': 'minuta, minutë, min',
+    'seconds, second, secs, sec': 'sekonda, sekondë, sek',
+    'and': 'e, dhe',
+    'to, or': 'deri në, deri, ose',
+    'last': 'first',
+    'to, for, at, with, in, from, plus, or': 'për, sipas, rreth, plus, ose',
+    'boneless, skinless, fresh, dried, large, medium, small, whole, ripe, cold, warm, chopped, diced, sliced, minced, grated, shredded, crushed, melted, softened, divided': 'i madh, e madhe, të mëdha, të mëdhenj, i vogël, e vogël, të vogla, të vegjël, i freskët, e freskët, të freskët, të freskëta',
+    'and, or, with, plus, &': 'dhe, ose, me, plus, &',
+    'a, an, half, quarter, third, pinch, dash, handful, rest, remaining, one, two, three, four, five, six': 'një, gjysmë, gjysma, çerek, çereku, pak, majë, grusht, pjesa, dy, tre, tri, katër, pesë, gjashtë',
+    'of, the, your': 'e, i, të, së, nga',
+    'the, a, an, your, mixture': 'i mbetur, e mbetur, të mbetur, të mbetura',
 }
 
 CORE_PLURALS = {

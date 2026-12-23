@@ -84,4 +84,12 @@ class MeasurementsMatchTest extends TestCase {
             'not a text'              => [ [ '2-3' ], false ],
         ];
     }
+
+    public function test_names_have_every_spelling_with_and_without_a_note() {
+        $this->assertSame(
+            [ 'tsp.', 'cuillère à café (5ml)', 'cuillère à café', 'c-à-c' ],
+            Cooked_Measurements::names( [ 'variations' => [ 'tsp.' ], 'singular' => 'cuillère à café (5ml)', 'plural' => 'cuillère à café (5ml)', 'plural_abbr' => 'c-à-c' ] )
+        );
+        $this->assertSame( [], Cooked_Measurements::names( [] ) );
+    }
 }

@@ -217,6 +217,27 @@ class AjaxTest extends TestCase {
         $this->assertSame( [ 'sugar', 'salt', 'milk', 'yeast', 'oil', 'flour', 'eggs' ], array_column( $parsed, 'name' ) );
     }
 
+    public function test_bulk_ingredients_know_the_translated_units() {
+        $GLOBALS['_cooked_test_logged_in'] = true;
+        $GLOBALS['_cooked_test_json']      = [];
+        $_POST = [ 'nonce' => 'x', 'lines' => [ '2 cuillères à soupe huile', '1 Κουταλιά αλάτι', '2 tbsp beurre' ] ];
+        $units = static function ( $measurements ) {
+            $measurements['tbsp']['plural'] = 'cuillères à soupe (15ml)';
+            $measurements['tsp']['singular'] = 'κουταλιά';
+            return $measurements;
+        };
+
+        add_filter( 'cooked_measurements', $units );
+        ( new ReflectionClass( Cooked_Ajax::class ) )->newInstanceWithoutConstructor()->parse_bulk_ingredients();
+        remove_filter( 'cooked_measurements', $units );
+        $parsed = $GLOBALS['_cooked_test_json'][0]['data']['parsed'];
+        $_POST  = [];
+        unset( $GLOBALS['_cooked_test_json'] );
+
+        $this->assertSame( [ 'tbsp', 'tsp', 'tbsp' ], array_column( $parsed, 'measurement' ) );
+        $this->assertSame( [ 'huile', 'αλάτι', 'beurre' ], array_column( $parsed, 'name' ) );
+    }
+
     public function test_gallery_preview_items_that_are_left_out_do_not_count_towards_the_limit() {
         $GLOBALS['_cooked_test_current_user_can'] = function( $capability, ...$args ) {
             return 'read_post' !== $capability || $args[0] > 60;

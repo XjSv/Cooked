@@ -29,4 +29,10 @@ class MultilingualTest extends TestCase {
         $this->assertFalse(Cooked_Multilingual::get_browse_page_id(0));
         $this->assertFalse(Cooked_Multilingual::get_browse_page_id(false));
     }
+
+    public function test_a_post_is_in_the_language_of_the_site_without_a_multilingual_plugin() {
+        $GLOBALS['_cooked_test_locale'] = 'fr_FR';
+        $this->assertSame('fr_FR', Cooked_Multilingual::get_post_locale(5));
+        unset($GLOBALS['_cooked_test_locale']);
+    }
 }

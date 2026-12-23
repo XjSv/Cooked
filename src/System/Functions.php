@@ -36,6 +36,17 @@ class Functions {
     private static $guest_message_id = false;
 
     /**
+     * Lowercase text, also with letters outside English when the server supports it.
+     *
+     * @since 2.0.0
+     * @param string $text Text.
+     * @return string
+     */
+    public static function lowercase( $text ) {
+        return function_exists( 'mb_strtolower' ) ? mb_strtolower( $text, 'UTF-8' ) : strtolower( $text );
+    }
+
+    /**
      * Strips slashes and encodes HTML entities.
      *
      * @param mixed $text Text (shortcode attributes may also be booleans or numbers).

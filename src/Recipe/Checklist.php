@@ -112,13 +112,15 @@ class Checklist {
         ];
 
         /**
-         * Filters the recipe checklist. Cooked's own items update while the recipe is edited; an
-         * added item keeps the state it is given here until the recipe is saved.
+         * Filters the recipe checklist. Cooked's own items update while the recipe is edited. An
+         * added item does too when it sets 'live': it is then done as soon as its field has a
+         * value. Without it, the item keeps the state it is given here until the recipe is saved.
          *
          * @since 2.0.0
          * @param array<string, array<string, mixed>> $items   Items by key: 'label', 'tab' (slug of the editor
          *                                                     tab that opens, or ''), 'field' (ID of the field
-         *                                                     that gets the focus, or ''), 'done' and 'optional'.
+         *                                                     that gets the focus, or ''), 'done', 'optional'
+         *                                                     and, for added items, 'live'.
          * @param int                                 $post_id Recipe ID.
          */
         return (array) apply_filters( 'cooked_recipe_checklist', $items, $post_id );
@@ -157,13 +159,15 @@ class Checklist {
             }
 
             printf(
-                '<li class="cooked-checklist-item is-%1$s" data-key="%2$s" data-tab="%3$s" data-field="%4$s"><button type="button"><span class="cooked-checklist-mark" aria-hidden="true"><i class="cooked-icon cooked-icon-check-bold"></i></span><span class="cooked-checklist-label">%5$s</span> <span class="cooked-checklist-state">%6$s</span></button></li>',
+                '<li class="cooked-checklist-item is-%1$s" data-key="%2$s" data-tab="%3$s" data-field="%4$s"%7$s><button type="button"><span class="cooked-checklist-mark" aria-hidden="true"><i class="cooked-icon cooked-icon-check-bold"></i></span><span class="cooked-checklist-label">%5$s</span> <span class="cooked-checklist-state">%6$s</span></button></li>',
                 esc_attr( $state ),
                 esc_attr( $key ),
                 esc_attr( $item['tab'] ?? '' ),
                 esc_attr( $item['field'] ?? '' ),
                 esc_html( $item['label'] ),
-                esc_html( $states[ $state ] )
+                esc_html( $states[ $state ] ),
+                // The state while its field is empty.
+                ! empty( $item['live'] ) ? ' data-live="' . ( ! empty( $item['optional'] ) ? 'optional' : 'missing' ) . '"' : ''
             );
         }
         echo '</ul>';

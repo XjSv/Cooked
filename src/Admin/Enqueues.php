@@ -587,19 +587,7 @@ class Enqueues {
                     'checklist_states'               => \Cooked\Recipe\Checklist::states(),
                     /* translators: %s: a time found in a step, e.g. "30 minutes". */
                     'i18n_add_timer'                 => __( 'Add timer: %s', 'cooked' ),
-                    // The script always knows the English words too.
-                    'timer_words'                    => [
-                        /* translators: comma-separated words and abbreviations for hours, used to find times in a step's text. */
-                        'hours'   => __( 'hours, hour, hrs, hr, h', 'cooked' ),
-                        /* translators: comma-separated words and abbreviations for minutes, used to find times in a step's text. */
-                        'minutes' => __( 'minutes, minute, mins, min', 'cooked' ),
-                        /* translators: comma-separated words and abbreviations for seconds, used to find times in a step's text. */
-                        'seconds' => __( 'seconds, second, secs, sec', 'cooked' ),
-                        /* translators: comma-separated words between the parts of a time, as in "1 hour and 15 minutes". */
-                        'and'     => _x( 'and', 'between the parts of a time', 'cooked' ),
-                        /* translators: comma-separated words between the two numbers of a range, as in "25 to 30 minutes". */
-                        'range'   => _x( 'to, or', 'between the numbers of a range', 'cooked' ),
-                    ],
+                    'timer_words'                    => self::timer_words(),
                     'wp_editor_roles_allowed'        => $wp_editor_roles_allowed ? '1' : '',
                     'cooked_import_nonce'            => wp_create_nonce( 'cooked_admin_import' ),
                     'cooked_migrate_nonce'           => wp_create_nonce( 'cooked_migrate_recipes' ),
@@ -638,5 +626,57 @@ class Enqueues {
                 }
             endif;
         }
+    }
+
+    /**
+     * The words that name times in a step's text, for the timer suggestions: in the user's language
+     * and in the recipe's. The script always knows the English words too.
+     *
+     * @since 2.0.0
+     * @return array<string, string> Comma-separated words.
+     */
+    private static function timer_words() {
+        global $post;
+
+        $post_id = $post instanceof \WP_Post ? $post->ID : 0;
+        $words   = self::translated_timer_words();
+
+        // False when it is the user's language too, or not installed.
+        if ( $post_id && switch_to_locale( \Cooked_Multilingual::get_post_locale( $post_id ) ) ) {
+            foreach ( self::translated_timer_words() as $key => $list ) {
+                $words[ $key ] .= ', ' . $list;
+            }
+            restore_previous_locale();
+        }
+
+        /**
+         * Filters the words that name times in a step's text, for the timer suggestions.
+         *
+         * @since 2.0.0
+         * @param array<string, string> $words   Comma-separated words: 'hours', 'minutes', 'seconds', 'and'
+         *                                       ("1 hour and 15 minutes") and 'range' ("25 to 30 minutes").
+         * @param int                   $post_id Recipe ID, or 0.
+         */
+        return (array) apply_filters( 'cooked_timer_words', $words, $post_id );
+    }
+
+    /**
+     * The timer words in the current language.
+     *
+     * @return array<string, string>
+     */
+    private static function translated_timer_words() {
+        return [
+            /* translators: comma-separated words and abbreviations for hours, used to find times in a step's text. */
+            'hours'   => __( 'hours, hour, hrs, hr, h', 'cooked' ),
+            /* translators: comma-separated words and abbreviations for minutes, used to find times in a step's text. */
+            'minutes' => __( 'minutes, minute, mins, min', 'cooked' ),
+            /* translators: comma-separated words and abbreviations for seconds, used to find times in a step's text. */
+            'seconds' => __( 'seconds, second, secs, sec', 'cooked' ),
+            /* translators: comma-separated words between the parts of a time, as in "1 hour and 15 minutes". */
+            'and'     => _x( 'and', 'between the parts of a time', 'cooked' ),
+            /* translators: comma-separated words between the two numbers of a range, as in "25 to 30 minutes". */
+            'range'   => _x( 'to, or', 'between the numbers of a range', 'cooked' ),
+        ];
     }
 }

@@ -196,6 +196,12 @@ body .cooked-post-featured-image img {
     font-size: ck(1.5);
 }
 
+/* An ingredient's amount after its name in a step */
+.cooked-step-amount {
+    color: var(--cooked-color-text-soft);
+    white-space: nowrap;
+}
+
 /* Direction checkboxes */
 .cooked-recipe-directions .cooked-directions-progress {
     width: fit-content;

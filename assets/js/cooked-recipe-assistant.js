@@ -19,6 +19,11 @@ jQuery(function($) {
         return parseFloat($('#' + id).val()) > 0;
     }
 
+    function hasValue(id) {
+        var field = document.getElementById(id);
+        return !!field && (/^(checkbox|radio)$/.test(field.type) ? field.checked : field.value.trim() !== '');
+    }
+
     // The visual editor of a step, or null while its textarea holds the text.
     function stepEditor(textarea) {
         var editor = window.tinymce && textarea.id ? window.tinymce.get(textarea.id) : null;
@@ -41,7 +46,7 @@ jQuery(function($) {
         return $('#cooked-directions-builder .cooked-direction-content textarea').get();
     }
 
-    // Whether each item is there. Items that were added in PHP are not in this list and keep their state.
+    // Whether each item is there. An item added in PHP is not in this list: it follows its field when it is "live".
     var checks = {
         image: function() {
             return parseInt($('#_thumbnail_id').val(), 10) > 0;
@@ -75,10 +80,16 @@ jQuery(function($) {
         $list.children().each(function() {
             var $item = $(this),
                 key = $item.data('key'),
+                emptyState = $item.data('live'),
                 state;
 
             if (checks.hasOwnProperty(key)) {
                 state = checks[key]() ? 'done' : (otherTime[key] && checks[otherTime[key]]() ? 'optional' : 'missing');
+            } else if (emptyState) {
+                state = hasValue($item.data('field')) ? 'done' : emptyState;
+            }
+
+            if (state) {
                 $item.removeClass('is-done is-missing is-optional').addClass('is-' + state)
                     .find('.cooked-checklist-state').text(states[state]);
             }
@@ -339,8 +350,8 @@ jQuery(function($) {
     });
 
     // Through jQuery, because other scripts announce their changes with .trigger('change'). A click
-    // covers the button that clears the nutrition values.
-    $settings.on('input change click', scheduleUpdate);
+    // covers the button that clears the nutrition values. An added item's field can be in any box.
+    $settings.closest('form').on('input change click', scheduleUpdate);
 
     // Rows are added and removed, and WordPress replaces the featured image box when the image changes.
     var observer = new MutationObserver(scheduleUpdate);

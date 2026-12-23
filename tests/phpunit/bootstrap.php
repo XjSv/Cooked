@@ -24,8 +24,8 @@ define( 'KB_IN_BYTES', 1024 );
 /**
  * Translation stubs
  */
-function __( $text, $domain = 'default' ) { return $text; }
-function _x( $text, $context, $domain = 'default' ) { return $text; }
+function __( $text, $domain = 'default' ) { return $GLOBALS['_cooked_test_translations'][ determine_locale() ][ $text ] ?? $text; }
+function _x( $text, $context, $domain = 'default' ) { return __( $text, $domain ); }
 function _n( $single, $plural, $number, $domain = 'default' ) { return $number <= 1 ? $single : $plural; }
 function _e( $text, $domain = 'default' ) { echo $text; }
 function esc_html__( $text, $domain = 'default' ) { return $text; }
@@ -258,7 +258,19 @@ function untrailingslashit( $string ) { return rtrim( $string, '/' ); }
 /**
  * Localization stubs
  */
-function get_locale() { return 'en_US'; }
+function get_locale() { return $GLOBALS['_cooked_test_switched_locale'] ?? $GLOBALS['_cooked_test_locale'] ?? 'en_US'; }
+function determine_locale() { return $GLOBALS['_cooked_test_switched_locale'] ?? $GLOBALS['_cooked_test_user_locale'] ?? get_locale(); }
+function switch_to_locale( $locale ) {
+    if ( determine_locale() === $locale || ! isset( $GLOBALS['_cooked_test_translations'][ $locale ] ) ) {
+        return false;
+    }
+    $GLOBALS['_cooked_test_switched_locale'] = $locale;
+    return true;
+}
+function restore_previous_locale() {
+    unset( $GLOBALS['_cooked_test_switched_locale'] );
+    return determine_locale();
+}
 function load_textdomain( $domain, $mofile ) { return true; }
 function load_plugin_textdomain( $domain, $deprecated, $plugin_rel_path ) { return true; }
 

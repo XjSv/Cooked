@@ -2514,10 +2514,26 @@ endif;
             $amount   = $converted['formatted'];
         }
 
-        return [
+        $display = [
             'amount'  => (string) $amount,
             'decimal' => $decimal,
             'unit'    => $unit_key && $decimal && isset( $measurements[ $unit_key ] ) ? (string) $Cooked_Measurements->singular_plural( $measurements[ $unit_key ]['singular_abbr'], $measurements[ $unit_key ]['plural_abbr'], $decimal ) : '',
+        ];
+
+        /**
+         * Filters an amount before it is shown: in the ingredient list, with substitutes and in the
+         * steps.
+         *
+         * @since 2.0.0
+         * @param array<string, mixed> $display 'amount' (HTML, '' for none), 'decimal' (number) and 'unit'.
+         * @param array<string, mixed> $item    Ingredient or substitute.
+         */
+        $filtered = (array) apply_filters( 'cooked_display_amount', $display, $item );
+
+        return [
+            'amount'  => (string) ( $filtered['amount'] ?? '' ),
+            'decimal' => (float) ( $filtered['decimal'] ?? 0 ),
+            'unit'    => (string) ( $filtered['unit'] ?? '' ),
         ];
     }
 
@@ -2671,6 +2687,10 @@ endif;
     public static function single_direction( $dir, $number = false, $plain_text = false, $step = false, $atts = false ) {
         global $recipe_settings;
 
+        if ( ! $plain_text ) {
+            ob_start();
+        }
+
         if ( isset( $dir['section_heading_name'] ) && $dir['section_heading_name'] ) {
 
             if ( $plain_text ) {
@@ -2713,6 +2733,22 @@ endif;
                 echo '</div>';
 			}
         }
+
+        if ( $plain_text ) {
+            return;
+        }
+
+        /**
+         * Filters the HTML of one direction step or section heading.
+         *
+         * @since 2.0.0
+         * @param string                     $html   HTML.
+         * @param array<string, mixed>       $dir    Direction.
+         * @param int|false                  $number Step number.
+         * @param int|false                  $step   Step index, for anchors.
+         * @param array<string, mixed>|false $atts   Shortcode attributes.
+         */
+        echo apply_filters( 'cooked_single_direction_html', (string) ob_get_clean(), $dir, $number, $step, $atts ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above; wp_kses_post() would strip the timers and videos.
     }
 
     /**

@@ -128,6 +128,34 @@ for (const layout of ['new', 'classic'] as const) {
   });
 }
 
+test('items added in PHP follow their field when they are live', async ({ adminContext }) => {
+  const page = await adminContext.newPage();
+  await page.goto(NEW_RECIPE, { waitUntil: 'networkidle' });
+  await page.evaluate(() => {
+    const list = document.querySelector('.cooked-checklist') as HTMLElement;
+    for (const [key, live] of [['fixed', ''], ['live', 'missing'], ['optional', 'optional']]) {
+      const added = list.children[0].cloneNode(true) as HTMLElement;
+      added.dataset.key = key;
+      added.dataset.field = 'title';
+      if (live) {
+        added.dataset.live = live;
+      }
+      list.append(added);
+    }
+  });
+
+  const title = page.getByLabel('Recipe title ...');
+  await title.fill('Soup');
+  await expect(item(page, 'live')).toHaveClass(/is-done/);
+  await expect(item(page, 'optional')).toHaveClass(/is-done/);
+  await expect(item(page, 'fixed')).toHaveClass(/is-missing/);
+
+  await title.fill(' ');
+  await expect(item(page, 'live')).toHaveClass(/is-missing/);
+  await expect(item(page, 'optional')).toHaveClass(/is-optional/);
+  await expect(item(page, 'optional')).toContainText('Optional');
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`accessibility (${theme})`, async ({ adminContext }) => {
     const page = await adminContext.newPage();

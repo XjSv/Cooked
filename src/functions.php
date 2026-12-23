@@ -784,6 +784,16 @@ endif;
 
             </div>
 
+            <?php if ( \Cooked\Recipe\StepAmounts::enabled() ) : ?>
+                <div class="recipe-setting-block cooked-step-amounts-field">
+                    <input type="hidden" name="_recipe_settings[hide_step_amounts]" value="0">
+                    <label>
+                        <input type="checkbox" name="_recipe_settings[hide_step_amounts]" value="1" <?php checked( ! empty( $recipe_settings['hide_step_amounts'] ) ); ?>>
+                        <?php esc_html_e( "Hide ingredient amounts in this recipe's steps", 'cooked' ); ?>
+                    </label>
+                </div>
+            <?php endif; ?>
+
         </section>
 
         <section class="cooked-recipe-tab-content" id="cooked-recipe-tab-content-nutrition">

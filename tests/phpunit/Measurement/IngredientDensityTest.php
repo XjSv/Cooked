@@ -157,4 +157,37 @@ class IngredientDensityTest extends FilterTestCase {
 		$this->assertStringContainsString( '>125<', $html );
 		$this->assertStringContainsString( '>g<', $html );
 	}
+
+	public function test_aliases_and_descriptors_can_be_added_in_another_language() {
+		$convert = static function ( $name ) {
+			return Cooked_Unit_Converter::convert_for_ingredient( 1, 'cup', $name, 'metric' );
+		};
+		$flour   = $convert( 'flour' );
+
+		$this->assertNotSame( $flour, $convert( 'ÉPAISSE farine' ) );
+
+		$this->with_filter(
+			'cooked_ingredient_density_aliases',
+			static function ( $aliases ) {
+				return $aliases + [ 'épaisse farine' => 'all-purpose flour', 'αλεύρι' => 'all-purpose flour' ];
+			},
+			function () use ( $convert, $flour ) {
+				$this->assertSame( $flour, $convert( 'ÉPAISSE farine' ) );
+				$this->assertSame( $flour, $convert( 'Αλεύρι (κοσκινισμένο)' ) );
+				$this->assertNotSame( $flour, $convert( 'καλαμποκάλευρο' ) );
+			}
+		);
+
+		$this->assertNotSame( $flour, $convert( 'heritage flour' ) );
+		$this->with_filter(
+			'cooked_ingredient_density_descriptors',
+			static function ( $descriptors ) {
+				$descriptors[] = 'heritage';
+				return $descriptors;
+			},
+			function () use ( $convert, $flour ) {
+				$this->assertSame( $flour, $convert( 'heritage flour' ) );
+			}
+		);
+	}
 }

@@ -90,4 +90,20 @@ class IngredientAmountsTest extends FilterTestCase {
         $this->assertSame( '', Cooked_Recipes::display_amount( [ 'name' => 'salt' ] )['unit'] );
         $this->assertEmpty( Cooked_Recipes::display_amount( [ 'name' => 'salt' ] )['amount'] );
     }
+
+    public function test_the_display_amount_filter_reaches_the_ingredient_list() {
+        $html = $this->with_filter(
+            'cooked_display_amount',
+            static fn( $display, $item ) => 'salt' === $item['name'] ? [ 'amount' => 'some' ] + $display : [],
+            fn() => $this->capture_output(
+                static function () {
+                    Cooked_Recipes::single_ingredient( [ 'amount' => '2', 'measurement' => 'tsp', 'name' => 'salt' ] );
+                    Cooked_Recipes::single_ingredient( [ 'amount' => '3', 'measurement' => 'cup', 'name' => 'flour' ] );
+                }
+            )
+        );
+
+        $this->assertStringContainsString( '<span class="cooked-ing-amount" data-decimal="2">some</span> <span class="cooked-ing-measurement">tsp</span>', $html );
+        $this->assertSame( 1, substr_count( $html, 'cooked-ing-amount' ) );
+    }
 }

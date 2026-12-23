@@ -159,6 +159,13 @@ button.cooked-button:hover {
     padding: 1px 0;
 }
 
+/* Cooked Pro's ingredient description: Pro's own styles are not loaded in the print view. */
+.cooked-recipe-ingredients .cooked-ing-description {
+    display: block;
+    font-size: 0.8rem;
+    opacity: 0.75;
+}
+
 .cooked-recipe-ingredients .cooked-ingredient-checkbox {
     transform: scale(1);
     position: absolute;
@@ -246,6 +253,10 @@ button.cooked-button:hover {
     top: 0;
     left: 0;
     font-size: 1.5rem;
+}
+
+.cooked-step-amount {
+    white-space: nowrap;
 }
 
 .cooked-recipe-directions .cooked-directions-progress {

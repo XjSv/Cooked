@@ -54,6 +54,13 @@ class Enqueues {
         $cooked_js_vars = [
             'ajax_url'                   => admin_url( 'admin-ajax.php' ),
             'blog_id'                    => get_current_blog_id(),
+            /**
+             * Filters how long the browser remembers ticked ingredients and steps, in hours since the last one.
+             *
+             * @since 2.0.0
+             * @param int $hours Default 48.
+             */
+            'progress_hours'             => (float) apply_filters( 'cooked_progress_hours', 48 ),
             'timer_sound'                => apply_filters( 'cooked_timer_sound_mp3', COOKED_URL . 'assets/audio/ding.mp3' ),
             'permalink_structure'        => get_option( 'permalink_structure' ),
             'site_url'                   => get_site_url(),

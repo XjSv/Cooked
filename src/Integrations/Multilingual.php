@@ -78,6 +78,26 @@ class Multilingual {
     }
 
     /**
+     * The locale a post is written in: its language in Polylang or WPML, otherwise the site's.
+     *
+     * @since 2.0.0
+     * @param int $post_id Post ID.
+     * @return string
+     */
+    public static function get_post_locale( $post_id ) {
+        $locale = '';
+
+        if ( self::is_polylang_active() && function_exists( 'pll_get_post_language' ) ) {
+            $locale = pll_get_post_language( $post_id, 'locale' );
+        } elseif ( self::is_wpml_active() ) {
+            $details = apply_filters( 'wpml_post_language_details', null, $post_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML hook.
+            $locale  = is_array( $details ) && isset( $details['locale'] ) ? $details['locale'] : '';
+        }
+
+        return $locale ? $locale : get_locale();
+    }
+
+    /**
      * Get the browse page ID for the current language
      *
      * This method returns the translated browse page ID when a multilingual plugin is active.

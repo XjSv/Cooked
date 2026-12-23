@@ -98,6 +98,7 @@ class RecipeMeta {
                 'nutrition',
                 'gallery',
                 'allergens',
+                'hide_step_amounts',
                 'cooked_version',
                 // Cooked Pro's front-end submissions.
                 'guest_name',
@@ -202,8 +203,8 @@ class RecipeMeta {
             unset( $recipe_settings['guest_name'], $recipe_settings['guest_email'] );
         }
 
-        // The editor does not always show these fields (guest author: Cooked Pro only; SEO description: meta tags on).
-        foreach ( [ 'guest_name', 'guest_email', 'seo_description' ] as $key ) {
+        // The editor does not always show these fields (guest author: Cooked Pro only; SEO description: meta tags on; step amounts: its setting on).
+        foreach ( [ 'guest_name', 'guest_email', 'seo_description', 'hide_step_amounts' ] as $key ) {
             if ( ! isset( $recipe_settings[ $key ] ) && isset( $stored[ $key ] ) ) {
                 $recipe_settings[ $key ] = $stored[ $key ];
             }
@@ -303,7 +304,8 @@ class RecipeMeta {
      * Renders the recipe text that is stored as the post content.
      *
      * Shortcodes inside the recipe's own text are left out: they would run as the user who
-     * saves the recipe, and their output would be stored.
+     * saves the recipe, and their output would be stored. The steps get no ingredient amounts,
+     * which depend on the servings.
      *
      * @since 2.0.0
      * @param string               $template Content with Cooked's shortcodes.
@@ -319,7 +321,8 @@ class RecipeMeta {
 
         try {
             // The shortcodes read this global and fall back to another recipe when it is empty.
-            $recipe_settings = self::without_shortcodes( $settings );
+            $recipe_settings                      = self::without_shortcodes( $settings );
+            $recipe_settings['hide_step_amounts'] = '1';
             return do_shortcode( $template );
         } catch ( \Throwable $e ) {
             // A shortcode that throws leaves its output buffer open, which would end up in an AJAX answer.

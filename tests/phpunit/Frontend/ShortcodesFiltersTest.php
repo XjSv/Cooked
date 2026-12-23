@@ -483,6 +483,20 @@ class ShortcodesFiltersTest extends FilterTestCase {
         }
     }
 
+    public function test_the_remember_progress_filter_keeps_the_boxes() {
+        $this->seed_tickable_recipe();
+
+        $html = $this->with_filter(
+            'cooked_remember_progress',
+            static fn( $remember, $recipe_id ) => 1 !== $recipe_id,
+            fn() => $this->shortcodes->cooked_ingredients_shortcode( [] ) . $this->shortcodes->cooked_directions_shortcode( [] )
+        );
+
+        $this->assert_no_progress_markup( $html );
+        $this->assertStringContainsString( 'cooked-ingredient-checkbox', $html );
+        $this->assertStringContainsString( 'role="checkbox"', $html );
+    }
+
     public function test_lists_that_cannot_be_ticked_have_no_progress_markup() {
         $this->seed_tickable_recipe();
 

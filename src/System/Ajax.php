@@ -866,17 +866,12 @@ class Ajax {
 
         $measurements = \Cooked_Measurements::get();
 
-        $variations_map = [];
-        foreach ( $measurements as $key => $m ) {
-            if ( ! empty( $m['variations'] ) ) {
-                foreach ( $m['variations'] as $variation ) {
-                    $variations_map[ $variation ] = $key;
-                }
-            }
+        $variation_strings = [];
+        foreach ( $measurements as $m ) {
+            $variation_strings = array_merge( $variation_strings, \Cooked_Measurements::names( $m ) );
         }
 
         // Sort variations longest-first to avoid partial matches.
-        $variation_strings = array_keys( $variations_map );
         usort(
             $variation_strings,
             function ( $a, $b ) {

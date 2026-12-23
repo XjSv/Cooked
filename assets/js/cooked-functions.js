@@ -74,7 +74,7 @@ var cooked_loading = false;
         // Ticked ingredients and steps, kept in the browser: { recipeId: { t, ingredients: [keys], steps: [keys] } }
         // v1 is the format of the stored data, not the plugin version. Raise it only when older data can't be read.
         var progressKey = 'cooked:v1:' + cooked_functions_js_vars.blog_id + ':progress';
-        var progressLifetime = 48 * 60 * 60 * 1000;
+        var progressLifetime = cooked_functions_js_vars.progress_hours * 60 * 60 * 1000;
         var progressStored = true;
         var progress = {};
 

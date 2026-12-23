@@ -49,28 +49,44 @@ class Measurements {
             return $unit;
         }
 
-        $unit_lower  = strtolower( $unit );
+        $unit_lower  = \Cooked_Functions::lowercase( $unit );
         $lower_match = isset( $measurements[ $unit_lower ] ) ? $unit_lower : false;
 
         foreach ( $measurements as $key => $measurement ) {
-            $names = isset( $measurement['variations'] ) && is_array( $measurement['variations'] ) ? $measurement['variations'] : [];
-            foreach ( [ 'singular', 'plural', 'singular_abbr', 'plural_abbr' ] as $field ) {
-                if ( isset( $measurement[ $field ] ) ) {
-                    $names[] = $measurement[ $field ];
-                }
-            }
-            foreach ( $names as $name ) {
-                $name = rtrim( (string) $name, '.' );
+            foreach ( self::names( $measurement ) as $name ) {
+                $name = rtrim( $name, '.' );
                 if ( $name === $unit ) {
                     return $key;
                 }
-                if ( false === $lower_match && strtolower( $name ) === $unit_lower ) {
+                if ( false === $lower_match && \Cooked_Functions::lowercase( $name ) === $unit_lower ) {
                     $lower_match = $key;
                 }
             }
         }
 
         return $lower_match;
+    }
+
+    /**
+     * Every way a unit is written: its variations, and its names and abbreviations in the current
+     * language.
+     *
+     * @since 2.0.0
+     * @param array<string, mixed> $measurement One measurement from get().
+     * @return string[]
+     */
+    public static function names( $measurement ) {
+        $names = isset( $measurement['variations'] ) && is_array( $measurement['variations'] ) ? $measurement['variations'] : [];
+
+        foreach ( [ 'singular', 'plural', 'singular_abbr', 'plural_abbr' ] as $field ) {
+            if ( isset( $measurement[ $field ] ) ) {
+                $names[] = $measurement[ $field ];
+                // Some translations add a note, as in "cuillère à café (5ml)".
+                $names[] = preg_replace( '/\s*\([^)]*\)/', '', (string) $measurement[ $field ] );
+            }
+        }
+
+        return array_values( array_unique( array_filter( array_map( 'strval', $names ) ) ) );
     }
 
     /**

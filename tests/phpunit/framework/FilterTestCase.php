@@ -49,6 +49,9 @@ class FilterTestCase extends TestCase {
         $_GET  = [];
         $_POST = [];
         unset( $GLOBALS['_cooked_test_attachment_image_html'] );
+        unset( $GLOBALS['_cooked_test_locale'] );
+        unset( $GLOBALS['_cooked_test_user_locale'] );
+        unset( $GLOBALS['_cooked_test_translations'] );
         unset( $GLOBALS['_cooked_test_is_admin'] );
         unset( $GLOBALS['_cooked_test_is_singular'] );
         unset( $GLOBALS['_cooked_test_password_required'] );

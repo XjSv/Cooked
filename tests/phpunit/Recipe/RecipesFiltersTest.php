@@ -1724,6 +1724,22 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertSame( $either, $tax_query[1] );
     }
 
+    public function test_the_single_direction_html_filter() {
+        $output = $this->with_filter(
+            'cooked_single_direction_html',
+            static fn( $html, $dir, $number ) => '<li data-number="' . $number . '">' . $html . '</li>',
+            fn() => $this->capture_output(
+                static function () {
+                    Cooked_Recipes::single_direction( [ 'content' => 'Mix well' ], 3 );
+                }
+            )
+        );
+
+        $this->assertStringStartsWith( '<li data-number="3"><div', $output );
+        $this->assertStringContainsString( 'Mix well', $output );
+        $this->assertStringEndsWith( '</div></li>', $output );
+    }
+
     public function test_search_options_set_to_false_are_off() {
         $shortcodes = ( new ReflectionClass( 'Cooked_Shortcodes' ) )->newInstanceWithoutConstructor();
         $off        = $shortcodes->cooked_search_shortcode( [ 'compact' => 'false', 'hide_browse' => 'false', 'hide_sorting' => 'false', 'inline_browse' => 'false' ] );

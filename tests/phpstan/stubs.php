@@ -61,6 +61,12 @@ namespace {
         }
     }
 
+    if ( ! function_exists( 'pll_get_post_language' ) ) {
+        function pll_get_post_language( $post_id, $field = 'slug' ) {
+            return false;
+        }
+    }
+
     if ( ! function_exists( 'pll_get_post_translations' ) ) {
         function pll_get_post_translations( $post_id ) {
             return [];

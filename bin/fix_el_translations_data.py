@@ -53,6 +53,18 @@ CORE_SINGULAR = {
     'Mark step %d as done': 'Σήμανση του βήματος %d ως ολοκληρωμένου',
     'Measurement System Toggle': 'Διακόπτης συστήματος μέτρησης',
     'Servings Toggle': 'Διακόπτης μερίδων',
+    'hours, hour, hrs, hr, h': 'ώρες, ώρα, ωρών, ώρας, ώρ',
+    'minutes, minute, mins, min': 'λεπτά, λεπτό, λεπτών, λεπτού, λεπ',
+    'seconds, second, secs, sec': 'δευτερόλεπτα, δευτερόλεπτο, δευτερολέπτων, δευτ',
+    'and': 'και',
+    'to, or': 'έως, ως, με, μέχρι, ή',
+    'last': 'last',
+    'to, for, at, with, in, from, plus, or': 'για, με, σε, από, κατά, συν, ή',
+    'boneless, skinless, fresh, dried, large, medium, small, whole, ripe, cold, warm, chopped, diced, sliced, minced, grated, shredded, crushed, melted, softened, divided': 'φρέσκο, φρέσκος, φρέσκια, φρέσκα, φρέσκες, μεγάλο, μεγάλη, μεγάλα, μεγάλες, μέτριο, μέτρια, μέτριες, μικρό, μικρή, μικρά, μικρές, ώριμο, ώριμη, ώριμα, ώριμες, ψιλοκομμένο, ψιλοκομμένη, ψιλοκομμένα, ψιλοκομμένες, τριμμένο, τριμμένη, λιωμένο, λιωμένη',
+    'and, or, with, plus, &': 'και, κι, ή, με, συν, &',
+    'a, an, half, quarter, third, pinch, dash, handful, rest, remaining, one, two, three, four, five, six': 'ένα, έναν, μία, μια, μισό, μισή, μισά, τέταρτο, τρίτο, πρέζα, χούφτα, λίγο, λίγη, λίγα, υπόλοιπο, υπόλοιπη, υπόλοιπα, υπόλοιπες, δύο, δυο, τρία, τρεις, τέσσερα, τέσσερις, πέντε, έξι',
+    'of, the, your': 'του, της, των, το, τη, την, τα, τις, τους, από',
+    'the, a, an, your, mixture': 'που περίσσεψε, που έμεινε, που απέμεινε',
 }
 
 CORE_PLURALS = {}

@@ -19,7 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * English ingredient names map to a grams-per-cup weight or to a liquid.
  * Unrecognized names, including non-English names, return null and the
- * converter keeps the volume path. Brown sugar uses the packed cup (USDA
+ * converter keeps the volume path. The filter cooked_ingredient_density_aliases
+ * adds names in another language. Brown sugar uses the packed cup (USDA
  * 220 g). A "loose" note does not select the unpacked 145 g cup.
  *
  * A key matches only at the end of the name or of the part before a comma.
@@ -300,7 +301,7 @@ class IngredientDensity {
      * @return array<string, string>
      */
     private static function aliases() {
-        return [
+        $aliases = [
             'plain flour'           => 'all-purpose flour',
             'all purpose flour'     => 'all-purpose flour',
             'flour'                 => 'all-purpose flour',
@@ -318,6 +319,15 @@ class IngredientDensity {
             'double cream'          => 'heavy cream',
             'broth'                 => 'stock',
         ];
+
+        /**
+         * Filters the other names of the ingredients in the density table, for example in
+         * another language: 'farine' => 'all-purpose flour'.
+         *
+         * @since 2.0.0
+         * @param array<string, string> $aliases Lowercase ingredient name => key in the table.
+         */
+        return (array) apply_filters( 'cooked_ingredient_density_aliases', $aliases );
     }
 
     /**
@@ -337,7 +347,7 @@ class IngredientDensity {
      * @return array<int, string>
      */
     private static function descriptors() {
-        return [
+        $descriptors = [
             'plain',
             'white',
             'unbleached',
@@ -359,6 +369,15 @@ class IngredientDensity {
             'dutch-process',
             'dutch-processed',
         ];
+
+        /**
+         * Filters the words that can come before "flour", "sugar", "butter" or "cocoa" without
+         * making it another ingredient, as in "sifted flour".
+         *
+         * @since 2.0.0
+         * @param string[] $descriptors Lowercase words.
+         */
+        return (array) apply_filters( 'cooked_ingredient_density_descriptors', $descriptors );
     }
 
     /**
@@ -368,10 +387,10 @@ class IngredientDensity {
      * @return string
      */
     private static function normalize( $name ) {
-        $name = strtolower( wp_strip_all_tags( (string) $name ) );
+        $name = \Cooked_Functions::lowercase( wp_strip_all_tags( (string) $name ) );
         $name = str_replace( [ "\u{2018}", "\u{2019}" ], "'", $name );
-        $name = (string) preg_replace( '/\([^)]*\)/', ' ', $name );
-        $name = (string) preg_replace( '/\s+/', ' ', $name );
+        $name = (string) preg_replace( '/\([^)]*\)/u', ' ', $name );
+        $name = (string) preg_replace( '/\s+/u', ' ', $name );
 
         return trim( $name );
     }
@@ -384,7 +403,7 @@ class IngredientDensity {
      * @return bool
      */
     private static function names_ingredient( $haystack, $phrase ) {
-        $pattern = '/^(.*?)(?<![a-z0-9])' . preg_quote( $phrase, '/' ) . '[^a-z0-9]*$/';
+        $pattern = '/^(.*?)(?<![\p{L}\p{N}])' . preg_quote( $phrase, '/' ) . '[^\p{L}\p{N}]*$/u';
         if ( 1 !== preg_match( $pattern, $haystack, $parts ) ) {
             return false;
         }
@@ -393,7 +412,7 @@ class IngredientDensity {
             return true;
         }
 
-        $words = preg_split( '/[\s,]+/', $parts[1], -1, PREG_SPLIT_NO_EMPTY );
+        $words = preg_split( '/[\s,]+/u', $parts[1], -1, PREG_SPLIT_NO_EMPTY );
         if ( false === $words ) {
             return false;
         }

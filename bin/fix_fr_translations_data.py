@@ -302,6 +302,18 @@ CORE_SINGULAR = {
     'Measurement System Toggle': 'Bascule du système de mesure',
     'Total time fills in from the prep, rest and cook times; you can change it.': 'Le temps total est calculé à partir des temps de préparation, de repos et de cuisson ; vous pouvez le modifier.',
     'Servings Toggle': 'Bascule des portions',
+    'hours, hour, hrs, hr, h': 'heures, heure, hrs, hr, h',
+    'minutes, minute, mins, min': 'minutes, minute, mins, min, mn',
+    'seconds, second, secs, sec': 'secondes, seconde, secs, sec',
+    'and': 'et',
+    'to, or': 'à, ou',
+    'last': 'first',
+    'to, for, at, with, in, from, plus, or': 'pour, selon, au goût, à votre goût, à température, environ, plus, ou',
+    'boneless, skinless, fresh, dried, large, medium, small, whole, ripe, cold, warm, chopped, diced, sliced, minced, grated, shredded, crushed, melted, softened, divided': 'petit, petits, petite, petites, gros, grosse, grosses, grand, grands, grande, grandes, beau, beaux, belle, belles, bon, bons, bonne, bonnes',
+    'and, or, with, plus, &': 'et, ou, avec, plus, &',
+    'a, an, half, quarter, third, pinch, dash, handful, rest, remaining, one, two, three, four, five, six': 'un, une, moitié, demi, demie, quart, tiers, pincée, poignée, reste, deux, trois, quatre, cinq, six',
+    'of, the, your': "de, d', du, des, la, le, les, l', votre, vos",
+    'the, a, an, your, mixture': 'restant, restante, restants, restantes',
 }
 
 CORE_PLURALS = {

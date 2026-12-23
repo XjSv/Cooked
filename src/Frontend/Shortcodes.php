@@ -9,6 +9,7 @@
 
 namespace Cooked\Frontend;
 
+use Cooked\Recipe\StepAmounts;
 use Cooked\Recipe\Templates;
 use Cooked\System\TemplateLoader;
 
@@ -1736,7 +1737,7 @@ class Shortcodes {
 
         if ( isset( $recipe_settings['directions'] ) && ! empty( $recipe_settings['directions'] ) ) {
             ob_start();
-			foreach ( $recipe_settings['directions'] as $key => $dir ) {
+			foreach ( StepAmounts::directions( $recipe_settings ) as $key => $dir ) {
 				$atts['key'] = $remember ? (string) $key : '';
 
 				if ( ! isset( $dir['section_heading_name'] ) ) {
@@ -1781,7 +1782,18 @@ class Shortcodes {
     private static function can_remember_progress() {
         global $recipe_settings;
 
-        return ! empty( $recipe_settings['id'] ) && ! \Cooked_Recipes::is_print_request() && ! is_feed();
+        if ( empty( $recipe_settings['id'] ) || \Cooked_Recipes::is_print_request() || is_feed() ) {
+            return false;
+        }
+
+        /**
+         * Filters whether the visitor's browser remembers ticked ingredients and steps.
+         *
+         * @since 2.0.0
+         * @param bool $remember  Default true.
+         * @param int  $recipe_id Recipe ID.
+         */
+        return (bool) apply_filters( 'cooked_remember_progress', true, (int) $recipe_settings['id'] );
     }
 
     /**

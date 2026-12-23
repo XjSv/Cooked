@@ -914,6 +914,15 @@ class Settings {
 								'enabled' => __( 'Enable Direction Checkboxes', 'cooked' ),
 							],
 						],
+						'step_amounts'                     => [
+							'title'   => __( 'Ingredient Amounts in Directions', 'cooked' ),
+							'desc'    => __( 'Shows an ingredient\'s amount where the directions first mention it, for example "Add the salt (2 tsp)". Ingredients are found by their name, so check your recipes after turning this on. You can turn it off for a single recipe on its Directions tab.', 'cooked' ),
+							'type'    => 'checkboxes',
+							'default' => [],
+							'options' => [
+								'enabled' => __( 'Show Ingredient Amounts in Directions', 'cooked' ),
+							],
+						],
 						'carb_format'                      => [
 							'title'   => __( 'Carbs Format', 'cooked' ),
 							'desc'    => __( 'You can display carbs as "Total" or "Net".', 'cooked' ),

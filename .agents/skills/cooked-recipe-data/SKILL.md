@@ -56,6 +56,7 @@ $recipe_settings = get_post_meta( $post_id, '_recipe_settings', true );
 | `gallery` | array | `type`, `items` (attachment IDs), `video_url`, and an optional Envira, Soliloquy, or Slider Revolution post ID |
 | `allergens` | array | Selected allergens |
 | `products` | array | WooCommerce product IDs (Pro) |
+| `hide_step_amounts` | string | `1` hides the ingredient amounts in this recipe's steps (`Cooked\Recipe\StepAmounts`, setting `step_amounts`) |
 | `seo_description` | string | SEO description |
 | `guest_name`, `guest_email` | string | Author of a guest submission (Pro) |
 
@@ -108,6 +109,23 @@ $recipe_settings['directions'] = [
     ],
 ];
 ```
+
+#### Words that Cooked looks for in a recipe's text
+
+Amounts in steps, timer suggestions and unit names look for words. The word lists are translated strings (comma-separated, so a language can have more or fewer of them), and filters change them:
+
+| Filter | What it changes |
+|--------|-----------------|
+| `cooked_step_amount_rules` | The words that decide whether a step means an ingredient, and `main_word`: which end of a name also stands alone (`last` "olive oil", `first` "huile d'olive", `''` whole names only) |
+| `cooked_step_amount_terms` | The words that stand for one ingredient, such as plurals not in "s" |
+| `cooked_step_amount_html` | The amount's HTML |
+| `cooked_timer_words` | The words for hours, minutes, seconds, "and" and "to" in the editor's timer suggestions |
+| `cooked_measurements` | Units, with `variations`; `Cooked_Measurements::names()` returns every spelling, also the translated ones |
+| `cooked_ingredient_density_aliases`, `cooked_ingredient_density_descriptors` | Ingredient names that convert between volume and weight |
+
+- Step amounts use the language of the page. A language without its own words gets whole names only, because the main word can be on either side. When it is not clear what a word means, nothing is shown.
+- Timer suggestions use the editor's language, the recipe's (Polylang, WPML or the site's) and English.
+- The translations are in `bin/fix_{fr,el,sq}_translations_data.py`. The language files are built at release.
 
 ### Gallery structure
 

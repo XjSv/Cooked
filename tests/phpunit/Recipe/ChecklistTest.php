@@ -117,6 +117,25 @@ class ChecklistTest extends FilterTestCase {
         $this->assertStringContainsString( 'Video &lt;b&gt;77', $html );
     }
 
+    public function test_an_added_item_can_follow_its_field() {
+        $html = $this->with_filter(
+            'cooked_recipe_checklist',
+            static function ( $items ) {
+                $item = [ 'label' => 'Video', 'field' => 'video-url', 'done' => false ];
+                return [
+                    'fixed'    => $item,
+                    'live'     => $item + [ 'live' => true ],
+                    'optional' => $item + [ 'live' => true, 'optional' => true ],
+                ];
+            },
+            fn() => $this->html()
+        );
+
+        $this->assertSame( 2, substr_count( $html, 'data-live=' ) );
+        $this->assertMatchesRegularExpression( '/is-missing" data-key="live"[^>]*data-field="video-url"[^>]*data-live="missing"/', $html );
+        $this->assertMatchesRegularExpression( '/is-optional" data-key="optional"[^>]*data-live="optional"/', $html );
+    }
+
     public function test_the_box_is_only_on_recipe_post_types() {
         Checklist::register_meta_box( 'post' );
         $this->assertSame( [], $GLOBALS['_cooked_test_meta_boxes'] );

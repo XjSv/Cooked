@@ -22,6 +22,11 @@ function butterRow(page: Page) {
 }
 
 async function saveRecipe(page: Page, button: 'Publish' | 'Update') {
+  if (button === 'Publish') {
+    // WordPress ignores clicks on Publish while the first autosave runs.
+    await expect(page.locator('#auto_draft')).toHaveValue('', { timeout: 15000 });
+    await expect(page.locator('#publish')).not.toHaveClass(/\bdisabled\b/);
+  }
   await Promise.all([
     page.waitForURL(/post\.php\?post=\d+&action=edit/),
     page.getByRole('button', { name: button, exact: true }).click(),
@@ -76,6 +81,11 @@ test.describe('Ingredient substitutions (admin)', () => {
     await expect(subs.nth(0).locator('input[data-substitution-part="name"]')).toHaveValue('margarine');
     await expect(subs.nth(1).locator('input[data-substitution-part="name"]')).toHaveValue('coconut oil');
 
+    // The Classic layout keeps saved substitutes collapsed.
+    const toggle = butterRow(page).locator('.cooked-show-substitution');
+    if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
+      await toggle.click();
+    }
     await subs.nth(0).locator('.cooked-delete-substitution').click();
     await expect(subs).toHaveCount(1);
     await saveRecipe(page, 'Update');

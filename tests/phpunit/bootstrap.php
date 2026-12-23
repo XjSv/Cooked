@@ -147,7 +147,8 @@ function get_network_option( $network_id, $option, $default_value = false ) {
 
 function get_sites( $args = [] ) {
     $GLOBALS['_cooked_test_get_sites_args'] = $args;
-    return $GLOBALS['_cooked_test_sites'] ?? [];
+    $sites = $GLOBALS['_cooked_test_sites'] ?? [];
+    return 'DESC' === ( $args['order'] ?? 'ASC' ) ? array_reverse( $sites ) : $sites;
 }
 
 function delete_blog_option( $id, $option ) {

@@ -12,15 +12,28 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 flush_rewrite_rules();
 
+// Whether a site that keeps its data still has to copy its part of the user meta that all sites shared before 2.0.
+$cooked_shared_user_meta_needed = false;
+
 // Removes the data of the current site if its settings ask for it. Returns 'deleted', 'kept' or 'unused' (Cooked was never set up).
-$cooked_uninstall_site = static function () {
+$cooked_uninstall_site = static function () use ( &$cooked_shared_user_meta_needed ) {
 	global $wpdb;
 
 	$cooked_settings = get_option( 'cooked_settings' );
 	$cooked_advanced = ( is_array( $cooked_settings ) && isset( $cooked_settings['advanced'] ) && is_array( $cooked_settings['advanced'] ) ) ? $cooked_settings['advanced'] : [];
 
 	if ( ! in_array( 'delete_cooked_data_on_uninstall', $cooked_advanced, true ) ) {
-		return false === $cooked_settings && false === get_option( 'cooked_settings_version' ) ? 'unused' : 'kept';
+		$cooked_stored_version = get_option( 'cooked_settings_version' );
+		if ( false === $cooked_settings && false === $cooked_stored_version ) {
+			return 'unused';
+		}
+
+		// The version is stored once the copy is done.
+		if ( version_compare( (string) $cooked_stored_version, '2.0.0', '<' ) ) {
+			$cooked_shared_user_meta_needed = true;
+		}
+
+		return 'kept';
 	}
 
 	// Delete all plugin options, except the settings (see the end of this file).
@@ -114,7 +127,11 @@ $cooked_uninstall_site = static function () {
 
 	// Same key as Cooked_Users::meta_key(), which is not loaded here.
 	$cooked_prefix = $wpdb->get_blog_prefix();
-	delete_metadata( 'user', 0, $cooked_prefix === $wpdb->base_prefix ? 'cooked_user_meta' : $cooked_prefix . 'cooked_user_meta', '', true );
+	if ( $cooked_prefix !== $wpdb->base_prefix ) {
+		delete_metadata( 'user', 0, $cooked_prefix . 'cooked_user_meta', '', true );
+	} elseif ( ! $cooked_shared_user_meta_needed ) {
+		delete_metadata( 'user', 0, 'cooked_user_meta', '', true );
+	}
 
 	// Cooked Pro's own choice is deleted with the settings, so its uninstall could no longer follow it.
 	if ( in_array( 'delete_data_on_uninstall', $cooked_advanced, true ) ) {
@@ -149,11 +166,13 @@ $cooked_uninstall_site = static function () {
 };
 
 if ( is_multisite() ) {
-	$cooked_results  = [];
+	$cooked_results = [];
+	// The first site comes last: its user meta may still be needed by the others.
 	$cooked_site_ids = get_sites(
 		[
 			'fields' => 'ids',
 			'number' => 0,
+			'order'  => 'DESC',
 		]
 	);
 	foreach ( $cooked_site_ids as $cooked_site_id ) {

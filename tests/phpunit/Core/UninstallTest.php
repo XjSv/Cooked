@@ -156,7 +156,7 @@ class UninstallTest extends FilterTestCase {
             switch_to_blog( $site_id );
             update_option( 'rewrite_rules', [ 'a' => 'b' ] );
             if ( 'unused' !== $choice ) {
-                update_option( 'cooked_settings_version', '2.0.0' );
+                update_option( 'cooked_settings_version', 'keep, not updated' === $choice ? '1.18.1' : '2.0.0' );
                 update_option( 'cooked_settings', [ 'advanced' => 'delete' === $choice ? [ 'delete_cooked_data_on_uninstall' ] : [] ] );
             }
             restore_current_blog();
@@ -169,8 +169,9 @@ class UninstallTest extends FilterTestCase {
         $this->assertSame( $deleted_meta_keys, array_column( $GLOBALS['_cooked_test_deleted_metadata'], 'meta_key' ) );
         foreach ( $sites as $site_id => $choice ) {
             switch_to_blog( $site_id );
-            $this->assertSame( 'keep' === $choice, false !== get_option( 'cooked_settings' ) );
-            $this->assertSame( 'keep' === $choice, false !== get_option( 'cooked_settings_version' ) );
+            $kept = 0 === strpos( $choice, 'keep' );
+            $this->assertSame( $kept, false !== get_option( 'cooked_settings' ) );
+            $this->assertSame( $kept, false !== get_option( 'cooked_settings_version' ) );
             if ( 1 !== $site_id ) {
                 $this->assertFalse( get_option( 'rewrite_rules' ) );
             }
@@ -182,9 +183,10 @@ class UninstallTest extends FilterTestCase {
         $dark_mode = [ 'cooked_admin_dark_mode', 'cooked_editor_dark_mode' ];
 
         return [
-            'one site keeps its data'     => [ [ 1 => 'keep', 2 => 'delete', 3 => 'delete' ], [ 'wp_2_cooked_user_meta', 'wp_3_cooked_user_meta' ] ],
+            'one site keeps its data'     => [ [ 1 => 'keep', 2 => 'delete', 3 => 'delete' ], [ 'wp_3_cooked_user_meta', 'wp_2_cooked_user_meta' ] ],
             'only the first site deletes'   => [ [ 1 => 'delete', 2 => 'keep' ], [ 'cooked_user_meta' ] ],
-            'every site deletes'          => [ [ 1 => 'delete', 2 => 'delete' ], array_merge( [ 'cooked_user_meta', 'wp_2_cooked_user_meta' ], $dark_mode ) ],
+            'every site deletes'          => [ [ 1 => 'delete', 2 => 'delete' ], array_merge( [ 'wp_2_cooked_user_meta', 'cooked_user_meta' ], $dark_mode ) ],
+            'a kept site was not updated' => [ [ 1 => 'delete', 2 => 'keep, not updated', 3 => 'delete' ], [ 'wp_3_cooked_user_meta' ] ],
             'a site never used Cooked'    => [ [ 1 => 'unused', 2 => 'delete' ], array_merge( [ 'wp_2_cooked_user_meta' ], $dark_mode ) ],
             'no site deletes'             => [ [ 1 => 'keep', 2 => 'keep' ], [] ],
         ];

@@ -948,7 +948,8 @@ function wp_attachment_is( $type, $post = null ) {
 }
 function _prime_post_caches( $ids, $update_term_cache = true, $update_meta_cache = true ) {}
 
-// WooCommerce Memberships: the posts in _cooked_test_members_only are restricted for everyone.
+// WooCommerce Memberships: the posts in _cooked_test_members_only are restricted for everyone but the users in
+// _cooked_test_members. As in the plugin, wc_memberships_user_can() refuses anyone who is not a member.
 function wc_memberships_is_post_content_restricted( $post_id ) {
     return in_array( (int) $post_id, $GLOBALS['_cooked_test_members_only'] ?? [], true );
 }
@@ -957,7 +958,10 @@ function wc_memberships() {
     return $GLOBALS['_cooked_test_wc_memberships'] ?? null;
 }
 function wc_memberships_user_can( $user_id, $action, $target ) {
-    return ! wc_memberships_is_post_content_restricted( reset( $target ) );
+    return in_array( (int) $user_id, $GLOBALS['_cooked_test_members'] ?? [], true );
+}
+function wc_memberships_get_user_access_start_time( $user_id, $action, $content, $gmt = false ) {
+    return $GLOBALS['_cooked_test_access_start'] ?? null;
 }
 function taxonomy_exists( $taxonomy ) { return true; }
 function get_post_types( $args = [] ) { return [ 'post' => 'post', 'page' => 'page', 'cp_recipe' => 'cp_recipe' ]; }

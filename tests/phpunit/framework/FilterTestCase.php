@@ -55,7 +55,7 @@ class FilterTestCase extends TestCase {
         unset( $GLOBALS['_cooked_test_is_admin'] );
         unset( $GLOBALS['_cooked_test_is_singular'] );
         unset( $GLOBALS['_cooked_test_password_required'] );
-        unset( $GLOBALS['_cooked_test_members_only'] );
+        unset( $GLOBALS['_cooked_test_members_only'], $GLOBALS['_cooked_test_members'], $GLOBALS['_cooked_test_access_start'] );
         unset( $GLOBALS['_cooked_test_non_images'] );
         unset( $GLOBALS['_cooked_test_videos'] );
         unset( $GLOBALS['_cooked_test_get_col'] );

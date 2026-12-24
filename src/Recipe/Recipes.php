@@ -41,6 +41,7 @@ class Recipes {
         add_filter( 'the_content', [ &$this, 'recipe_template' ], 10 );
         // After wp_trim_excerpt(), which makes an excerpt out of the content.
         add_filter( 'get_the_excerpt', [ __CLASS__, 'hide_restricted_excerpt' ], 20, 2 );
+        add_filter( 'wc_memberships_message_excerpt_apply_the_content_filter', [ __CLASS__, 'filter_membership_excerpt' ] );
 
         add_action( 'parse_query', [ &$this, 'custom_taxonomy_in_query' ], 10 );
 
@@ -1147,9 +1148,24 @@ endif;
             return false;
         }
 
-        return $user_id
-            ? ! wc_memberships_user_can( $user_id, 'view', [ $post->post_type => $post->ID ] )
-            : (bool) wc_memberships_is_post_content_restricted( $post->ID );
+        // wc_memberships_user_can() refuses users without an active membership, even for unrestricted posts.
+        if ( ! wc_memberships_is_post_content_restricted( $post->ID ) ) {
+            return false;
+        }
+
+        return ! $user_id || ! wc_memberships_user_can( $user_id, 'view', [ $post->post_type => $post->ID ] );
+    }
+
+    /**
+     * Keeps WooCommerce Memberships from running the_content on a recipe to make its excerpt.
+     * The recipe template would ask for the members-only message again, without end.
+     *
+     * @since 2.0.0
+     * @param bool $apply Whether to run the_content.
+     * @return bool
+     */
+    public static function filter_membership_excerpt( $apply ) {
+        return 'cp_recipe' === get_post_type() ? false : $apply;
     }
 
     /**
@@ -1163,7 +1179,18 @@ endif;
         $post = get_post( $post );
 
         if ( $post && class_exists( 'WC_Memberships_User_Messages' ) && self::woocommerce_restricted( $post, get_current_user_id() ) ) {
-            $message = (string) \WC_Memberships_User_Messages::get_message_html( 'content_restricted', [ 'post' => $post ] );
+            $user_id = get_current_user_id();
+            $start   = $user_id && function_exists( 'wc_memberships_get_user_access_start_time' )
+                ? (int) wc_memberships_get_user_access_start_time( $user_id, 'view', [ $post->post_type => $post->ID ], true )
+                : 0;
+
+            // Members whose access starts later see the date instead of an offer to buy.
+            $code = $start > time() ? 'content_delayed' : 'content_restricted';
+            $args = [ 'post' => $post ];
+            if ( 'content_delayed' === $code ) {
+                $args['access_time'] = $start;
+            }
+            $message = (string) \WC_Memberships_User_Messages::get_message_html( $code, $args );
         } else {
             $message = '<p>' . esc_html__( 'This recipe is for members only.', 'cooked' ) . '</p>';
         }

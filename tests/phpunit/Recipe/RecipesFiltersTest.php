@@ -1492,11 +1492,30 @@ class RecipesFiltersTest extends FilterTestCase {
      * @preserveGlobalState disabled
      */
     public function test_memberships_message_is_used_only_when_memberships_restricts() {
-        eval( 'class WC_Memberships_User_Messages { public static function get_message_html( $code, $args ) { return "Buy a plan"; } }' );
+        eval( 'class WC_Memberships_User_Messages { public static function get_message_html( $code, $args ) { return "content_delayed" === $code ? "Starts " . $args["access_time"] : "Buy a plan"; } }' );
 
         $this->assertStringContainsString( 'members only', Cooked_Recipes::membership_message( 22 ) );
         $GLOBALS['_cooked_test_members_only'] = [ 22 ];
         $this->assertSame( 'Buy a plan', Cooked_Recipes::membership_message( 22 ) );
+
+        $start                                = time() + 1000;
+        $GLOBALS['_cooked_test_logged_in']    = true;
+        $GLOBALS['_cooked_test_access_start'] = $start;
+        $this->assertSame( 'Starts ' . $start, Cooked_Recipes::membership_message( 22 ) );
+    }
+
+    public function test_users_without_a_membership_see_unrestricted_recipes() {
+        $GLOBALS['_cooked_test_members_only']     = [ 22 ];
+        $GLOBALS['_cooked_test_members']          = [ 5 ];
+        $GLOBALS['_cooked_test_current_user_can'] = function () {
+            return false;
+        };
+
+        $this->assertFalse( Cooked_Recipes::membership_restricted( 21, 4 ) );
+        $this->assertTrue( Cooked_Recipes::membership_restricted( 22, 4 ) );
+        $this->assertFalse( Cooked_Recipes::membership_restricted( 22, 5 ) );
+        $this->assertFalse( Cooked_Recipes::membership_restricted( 21, 0 ) );
+        $this->assertTrue( Cooked_Recipes::membership_restricted( 22, 0 ) );
     }
 
     public function test_elementor_recipe_keeps_the_members_only_message() {

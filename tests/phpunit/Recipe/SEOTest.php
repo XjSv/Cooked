@@ -234,4 +234,31 @@ class SEOTest extends TestCase {
             'empty'         => [ '', false, '' ],
         ];
     }
+
+    public function test_schema_values_uses_plain_text_and_decimal_points_for_nutrition() {
+        $GLOBALS['_cooked_settings']['advanced']          = [];
+        $GLOBALS['_cooked_settings']['recipe_taxonomies'] = [];
+
+        $nutrition = Cooked_SEO::schema_values(
+            [
+                'id'        => 1,
+                'nutrition' => [
+                    'calories'     => '1,250',
+                    'fat'          => '1,5',
+                    'carbs'        => '&lt;1',
+                    'protein'      => '1 1/2',
+                    'sodium'       => 20,
+                    'serving_size' => '1,5 cups',
+                ],
+            ]
+        )['nutrition'];
+
+        $this->assertSame( '1250 calories', $nutrition['calories'] );
+        $this->assertSame( '1.5 g', $nutrition['fatContent'] );
+        $this->assertSame( '<1 g', $nutrition['carbohydrateContent'] );
+        $this->assertSame( '1 1/2 g', $nutrition['proteinContent'] );
+        $this->assertSame( '20 mg', $nutrition['sodiumContent'] );
+        $this->assertStringStartsWith( '1,5 cups', $nutrition['servingSize'] );
+        $this->assertSame( '', $nutrition['sugarContent'] );
+    }
 }

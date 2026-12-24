@@ -197,6 +197,15 @@ endif;
             $unsaturatedFatContent = '';
         endif;
 
+        // schema.org wants a decimal point. The serving size is free text.
+        $nutrition = isset( $recipe['nutrition'] ) && is_array( $recipe['nutrition'] ) ? $recipe['nutrition'] : [];
+        foreach ( $nutrition as $key => $value ) :
+            if ( is_string( $value ) ) :
+                $value             = self::decode( $value );
+                $nutrition[ $key ] = 'serving_size' === $key ? $value : $measurements->locale_formatted( $value );
+            endif;
+        endforeach;
+
         $description = '';
         if ( ! empty( $recipe['seo_description'] ) ) :
             $description = self::plain_text( wp_specialchars_decode( $recipe['seo_description'], ENT_QUOTES ) );
@@ -231,17 +240,17 @@ endif;
             'totalTime'          => \Cooked_Measurements::time_format( $total_time, 'iso' ),
             'nutrition'          => [
                 '@type'                 => 'NutritionInformation',
-                'calories'              => ( isset( $recipe['nutrition']['calories'] ) && $recipe['nutrition']['calories'] ? $recipe['nutrition']['calories'] . ' ' . strtolower( $_nutrition_facts['mid']['calories']['name'] ) : 0 ),
-                'carbohydrateContent'   => ( isset( $recipe['nutrition']['carbs'] ) && $recipe['nutrition']['carbs'] ? $recipe['nutrition']['carbs'] . ' ' . $_nutrition_facts['main']['carbs']['measurement'] : '' ),
-                'cholesterolContent'    => ( isset( $recipe['nutrition']['cholesterol'] ) && $recipe['nutrition']['cholesterol'] ? $recipe['nutrition']['cholesterol'] . ' ' . $_nutrition_facts['main']['cholesterol']['measurement'] : '' ),
-                'fatContent'            => ( isset( $recipe['nutrition']['fat'] ) && $recipe['nutrition']['fat'] ? $recipe['nutrition']['fat'] . ' ' . $_nutrition_facts['main']['fat']['measurement'] : '' ),
-                'fiberContent'          => ( isset( $recipe['nutrition']['fiber'] ) && $recipe['nutrition']['fiber'] ? $recipe['nutrition']['fiber'] . ' ' . $_nutrition_facts['main']['carbs']['subs']['fiber']['measurement'] : '' ),
-                'proteinContent'        => ( isset( $recipe['nutrition']['protein'] ) && $recipe['nutrition']['protein'] ? $recipe['nutrition']['protein'] . ' ' . $_nutrition_facts['main']['protein']['measurement'] : '' ),
-                'saturatedFatContent'   => ( isset( $recipe['nutrition']['sat_fat'] ) && $recipe['nutrition']['sat_fat'] ? $recipe['nutrition']['sat_fat'] . ' ' . $_nutrition_facts['main']['fat']['subs']['sat_fat']['measurement'] : '' ),
-                'servingSize'           => ( isset( $recipe['nutrition']['serving_size'] ) && $recipe['nutrition']['serving_size'] ? $recipe['nutrition']['serving_size'] . ' ' . strtolower( $_nutrition_facts['top']['servings']['name'] ) : '' ),
-                'sodiumContent'         => ( isset( $recipe['nutrition']['sodium'] ) && $recipe['nutrition']['sodium'] ? $recipe['nutrition']['sodium'] . ' ' . $_nutrition_facts['main']['sodium']['measurement'] : '' ),
-                'sugarContent'          => ( isset( $recipe['nutrition']['sugars'] ) && $recipe['nutrition']['sugars'] ? $recipe['nutrition']['sugars'] . ' ' . $_nutrition_facts['main']['carbs']['subs']['sugars']['measurement'] : '' ),
-                'transFatContent'       => ( isset( $recipe['nutrition']['trans_fat'] ) && $recipe['nutrition']['trans_fat'] ? $recipe['nutrition']['trans_fat'] . ' ' . $_nutrition_facts['main']['fat']['subs']['trans_fat']['measurement'] : '' ),
+                'calories'              => ( isset( $nutrition['calories'] ) && $nutrition['calories'] ? $nutrition['calories'] . ' ' . strtolower( $_nutrition_facts['mid']['calories']['name'] ) : 0 ),
+                'carbohydrateContent'   => ( isset( $nutrition['carbs'] ) && $nutrition['carbs'] ? $nutrition['carbs'] . ' ' . $_nutrition_facts['main']['carbs']['measurement'] : '' ),
+                'cholesterolContent'    => ( isset( $nutrition['cholesterol'] ) && $nutrition['cholesterol'] ? $nutrition['cholesterol'] . ' ' . $_nutrition_facts['main']['cholesterol']['measurement'] : '' ),
+                'fatContent'            => ( isset( $nutrition['fat'] ) && $nutrition['fat'] ? $nutrition['fat'] . ' ' . $_nutrition_facts['main']['fat']['measurement'] : '' ),
+                'fiberContent'          => ( isset( $nutrition['fiber'] ) && $nutrition['fiber'] ? $nutrition['fiber'] . ' ' . $_nutrition_facts['main']['carbs']['subs']['fiber']['measurement'] : '' ),
+                'proteinContent'        => ( isset( $nutrition['protein'] ) && $nutrition['protein'] ? $nutrition['protein'] . ' ' . $_nutrition_facts['main']['protein']['measurement'] : '' ),
+                'saturatedFatContent'   => ( isset( $nutrition['sat_fat'] ) && $nutrition['sat_fat'] ? $nutrition['sat_fat'] . ' ' . $_nutrition_facts['main']['fat']['subs']['sat_fat']['measurement'] : '' ),
+                'servingSize'           => ( isset( $nutrition['serving_size'] ) && $nutrition['serving_size'] ? $nutrition['serving_size'] . ' ' . strtolower( $_nutrition_facts['top']['servings']['name'] ) : '' ),
+                'sodiumContent'         => ( isset( $nutrition['sodium'] ) && $nutrition['sodium'] ? $nutrition['sodium'] . ' ' . $_nutrition_facts['main']['sodium']['measurement'] : '' ),
+                'sugarContent'          => ( isset( $nutrition['sugars'] ) && $nutrition['sugars'] ? $nutrition['sugars'] . ' ' . $_nutrition_facts['main']['carbs']['subs']['sugars']['measurement'] : '' ),
+                'transFatContent'       => ( isset( $nutrition['trans_fat'] ) && $nutrition['trans_fat'] ? $nutrition['trans_fat'] . ' ' . $_nutrition_facts['main']['fat']['subs']['trans_fat']['measurement'] : '' ),
                 'unsaturatedFatContent' => $unsaturatedFatContent,
             ],
             'recipeInstructions' => $directions,

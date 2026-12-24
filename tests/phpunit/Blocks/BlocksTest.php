@@ -88,6 +88,14 @@ class BlocksTest extends FilterTestCase {
         $this->assertSame( [ 'cooked-recipe-editor-script', 'before' ], [ $script['handle'], $script['position'] ] );
         $this->assertSame( 'enabled', $data['darkMode'] );
         $this->assertContains( 'classic', array_column( $data['templates'], 'value' ) );
+        $this->assertContains( [ 'value' => 'cup', 'label' => 'cups' ], $data['measurements'] );
+        $this->assertSame( [ '1', '2', '3' ], array_column( $data['difficultyLevels'], 'value' ) );
+    }
+
+    public function test_unsaved_changes_are_never_written_to_the_post() {
+        $manifest = require COOKED_DIR . 'assets/blocks/blocks-manifest.php';
+
+        $this->assertSame( 'local', $manifest['recipe']['attributes']['edits']['role'] );
     }
 
     public function test_adds_its_category_after_the_existing_ones() {

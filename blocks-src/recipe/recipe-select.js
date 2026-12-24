@@ -10,7 +10,7 @@ import { __, sprintf } from '@wordpress/i18n';
 const FIELDS = { context: 'view', _fields: 'id,title,status' };
 
 const toOption = ( { id, title, status } ) => {
-    const name = decodeEntities( title.rendered ) || __( '(no title)', 'cooked' );
+    const name = ( 'auto-draft' !== status && decodeEntities( title.rendered ) ) || __( '(no title)', 'cooked' );
 
     return {
         value: String( id ),
@@ -32,10 +32,10 @@ export function useRecipe( id ) {
     );
 }
 
-export default function RecipeSelect( { id, onChange, ...props } ) {
+export default function RecipeSelect( { recipe, onChange, ...props } ) {
     const [ search, setSearch ] = useState( '' );
     const debouncedSearch = useDebounce( setSearch, 250 );
-    const recipe = useRecipe( id );
+    const id = recipe?.id;
 
     // Asking for unpublished recipes is an error for users who may not edit recipes.
     const canEdit = useSelect(
@@ -55,7 +55,8 @@ export default function RecipeSelect( { id, onChange, ...props } ) {
         { enabled: undefined !== canEdit }
     );
 
-    const options = ( records ?? [] ).map( toOption );
+    // The chosen recipe may have been saved since the list was loaded.
+    const options = ( records ?? [] ).map( ( record ) => toOption( record.id === id ? recipe : record ) );
     if ( recipe && ! options.some( ( { value } ) => value === String( id ) ) ) {
         options.unshift( toOption( recipe ) );
     }

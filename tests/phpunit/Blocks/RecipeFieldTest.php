@@ -41,7 +41,7 @@ class RecipeFieldTest extends FilterTestCase {
 
     protected function tearDown(): void {
         $this->instance->setValue( null, null );
-        unset( $GLOBALS['recipe_settings'], $GLOBALS['_cooked_test_rest_fields'] );
+        unset( $GLOBALS['recipe_settings'], $GLOBALS['_cooked_test_rest_fields'], $GLOBALS['_cooked_test_post_lock'] );
         parent::tearDown();
     }
 
@@ -78,6 +78,22 @@ class RecipeFieldTest extends FilterTestCase {
         $this->deny( 'edit_post' );
 
         $this->assertNull( $this->get() );
+    }
+
+    public function test_shows_where_a_recipe_was_created_and_who_has_it_open() {
+        $GLOBALS['_cooked_test_post_meta'][801]['_cooked_parent_post'] = '12';
+        $info = function ( $context ) {
+            return RecipeField::info( [ 'id' => 801 ], RecipeField::INFO, [ 'context' => $context ] );
+        };
+
+        $this->assertSame( [ 'post' => 12, 'locked_by' => '' ], $info( 'edit' ) );
+        $this->assertNull( $info( 'view' ) );
+
+        $GLOBALS['_cooked_test_post_lock'] = 7;
+        $this->assertSame( 'Admin User', $info( 'edit' )['locked_by'] );
+
+        $this->deny( 'edit_post' );
+        $this->assertNull( $info( 'edit' ) );
     }
 
     public function test_the_guest_author_is_only_for_users_who_edit_the_recipes_of_others() {

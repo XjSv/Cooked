@@ -33,12 +33,17 @@ class RecipeField {
     const NAME = 'cooked_recipe';
 
     /**
+     * Name of the read-only field with the post a recipe was created in and who has it open.
+     */
+    const INFO = 'cooked_recipe_info';
+
+    /**
      * Settings whose items have their own keys.
      */
     const LISTS = [ 'ingredients', 'directions' ];
 
     /**
-     * Adds the field to the recipes in the REST API.
+     * Adds the fields to the recipes in the REST API.
      *
      * @return void
      */
@@ -63,6 +68,51 @@ class RecipeField {
                 ],
             ]
         );
+
+        register_rest_field(
+            'cp_recipe',
+            self::INFO,
+            [
+                'get_callback' => [ __CLASS__, 'info' ],
+                'schema'       => [
+                    'description' => __( 'The post the recipe was created in and the user who is editing it, for users who can edit the recipe.', 'cooked' ),
+                    'type'        => [ 'object', 'null' ],
+                    'context'     => [ 'edit' ],
+                    'readonly'    => true,
+                    'properties'  => [
+                        'post'      => [ 'type' => 'integer' ],
+                        'locked_by' => [ 'type' => 'string' ],
+                    ],
+                ],
+            ]
+        );
+    }
+
+    /**
+     * The post a recipe was created in (0 for none) and the name of another user who has it open in
+     * the recipe editor. Null when the user cannot edit the recipe.
+     *
+     * @param array<string, mixed> $recipe  Recipe in the response.
+     * @param string               $name    Field name.
+     * @param \WP_REST_Request     $request Request.
+     * @return array{post: int, locked_by: string}|null
+     */
+    public static function info( $recipe, $name, $request ) {
+        $recipe_id = (int) ( $recipe['id'] ?? get_the_ID() );
+        if ( 'edit' !== $request['context'] || ! current_user_can( 'edit_post', $recipe_id ) ) {
+            return null;
+        }
+
+        if ( ! function_exists( 'wp_check_post_lock' ) ) {
+            require_once ABSPATH . 'wp-admin/includes/post.php';
+        }
+        $user_id = wp_check_post_lock( $recipe_id );
+        $user    = $user_id ? get_userdata( $user_id ) : false;
+
+        return [
+            'post'      => (int) get_post_meta( $recipe_id, PostRecipes::META_KEY, true ),
+            'locked_by' => $user ? $user->display_name : '',
+        ];
     }
 
     /**

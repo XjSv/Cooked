@@ -4,7 +4,7 @@
   "name": "cooked/recipe",
   "title": "Recipe",
   "category": "cooked",
-  "description": "Show a recipe in your post.",
+  "description": "Create a recipe in your post, or show an existing one.",
   "keywords": [
     "cooked",
     "food",
@@ -18,6 +18,10 @@
     "layout": {
       "type": "string",
       "default": ""
+    },
+    "edits": {
+      "type": "object",
+      "role": "local"
     }
   },
   "usesContext": [
@@ -26,5 +30,6 @@
   "supports": {
     "html": false
   },
-  "editorScript": "file:./index.js"
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css"
 }

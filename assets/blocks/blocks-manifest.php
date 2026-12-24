@@ -7,7 +7,7 @@ return array(
 		'name' => 'cooked/recipe',
 		'title' => 'Recipe',
 		'category' => 'cooked',
-		'description' => 'Show a recipe in your post.',
+		'description' => 'Create a recipe in your post, or show an existing one.',
 		'keywords' => array(
 			'cooked',
 			'food',
@@ -21,6 +21,10 @@ return array(
 			'layout' => array(
 				'type' => 'string',
 				'default' => ''
+			),
+			'edits' => array(
+				'type' => 'object',
+				'role' => 'local'
 			)
 		),
 		'usesContext' => array(
@@ -29,6 +33,7 @@ return array(
 		'supports' => array(
 			'html' => false
 		),
-		'editorScript' => 'file:./index.js'
+		'editorScript' => 'file:./index.js',
+		'editorStyle' => 'file:./index.css'
 	)
 );

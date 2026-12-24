@@ -108,7 +108,7 @@ class Blocks {
     }
 
     /**
-     * Passes the recipe templates and the Dark Mode setting to the block scripts.
+     * Passes the recipe templates, the choices of the recipe form and the Dark Mode setting to the block scripts.
      *
      * @return void
      */
@@ -121,10 +121,33 @@ class Blocks {
             ];
         }
 
+        // As lists: JavaScript sorts an object with numeric keys.
+        $measurements = [];
+        foreach ( \Cooked_Measurements::get() as $key => $measurement ) {
+            $measurements[] = [
+                'value' => (string) $key,
+                'label' => html_entity_decode( $measurement['plural_abbr'], ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
+            ];
+        }
+
+        $levels = [];
+        foreach ( \Cooked_Recipes::difficulty_levels() as $level => $name ) {
+            $levels[] = [
+                'value' => (string) $level,
+                'label' => $name,
+            ];
+        }
+
         $settings = \Cooked_Settings::get();
         $data     = [
-            'templates' => $templates,
-            'darkMode'  => \Cooked_Settings::normalize_dark_mode( $settings['dark_mode'] ?? 'off' ),
+            'templates'        => $templates,
+            'darkMode'         => \Cooked_Settings::normalize_dark_mode( $settings['dark_mode'] ?? 'off' ),
+            'measurements'     => $measurements,
+            'difficultyLevels' => $levels,
+            'canCreate'        => current_user_can( 'edit_cooked_recipes' ) && current_user_can( 'edit_posts' ),
+            'editUrl'          => admin_url( 'post.php?action=edit&post=' ),
+            'ajaxUrl'          => admin_url( 'admin-ajax.php' ),
+            'bulkAddNonce'     => wp_create_nonce( 'cooked_bulk_add' ),
         ];
 
         wp_add_inline_script(

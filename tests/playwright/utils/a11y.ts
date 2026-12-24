@@ -4,8 +4,8 @@ import type { Result } from 'axe-core';
 import { recordA11yScan } from './a11y-report-store';
 
 export type ScanScope = {
-  /** Only scan inside these selectors (e.g. a modal). */
-  include?: string[];
+  /** Only scan inside these selectors (e.g. a modal). A list of selectors leads into an iframe. */
+  include?: (string | string[])[];
   /** Also skip these selectors (the admin bar and theme navigation are always skipped). */
   exclude?: string[];
 };
@@ -16,7 +16,7 @@ export function scanPage(page: Page, scope: ScanScope = {}) {
     .exclude('#wpadminbar')
     // The theme's navigation block is core/theme markup, not Cooked's.
     .exclude('.wp-block-navigation');
-  (scope.include || []).forEach((selector) => builder.include(selector));
+  (scope.include || []).forEach((selector) => builder.include(selector as string));
   (scope.exclude || []).forEach((selector) => builder.exclude(selector));
   return builder;
 }

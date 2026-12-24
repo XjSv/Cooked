@@ -97,3 +97,14 @@
     padding-inline-start: 20px;
     list-style: disc;
 }
+
+.cooked-block-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+
+    legend {
+        margin-bottom: 8px;
+    }
+}

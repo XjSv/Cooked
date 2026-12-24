@@ -1,0 +1,29 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "cooked/recipe-notes",
+    "title": "Recipe Notes",
+    "category": "cooked",
+    "description": "Show only the notes of a recipe.",
+    "keywords": [ "cooked", "tips" ],
+    "textdomain": "cooked",
+    "attributes": {
+        "id": {
+            "type": "number"
+        },
+        "showHeading": {
+            "type": "boolean",
+            "default": false
+        },
+        "edits": {
+            "type": "object",
+            "role": "local"
+        }
+    },
+    "usesContext": [ "postId" ],
+    "supports": {
+        "html": false
+    },
+    "editorScript": "cooked-blocks",
+    "editorStyle": "cooked-blocks-editor"
+}

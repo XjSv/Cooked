@@ -96,6 +96,8 @@ class PostRecipesTest extends FilterTestCase {
             $row( 22, '<!-- wp:cooked/recipe {"id":112} /-->' ),
             $row( 23, '[cooked-recipe id="11"]' ),
             $row( 24, '[cooked-recipe id="11"]' ),
+            $row( 25, '<!-- wp:cooked/recipe-notes {"id":11} /-->' ),
+            $row( 26, '[cooked-recipe-card id="11"]' ),
         ];
         $GLOBALS['_cooked_test_current_user_can'] = function ( $capability, $post_id = null ) {
             return 'read_post' !== $capability || 24 !== $post_id;
@@ -104,8 +106,8 @@ class PostRecipesTest extends FilterTestCase {
         $usage = PostRecipes::posts( [ 'id' => 11, 'exclude' => 5 ] )->data;
         unset( $GLOBALS['_cooked_test_wpdb_results'] );
 
-        $this->assertSame( 3, $usage['total'] );
-        $this->assertSame( [ 21, 23 ], array_column( $usage['posts'], 'id' ) );
+        $this->assertSame( 4, $usage['total'] );
+        $this->assertSame( [ 21, 23, 25 ], array_column( $usage['posts'], 'id' ) );
     }
 
     public function test_a_recipe_cannot_hold_a_new_recipe() {
@@ -124,14 +126,16 @@ class PostRecipesTest extends FilterTestCase {
         $this->add_post( 16, 'cp_recipe', 'draft', 5 ); // No longer in the post.
         $this->add_post( 17, 'cp_recipe', 'draft', 5 );
 
-        $content = '[cooked-recipe id="17"]';
+        $this->add_post( 18, 'cp_recipe', 'draft', 5 );
+
+        $content = '[cooked-recipe id="17"]<!-- wp:cooked/recipe-ingredients {"id":18} /-->';
         foreach ( [ 11, 12, 13, 14, 15 ] as $id ) {
             $content .= '<!-- wp:cooked/recipe {"id":' . $id . '} /-->';
         }
         PostRecipes::publish_with_post( 'publish', 'future', $this->add_post( 5, 'post', 'publish', null, $content ) );
 
-        $this->assertEqualsCanonicalizing( [ 11, 17 ], array_column( $GLOBALS['_cooked_test_updated_posts'], 'ID' ) );
-        $this->assertSame( [ 'publish', 'publish' ], array_column( $GLOBALS['_cooked_test_updated_posts'], 'post_status' ) );
+        $this->assertEqualsCanonicalizing( [ 11, 17, 18 ], array_column( $GLOBALS['_cooked_test_updated_posts'], 'ID' ) );
+        $this->assertSame( [ 'publish', 'publish', 'publish' ], array_column( $GLOBALS['_cooked_test_updated_posts'], 'post_status' ) );
     }
 
     /** @dataProvider other_status_changes */

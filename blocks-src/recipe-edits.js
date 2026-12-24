@@ -3,15 +3,24 @@ import { store as blockEditorStore } from '@wordpress/block-editor';
 import { serialize } from '@wordpress/blocks';
 import { store as coreStore } from '@wordpress/core-data';
 import { dispatch, resolveSelect, select, useDispatch, useSelect } from '@wordpress/data';
-import { useMemo } from '@wordpress/element';
+import { useEffect, useMemo, useSyncExternalStore } from '@wordpress/element';
 import { addAction, addFilter } from '@wordpress/hooks';
 import { decodeEntities } from '@wordpress/html-entities';
 import { __ } from '@wordpress/i18n';
 
 // Unsaved changes to a recipe are in the "edits" attribute of its blocks. WordPress does not write a
-// "local" attribute to the post, but it covers it with undo and with the post's Save button.
+// "local" attribute to the post, but it covers it with undo and with the post's Save button. All blocks
+// that show the same recipe have the same changes.
 
-const BLOCK = 'cooked/recipe';
+const BLOCKS = [
+    'cooked/recipe',
+    'cooked/recipe-ingredients',
+    'cooked/recipe-directions',
+    'cooked/recipe-details',
+    'cooked/recipe-nutrition',
+    'cooked/recipe-notes',
+    'cooked/recipe-gallery',
+];
 const EDITOR = 'core/editor';
 const DRAFTS = [ 'draft', 'auto-draft' ];
 
@@ -21,6 +30,18 @@ const DRAFTS = [ 'draft', 'auto-draft' ];
  * server: the settings as the server returned them last.
  */
 const recipes = new Map();
+const listeners = new Set();
+
+function setRecipe( id, recipe ) {
+    recipes.set( id, recipe );
+    listeners.forEach( ( listener ) => listener() );
+}
+
+function subscribe( listener ) {
+    listeners.add( listener );
+
+    return () => listeners.delete( listener );
+}
 
 const isEqual = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
 
@@ -43,13 +64,77 @@ const merge = ( values, changes ) => ( {
 } );
 
 const recipeBlocks = ( { getBlocksByName, getBlockAttributes }, id ) =>
-    getBlocksByName( BLOCK ).filter( ( clientId ) => getBlockAttributes( clientId )?.id === id );
+    getBlocksByName( BLOCKS ).filter( ( clientId ) => getBlockAttributes( clientId )?.id === id );
 
 function findEdits( blockEditor, id ) {
     const clientId = recipeBlocks( blockEditor, id ).find( ( block ) => blockEditor.getBlockAttributes( block ).edits );
 
     return clientId && blockEditor.getBlockAttributes( clientId ).edits;
 }
+
+/** The changes that a block needs to show a recipe as the other blocks do, or as it was saved last. */
+function currentEdits( id ) {
+    const { original, saved } = recipes.get( id ) ?? {};
+
+    return findEdits( select( blockEditorStore ), id ) ?? ( isEqual( original, saved ) ? undefined : saved );
+}
+
+/**
+ * Gives a block that was added or got another recipe the current changes to that recipe. Without them,
+ * the block would go back to the values the recipe was loaded with.
+ *
+ * @param {string}           clientId Block.
+ * @param {number|undefined} id       Recipe ID.
+ */
+export function useCurrentEdits( clientId, id ) {
+    const { updateBlockAttributes, __unstableMarkNextChangeAsNotPersistent: skipUndoStep } = useDispatch( blockEditorStore );
+
+    useEffect( () => {
+        const edits = id && ! select( blockEditorStore ).getBlockAttributes( clientId )?.edits && currentEdits( id );
+        if ( edits ) {
+            skipUndoStep();
+            updateBlockAttributes( clientId, { edits } );
+        }
+    }, [ clientId, id ] );
+}
+
+/**
+ * The first recipe that a block in the post shows.
+ *
+ * @return {number|undefined} Recipe ID.
+ */
+export function firstRecipeInPost() {
+    const { getBlocksByName, getBlockAttributes } = select( blockEditorStore );
+
+    return getBlocksByName( BLOCKS )
+        .map( ( clientId ) => getBlockAttributes( clientId )?.id )
+        .find( Boolean );
+}
+
+/**
+ * Shows another recipe in all blocks of the post that show this one. Synced patterns keep theirs.
+ *
+ * @param {number} id         Recipe ID.
+ * @param {Object} attributes New attributes.
+ */
+export function replaceRecipe( id, attributes ) {
+    const blockEditor = select( blockEditorStore );
+    const inPost = recipeBlocks( blockEditor, id ).filter(
+        ( clientId ) => ! blockEditor.getBlockParentsByBlockName( clientId, 'core/block' ).length
+    );
+
+    dispatch( blockEditorStore ).updateBlockAttributes( inPost, attributes );
+}
+
+/**
+ * Whether a block is the first one in the post that shows its recipe.
+ *
+ * @param {string}           clientId Block.
+ * @param {number|undefined} id       Recipe ID.
+ * @return {boolean} Whether it is.
+ */
+export const useIsFirstOfRecipe = ( clientId, id ) =>
+    useSelect( ( selectStore ) => recipeBlocks( selectStore( blockEditorStore ), id )[ 0 ] === clientId, [ clientId, id ] );
 
 /**
  * Whether a recipe has changes that are not saved yet.
@@ -90,7 +175,7 @@ export async function loadRecipe( id ) {
         recipe_category: recipe.recipe_category,
         cooked_recipe: decode( recipe.cooked_recipe ),
     };
-    recipes.set( id, { original: values, saved: values, server: recipe.cooked_recipe } );
+    setRecipe( id, { original: values, saved: values, server: recipe.cooked_recipe } );
 }
 
 let lastField;
@@ -103,7 +188,8 @@ let lastField;
  */
 export function useRecipeEdits( id ) {
     const edits = useSelect( ( selectStore ) => findEdits( selectStore( blockEditorStore ), id ), [ id ] );
-    const values = useMemo( () => merge( recipes.get( id )?.original, edits ), [ id, edits ] );
+    const recipe = useSyncExternalStore( subscribe, () => recipes.get( id ) );
+    const values = useMemo( () => merge( recipe?.original, edits ), [ recipe, edits ] );
     const { updateBlockAttributes, __unstableMarkLastChangeAsPersistent: endUndoStep } = useDispatch( blockEditorStore );
 
     const setValues = ( changes, field = Object.keys( changes ).join() ) => {
@@ -176,13 +262,13 @@ async function saveRecipe( id, isPostPublished ) {
         { id, ...changes, cooked_recipe: changedSettings },
         { throwOnError: true }
     );
-    recipes.set( id, { ...loaded, saved: values, server: updated.cooked_recipe } );
+    setRecipe( id, { ...loaded, saved: values, server: updated.cooked_recipe } );
     dispatch( EDITOR ).unlockPostAutosaving( autosaveLock( id ) );
 }
 
 const loadedRecipesInPost = () => {
     const { getBlocksByName, getBlockAttributes } = select( blockEditorStore );
-    const ids = getBlocksByName( BLOCK ).map( ( clientId ) => getBlockAttributes( clientId )?.id );
+    const ids = getBlocksByName( BLOCKS ).map( ( clientId ) => getBlockAttributes( clientId )?.id );
 
     return [ ...new Set( ids ) ].filter( ( id ) => recipes.has( id ) );
 };

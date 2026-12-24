@@ -1,21 +1,20 @@
 import apiFetch from '@wordpress/api-fetch';
 import { BlockControls, InspectorControls, store as blockEditorStore, useBlockProps } from '@wordpress/block-editor';
-import { Button, Disabled, ExternalLink, Flex, Notice, PanelBody, Placeholder, SelectControl, ToolbarButton, ToolbarGroup } from '@wordpress/components';
+import { Button, Disabled, ExternalLink, Flex, Notice, PanelBody, Placeholder, ToolbarButton, ToolbarGroup } from '@wordpress/components';
 import { useRefEffect } from '@wordpress/compose';
 import { store as coreStore } from '@wordpress/core-data';
-import { useSelect } from '@wordpress/data';
-import { useState } from '@wordpress/element';
+import { useDispatch, useSelect } from '@wordpress/data';
+import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import ServerSideRender from '@wordpress/server-side-render';
 
 import icon from '../icon';
-import { hasUnsavedChanges, loadRecipe } from '../recipe-edits';
-import RecipeForm from '../recipe-form';
+import { firstRecipeInPost, hasUnsavedChanges, loadRecipe, replaceRecipe, useCurrentEdits, useIsFirstOfRecipe } from '../recipe-edits';
 import Categories from '../recipe-form/categories';
 import RecipeSelect, { useRecipe } from './recipe-select';
 import UsageNotice from './usage-notice';
 
-const { templates = [], darkMode = 'off', canCreate = false, editUrl = '' } = window.cookedBlocks ?? {};
+const { darkMode = 'off', canCreate = false, editUrl = '' } = window.cookedBlocks ?? {};
 
 /**
  * The post in the editor, or an empty object where recipes cannot be edited: in templates, synced
@@ -37,13 +36,45 @@ function useEditedPost( clientId ) {
     );
 }
 
-export default function Edit( { attributes: { id, layout, edits }, setAttributes, clientId, context: { postId } } ) {
+const NothingToShow = () => (
+    <p>{ __( 'Nothing to show here yet. The recipe has no content for this block, or the settings of Cooked hide it.', 'cooked' ) }</p>
+);
+
+/**
+ * The editor of a block that shows a recipe or a part of one.
+ *
+ * @param {Object}         props
+ * @param {string}         props.name          Block name.
+ * @param {string}         props.title         Block title.
+ * @param {Object}         props.attributes    Block attributes. All except "edits" are used for the preview.
+ * @param {Function}       props.setAttributes Changes the attributes.
+ * @param {string}         props.clientId      Block.
+ * @param {Object}         props.context       Block context.
+ * @param {Function|null}  props.Form          Form for the recipe, null when the block's content cannot be edited in a post.
+ * @param {Function|null}  props.Options       Display options in the sidebar.
+ * @param {boolean}        props.isPart        Whether the block shows a part. A new one takes the recipe that is in the post.
+ */
+export default function RecipeEdit( { name, title, attributes, setAttributes, clientId, context: { postId }, Form = null, Options = null, isPart = false } ) {
+    const { id, edits, ...saved } = attributes;
     const [ isEditing, setIsEditing ] = useState( false );
     const [ isBusy, setIsBusy ] = useState( false );
     const [ error, setError ] = useState( '' );
 
     const post = useEditedPost( clientId );
     const viewed = useRecipe( id );
+    const isFirst = useIsFirstOfRecipe( clientId, id );
+    const { __unstableMarkNextChangeAsNotPersistent: skipUndoStep } = useDispatch( blockEditorStore );
+    const canCreateHere = canCreate && post.id && Form;
+
+    useEffect( () => {
+        const inPost = isPart && ! id && post.id && firstRecipeInPost();
+        if ( inPost ) {
+            skipUndoStep();
+            setAttributes( { id: inPost } );
+        }
+    }, [ post.id ] );
+    useCurrentEdits( clientId, id );
+
     const editable = useSelect(
         ( select ) => {
             const { canUser, getEntityRecord } = select( coreStore );
@@ -76,10 +107,14 @@ export default function Edit( { attributes: { id, layout, edits }, setAttributes
     };
     const create = ( copy ) =>
         run( async () => {
-            const { id: created, title } = await apiFetch( { path: '/cooked/v2/post-recipes', method: 'POST', data: { post: post.id, copy } } );
+            const { id: created, title: copyTitle } = await apiFetch( { path: '/cooked/v2/post-recipes', method: 'POST', data: { post: post.id, copy } } );
             await loadRecipe( created );
-            // Unsaved changes go to the copy, and the original stays as it is.
-            setAttributes( { id: created, edits: copy && { title, ...( hasUnsavedChanges( copy ) && edits ) } } );
+            if ( copy ) {
+                // Unsaved changes go to the copy, and the original stays as it is.
+                replaceRecipe( copy, { id: created, edits: { ...( hasUnsavedChanges( copy ) && edits ), title: copyTitle } } );
+            } else {
+                setAttributes( { id: created, edits: undefined } );
+            }
             setIsEditing( true );
         } );
     const edit = () =>
@@ -104,11 +139,11 @@ export default function Edit( { attributes: { id, layout, edits }, setAttributes
                 { errorNotice }
                 <Placeholder
                     icon={ icon }
-                    label={ __( 'Recipe', 'cooked' ) }
-                    instructions={ canCreate && post.id ? __( 'Create a recipe here, or choose one you already have.', 'cooked' ) : undefined }
+                    label={ title }
+                    instructions={ canCreateHere ? __( 'Create a recipe here, or choose one you already have.', 'cooked' ) : undefined }
                 >
                     <Flex direction="column" gap={ 4 }>
-                        { canCreate && post.id && (
+                        { canCreateHere && (
                             <div>
                                 <Button __next40pxDefaultSize variant="primary" isBusy={ isBusy } disabled={ isBusy } accessibleWhenDisabled onClick={ () => create() }>
                                     { __( 'Create a recipe', 'cooked' ) }
@@ -134,7 +169,7 @@ export default function Edit( { attributes: { id, layout, edits }, setAttributes
 
     return (
         <div { ...blockProps }>
-            { editable?.cooked_recipe && (
+            { Form && editable?.cooked_recipe && (
                 <BlockControls>
                     <ToolbarGroup>
                         <ToolbarButton disabled={ isBusy } onClick={ isEditing ? () => setIsEditing( false ) : edit }>
@@ -147,15 +182,8 @@ export default function Edit( { attributes: { id, layout, edits }, setAttributes
                 <PanelBody title={ __( 'Recipe', 'cooked' ) }>
                     <Flex direction="column" gap={ 4 }>
                         <RecipeSelect recipe={ recipe } label={ __( 'Recipe', 'cooked' ) } onChange={ choose } />
-                        <SelectControl
-                            __next40pxDefaultSize
-                            __nextHasNoMarginBottom
-                            label={ __( 'Template', 'cooked' ) }
-                            value={ layout }
-                            options={ [ { value: '', label: __( "The recipe's own template", 'cooked' ) }, ...templates ] }
-                            onChange={ ( value ) => setAttributes( { layout: value } ) }
-                        />
-                        { isEditing && editable?._links?.[ 'wp:action-assign-recipe_category' ] && <Categories id={ id } /> }
+                        { Options && <Options attributes={ attributes } setAttributes={ setAttributes } /> }
+                        { isEditing && ! isPart && editable?._links?.[ 'wp:action-assign-recipe_category' ] && <Categories id={ id } /> }
                         { editable && 'auto-draft' !== editable.status && (
                             <div>
                                 <ExternalLink href={ editUrl + id }>{ __( 'Open the full recipe editor', 'cooked' ) }</ExternalLink>
@@ -166,7 +194,7 @@ export default function Edit( { attributes: { id, layout, edits }, setAttributes
                 </PanelBody>
             </InspectorControls>
             { errorNotice }
-            { lockedBy && (
+            { isFirst && lockedBy && (
                 <Notice status="warning" isDismissible={ false }>
                     {
                         /* translators: %s: name of a user */
@@ -174,17 +202,17 @@ export default function Edit( { attributes: { id, layout, edits }, setAttributes
                     }
                 </Notice>
             ) }
-            { isOutdated && (
+            { isFirst && isOutdated && (
                 <Notice status="warning" isDismissible={ false }>
                     { __( 'This recipe is from an old version of Cooked. Open it in the recipe editor and save it once to edit it here.', 'cooked' ) }
                 </Notice>
             ) }
-            { isPublishedWithPost && (
+            { isFirst && isPublishedWithPost && (
                 <Notice status="info" isDismissible={ false }>
                     { __( 'This recipe is saved and published together with the post.', 'cooked' ) }
                 </Notice>
             ) }
-            { recipe && 'publish' !== recipe.status && ! isPublishedWithPost && (
+            { isFirst && recipe && 'publish' !== recipe.status && ! isPublishedWithPost && (
                 <Notice status="warning" isDismissible={ false }>
                     { __( 'This recipe is not published, so visitors cannot see it yet.', 'cooked' ) }
                 </Notice>
@@ -199,18 +227,19 @@ export default function Edit( { attributes: { id, layout, edits }, setAttributes
                 />
             ) }
             { isEditing ? (
-                <RecipeForm id={ id } />
+                <Form id={ id } />
             ) : (
                 <>
-                    { hasUnsavedChanges( id, edits ) && (
+                    { isFirst && hasUnsavedChanges( id, edits ) && (
                         <Notice status="info" isDismissible={ false }>
                             { __( 'The preview shows the recipe as it was last saved.', 'cooked' ) }
                         </Notice>
                     ) }
                     <Disabled>
                         <ServerSideRender
-                            block="cooked/recipe"
-                            attributes={ { id, layout } }
+                            block={ name }
+                            attributes={ { id, ...saved } }
+                            EmptyResponsePlaceholder={ NothingToShow }
                             urlQueryArgs={ {
                                 ...( postId && { post_id: postId } ),
                                 // Loads the preview again when the recipe has been saved.

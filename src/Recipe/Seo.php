@@ -57,13 +57,24 @@ class Seo {
      * @return void
      */
     public static function print_page_schema() {
-        global $recipe_settings;
-
         $recipe_id = get_queried_object_id();
 
         if ( ! is_singular( 'cp_recipe' ) || post_password_required( $recipe_id ) || ! \Cooked_Recipes::visitor_can_view( $recipe_id ) ) {
             return;
         }
+
+        self::print_schema( $recipe_id );
+    }
+
+    /**
+     * Prints the schema of a recipe.
+     *
+     * @since 2.0.0
+     * @param int $recipe_id Recipe ID.
+     * @return void
+     */
+    public static function print_schema( $recipe_id ) {
+        global $recipe_settings;
 
         // Ingredient amounts depend on this global.
         $previous_settings = $recipe_settings;

@@ -539,15 +539,15 @@ class Shortcodes {
         );
 
         // Only the part of the post that is on this page.
-        $recipe_ids = self::published_recipes_in( get_the_content() );
-        $recipe_id  = $atts['id'] ? absint( $atts['id'] ) : (int) reset( $recipe_ids );
-        if ( ! in_array( $recipe_id, $recipe_ids, true ) ) {
+        $targets   = self::jump_targets( get_the_content() );
+        $recipe_id = $atts['id'] ? absint( $atts['id'] ) : (int) key( $targets );
+        if ( ! isset( $targets[ $recipe_id ] ) ) {
             return '';
         }
 
         $text = '' !== trim( (string) $atts['text'] ) ? (string) $atts['text'] : __( 'Jump to Recipe', 'cooked' );
 
-        return '<span class="cooked-jump-to-recipe"><a href="#cooked-recipe-embed-' . $recipe_id . '"><i class="cooked-icon cooked-icon-angle-down" aria-hidden="true"></i><span class="cooked-action-label">' . esc_html( $text ) . '</span></a></span>';
+        return '<span class="cooked-jump-to-recipe"><a href="#' . esc_attr( $targets[ $recipe_id ] ) . '"><i class="cooked-icon cooked-icon-angle-down" aria-hidden="true"></i><span class="cooked-action-label">' . esc_html( $text ) . '</span></a></span>';
     }
 
     /**
@@ -576,7 +576,12 @@ class Shortcodes {
         );
 
         $current_post = get_post();
-        $recipe_ids   = $current_post ? self::published_recipes_in( $current_post->post_content ) : [];
+        $is_disabled  = \Cooked_Recipes::public_recipes_disabled();
+        $recipe_ids   = [];
+        if ( $current_post ) {
+            // With public recipes disabled, only a page that embeds the full recipe can print it.
+            $recipe_ids = self::only_published( $is_disabled ? \Cooked_Recipes::embedded_recipe_ids( $current_post->post_content ) : \Cooked_Recipes::shown_recipe_ids( $current_post->post_content ) );
+        }
 
         if ( $atts['id'] ) {
             $recipe_id = absint( $atts['id'] );
@@ -592,8 +597,7 @@ class Shortcodes {
             return '';
         }
 
-        // With public recipes disabled, only a page that embeds the recipe can print it.
-        if ( \Cooked_Recipes::public_recipes_disabled() && ! in_array( $recipe_id, $recipe_ids, true ) ) {
+        if ( $is_disabled && ! in_array( $recipe_id, $recipe_ids, true ) ) {
             return '';
         }
 
@@ -603,15 +607,34 @@ class Shortcodes {
     }
 
     /**
-     * The published recipes that content embeds, in the order of the content.
+     * The element to jump to for each published recipe in content: the full recipe, or else its first part block.
      *
      * @param string $content Content.
+     * @return array<int, string> Element IDs by recipe ID, in the order of the content.
+     */
+    private static function jump_targets( $content ) {
+        $targets = [];
+        foreach ( \Cooked_Recipes::recipes_in_content( $content ) as $found ) {
+            if ( 'recipe' === $found['part'] ) {
+                $targets[ $found['id'] ] = 'cooked-recipe-embed-' . $found['id'];
+            } elseif ( $found['is_block'] && ! isset( $targets[ $found['id'] ] ) ) {
+                $targets[ $found['id'] ] = 'cooked-recipe-' . $found['id'] . '-' . $found['part'];
+            }
+        }
+
+        return array_intersect_key( $targets, array_flip( self::only_published( array_keys( $targets ) ) ) );
+    }
+
+    /**
+     * The IDs that are published recipes.
+     *
+     * @param int[] $recipe_ids Recipe IDs.
      * @return int[]
      */
-    private static function published_recipes_in( $content ) {
+    private static function only_published( $recipe_ids ) {
         return array_values(
             array_filter(
-                \Cooked_Recipes::embedded_recipe_ids( $content ),
+                $recipe_ids,
                 static function ( $recipe_id ) {
                     return 'cp_recipe' === get_post_type( $recipe_id ) && 'publish' === get_post_status( $recipe_id );
                 }

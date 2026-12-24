@@ -1,0 +1,30 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "cooked/recipe-details",
+    "title": "Recipe Details",
+    "category": "cooked",
+    "description": "Show times, servings, difficulty and other details of a recipe.",
+    "keywords": [ "cooked", "time", "servings" ],
+    "textdomain": "cooked",
+    "attributes": {
+        "id": {
+            "type": "number"
+        },
+        "details": {
+            "type": "array",
+            "items": { "type": "string", "enum": [ "author", "difficulty", "servings", "units", "prep_time", "rest_time", "cook_time", "total_time", "taxonomies" ] },
+            "default": [ "author", "difficulty", "servings", "prep_time", "rest_time", "cook_time", "total_time", "taxonomies" ]
+        },
+        "edits": {
+            "type": "object",
+            "role": "local"
+        }
+    },
+    "usesContext": [ "postId" ],
+    "supports": {
+        "html": false
+    },
+    "editorScript": "cooked-blocks",
+    "editorStyle": "cooked-blocks-editor"
+}

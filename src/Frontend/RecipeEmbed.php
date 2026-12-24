@@ -20,7 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Recipe Embed Class
  *
- * Renders a full recipe inside other content, for the [cooked-recipe] shortcode and the Recipe block.
+ * Renders a full recipe inside other content, for the [cooked-recipe] shortcode and the Recipe block,
+ * and the parts of a recipe for their blocks.
  *
  * @since 2.0.0
  */
@@ -39,6 +40,13 @@ class RecipeEmbed {
      * @var bool
      */
     private static $previewing = false;
+
+    /**
+     * What this page shows of each recipe: "recipe" for a full recipe, or the tags of its part blocks.
+     *
+     * @var array<int, array<string, bool>>
+     */
+    private static $shown = [];
 
     /**
      * Renders a full recipe.
@@ -102,6 +110,8 @@ class RecipeEmbed {
             load_template( TemplateLoader::locate( 'recipe.php', COOKED_DIR . 'templates/front/recipe.php' ), false );
             $output = do_shortcode( (string) ob_get_clean() );
 
+            self::$shown[ $recipe_id ]['recipe'] = true;
+
             return $output ? self::wrap( $output, $recipe_id ) : $output;
         } finally {
             if ( $filter ) {
@@ -111,6 +121,74 @@ class RecipeEmbed {
             self::$previewing = $previous_previewing;
             $recipe           = $previous_recipe; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
             $recipe_settings  = $previous_recipe_settings; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
+        }
+    }
+
+    /**
+     * Renders a part of a recipe through its shortcode.
+     *
+     * @since 2.0.0
+     * @param int                   $recipe_id Recipe ID.
+     * @param string                $tag       Shortcode, such as cooked-ingredients.
+     * @param array<string, string> $atts      Shortcode attributes, without quotes or brackets in the values.
+     * @param bool                  $preview   Show an unpublished recipe to users who may read it.
+     * @return string
+     */
+    public static function render_part( $recipe_id, $tag, $atts, $preview = false ) {
+        global $recipe_settings;
+
+        $recipe_id = (int) $recipe_id;
+        if ( ! $recipe_id || 'cp_recipe' !== get_post_type( $recipe_id ) ) {
+            return '';
+        }
+
+        $previous_settings = $recipe_settings;
+        if ( $preview ) {
+            if ( get_post_status( $recipe_id ) !== self::preview_status( $recipe_id ) ) {
+                return '';
+            }
+
+            // Without an ID, the shortcode shows the current recipe, also when it is not published.
+            $recipe_settings = array_merge( (array) \Cooked_Recipes::get_settings( $recipe_id ), [ 'id' => $recipe_id ] ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
+        } else {
+            $atts['id'] = (string) $recipe_id;
+        }
+
+        $shortcode = '[' . $tag;
+        foreach ( $atts as $name => $value ) {
+            $shortcode .= ' ' . $name . '="' . $value . '"';
+        }
+
+        try {
+            $output = do_shortcode( $shortcode . ']' );
+        } finally {
+            $recipe_settings = $previous_settings; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
+        }
+
+        if ( ! $preview && '' !== $output ) {
+            self::$shown[ $recipe_id ][ $tag ] = true;
+        }
+
+        return $output;
+    }
+
+    /**
+     * Prints the schema of the recipes this page shows only in parts. A full recipe prints its own.
+     *
+     * @since 2.0.0
+     * @return void
+     */
+    public static function print_parts_schema() {
+        if ( ! is_singular() ) {
+            return;
+        }
+
+        foreach ( self::$shown as $recipe_id => $parts ) {
+            $is_page_recipe = is_singular( 'cp_recipe' ) && get_queried_object_id() === $recipe_id;
+
+            if ( ! $is_page_recipe && empty( $parts['recipe'] ) && isset( $parts['cooked-ingredients'], $parts['cooked-directions'] ) ) {
+                \Cooked_SEO::print_schema( $recipe_id );
+            }
         }
     }
 

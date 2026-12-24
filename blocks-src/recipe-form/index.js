@@ -1,11 +1,13 @@
-import { TextareaControl, TextControl } from '@wordpress/components';
+import { TextareaControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
 import { useRecipeEdits } from '../recipe-edits';
 import Details from './details';
 import Directions from './directions';
 import Ingredients from './ingredients';
+import Notes from './notes';
 import Photo from './photo';
+import Title from './title';
 
 /**
  * The form for a full recipe. loadRecipe() has to load the recipe first.
@@ -15,18 +17,11 @@ import Photo from './photo';
  */
 export default function RecipeForm( { id } ) {
     const { values, setValues, setSettings } = useRecipeEdits( id );
-    const { excerpt, notes } = values.cooked_recipe;
+    const { excerpt } = values.cooked_recipe;
 
     return (
         <div className="cooked-recipe-form">
-            <TextControl
-                __next40pxDefaultSize
-                __nextHasNoMarginBottom
-                className="cooked-recipe-form__title"
-                label={ __( 'Recipe title', 'cooked' ) }
-                value={ values.title }
-                onChange={ ( title ) => setValues( { title } ) }
-            />
+            <Title id={ id } />
             <Photo id={ values.featured_media } onChange={ ( image ) => setValues( { featured_media: image } ) } />
             <TextareaControl
                 __nextHasNoMarginBottom
@@ -38,13 +33,7 @@ export default function RecipeForm( { id } ) {
             <Details id={ id } />
             <Ingredients id={ id } />
             <Directions id={ id } />
-            <TextareaControl
-                __nextHasNoMarginBottom
-                label={ __( 'Recipe Notes', 'cooked' ) }
-                rows={ 4 }
-                value={ notes ?? '' }
-                onChange={ ( value ) => setSettings( { notes: value } ) }
-            />
+            <Notes id={ id } />
         </div>
     );
 }

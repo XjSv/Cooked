@@ -233,7 +233,7 @@ class RecipesFiltersTest extends FilterTestCase {
         );
 
         $this->assertStringContainsString( 'class="cooked-servings-stepper"', $html );
-        $this->assertMatchesRegularExpression( '/<input type="number" id="cooked-servings-changer" name="servings" class="cooked-servings-changer" value="7" min="1" step="1"/', $html );
+        $this->assertMatchesRegularExpression( '/<input type="number" id="cooked-servings-changer(?:-\d+)?" name="servings" class="cooked-servings-changer" value="7" min="1" step="1"/', $html );
         $this->assertStringContainsString( 'data-step="-1"', $html );
         $this->assertStringContainsString( 'data-step="1"', $html );
         $this->assertStringContainsString( 'Servings', $html );

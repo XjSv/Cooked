@@ -1,0 +1,30 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "cooked/recipe-nutrition",
+    "title": "Nutrition Facts",
+    "category": "cooked",
+    "description": "Show the nutrition facts of a recipe.",
+    "keywords": [ "cooked", "recipe", "calories" ],
+    "textdomain": "cooked",
+    "attributes": {
+        "id": {
+            "type": "number"
+        },
+        "display": {
+            "type": "string",
+            "enum": [ "label", "tiles" ],
+            "default": "label"
+        },
+        "edits": {
+            "type": "object",
+            "role": "local"
+        }
+    },
+    "usesContext": [ "postId" ],
+    "supports": {
+        "html": false
+    },
+    "editorScript": "cooked-blocks",
+    "editorStyle": "cooked-blocks-editor"
+}

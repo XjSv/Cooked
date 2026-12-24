@@ -56,6 +56,48 @@ class RecipeEmbedTest extends FilterTestCase {
         $this->assertStringNotContainsString( 'application/ld+json', RecipeEmbed::render( 41, '', true ) );
     }
 
+    /**
+     * @dataProvider pages_with_parts
+     */
+    public function test_a_recipe_in_parts_gets_one_schema( $expected, $tags, $full, $preview ) {
+        $shown = new ReflectionProperty( RecipeEmbed::class, 'shown' );
+        $shown->setAccessible( true );
+        $shown->setValue( null, [] );
+        $GLOBALS['_cooked_test_is_singular'] = true;
+        $GLOBALS['recipe_settings']          = null;
+
+        foreach ( $tags as $tag ) {
+            $this->assertSame( "[$tag" . ( $preview ? '' : ' id="41"' ) . ']', RecipeEmbed::render_part( 41, $tag, [], $preview ) );
+        }
+        if ( $full ) {
+            RecipeEmbed::render( 41 );
+        }
+
+        ob_start();
+        RecipeEmbed::print_parts_schema();
+        $this->assertSame( $expected, substr_count( ob_get_clean(), 'application/ld+json' ) );
+        $this->assertNull( $GLOBALS['recipe_settings'] );
+    }
+
+    public static function pages_with_parts() {
+        return [
+            'ingredients and directions' => [ 1, [ 'cooked-ingredients', 'cooked-directions', 'cooked-directions' ], false, false ],
+            'only one of them'           => [ 0, [ 'cooked-ingredients', 'cooked-notes' ], false, false ],
+            'with the full recipe'       => [ 0, [ 'cooked-ingredients', 'cooked-directions' ], true, false ],
+            'preview'                    => [ 0, [ 'cooked-ingredients', 'cooked-directions' ], false, true ],
+        ];
+    }
+
+    public function test_only_a_preview_shows_a_part_of_an_unpublished_recipe() {
+        $this->seed_recipe( 41, 'draft' );
+        $this->assertSame( '[cooked-notes]', RecipeEmbed::render_part( 41, 'cooked-notes', [], true ) );
+
+        $GLOBALS['_cooked_test_current_user_can'] = function ( $capability ) {
+            return 'read_post' !== $capability;
+        };
+        $this->assertSame( '', RecipeEmbed::render_part( 41, 'cooked-notes', [], true ) );
+    }
+
     public function test_a_preview_ends_with_the_recipe() {
         $inside = null;
         $this->with_filter(

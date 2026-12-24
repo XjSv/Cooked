@@ -1883,14 +1883,53 @@ endif;
      */
     public static function embedded_recipe_ids( $content ) {
         $recipe_ids = [];
-
-        preg_match_all( '#(?i:\[cooked-recipe(?![\w-])[^\]]*\bid\s*=\s*["\']?(\d+))|<!--\s+wp:cooked/recipe\s+({.*?})\s+/?-->#s', $content, $matches, PREG_SET_ORDER );
-        foreach ( $matches as $match ) {
-            $attributes   = json_decode( $match[2] ?? '', true );
-            $recipe_ids[] = intval( $attributes['id'] ?? $match[1] ?? 0 );
+        foreach ( self::recipes_in_content( $content ) as $found ) {
+            if ( 'recipe' === $found['part'] ) {
+                $recipe_ids[] = $found['id'];
+            }
         }
 
-        return array_values( array_unique( array_filter( $recipe_ids ) ) );
+        return array_values( array_unique( $recipe_ids ) );
+    }
+
+    /**
+     * The recipes that content shows in full or in parts, in the order of the content.
+     *
+     * @since 2.0.0
+     * @param string $content Content.
+     * @return int[]
+     */
+    public static function shown_recipe_ids( $content ) {
+        return array_values( array_unique( array_column( self::recipes_in_content( $content ), 'id' ) ) );
+    }
+
+    /**
+     * Every shortcode and block in content that shows a recipe or a part of one by its ID.
+     *
+     * @since 2.0.0
+     * @param string $content Content.
+     * @return array<int, array{id: int, part: string, is_block: bool}> "part" is "recipe" for a full recipe.
+     */
+    public static function recipes_in_content( $content ) {
+        $found = [];
+
+        preg_match_all( '#(?i:\[cooked-(recipe|title|gallery|image|info|excerpt|notes|ingredients|directions|nutrition)(?![\w-])[^\]]*\bid\s*=\s*["\']?(\d+))|<!--\s+wp:cooked/recipe(?:-(ingredients|directions|details|nutrition|notes|gallery))?\s+({.*?})\s+/?-->#s', $content, $matches, PREG_SET_ORDER );
+        foreach ( $matches as $match ) {
+            $match      = array_pad( $match, 5, '' );
+            $is_block   = '' !== $match[4];
+            $attributes = $is_block ? json_decode( $match[4], true ) : [ 'id' => $match[2] ];
+            $recipe_id  = intval( $attributes['id'] ?? 0 );
+            if ( $recipe_id ) {
+                $part    = $is_block ? $match[3] : strtolower( $match[1] );
+                $found[] = [
+                    'id'       => $recipe_id,
+                    'part'     => '' === $part ? 'recipe' : $part,
+                    'is_block' => $is_block,
+                ];
+            }
+        }
+
+        return $found;
     }
 
     /**
@@ -2274,6 +2313,8 @@ endif;
      */
     public static function measurement_system_switcher( $style = 'dropdown' ) {
         global $_cooked_settings, $recipe_settings;
+        static $instance = 0;
+
         $switcher_enabled = ( isset( $_cooked_settings['advanced'] ) && in_array( 'enable_measurement_switcher', $_cooked_settings['advanced'], true ) ? true : false );
         $printing         = self::is_print_request();
 
@@ -2301,11 +2342,12 @@ endif;
                     'selected' => $active === $system,
                 ];
             }
+            ++$instance;
             self::measurement_system_control(
                 [
                     'label'   => $current_label,
                     'options' => $options,
-                    'id'      => 'cooked-measurement-system-changer',
+                    'id'      => 'cooked-measurement-system-changer' . ( $instance > 1 ? '-' . $instance : '' ),
                     'name'    => 'measurement_system',
                     'style'   => $style,
                 ]
@@ -2390,6 +2432,8 @@ endif;
      */
     public static function serving_size_switcher( $servings ) {
         global $_cooked_settings, $post;
+        static $instance = 0;
+
         $switcher_disabled = ( isset( $_cooked_settings['advanced'] ) && in_array( 'disable_servings_switcher', $_cooked_settings['advanced'], true ) ? true : false );
         $printing          = self::is_print_request();
 
@@ -2405,7 +2449,8 @@ endif;
         echo '<strong class="cooked-meta-title">' . esc_html__( 'Yields', 'cooked' ) . '</strong>';
         if ( ! $printing && ! $switcher_disabled ) :
 
-            $input = '<input type="number" id="cooked-servings-changer" name="servings" class="cooked-servings-changer" value="' . esc_attr( (string) $servings ) . '" min="1" step="1" inputmode="numeric" aria-label="' . esc_attr__( 'Servings', 'cooked' ) . '">';
+            ++$instance;
+            $input = '<input type="number" id="cooked-servings-changer' . ( $instance > 1 ? '-' . $instance : '' ) . '" name="servings" class="cooked-servings-changer" value="' . esc_attr( (string) $servings ) . '" min="1" step="1" inputmode="numeric" aria-label="' . esc_attr__( 'Servings', 'cooked' ) . '">';
 
             echo '<span class="cooked-servings-stepper">';
                 echo '<button type="button" class="cooked-servings-step" data-step="-1" aria-label="' . esc_attr__( 'Decrease servings', 'cooked' ) . '"' . ( $servings <= 1 ? ' disabled' : '' ) . '>&minus;</button>';

@@ -127,7 +127,7 @@ class PostRecipes {
         $posts = [];
         $total = 0;
         foreach ( (array) $candidates as $candidate ) {
-            if ( ! in_array( $recipe_id, \Cooked_Recipes::embedded_recipe_ids( $candidate->post_content ), true ) ) {
+            if ( ! in_array( $recipe_id, \Cooked_Recipes::shown_recipe_ids( $candidate->post_content ), true ) ) {
                 continue;
             }
 
@@ -249,7 +249,7 @@ class PostRecipes {
             return;
         }
 
-        foreach ( \Cooked_Recipes::embedded_recipe_ids( $post->post_content ) as $recipe_id ) {
+        foreach ( \Cooked_Recipes::shown_recipe_ids( $post->post_content ) as $recipe_id ) {
             // Anyone can put any recipe in a post, so only the post it was created in counts.
             if ( (int) get_post_meta( $recipe_id, self::META_KEY, true ) !== (int) $post->ID ) {
                 continue;

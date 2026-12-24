@@ -1,0 +1,33 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "cooked/recipe-directions",
+    "title": "Recipe Directions",
+    "category": "cooked",
+    "description": "Show only the directions of a recipe.",
+    "keywords": [ "cooked", "steps", "instructions" ],
+    "textdomain": "cooked",
+    "attributes": {
+        "id": {
+            "type": "number"
+        },
+        "numbers": {
+            "type": "boolean",
+            "default": true
+        },
+        "showHeading": {
+            "type": "boolean",
+            "default": false
+        },
+        "edits": {
+            "type": "object",
+            "role": "local"
+        }
+    },
+    "usesContext": [ "postId" ],
+    "supports": {
+        "html": false
+    },
+    "editorScript": "cooked-blocks",
+    "editorStyle": "cooked-blocks-editor"
+}

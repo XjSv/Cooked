@@ -71,6 +71,7 @@ span.cooked-jump-to-recipe .cooked-icon,
 }
 
 // Jump to Recipe moves the focus here.
-.cooked-recipe-embed:focus {
+.cooked-recipe-embed:focus,
+.cooked-recipe-part:focus {
     outline: none;
 }

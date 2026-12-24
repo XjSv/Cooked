@@ -11,16 +11,18 @@ function register_block_type_from_metadata( $folder, $args = [] ) {
     $GLOBALS['_cooked_test_blocks'][ $folder ] = $args;
 }
 
-function get_block_wrapper_attributes() {
-    return 'class="wp-block"';
-}
+function get_block_wrapper_attributes( $extra = [] ) {
+    $class = trim( 'wp-block ' . ( $extra['class'] ?? '' ) );
 
-function generate_block_asset_handle( $block_name, $field_name ) {
-    return str_replace( '/', '-', $block_name ) . ( 'editorScript' === $field_name ? '-editor-script' : '' );
+    return ( isset( $extra['id'] ) ? 'id="' . $extra['id'] . '" ' : '' ) . 'class="' . $class . '"';
 }
 
 function wp_set_script_translations( $handle, $domain = 'default', $path = '' ) {
     $GLOBALS['_cooked_test_script_translations'][ $handle ] = [ $domain, $path ];
+}
+
+function wp_style_add_data() {
+    return true;
 }
 
 function is_preview() {

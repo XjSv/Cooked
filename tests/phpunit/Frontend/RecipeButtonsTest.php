@@ -54,6 +54,16 @@ class RecipeButtonsTest extends FilterTestCase {
         $this->assertStringContainsString( 'href="#cooked-recipe-embed-41"', $this->jump( $content, [ 'id' => '41' ] ) );
     }
 
+    public function test_jump_goes_to_the_first_part_block_without_the_full_recipe() {
+        $parts = '[cooked-title id="41"]<!-- wp:cooked/recipe-details {"id":41} /--><!-- wp:cooked/recipe-ingredients {"id":41} /-->';
+
+        $this->assertStringContainsString( 'href="#cooked-recipe-41-details"', $this->jump( $parts ) );
+        $this->assertStringContainsString( 'href="#cooked-recipe-embed-41"', $this->jump( $parts . '[cooked-recipe id="41"]' ) );
+        $this->assertStringContainsString( 'href="#cooked-recipe-embed-42"', $this->jump( $parts . '[cooked-recipe id="42"]', [ 'id' => '42' ] ) );
+        $this->assertSame( '', $this->jump( '[cooked-ingredients id="41"]' ) );
+        $this->assertSame( '', $this->jump( '<!-- wp:cooked/recipe-notes {"id":43} /-->' ) );
+    }
+
     public function test_jump_prints_nothing_without_the_recipe_on_the_page() {
         $this->assertSame( '', $this->jump( 'No recipe here' ) );
         $this->assertSame( '', $this->jump( '[cooked-recipe-card id="41"]' ) );
@@ -103,6 +113,23 @@ class RecipeButtonsTest extends FilterTestCase {
         $this->assertStringContainsString( '/recipe/7/?', $output );
         $this->assertStringContainsString( 'cooked_print=41', $output );
         $this->assertSame( '', $this->print_button( '[cooked-recipe id="41"]', [ 'id' => '42' ] ) );
+    }
+
+    public function test_print_needs_the_full_recipe_only_when_recipes_are_not_public() {
+        $part = '<!-- wp:cooked/recipe-nutrition {"id":41} /-->';
+        $this->assertStringContainsString( '/recipe/41/', $this->print_button( $part ) );
+
+        $GLOBALS['_cooked_settings']['advanced'] = [ 'disable_public_recipes' ];
+        $this->assertSame( '', $this->print_button( $part ) );
+        $this->assertSame( '', $this->print_button( $part, [ 'id' => '41' ] ) );
+    }
+
+    public function test_finds_the_recipes_that_are_shown_in_parts() {
+        $content = '[cooked-nutrition style="tiles" id="44"]<!-- wp:cooked/recipe-gallery {"nav":"dots","id":43} /--><!-- wp:cooked/recipe {"id":42} /-->'
+            . '<!-- wp:cooked/recipe-notes {"id":44} /--><!-- wp:cooked/recipe-card {"id":45} /--><!-- wp:cooked/timer {"minutes":46} /-->[cooked-recipe-card id="47"][cooked-ingredients]';
+
+        $this->assertSame( [ 44, 43, 42 ], Cooked_Recipes::shown_recipe_ids( $content ) );
+        $this->assertSame( [ 42 ], Cooked_Recipes::embedded_recipe_ids( $content ) );
     }
 
     public function test_embedded_recipes_keep_the_order_of_the_content() {

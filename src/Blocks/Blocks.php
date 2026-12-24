@@ -40,6 +40,9 @@ class Blocks {
         add_filter( 'block_categories_all', [ __CLASS__, 'add_category' ] );
         add_action( 'enqueue_block_assets', [ __CLASS__, 'editor_styles' ] );
         add_action( 'enqueue_block_editor_assets', [ __CLASS__, 'editor_data' ] );
+        add_action( 'rest_api_init', [ RecipeField::class, 'register' ] );
+        add_action( 'rest_api_init', [ PostRecipes::class, 'register_route' ] );
+        add_action( 'transition_post_status', [ PostRecipes::class, 'publish_with_post' ], 10, 3 );
     }
 
     /**

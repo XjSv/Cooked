@@ -1,0 +1,46 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "cooked/recipe-card",
+    "title": "Recipe Card",
+    "category": "cooked",
+    "description": "Link to a recipe with its photo, title and excerpt.",
+    "keywords": [ "cooked", "recipe", "link" ],
+    "textdomain": "cooked",
+    "attributes": {
+        "id": {
+            "type": "number"
+        },
+        "style": {
+            "type": "string",
+            "enum": [ "", "centered", "modern", "modern-centered" ],
+            "default": ""
+        },
+        "width": {
+            "type": "string",
+            "default": ""
+        },
+        "showImage": {
+            "type": "boolean",
+            "default": true
+        },
+        "showTitle": {
+            "type": "boolean",
+            "default": true
+        },
+        "showExcerpt": {
+            "type": "boolean",
+            "default": true
+        },
+        "showAuthor": {
+            "type": "boolean",
+            "default": true
+        }
+    },
+    "usesContext": [ "postId" ],
+    "supports": {
+        "html": false
+    },
+    "editorScript": "cooked-blocks",
+    "editorStyle": "cooked-blocks-editor"
+}

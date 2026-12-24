@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "cooked/search",
+  "title": "Recipe Search",
+  "category": "cooked",
+  "description": "Add a search box that finds recipes.",
+  "keywords": [
+    "cooked",
+    "recipes",
+    "find",
+    "filter"
+  ],
+  "textdomain": "cooked",
+  "attributes": {
+    "showFilters": {
+      "type": "boolean",
+      "default": true
+    },
+    "showSorting": {
+      "type": "boolean",
+      "default": true
+    },
+    "inlineFilters": {
+      "type": "boolean",
+      "default": false
+    },
+    "compact": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "usesContext": [
+    "postId"
+  ],
+  "supports": {
+    "html": false
+  },
+  "editorScript": "cooked-blocks",
+  "editorStyle": "cooked-blocks-editor"
+}

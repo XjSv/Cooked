@@ -1,6 +1,7 @@
-import { CheckboxControl, SelectControl, ToggleControl } from '@wordpress/components';
+import { CheckboxControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
+import { all, choice, toggle } from './controls';
 import RecipeDetails from './recipe-details/block.json';
 import RecipeDirections from './recipe-directions/block.json';
 import RecipeGallery from './recipe-gallery/block.json';
@@ -15,35 +16,6 @@ import Title from './recipe-form/title';
 import RecipeEdit from './recipe/edit';
 
 const { galleryRatios = [] } = window.cookedBlocks ?? {};
-
-const toggle =
-    ( attribute, label ) =>
-    ( { attributes, setAttributes } ) => (
-        <ToggleControl
-            __nextHasNoMarginBottom
-            label={ label }
-            checked={ attributes[ attribute ] }
-            onChange={ ( value ) => setAttributes( { [ attribute ]: value } ) }
-        />
-    );
-
-const choice =
-    ( attribute, label, options ) =>
-    ( { attributes, setAttributes } ) => (
-        <SelectControl
-            __next40pxDefaultSize
-            __nextHasNoMarginBottom
-            label={ label }
-            value={ attributes[ attribute ] }
-            options={ options }
-            onChange={ ( value ) => setAttributes( { [ attribute ]: value } ) }
-        />
-    );
-
-const all =
-    ( ...controls ) =>
-    ( props ) =>
-        controls.map( ( Control, index ) => <Control key={ index } { ...props } /> );
 
 const ShowHeading = toggle( 'showHeading', __( 'Show the heading', 'cooked' ) );
 

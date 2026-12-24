@@ -1,0 +1,63 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "cooked/browse",
+    "title": "Browse Recipes",
+    "category": "cooked",
+    "description": "Show all recipes in a grid, with a search box and filters.",
+    "keywords": [ "cooked", "recipes", "grid", "archive" ],
+    "textdomain": "cooked",
+    "attributes": {
+        "category": {
+            "type": "number"
+        },
+        "sort": {
+            "type": "string",
+            "enum": [ "", "date_desc", "date_asc", "title_asc", "title_desc" ],
+            "default": ""
+        },
+        "show": {
+            "type": "number",
+            "default": 0
+        },
+        "columns": {
+            "type": "number",
+            "default": 3
+        },
+        "showSearch": {
+            "type": "boolean",
+            "default": true
+        },
+        "showFilters": {
+            "type": "boolean",
+            "default": true
+        },
+        "showSorting": {
+            "type": "boolean",
+            "default": true
+        },
+        "inlineFilters": {
+            "type": "boolean",
+            "default": false
+        },
+        "compact": {
+            "type": "boolean",
+            "default": false
+        },
+        "showExcerpt": {
+            "type": "boolean",
+            "default": true
+        },
+        "showPagination": {
+            "type": "boolean",
+            "default": true
+        }
+    },
+    "usesContext": [ "postId" ],
+    "supports": {
+        "align": [ "wide", "full" ],
+        "html": false
+    },
+    "editorScript": "cooked-blocks",
+    "editorStyle": "cooked-blocks-editor"
+}

@@ -40,6 +40,17 @@ class Blocks {
     const EDITOR_STYLE  = 'cooked-blocks-editor';
 
     /**
+     * What related recipes can have in common, by the name in the shortcode's "match_" attributes.
+     */
+    private const RELATED_TAXONOMIES = [
+        'categories'      => 'cp_recipe_category',
+        'cuisines'        => 'cp_recipe_cuisine',
+        'cooking_methods' => 'cp_recipe_cooking_method',
+        'tags'            => 'cp_recipe_tags',
+        'diets'           => 'cp_recipe_diet',
+    ];
+
+    /**
      * Registers the hooks.
      */
     public function __construct() {
@@ -222,6 +233,210 @@ class Blocks {
     }
 
     /**
+     * The Recipe Buttons block, as [cooked-jump-to-recipe] and [cooked-print-recipe].
+     *
+     * @param array<string, mixed> $attributes Block attributes.
+     * @return string
+     */
+    public static function render_recipe_buttons( $attributes ) {
+        $recipe  = empty( $attributes['id'] ) ? [] : [ 'id' => (int) $attributes['id'] ];
+        $buttons = [];
+        if ( ! empty( $attributes['showJump'] ) ) {
+            $buttons[] = self::run_shortcode( 'cooked-jump-to-recipe', $recipe + [ 'text' => $attributes['jumpText'] ?? '' ] );
+        }
+        if ( ! empty( $attributes['showPrint'] ) ) {
+            $buttons[] = self::run_shortcode( 'cooked-print-recipe', $recipe + [ 'text' => $attributes['printText'] ?? '' ] );
+        }
+
+        return self::wrap( implode( ' ', array_filter( $buttons ) ) );
+    }
+
+    /**
+     * The Recipe Card block, as [cooked-recipe-card].
+     *
+     * @param array<string, mixed> $attributes Block attributes.
+     * @return string
+     */
+    public static function render_recipe_card( $attributes ) {
+        $atts = [
+            'id'    => (int) ( $attributes['id'] ?? 0 ),
+            'style' => $attributes['style'] ?? '',
+            'width' => $attributes['width'] ?? '',
+        ];
+
+        return self::wrap( self::run_shortcode( 'cooked-recipe-card', $atts + self::hidden_parts( $attributes, [ 'image', 'title', 'excerpt', 'author' ] ) ) );
+    }
+
+    /**
+     * The Recipe List block, as [cooked-recipe-list].
+     *
+     * @param array<string, mixed> $attributes Block attributes.
+     * @return string
+     */
+    public static function render_recipe_list( $attributes ) {
+        $atts = [
+            'recipes' => implode( ',', array_map( 'intval', $attributes['recipes'] ?? [] ) ),
+            'orderby' => $attributes['orderby'] ?? 'date',
+            'show'    => max( 1, (int) ( $attributes['show'] ?? 5 ) ),
+            'width'   => $attributes['width'] ?? '',
+        ];
+
+        return self::wrap( self::run_shortcode( 'cooked-recipe-list', $atts + self::hidden_parts( $attributes, [ 'image', 'author' ] ) ) );
+    }
+
+    /**
+     * The Browse Recipes block, as [cooked-browse].
+     *
+     * @param array<string, mixed> $attributes Block attributes.
+     * @return string
+     */
+    public static function render_browse( $attributes ) {
+        $atts = [
+            'category'   => (int) ( $attributes['category'] ?? 0 ),
+            'show'       => max( 0, (int) ( $attributes['show'] ?? 0 ) ),
+            'columns'    => (int) ( $attributes['columns'] ?? 3 ),
+            'search'     => empty( $attributes['showSearch'] ) ? 'false' : 'true',
+            'pagination' => empty( $attributes['showPagination'] ) ? 'false' : 'true',
+        ] + self::search_options( $attributes ) + self::hidden_parts( $attributes, [ 'excerpt' ] );
+
+        $sort = explode( '_', $attributes['sort'] ?? '' );
+        if ( isset( $sort[1] ) ) {
+            // The list ignores the visitor's choice when it has an order of its own.
+            $atts = [
+                'orderby'      => $sort[0],
+                'order'        => $sort[1],
+                'hide_sorting' => 'true',
+            ] + $atts;
+        }
+
+        return self::wrap( self::run_shortcode( 'cooked-browse', $atts ) );
+    }
+
+    /**
+     * The Recipe Search block, as [cooked-search].
+     *
+     * @param array<string, mixed> $attributes Block attributes.
+     * @return string
+     */
+    public static function render_search( $attributes ) {
+        return self::wrap( self::run_shortcode( 'cooked-search', self::search_options( $attributes ) ) );
+    }
+
+    /**
+     * The Recipe Categories block, as [cooked-categories].
+     *
+     * @param array<string, mixed> $attributes Block attributes.
+     * @return string
+     */
+    public static function render_categories( $attributes ) {
+        $atts = [
+            'style'      => $attributes['style'] ?? 'block',
+            'child_of'   => (int) ( $attributes['childOf'] ?? 0 ),
+            'hide_empty' => empty( $attributes['showEmpty'] ) ? 'true' : 'false',
+        ];
+
+        return self::wrap( self::run_shortcode( 'cooked-categories', $atts ) );
+    }
+
+    /**
+     * The Related Recipes block, as [cooked-related-recipes]. Without a recipe, it is for the recipe page it is on.
+     *
+     * @param array<string, mixed> $attributes Block attributes.
+     * @return string
+     */
+    public static function render_related_recipes( $attributes ) {
+        $recipe_id = (int) ( $attributes['id'] ?? 0 );
+        if ( ! $recipe_id && 'cp_recipe' !== get_post_type() ) {
+            return '';
+        }
+
+        $atts = [
+            'id'          => $recipe_id,
+            'include_ids' => implode( ',', array_map( 'intval', $attributes['include'] ?? [] ) ),
+            'limit'       => (int) ( $attributes['limit'] ?? 4 ),
+            'columns'     => (int) ( $attributes['columns'] ?? 2 ),
+        ] + self::hidden_parts( $attributes, [ 'image', 'excerpt', 'author' ] );
+
+        if ( isset( $attributes['title'] ) ) {
+            $atts['title'] = $attributes['title'];
+        }
+        foreach ( array_diff( array_keys( self::RELATED_TAXONOMIES ), $attributes['match'] ?? array_keys( self::RELATED_TAXONOMIES ) ) as $name ) {
+            $atts[ 'match_' . $name ] = 'false';
+        }
+
+        return self::wrap( self::run_shortcode( 'cooked-related-recipes', $atts ) );
+    }
+
+    /**
+     * The options of the search box.
+     *
+     * @param array<string, mixed> $attributes Block attributes.
+     * @return array<string, string>
+     */
+    private static function search_options( $attributes ) {
+        return [
+            'hide_browse'   => empty( $attributes['showFilters'] ) ? 'true' : 'false',
+            'hide_sorting'  => empty( $attributes['showSorting'] ) ? 'true' : 'false',
+            'inline_browse' => empty( $attributes['showFilters'] ) || empty( $attributes['inlineFilters'] ) ? 'false' : 'true',
+            'compact'       => empty( $attributes['compact'] ) ? 'false' : 'true',
+        ];
+    }
+
+    /**
+     * The "hide" attributes of a shortcode for the parts that are switched off in its block.
+     *
+     * @param array<string, mixed> $attributes Block attributes.
+     * @param string[]             $parts      Parts, such as "image" for showImage and hide_image.
+     * @return array<string, string>
+     */
+    private static function hidden_parts( $attributes, $parts ) {
+        $hidden = [];
+        foreach ( $parts as $part ) {
+            if ( empty( $attributes[ 'show' . ucfirst( $part ) ] ) ) {
+                $hidden[ 'hide_' . $part ] = 'true';
+            }
+        }
+
+        return $hidden;
+    }
+
+    /**
+     * Runs a shortcode with attributes that can hold any text.
+     *
+     * @param string               $tag  Shortcode.
+     * @param array<string, mixed> $atts Shortcode attributes.
+     * @return string
+     */
+    private static function run_shortcode( $tag, $atts ) {
+        global $shortcode_tags;
+
+        return is_admin() || ! isset( $shortcode_tags[ $tag ] ) ? '' : (string) call_user_func( $shortcode_tags[ $tag ], $atts, null, $tag );
+    }
+
+    /**
+     * Puts the output of a shortcode in the block's element.
+     *
+     * @param string $output HTML.
+     * @return string
+     */
+    private static function wrap( $output ) {
+        if ( '' === trim( $output ) ) {
+            return '';
+        }
+
+        // WordPress runs the shortcodes in a block's output, also those in the title of a recipe.
+        $output = preg_replace_callback(
+            '#<(script|style)\b.*?</\1>|\[#is',
+            static function ( $found ) {
+                return '[' === $found[0] ? '&#91;' : $found[0];
+            },
+            $output
+        );
+
+        return '<div ' . get_block_wrapper_attributes() . '>' . $output . '</div>';
+    }
+
+    /**
      * Renders a part of a recipe in its own element, which Jump to Recipe can go to.
      *
      * @param string                $part       Block name without "cooked/recipe-".
@@ -315,6 +530,17 @@ class Blocks {
             ];
         }
 
+        $related = [];
+        foreach ( self::RELATED_TAXONOMIES as $name => $taxonomy ) {
+            $taxonomy = get_taxonomy( $taxonomy );
+            if ( $taxonomy ) {
+                $related[] = [
+                    'value' => $name,
+                    'label' => $taxonomy->label,
+                ];
+            }
+        }
+
         $settings = \Cooked_Settings::get();
         $data     = [
             'templates'        => $templates,
@@ -322,6 +548,7 @@ class Blocks {
             'measurements'     => $measurements,
             'difficultyLevels' => $levels,
             'galleryRatios'    => $ratios,
+            'relatedBy'        => $related,
             'canCreate'        => current_user_can( 'edit_cooked_recipes' ) && current_user_can( 'edit_posts' ),
             'editUrl'          => admin_url( 'post.php?action=edit&post=' ),
             'ajaxUrl'          => admin_url( 'admin-ajax.php' ),

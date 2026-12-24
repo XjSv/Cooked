@@ -17,5 +17,5 @@
 		'wp-shortcode',
 		'wp-url'
 	),
-	'version' => 'afd811b7255017a1d831'
+	'version' => '75a5b80fee2689666f1a'
 );

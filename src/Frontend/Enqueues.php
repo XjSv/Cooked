@@ -102,8 +102,10 @@ class Enqueues {
         if ( ! $load_tom_select && is_singular() ) {
             $queried_post = get_queried_object();
 
-            if ( $queried_post instanceof \WP_Post && ( has_shortcode( $queried_post->post_content, 'cooked-browse' ) || has_shortcode( $queried_post->post_content, 'cooked-search' ) ) ) {
-                $load_tom_select = true;
+            if ( $queried_post instanceof \WP_Post ) {
+                foreach ( [ 'browse', 'search' ] as $name ) {
+                    $load_tom_select = $load_tom_select || has_shortcode( $queried_post->post_content, 'cooked-' . $name ) || has_block( 'cooked/' . $name, $queried_post );
+                }
             }
         }
 

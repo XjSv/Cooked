@@ -1,0 +1,37 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "cooked/recipe-buttons",
+    "title": "Recipe Buttons",
+    "category": "cooked",
+    "description": "Let readers jump to the recipe in a post or print it.",
+    "keywords": [ "cooked", "jump", "print" ],
+    "textdomain": "cooked",
+    "attributes": {
+        "id": {
+            "type": "number"
+        },
+        "showJump": {
+            "type": "boolean",
+            "default": true
+        },
+        "showPrint": {
+            "type": "boolean",
+            "default": true
+        },
+        "jumpText": {
+            "type": "string",
+            "default": ""
+        },
+        "printText": {
+            "type": "string",
+            "default": ""
+        }
+    },
+    "usesContext": [ "postId" ],
+    "supports": {
+        "html": false
+    },
+    "editorScript": "cooked-blocks",
+    "editorStyle": "cooked-blocks-editor"
+}

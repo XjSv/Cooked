@@ -101,11 +101,10 @@ export function useCurrentEdits( clientId, id ) {
 /**
  * The first recipe that a block in the post shows.
  *
+ * @param {Object} blockEditor Selectors of the block editor.
  * @return {number|undefined} Recipe ID.
  */
-export function firstRecipeInPost() {
-    const { getBlocksByName, getBlockAttributes } = select( blockEditorStore );
-
+export function firstRecipeInPost( { getBlocksByName, getBlockAttributes } = select( blockEditorStore ) ) {
     return getBlocksByName( BLOCKS )
         .map( ( clientId ) => getBlockAttributes( clientId )?.id )
         .find( Boolean );

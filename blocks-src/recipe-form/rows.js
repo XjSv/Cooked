@@ -9,9 +9,9 @@ const icon = ( d ) => (
         <Path d={ d } fill="none" stroke="currentColor" strokeWidth="1.5" />
     </SVG>
 );
-const UP = icon( 'M6 14.5l6-6 6 6' );
-const DOWN = icon( 'M6 9.5l6 6 6-6' );
-const REMOVE = icon( 'M7 7l10 10M17 7L7 17' );
+export const UP = icon( 'M6 14.5l6-6 6 6' );
+export const DOWN = icon( 'M6 9.5l6 6 6-6' );
+export const REMOVE = icon( 'M7 7l10 10M17 7L7 17' );
 
 const newKey = () => 'a' + ( 1000000 + Math.floor( Math.random() * 9000000 ) );
 

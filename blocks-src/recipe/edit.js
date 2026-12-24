@@ -1,7 +1,6 @@
 import apiFetch from '@wordpress/api-fetch';
-import { BlockControls, InspectorControls, store as blockEditorStore, useBlockProps } from '@wordpress/block-editor';
+import { BlockControls, InspectorControls, store as blockEditorStore } from '@wordpress/block-editor';
 import { Button, Disabled, ExternalLink, Flex, Notice, PanelBody, Placeholder, ToolbarButton, ToolbarGroup } from '@wordpress/components';
-import { useRefEffect } from '@wordpress/compose';
 import { store as coreStore } from '@wordpress/core-data';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useState } from '@wordpress/element';
@@ -9,12 +8,13 @@ import { __, sprintf } from '@wordpress/i18n';
 import ServerSideRender from '@wordpress/server-side-render';
 
 import icon from '../icon';
+import usePreviewProps from '../preview-props';
 import { firstRecipeInPost, hasUnsavedChanges, loadRecipe, replaceRecipe, useCurrentEdits, useIsFirstOfRecipe } from '../recipe-edits';
 import Categories from '../recipe-form/categories';
 import RecipeSelect, { useRecipe } from './recipe-select';
 import UsageNotice from './usage-notice';
 
-const { darkMode = 'off', canCreate = false, editUrl = '' } = window.cookedBlocks ?? {};
+const { canCreate = false, editUrl = '' } = window.cookedBlocks ?? {};
 
 /**
  * The post in the editor, or an empty object where recipes cannot be edited: in templates, synced
@@ -87,13 +87,7 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
     );
     const recipe = editable ?? viewed;
 
-    // The Dark Mode styles look for this attribute on <html>, as on the front end.
-    const ref = useRefEffect( ( element ) => {
-        if ( 'off' !== darkMode ) {
-            element.ownerDocument.documentElement.dataset.cookedDarkMode = darkMode;
-        }
-    }, [] );
-    const blockProps = useBlockProps( { ref } );
+    const blockProps = usePreviewProps();
 
     const run = async ( task ) => {
         setIsBusy( true );

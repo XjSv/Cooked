@@ -93,10 +93,12 @@ class BlocksTest extends FilterTestCase {
     }
 
     public function test_unsaved_changes_are_never_written_to_the_post() {
+        preg_match( '/BLOCKS = \[(.*?)\]/s', file_get_contents( COOKED_DIR . 'blocks-src/recipe-edits.js' ), $list );
+        preg_match_all( "/'(.+?)'/", $list[1], $editable );
+
         foreach ( require COOKED_DIR . 'assets/blocks/blocks-manifest.php' as $folder => $block ) {
-            if ( isset( $block['attributes']['id'] ) ) {
-                $this->assertSame( 'local', $block['attributes']['edits']['role'], $folder );
-            }
+            $role = $block['attributes']['edits']['role'] ?? '';
+            $this->assertSame( in_array( $block['name'], $editable[1], true ) ? 'local' : '', $role, $folder );
         }
     }
 
@@ -151,6 +153,85 @@ class BlocksTest extends FilterTestCase {
 
         $this->assertStringContainsString( 'Timer: 05:00<', Blocks::render_timer( [ 'minutes' => 5 ] ) );
         $this->assertStringContainsString( 'Timer: 26:30:00<', Blocks::render_timer( [ 'hours' => 26, 'minutes' => 30 ] ) );
+    }
+
+    /**
+     * @dataProvider shortcode_blocks
+     */
+    public function test_a_block_passes_its_options_to_its_shortcode( $block, $attributes, $tag, $expected ) {
+        $received                  = null;
+        $GLOBALS['shortcode_tags'] = [
+            $tag => function ( $atts ) use ( &$received ) {
+                $received = $atts;
+
+                return 'OUTPUT';
+            },
+        ];
+        $defaults                  = [];
+        foreach ( ( require COOKED_DIR . 'assets/blocks/blocks-manifest.php' )[ $block ]['attributes'] as $name => $attribute ) {
+            if ( isset( $attribute['default'] ) ) {
+                $defaults[ $name ] = $attribute['default'];
+            }
+        }
+
+        $html = Blocks::{'render_' . str_replace( '-', '_', $block )}( $attributes + $defaults );
+
+        $this->assertSame( '<div class="wp-block">OUTPUT</div>', $html );
+        ksort( $received );
+        ksort( $expected );
+        $this->assertSame( $expected, $received );
+    }
+
+    public static function shortcode_blocks() {
+        $search = [ 'hide_browse' => 'false', 'hide_sorting' => 'false', 'inline_browse' => 'false', 'compact' => 'false' ];
+        $browse = [ 'category' => 0, 'show' => 0, 'columns' => 3, 'search' => 'true', 'pagination' => 'true' ] + $search;
+
+        return [
+            'jump'            => [ 'recipe-buttons', [ 'showPrint' => false ], 'cooked-jump-to-recipe', [ 'text' => '' ] ],
+            'print'           => [ 'recipe-buttons', [ 'id' => 41, 'showJump' => false, 'printText' => 'Say "print" [x]' ], 'cooked-print-recipe', [ 'id' => 41, 'text' => 'Say "print" [x]' ] ],
+            'card'            => [ 'recipe-card', [ 'id' => 41, 'style' => 'modern', 'showExcerpt' => false ], 'cooked-recipe-card', [ 'id' => 41, 'style' => 'modern', 'width' => '', 'hide_excerpt' => 'true' ] ],
+            'newest'          => [ 'recipe-list', [], 'cooked-recipe-list', [ 'recipes' => '', 'orderby' => 'date', 'show' => 5, 'width' => '' ] ],
+            'chosen'          => [ 'recipe-list', [ 'recipes' => [ 42, 41 ], 'showAuthor' => false ], 'cooked-recipe-list', [ 'recipes' => '42,41', 'orderby' => 'date', 'show' => 5, 'width' => '', 'hide_author' => 'true' ] ],
+            'browse'          => [ 'browse', [], 'cooked-browse', $browse ],
+            'browse in order' => [ 'browse', [ 'category' => 7, 'sort' => 'title_asc', 'showExcerpt' => false ], 'cooked-browse', [ 'category' => 7, 'orderby' => 'title', 'order' => 'asc', 'hide_sorting' => 'true', 'hide_excerpt' => 'true' ] + $browse ],
+            'search'          => [ 'search', [ 'inlineFilters' => true ], 'cooked-search', [ 'inline_browse' => 'true' ] + $search ],
+            'hidden filters'  => [ 'search', [ 'inlineFilters' => true, 'showFilters' => false ], 'cooked-search', [ 'hide_browse' => 'true' ] + $search ],
+            'categories'      => [ 'categories', [ 'style' => 'list', 'childOf' => 7, 'showEmpty' => true ], 'cooked-categories', [ 'style' => 'list', 'child_of' => 7, 'hide_empty' => 'false' ] ],
+            'related'         => [ 'related-recipes', [ 'id' => 41 ], 'cooked-related-recipes', [ 'id' => 41, 'include_ids' => '', 'limit' => 4, 'columns' => 2 ] ],
+            'related options' => [ 'related-recipes', [ 'id' => 41, 'title' => '', 'include' => [ 42 ], 'match' => [ 'categories', 'tags', 'diets' ] ], 'cooked-related-recipes', [ 'id' => 41, 'title' => '', 'include_ids' => '42', 'limit' => 4, 'columns' => 2, 'match_cuisines' => 'false', 'match_cooking_methods' => 'false' ] ],
+        ];
+    }
+
+    public function test_a_shortcode_in_the_output_of_a_block_stays_text() {
+        $output                    = '<b title="[x]">[x]</b><script>a[0]</script>';
+        $GLOBALS['shortcode_tags'] = [
+            'cooked-recipe-card' => function () use ( &$output ) {
+                return $output;
+            },
+        ];
+
+        $this->assertSame( '<div class="wp-block"><b title="&#91;x]">&#91;x]</b><script>a[0]</script></div>', Blocks::render_recipe_card( [ 'id' => 41 ] ) );
+
+        $output = '';
+        $this->assertSame( '', Blocks::render_recipe_card( [ 'id' => 41 ] ) );
+    }
+
+    public function test_related_recipes_need_a_recipe() {
+        $previous                  = $GLOBALS['post'] ?? null;
+        $GLOBALS['post']           = (object) [ 'ID' => 5, 'post_type' => 'page' ];
+        $GLOBALS['shortcode_tags'] = [
+            'cooked-related-recipes' => function () {
+                return 'RELATED';
+            },
+        ];
+
+        $on_page         = Blocks::render_related_recipes( [] );
+        $GLOBALS['post'] = (object) [ 'ID' => 41, 'post_type' => 'cp_recipe' ];
+        $on_recipe       = Blocks::render_related_recipes( [] );
+        $GLOBALS['post'] = $previous;
+
+        $this->assertSame( '', $on_page );
+        $this->assertSame( '<div class="wp-block">RELATED</div>', $on_recipe );
     }
 
     private function seed_recipe() {

@@ -7,9 +7,9 @@ import { decodeEntities } from '@wordpress/html-entities';
 import { __, sprintf } from '@wordpress/i18n';
 
 // The view context, because not every writer may edit recipes.
-const FIELDS = { context: 'view', _fields: 'id,title,status' };
+export const FIELDS = { context: 'view', _fields: 'id,title,status' };
 
-const toOption = ( { id, title, status } ) => {
+export const toOption = ( { id, title, status } ) => {
     const name = decodeEntities( title.rendered ) || __( '(no title)', 'cooked' );
 
     return {

@@ -5,10 +5,10 @@ import { __ } from '@wordpress/i18n';
 
 import { useRecipeEdits } from '../recipe-edits';
 
-const QUERY = { per_page: -1, orderby: 'name', order: 'asc', context: 'view', _fields: 'id,name,parent' };
+export const QUERY = { per_page: -1, orderby: 'name', order: 'asc', context: 'view', _fields: 'id,name,parent' };
 
 /** The categories in the order of their tree, each with its depth. */
-function toTree( terms, parent = 0, depth = 0 ) {
+export function toTree( terms, parent = 0, depth = 0 ) {
     return terms
         .filter( ( term ) => term.parent === parent )
         .flatMap( ( term ) => [ { ...term, depth }, ...toTree( terms, term.id, depth + 1 ) ] );

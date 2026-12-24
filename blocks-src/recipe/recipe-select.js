@@ -10,7 +10,7 @@ import { __, sprintf } from '@wordpress/i18n';
 const FIELDS = { context: 'view', _fields: 'id,title,status' };
 
 const toOption = ( { id, title, status } ) => {
-    const name = ( 'auto-draft' !== status && decodeEntities( title.rendered ) ) || __( '(no title)', 'cooked' );
+    const name = decodeEntities( title.rendered ) || __( '(no title)', 'cooked' );
 
     return {
         value: String( id ),

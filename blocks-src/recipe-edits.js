@@ -84,7 +84,8 @@ export async function loadRecipe( id ) {
     }
 
     const values = {
-        title: 'auto-draft' === recipe.status ? '' : recipe.title.raw,
+        // WordPress leaves out the title of an auto-draft.
+        title: recipe.title.raw ?? '',
         featured_media: recipe.featured_media,
         recipe_category: recipe.recipe_category,
         cooked_recipe: decode( recipe.cooked_recipe ),
@@ -203,7 +204,14 @@ addFilter( 'editor.preSavePost', 'cooked/save-recipes', async ( edits, options )
 } );
 
 addAction( 'editor.savePost', 'cooked/refresh-recipes', () => {
-    loadedRecipesInPost().forEach( ( id ) => {
+    const inPost = loadedRecipesInPost();
+
+    // A recipe that was taken out of the post is not saved anymore.
+    [ ...recipes.keys() ]
+        .filter( ( id ) => ! inPost.includes( id ) )
+        .forEach( ( id ) => dispatch( EDITOR ).unlockPostAutosaving( autosaveLock( id ) ) );
+
+    inPost.forEach( ( id ) => {
         // Saving the post can have published the recipe.
         dispatch( coreStore ).invalidateResolution( 'getEntityRecord', [ 'postType', 'cp_recipe', id ] );
 

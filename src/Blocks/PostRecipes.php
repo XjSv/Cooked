@@ -19,7 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * PostRecipes Class
  *
- * Creates a recipe for the post it is written in, and publishes it together with that post.
+ * Creates a recipe for the post it is written in, and publishes it together with that post. Also
+ * finds the posts that show a recipe.
  *
  * @since 2.0.0
  */
@@ -32,7 +33,7 @@ class PostRecipes {
     const META_KEY = '_cooked_parent_post';
 
     /**
-     * Registers the route that creates a recipe.
+     * Registers the routes that create a recipe and list the posts it is in.
      *
      * @return void
      */
@@ -51,28 +52,121 @@ class PostRecipes {
                         'minimum'     => 1,
                         'required'    => true,
                     ],
+                    'copy' => [
+                        'description' => __( 'ID of the recipe to copy. Without it, the new recipe is empty.', 'cooked' ),
+                        'type'        => 'integer',
+                        'minimum'     => 1,
+                    ],
+                ],
+            ]
+        );
+
+        register_rest_route(
+            'cooked/v2',
+            '/post-recipes/(?P<id>\d+)/posts',
+            [
+                'methods'             => 'GET',
+                'callback'            => [ __CLASS__, 'posts' ],
+                'permission_callback' => [ __CLASS__, 'can_edit' ],
+                'args'                => [
+                    'exclude' => [
+                        'description' => __( 'ID of a post to leave out.', 'cooked' ),
+                        'type'        => 'integer',
+                        'default'     => 0,
+                    ],
                 ],
             ]
         );
     }
 
     /**
-     * Whether the user can create a recipe in the post.
+     * Whether the user can edit the recipe in the request.
+     *
+     * @param \WP_REST_Request $request Request.
+     * @return true|\WP_Error
+     */
+    public static function can_edit( $request ) {
+        return self::check_recipe( (int) $request['id'] );
+    }
+
+    /**
+     * Whether an ID is a recipe that the user can edit.
+     *
+     * @param int $recipe_id Recipe ID.
+     * @return true|\WP_Error
+     */
+    private static function check_recipe( $recipe_id ) {
+        if ( 'cp_recipe' === get_post_type( $recipe_id ) && current_user_can( 'edit_post', $recipe_id ) ) {
+            return true;
+        }
+
+        return new \WP_Error( 'cooked_recipe_forbidden', __( 'You are not allowed to edit this recipe.', 'cooked' ), [ 'status' => rest_authorization_required_code() ] );
+    }
+
+    /**
+     * The posts that show a recipe: how many there are, and up to five that the user can open.
+     *
+     * @param \WP_REST_Request $request Request.
+     * @return \WP_REST_Response
+     */
+    public static function posts( $request ) {
+        global $wpdb;
+
+        $recipe_id = (int) $request['id'];
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- WordPress has no function to search the raw content of every post type.
+        $candidates = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT ID, post_content FROM {$wpdb->posts} WHERE post_type <> 'revision' AND post_status NOT IN ( 'trash', 'auto-draft', 'inherit' ) AND ID <> %d AND ( post_content LIKE %s OR post_content LIKE %s ) ORDER BY post_date DESC LIMIT 200",
+                (int) $request['exclude'],
+                '%' . $wpdb->esc_like( '<!-- wp:cooked/' ) . '%' . $wpdb->esc_like( '"id":' . $recipe_id ) . '%',
+                '%' . $wpdb->esc_like( '[cooked-' ) . '%' . $recipe_id . '%'
+            )
+        );
+
+        $posts = [];
+        $total = 0;
+        foreach ( (array) $candidates as $candidate ) {
+            if ( ! in_array( $recipe_id, \Cooked_Recipes::embedded_recipe_ids( $candidate->post_content ), true ) ) {
+                continue;
+            }
+
+            ++$total;
+            $post_id = (int) $candidate->ID;
+            if ( count( $posts ) < 5 && current_user_can( 'read_post', $post_id ) ) {
+                $posts[] = [
+                    'id'    => $post_id,
+                    'title' => get_the_title( $post_id ),
+                    'link'  => current_user_can( 'edit_post', $post_id ) ? (string) get_edit_post_link( $post_id, 'raw' ) : (string) get_permalink( $post_id ),
+                ];
+            }
+        }
+
+        return new \WP_REST_Response(
+            [
+                'total' => $total,
+                'posts' => $posts,
+            ]
+        );
+    }
+
+    /**
+     * Whether the user can create a recipe in the post, and edit the recipe to copy.
      *
      * @param \WP_REST_Request $request Request.
      * @return true|\WP_Error
      */
     public static function can_create( $request ) {
         if ( current_user_can( 'edit_cooked_recipes' ) && current_user_can( 'edit_posts' ) && current_user_can( 'edit_post', (int) $request['post'] ) ) {
-            return true;
+            return empty( $request['copy'] ) ? true : self::check_recipe( (int) $request['copy'] );
         }
 
         return new \WP_Error( 'cooked_recipe_forbidden', __( 'You are not allowed to create a recipe in this post.', 'cooked' ), [ 'status' => rest_authorization_required_code() ] );
     }
 
     /**
-     * Creates an empty recipe in a post. It is an auto-draft, which WordPress deletes after a week
-     * unless it is saved.
+     * Creates an empty recipe or a copy of another one in a post. It is an auto-draft, which
+     * WordPress deletes after a week unless it is saved.
      *
      * @param \WP_REST_Request $request Request.
      * @return \WP_REST_Response|\WP_Error
@@ -83,23 +177,62 @@ class PostRecipes {
             return new \WP_Error( 'cooked_invalid_post', __( 'A recipe cannot be created in another recipe.', 'cooked' ), [ 'status' => 400 ] );
         }
 
-        $recipe_id = wp_insert_post(
-            [
-                'post_type'   => 'cp_recipe',
-                'post_status' => 'auto-draft',
-                'post_title'  => __( 'Auto Draft' ), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- The title WordPress gives an auto-draft, which its editor clears.
-                'post_author' => get_current_user_id(),
-                'meta_input'  => [ self::META_KEY => $post_id ],
-            ],
-            true
-        );
+        $source   = empty( $request['copy'] ) ? null : get_post( (int) $request['copy'] );
+        $settings = $source ? RecipeField::stored( $source->ID ) : [];
+        if ( null === $settings ) {
+            return RecipeField::outdated();
+        }
+
+        $recipe = [
+            'post_type'   => 'cp_recipe',
+            'post_status' => 'auto-draft',
+            'post_author' => get_current_user_id(),
+            'meta_input'  => [ self::META_KEY => $post_id ],
+        ];
+        if ( $source ) {
+            // The copy belongs to the user who makes it.
+            unset( $settings['guest_name'], $settings['guest_email'] );
+
+            /* translators: %s: recipe title */
+            $recipe['post_title']   = sprintf( __( '%s (copy)', 'cooked' ), $source->post_title );
+            $recipe['post_content'] = $source->post_content;
+            $recipe['post_excerpt'] = $source->post_excerpt;
+
+            $recipe['meta_input']['_recipe_settings'] = $settings;
+
+            $thumbnail = get_post_meta( $source->ID, '_thumbnail_id', true );
+            if ( $thumbnail ) {
+                $recipe['meta_input']['_thumbnail_id'] = $thumbnail;
+            }
+        }
+
+        $recipe_id = wp_insert_post( wp_slash( $recipe ), true );
         if ( is_wp_error( $recipe_id ) ) {
             return $recipe_id;
         }
 
-        Templates::set_for_recipe( $recipe_id, Templates::site_template()['key'] );
+        if ( $source ) {
+            $template = get_post_meta( $source->ID, Templates::META_KEY, true );
+            if ( $template ) {
+                update_post_meta( $recipe_id, Templates::META_KEY, $template );
+            }
+            foreach ( get_object_taxonomies( 'cp_recipe' ) as $taxonomy ) {
+                $terms = wp_get_object_terms( $source->ID, $taxonomy, [ 'fields' => 'ids' ] );
+                if ( ! is_wp_error( $terms ) && $terms ) {
+                    wp_set_object_terms( $recipe_id, $terms, $taxonomy );
+                }
+            }
+        } else {
+            Templates::set_for_recipe( $recipe_id, Templates::site_template()['key'] );
+        }
 
-        return new \WP_REST_Response( [ 'id' => $recipe_id ], 201 );
+        return new \WP_REST_Response(
+            [
+                'id'    => $recipe_id,
+                'title' => $recipe['post_title'] ?? '',
+            ],
+            201
+        );
     }
 
     /**

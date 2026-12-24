@@ -45,8 +45,67 @@ class PostRecipesTest extends FilterTestCase {
 
         $recipe = $GLOBALS['_cooked_test_inserted_posts'][0];
         $this->assertSame( [ 'cp_recipe', 'auto-draft', 5 ], [ $recipe['post_type'], $recipe['post_status'], $recipe['meta_input'][ PostRecipes::META_KEY ] ] );
-        $this->assertSame( [ 201, [ 'id' => 1 ] ], [ $response->status, $response->data ] );
+        $this->assertSame( [ 201, [ 'id' => 1, 'title' => '' ] ], [ $response->status, $response->data ] );
         $this->assertNotEmpty( get_post_meta( 1, '_cooked_template', true ) );
+    }
+
+    public function test_copying_needs_a_recipe_the_user_can_edit() {
+        $this->add_post( 11, 'cp_recipe', 'publish' );
+        $this->add_post( 12, 'cp_recipe', 'publish' );
+        $this->add_post( 13, 'post', 'publish' );
+        $GLOBALS['_cooked_test_current_user_can'] = function ( $capability, $post_id = null ) {
+            return 'edit_post' !== $capability || 12 !== $post_id;
+        };
+
+        $this->assertTrue( PostRecipes::can_create( [ 'post' => 5, 'copy' => 11 ] ) );
+        foreach ( [ 12, 13 ] as $id ) {
+            $this->assertSame( 'cooked_recipe_forbidden', PostRecipes::can_create( [ 'post' => 5, 'copy' => $id ] )->get_error_code() );
+        }
+    }
+
+    public function test_a_copy_has_the_settings_but_not_the_guest_author() {
+        $this->add_post( 5, 'post', 'draft' );
+        $source               = $this->add_post( 11, 'cp_recipe', 'publish', 3, 'Text' );
+        $source->post_title   = 'Soup';
+        $source->post_excerpt = 'Quick';
+        $GLOBALS['_cooked_test_post_meta'][11]['_recipe_settings'] = [ 'cooked_version' => '2.0.0', 'notes' => 'a\\b', 'guest_name' => 'Ana', 'guest_email' => 'ana@example.com' ];
+        $GLOBALS['_cooked_test_post_meta'][11]['_cooked_template'] = 'modern';
+
+        $this->assertSame( 201, PostRecipes::create( [ 'post' => 5, 'copy' => 11 ] )->status );
+
+        $recipe = $GLOBALS['_cooked_test_inserted_posts'][0];
+        $this->assertSame( [ 'Soup (copy)', 'auto-draft', 5 ], [ $recipe['post_title'], $recipe['post_status'], $recipe['meta_input'][ PostRecipes::META_KEY ] ] );
+        $this->assertSame( [ 'cooked_version' => '2.0.0', 'notes' => 'a\\b' ], $recipe['meta_input']['_recipe_settings'] );
+        $this->assertSame( 'modern', get_post_meta( 1, '_cooked_template', true ) );
+    }
+
+    public function test_a_recipe_from_an_old_version_is_not_copied() {
+        $this->add_post( 5, 'post', 'draft' );
+        $this->add_post( 11, 'cp_recipe', 'publish' );
+        $GLOBALS['_cooked_test_post_meta'][11] = [ '_cp_recipe_ingredients' => [ 'x' ] ];
+
+        $this->assertSame( 'cooked_recipe_outdated', PostRecipes::create( [ 'post' => 5, 'copy' => 11 ] )->get_error_code() );
+    }
+
+    public function test_lists_only_posts_with_this_recipe_and_counts_those_the_user_cannot_read() {
+        $row = function ( $id, $content ) {
+            return (object) [ 'ID' => (string) $id, 'post_content' => $content ];
+        };
+        $GLOBALS['_cooked_test_wpdb_results']     = [
+            $row( 21, '<!-- wp:cooked/recipe {"id":11,"layout":"modern"} /-->' ),
+            $row( 22, '<!-- wp:cooked/recipe {"id":112} /-->' ),
+            $row( 23, '[cooked-recipe id="11"]' ),
+            $row( 24, '[cooked-recipe id="11"]' ),
+        ];
+        $GLOBALS['_cooked_test_current_user_can'] = function ( $capability, $post_id = null ) {
+            return 'read_post' !== $capability || 24 !== $post_id;
+        };
+
+        $usage = PostRecipes::posts( [ 'id' => 11, 'exclude' => 5 ] )->data;
+        unset( $GLOBALS['_cooked_test_wpdb_results'] );
+
+        $this->assertSame( 3, $usage['total'] );
+        $this->assertSame( [ 21, 23 ], array_column( $usage['posts'], 'id' ) );
     }
 
     public function test_a_recipe_cannot_hold_a_new_recipe() {

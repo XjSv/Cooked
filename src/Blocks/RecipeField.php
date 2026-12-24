@@ -151,7 +151,7 @@ class RecipeField {
 
         $stored = self::stored( $post->ID );
         if ( null === $stored ) {
-            return new \WP_Error( 'cooked_recipe_outdated', __( 'This recipe is from an old version of Cooked. Open it in the recipe editor and save it once, then try again.', 'cooked' ), [ 'status' => 409 ] );
+            return self::outdated();
         }
 
         // Saving an unchanged text again would remove its HTML for users who may not add any.
@@ -178,12 +178,21 @@ class RecipeField {
     }
 
     /**
+     * The error for a recipe that only an old version of Cooked saved.
+     *
+     * @return \WP_Error
+     */
+    public static function outdated() {
+        return new \WP_Error( 'cooked_recipe_outdated', __( 'This recipe is from an old version of Cooked. Open it in the recipe editor and save it once, then try again.', 'cooked' ), [ 'status' => 409 ] );
+    }
+
+    /**
      * The stored settings of a recipe, null when only an old version of Cooked saved it.
      *
      * @param int $recipe_id Recipe ID.
      * @return array<string, mixed>|null
      */
-    private static function stored( $recipe_id ) {
+    public static function stored( $recipe_id ) {
         $settings = get_post_meta( $recipe_id, '_recipe_settings', true );
         $settings = is_array( $settings ) ? $settings : [];
 

@@ -278,6 +278,39 @@ test.describe('Recipe form in a post', () => {
     await expect(canvas.getByText('saved and published together')).toHaveCount(0);
   });
 
+  test('says where else a recipe is used, and a copy takes the unsaved changes along', async ({ adminContext }) => {
+    const recipeId = create('cp_recipe', 'publish');
+    storeSettings(recipeId, { ...SETTINGS, notes: 'Back\\slash' });
+    wpCliArgs(['eval', `update_post_meta(${recipeId}, '_cooked_template', 'modern');`]);
+    const other = create('post', 'publish', `[cooked-recipe id="${recipeId}"]`);
+    const page = await adminContext.newPage();
+    const { canvas, post } = await editRecipe(page, recipeId, 'draft');
+
+    const notice = canvas.locator('.components-notice').filter({ hasText: 'Your changes show everywhere' });
+    await expect(notice.getByRole('link')).toHaveCount(1);
+    await expect(notice.getByRole('link')).toHaveAttribute('href', new RegExp(`post=${other}&`));
+
+    await canvas.getByLabel('Servings').fill('8');
+    await notice.getByRole('button', { name: 'Make a copy' }).click();
+    await expect(canvas.getByLabel('Recipe title')).toHaveValue(`${TITLE} (copy)`);
+    await expect(canvas.getByLabel('Servings')).toHaveValue('8');
+    await expect(notice).toHaveCount(0);
+    const copyId = await blockId(page);
+    ids.push(copyId);
+
+    await page.getByRole('button', { name: 'Save draft' }).click();
+    await saved(page);
+    expect(await page.evaluate(() => (window as any).wp.data.select('core/editor').isPostAutosavingLocked())).toBe(false);
+
+    const copy = recipeInfo(copyId);
+    expect(copy).toMatchObject({ title: `${TITLE} (copy)`, status: 'draft', parent: post });
+    expect(copy.settings.notes).toBe('Back\\slash');
+    expect(copy.settings.nutrition).toEqual({ servings: '8', calories: '120' });
+    expect(copy.settings.ingredients.a902).toMatchObject(SETTINGS.ingredients.a902);
+    expect(wpCliArgs(['post', 'meta', 'get', String(copyId), '_cooked_template']).trim()).toBe('modern');
+    expect(recipeInfo(recipeId)).toMatchObject({ title: TITLE, settings: { nutrition: { servings: '4' } } });
+  });
+
   test('says who has the recipe open in the recipe editor', async ({ adminContext }) => {
     const recipeId = create('cp_recipe', 'publish');
     wpCliArgs(['eval', `update_post_meta(${recipeId}, '_edit_lock', time() . ':' . get_user_by('login', 'e2e_contributor')->ID);`]);

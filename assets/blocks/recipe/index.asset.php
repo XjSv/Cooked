@@ -14,7 +14,8 @@
 		'wp-i18n',
 		'wp-primitives',
 		'wp-server-side-render',
-		'wp-shortcode'
+		'wp-shortcode',
+		'wp-url'
 	),
-	'version' => '54d07d352187d99d93ee'
+	'version' => 'c2f12d14fe777b7343b9'
 );

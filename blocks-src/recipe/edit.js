@@ -13,6 +13,7 @@ import { hasUnsavedChanges, loadRecipe } from '../recipe-edits';
 import RecipeForm from '../recipe-form';
 import Categories from '../recipe-form/categories';
 import RecipeSelect, { useRecipe } from './recipe-select';
+import UsageNotice from './usage-notice';
 
 const { templates = [], darkMode = 'off', canCreate = false, editUrl = '' } = window.cookedBlocks ?? {};
 
@@ -73,11 +74,12 @@ export default function Edit( { attributes: { id, layout, edits }, setAttributes
         }
         setIsBusy( false );
     };
-    const create = () =>
+    const create = ( copy ) =>
         run( async () => {
-            const { id: created } = await apiFetch( { path: '/cooked/v2/post-recipes', method: 'POST', data: { post: post.id } } );
+            const { id: created, title } = await apiFetch( { path: '/cooked/v2/post-recipes', method: 'POST', data: { post: post.id, copy } } );
             await loadRecipe( created );
-            setAttributes( { id: created } );
+            // Unsaved changes go to the copy, and the original stays as it is.
+            setAttributes( { id: created, edits: copy && { title, ...( hasUnsavedChanges( copy ) && edits ) } } );
             setIsEditing( true );
         } );
     const edit = () =>
@@ -108,7 +110,7 @@ export default function Edit( { attributes: { id, layout, edits }, setAttributes
                     <Flex direction="column" gap={ 4 }>
                         { canCreate && post.id && (
                             <div>
-                                <Button __next40pxDefaultSize variant="primary" isBusy={ isBusy } disabled={ isBusy } accessibleWhenDisabled onClick={ create }>
+                                <Button __next40pxDefaultSize variant="primary" isBusy={ isBusy } disabled={ isBusy } accessibleWhenDisabled onClick={ () => create() }>
                                     { __( 'Create a recipe', 'cooked' ) }
                                 </Button>
                             </div>
@@ -187,10 +189,14 @@ export default function Edit( { attributes: { id, layout, edits }, setAttributes
                     { __( 'This recipe is not published, so visitors cannot see it yet.', 'cooked' ) }
                 </Notice>
             ) }
-            { isEditing && editable && editable.cooked_recipe_info?.post !== post.id && (
-                <Notice status="info" isDismissible={ false }>
-                    { __( 'Your changes show everywhere this recipe is used, not only in this post.', 'cooked' ) }
-                </Notice>
+            { isEditing && editable && (
+                <UsageNotice
+                    id={ id }
+                    postId={ post.id }
+                    isCreatedHere={ editable.cooked_recipe_info?.post === post.id }
+                    onCopy={ canCreate ? () => create( id ) : null }
+                    isBusy={ isBusy }
+                />
             ) }
             { isEditing ? (
                 <RecipeForm id={ id } />

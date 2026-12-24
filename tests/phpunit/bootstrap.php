@@ -1015,7 +1015,9 @@ function wp_add_inline_script( $handle, $data, $position = 'after' ) {
 function wp_style_is( $handle, $list = 'enqueued' ) { return false; }
 function wp_script_is( $handle, $list = 'enqueued' ) { return false; }
 function add_rewrite_tag( $tag, $regex, $query = '' ) { return true; }
-function add_rewrite_rule( $regex, $query, $after = 'bottom' ) { return true; }
+function add_rewrite_rule( $regex, $query, $after = 'bottom' ) {
+    $GLOBALS['_cooked_test_rewrite_rules'][ $regex ] = $query;
+}
 
 $GLOBALS['wp_roles'] = (object) [
     'roles' => [

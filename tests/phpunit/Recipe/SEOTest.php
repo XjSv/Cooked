@@ -186,6 +186,27 @@ class SEOTest extends TestCase {
         $this->assertArrayNotHasKey( 'restTime', $result );
     }
 
+    public function test_schema_values_uses_the_total_time_of_the_recipe() {
+        $GLOBALS['_cooked_settings']['advanced']          = [];
+        $GLOBALS['_cooked_settings']['recipe_taxonomies'] = [ 'cp_recipe_category' ];
+        $recipe = [
+            'id'         => 1,
+            'title'      => 'Test Recipe',
+            'prep_time'  => 10,
+            'cook_time'  => 20,
+            'total_time' => 480,
+            'nutrition'  => [ 'servings' => 4 ],
+        ];
+        $this->assertSame( 'PT8H0M', Cooked_SEO::schema_values( $recipe )['totalTime'] );
+
+        foreach ( [ 0, '' ] as $empty ) {
+            $this->assertSame( 'PT0H30M', Cooked_SEO::schema_values( [ 'total_time' => $empty ] + $recipe )['totalTime'] );
+        }
+
+        unset( $recipe['prep_time'], $recipe['cook_time'] );
+        $this->assertSame( 'PT8H0M', Cooked_SEO::schema_values( $recipe )['totalTime'] );
+    }
+
     /**
      * @dataProvider unsaturated_fats
      */

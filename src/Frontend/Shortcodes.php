@@ -1378,6 +1378,11 @@ class Shortcodes {
             'servings' => ! empty( $servings ) ? $servings : false,
         ];
 
+        $measurement_system = get_query_var( 'measurement_system', '' );
+        if ( 'metric' === $measurement_system || 'imperial' === $measurement_system ) {
+            $query_args['measurement_system'] = $measurement_system;
+        }
+
         // With public recipes disabled, the recipe prints from the page that embeds it.
         if ( \Cooked_Recipes::public_recipes_disabled() ) {
             $page_id  = get_queried_object_id();

@@ -183,7 +183,10 @@ endif;
         $cook_time  = isset( $recipe['cook_time'] ) ? \Cooked_Measurements::normalize_minutes( $recipe['cook_time'] ) : 0;
         $prep_time  = isset( $recipe['prep_time'] ) ? \Cooked_Measurements::normalize_minutes( $recipe['prep_time'] ) : 0;
         $rest_time  = isset( $recipe['rest_time'] ) ? \Cooked_Measurements::normalize_minutes( $recipe['rest_time'] ) : 0;
-        $total_time = $cook_time + $prep_time + $rest_time;
+        $total_time = isset( $recipe['total_time'] ) ? \Cooked_Measurements::normalize_minutes( $recipe['total_time'] ) : 0;
+        if ( ! $total_time ) {
+            $total_time = $cook_time + $prep_time + $rest_time;
+        }
 
         $measurements         = new \Cooked_Measurements();
         $unsaturatedFatAmount = (float) $measurements->cleanup_amount( $recipe['nutrition']['monounsaturated_fat'] ?? '' ) + (float) $measurements->cleanup_amount( $recipe['nutrition']['polyunsaturated_fat'] ?? '' );

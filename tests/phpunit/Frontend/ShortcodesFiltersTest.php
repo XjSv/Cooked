@@ -350,6 +350,18 @@ class ShortcodesFiltersTest extends FilterTestCase {
         $this->assertStringContainsString( 'http://example.com/filtered-author/', $html );
     }
 
+    public function test_print_link_keeps_the_selected_measurement_system() {
+        $print_link = function ( $system ) {
+            $GLOBALS['_cooked_test_query_vars']['measurement_system'] = $system;
+            return $this->capture_output( [ 'Cooked_Shortcodes', 'cooked_info_print' ] );
+        };
+
+        $this->assertStringContainsString( 'measurement_system=imperial', $print_link( 'imperial' ) );
+        $this->assertStringContainsString( 'measurement_system=metric', $print_link( 'metric' ) );
+        $this->assertStringNotContainsString( 'measurement_system', $print_link( '' ) );
+        $this->assertStringNotContainsString( 'measurement_system', $print_link( 'other' ) );
+    }
+
     public function test_cooked_show_difficulty_level_can_replace_html() {
         $html = $this->with_filter(
             'cooked_show_difficulty_level',

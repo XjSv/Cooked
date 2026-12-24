@@ -58,15 +58,23 @@ class Users {
 
         // Create rewrite rules for each browse page translation.
         foreach ( $browse_pages as $lang => $page_data ) {
-            $browse_page_id   = $page_data['id'];
-            $browse_page_slug = $page_data['slug'] ? basename( $page_data['slug'] ) : false;
+            $browse_page_id = $page_data['id'];
 
-            if ( ! $browse_page_slug || (int) $browse_page_id === (int) $front_page_id ) {
+            if ( ! $page_data['slug'] || (int) $browse_page_id === (int) $front_page_id ) {
                 continue;
             }
 
-            add_rewrite_rule( '^' . $browse_page_slug . '/' . $_cooked_settings['recipe_author_permalink'] . '/([^/]*)/page/([^/]*)/?', 'index.php?page_id=' . esc_attr( $browse_page_id ) . '&paged=$matches[2]&recipe_author=$matches[1]', 'top' );
-            add_rewrite_rule( '^' . $browse_page_slug . '/' . $_cooked_settings['recipe_author_permalink'] . '/([^/]*)/?', 'index.php?page_id=' . esc_attr( $browse_page_id ) . '&recipe_author=$matches[1]', 'top' );
+            $browse_page_paths = [ $page_data['slug'] ];
+
+            // WPML can remove the language folder before WordPress matches the request.
+            if ( \Cooked_Multilingual::is_wpml_active() ) {
+                $browse_page_paths[] = basename( $page_data['slug'] );
+            }
+
+            foreach ( array_unique( $browse_page_paths ) as $browse_page_path ) {
+                add_rewrite_rule( '^' . $browse_page_path . '/' . $_cooked_settings['recipe_author_permalink'] . '/([^/]*)/page/([^/]*)/?', 'index.php?page_id=' . esc_attr( $browse_page_id ) . '&paged=$matches[2]&recipe_author=$matches[1]', 'top' );
+                add_rewrite_rule( '^' . $browse_page_path . '/' . $_cooked_settings['recipe_author_permalink'] . '/([^/]*)/?', 'index.php?page_id=' . esc_attr( $browse_page_id ) . '&recipe_author=$matches[1]', 'top' );
+            }
         }
     }
 

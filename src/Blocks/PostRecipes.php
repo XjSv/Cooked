@@ -236,6 +236,93 @@ class PostRecipes {
     }
 
     /**
+     * The URL of the post a recipe was created in, when search engines should show that post
+     * instead of the recipe's own page.
+     *
+     * @param int $recipe_id Recipe ID.
+     * @return string Empty for a recipe that keeps its own URL.
+     */
+    public static function post_url( $recipe_id ) {
+        global $_cooked_settings;
+
+        $post_id = (int) get_post_meta( $recipe_id, self::META_KEY, true );
+        if ( ! $post_id ) {
+            return '';
+        }
+
+        // Without public recipes there is no recipe page to choose.
+        if ( 'recipe' === ( $_cooked_settings['post_recipe_url'] ?? 'post' ) && ! \Cooked_Recipes::public_recipes_disabled() ) {
+            return '';
+        }
+
+        $post = get_post( $post_id );
+        if ( ! $post || ! is_post_publicly_viewable( $post ) || ! empty( $post->post_password ) || \Cooked_Recipes::membership_restricted( $post, 0 ) ) {
+            return '';
+        }
+
+        foreach ( explode( '<!--nextpage-->', $post->post_content ) as $index => $content ) {
+            if ( self::shows_whole_recipe( $content, $recipe_id ) ) {
+                $url = (string) get_permalink( $post );
+                if ( ! $index ) {
+                    return $url;
+                }
+
+                return get_option( 'permalink_structure' ) ? trailingslashit( $url ) . user_trailingslashit( (string) ( $index + 1 ), 'single_paged' ) : add_query_arg( 'page', $index + 1, $url );
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Whether content shows a full recipe, or both its ingredients and its directions.
+     *
+     * @param string $content   Content.
+     * @param int    $recipe_id Recipe ID.
+     * @return bool
+     */
+    private static function shows_whole_recipe( $content, $recipe_id ) {
+        $parts = [];
+        foreach ( \Cooked_Recipes::recipes_in_content( $content ) as $found ) {
+            if ( (int) $recipe_id === $found['id'] ) {
+                $parts[] = $found['part'];
+            }
+        }
+
+        return in_array( 'recipe', $parts, true ) || ! array_diff( [ 'ingredients', 'directions' ], $parts );
+    }
+
+    /**
+     * Points the canonical URL of a recipe that was created in a post at that post.
+     *
+     * @param string   $canonical_url Canonical URL.
+     * @param \WP_Post $post          Post.
+     * @return string
+     */
+    public static function canonical_url( $canonical_url, $post ) {
+        if ( ! $canonical_url || 'cp_recipe' !== $post->post_type ) {
+            return $canonical_url;
+        }
+
+        $post_url = self::post_url( $post->ID );
+
+        return $post_url ? $post_url : $canonical_url;
+    }
+
+    /**
+     * The HTML ID of a step. A post can hold several recipes, so a recipe created in one has its ID in it.
+     *
+     * @param int        $recipe_id Recipe ID.
+     * @param int|string $step      Step number.
+     * @return string
+     */
+    public static function step_anchor( $recipe_id, $step ) {
+        $prefix = $recipe_id && get_post_meta( $recipe_id, self::META_KEY, true ) ? 'cooked-recipe-' . $recipe_id . '-step-' : 'cooked-single-direction-step-';
+
+        return $prefix . $step;
+    }
+
+    /**
      * Publishes the draft recipes that were created in a post and are still in it, when the post
      * is published.
      *

@@ -157,4 +157,78 @@ class PostRecipesTest extends FilterTestCase {
             'review'    => [ 'pending', 'draft' ],
         ];
     }
+
+    /** @dataProvider canonical_cases */
+    public function test_the_canonical_url_is_the_public_post_that_shows_the_recipe( $uses_post, $content, $post_fields = [], $settings = [], $parent = 5 ) {
+        $GLOBALS['_cooked_settings'] = $settings;
+        $recipe                      = $this->add_post( 11, 'cp_recipe', 'publish', $parent );
+        $post                        = $this->add_post( 5, 'post', 'publish', null, $content );
+        foreach ( $post_fields as $name => $value ) {
+            $post->$name = $value;
+        }
+
+        $this->assertSame( $uses_post ? get_permalink( 5 ) : 'https://example.com/own/', PostRecipes::canonical_url( 'https://example.com/own/', $recipe ) );
+    }
+
+    public static function canonical_cases() {
+        $block = '<!-- wp:cooked/recipe {"id":11} /-->';
+        $parts = '<!-- wp:cooked/recipe-ingredients {"id":11} /--><!-- wp:cooked/recipe-directions {"id":11} /-->';
+
+        return [
+            'block'                     => [ true, $block ],
+            'shortcode'                 => [ true, '[cooked-recipe id="11"]' ],
+            'both main parts'           => [ true, $parts ],
+            'one part'                  => [ false, '<!-- wp:cooked/recipe-nutrition {"id":11} /-->' ],
+            'no longer in the post'     => [ false, '<!-- wp:cooked/recipe {"id":12} /-->' ],
+            'draft post'                => [ false, $block, [ 'post_status' => 'draft' ] ],
+            'password'                  => [ false, $block, [ 'post_password' => 'x' ] ],
+            'not created in a post'     => [ false, $block, [], [], null ],
+            'setting: post'             => [ true, $block, [], [ 'post_recipe_url' => 'post' ] ],
+            'setting: own page'         => [ false, $block, [], [ 'post_recipe_url' => 'recipe' ] ],
+            'own page, but not public'  => [ true, $block, [], [ 'post_recipe_url' => 'recipe', 'advanced' => [ 'disable_public_recipes' ] ] ],
+        ];
+    }
+
+    public function test_the_canonical_url_has_the_page_the_recipe_is_on() {
+        $GLOBALS['_cooked_test_options']['permalink_structure'] = '/%postname%/';
+        $this->add_post( 11, 'cp_recipe', 'publish', 5 );
+        $this->add_post( 5, 'post', 'publish', null, 'Intro<!--nextpage--><!-- wp:cooked/recipe {"id":11} /-->' );
+
+        $this->assertSame( rtrim( get_permalink( 5 ), '/' ) . '/2/', PostRecipes::post_url( 11 ) );
+    }
+
+    public function test_an_empty_canonical_url_stays_empty() {
+        $recipe = $this->add_post( 11, 'cp_recipe', 'publish', 5 );
+        $this->add_post( 5, 'post', 'publish', null, '[cooked-recipe id="11"]' );
+
+        $this->assertSame( '', PostRecipes::canonical_url( '', $recipe ) );
+    }
+
+    public function test_a_canonical_url_set_in_yoast_or_rank_math_wins() {
+        $this->add_post( 11, 'cp_recipe', 'publish', 5 );
+        $this->add_post( 5, 'post', 'publish', null, '[cooked-recipe id="11"]' );
+        $model = [ 'object_type' => 'post', 'object_sub_type' => 'cp_recipe', 'object_id' => 11, 'canonical' => null ];
+
+        $yoast = new \Cooked\Integrations\YoastSeo();
+        $this->assertSame( get_permalink( 5 ), $yoast->modify_recipe_canonical_url( 'own', (object) [ 'model' => (object) $model ] ) );
+        $this->assertSame( 'own', $yoast->modify_recipe_canonical_url( 'own', (object) [ 'model' => (object) array_merge( $model, [ 'canonical' => 'own' ] ) ] ) );
+        $this->assertSame( 'own', $yoast->modify_recipe_canonical_url( 'own' ) );
+
+        $GLOBALS['_cooked_test_is_singular']       = true;
+        $GLOBALS['_cooked_test_queried_object_id'] = 11;
+        $rank_math                                 = new \Cooked\Integrations\RankMathSeo();
+        $this->assertSame( get_permalink( 5 ), $rank_math->modify_recipe_canonical_url( 'own' ) );
+        $GLOBALS['_cooked_test_post_meta'][11]['rank_math_canonical_url'] = 'own';
+        $this->assertSame( 'own', $rank_math->modify_recipe_canonical_url( 'own' ) );
+        unset( $GLOBALS['_cooked_test_queried_object_id'] );
+    }
+
+    public function test_only_steps_of_recipes_created_in_a_post_have_the_recipe_in_their_id() {
+        $this->add_post( 11, 'cp_recipe', 'publish', 5 );
+        $this->add_post( 12, 'cp_recipe', 'publish' );
+
+        $this->assertSame( 'cooked-recipe-11-step-2', PostRecipes::step_anchor( 11, 2 ) );
+        $this->assertSame( 'cooked-single-direction-step-2', PostRecipes::step_anchor( 12, 2 ) );
+        $this->assertSame( 'cooked-single-direction-step-2', PostRecipes::step_anchor( 0, 2 ) );
+    }
 }

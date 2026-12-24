@@ -9,6 +9,8 @@
 
 namespace Cooked\Integrations;
 
+use Cooked\Blocks\PostRecipes;
+
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -39,6 +41,7 @@ class YoastSeo {
         }
 
         add_filter( 'wpseo_canonical', [ $this, 'modify_browse_page_canonical_url' ], 20 );
+        add_filter( 'wpseo_canonical', [ $this, 'modify_recipe_canonical_url' ], 20, 2 );
     }
 
     /**
@@ -102,5 +105,25 @@ class YoastSeo {
         }
 
         return $canonical_url;
+    }
+
+    /**
+     * Points the canonical URL of a recipe that was created in a post at that post, unless the
+     * recipe has its own canonical URL in Yoast SEO.
+     *
+     * @since 2.0.0
+     * @param string      $canonical_url Canonical URL.
+     * @param object|null $presentation  Yoast's data of the page.
+     * @return string
+     */
+    public function modify_recipe_canonical_url( $canonical_url, $presentation = null ) {
+        $model = $presentation->model ?? null;
+        if ( ! $model || 'post' !== $model->object_type || 'cp_recipe' !== $model->object_sub_type || $model->canonical ) {
+            return $canonical_url;
+        }
+
+        $recipe = get_post( (int) $model->object_id );
+
+        return $recipe ? PostRecipes::canonical_url( $canonical_url, $recipe ) : $canonical_url;
     }
 }

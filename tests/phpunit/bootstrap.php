@@ -258,6 +258,7 @@ function get_template_directory() { return '/fake/theme/dir'; }
 function get_stylesheet_directory() { return '/fake/theme/dir'; }
 function get_theme_root() { return dirname( $GLOBALS['_cooked_test_theme_dirs'][0] ?? '/fake/theme' ); }
 function trailingslashit( $string ) { return rtrim( $string, '/' ) . '/'; }
+function user_trailingslashit( $url, $type_of_url = '' ) { return trailingslashit( $url ); }
 function untrailingslashit( $string ) { return rtrim( $string, '/' ); }
 
 /**

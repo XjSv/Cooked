@@ -9,6 +9,7 @@
 
 namespace Cooked\Recipe;
 
+use Cooked\Blocks\PostRecipes;
 use Cooked\System\TemplateLoader;
 
 // Exit if accessed directly.
@@ -2836,7 +2837,7 @@ endif;
                 /* translators: singular and plural "steps" */
                 $step_string = sprintf( __( 'Step %d', 'cooked' ), $step );
 
-                echo '<div id="cooked-single-direction-step-' . esc_attr( (string) ( $step ? $step : $number ) ) . '" class="cooked-single-direction cooked-direction' . ( $image ? ' cooked-direction-has-image' : '' ) . ( $number ? ' cooked-direction-has-number' . ( $number > 9 ? '-wide' : '' ) : '' ) . '"' . ( $step ? ' data-step="' . esc_attr( $step_string ) . '"' : '' ) . ( isset( $atts['key'] ) && '' !== $atts['key'] ? ' data-key="' . esc_attr( $atts['key'] ) . '"' : '' ) . '>';
+                echo '<div id="' . esc_attr( PostRecipes::step_anchor( (int) ( $recipe_settings['id'] ?? 0 ), $step ? $step : (string) $number ) ) . '" class="cooked-single-direction cooked-direction' . ( $image ? ' cooked-direction-has-image' : '' ) . ( $number ? ' cooked-direction-has-number' . ( $number > 9 ? '-wide' : '' ) : '' ) . '"' . ( $step ? ' data-step="' . esc_attr( $step_string ) . '"' : '' ) . ( isset( $atts['key'] ) && '' !== $atts['key'] ? ' data-key="' . esc_attr( $atts['key'] ) . '"' : '' ) . '>';
 				if ( $number && ! empty( $atts['checkable'] ) ) {
 					/* translators: %d: step number. */
 					$check_label = sprintf( __( 'Mark step %d as done', 'cooked' ), $number );

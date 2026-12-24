@@ -988,6 +988,16 @@ class Settings {
 								]
 							),
 						],
+						'post_recipe_url'                  => [
+							'title'   => __( 'Recipes Created in Posts', 'cooked' ),
+							'desc'    => __( 'A recipe created in a post is also on its own page. Choose which of the two search engines should show.', 'cooked' ),
+							'type'    => 'select',
+							'default' => 'post',
+							'options' => [
+								'post'   => __( 'The post', 'cooked' ),
+								'recipe' => __( 'The recipe\'s own page', 'cooked' ),
+							],
+						],
 						'section_heading_default_html_tag' => [
 							'title'   => __( 'Section Heading Default HTML Tag', 'cooked' ),
 							/* translators: a description on how to set the default sort order for the [cooked-browse] shortcode. */

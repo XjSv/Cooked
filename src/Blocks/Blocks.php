@@ -51,6 +51,7 @@ class Blocks {
         add_action( 'rest_api_init', [ PostRecipes::class, 'register_route' ] );
         add_action( 'wp_footer', [ RecipeEmbed::class, 'print_parts_schema' ] );
         add_action( 'transition_post_status', [ PostRecipes::class, 'publish_with_post' ], 10, 3 );
+        add_filter( 'get_canonical_url', [ PostRecipes::class, 'canonical_url' ], 20, 2 );
     }
 
     /**

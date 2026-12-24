@@ -9,6 +9,8 @@
 
 namespace Cooked\Integrations;
 
+use Cooked\Blocks\PostRecipes;
+
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -39,6 +41,7 @@ class RankMathSeo {
         }
 
         add_filter( 'rank_math/frontend/canonical', [ $this, 'modify_browse_page_canonical_url' ], 20 );
+        add_filter( 'rank_math/frontend/canonical', [ $this, 'modify_recipe_canonical_url' ], 20 );
     }
 
     /**
@@ -111,5 +114,22 @@ class RankMathSeo {
         }
 
         return $canonical_url;
+    }
+
+    /**
+     * Points the canonical URL of a recipe that was created in a post at that post, unless the
+     * recipe has its own canonical URL in Rank Math.
+     *
+     * @since 2.0.0
+     * @param string $canonical_url Canonical URL.
+     * @return string
+     */
+    public function modify_recipe_canonical_url( $canonical_url ) {
+        $recipe = is_singular( 'cp_recipe' ) ? get_post( get_queried_object_id() ) : null;
+        if ( ! $recipe || get_post_meta( $recipe->ID, 'rank_math_canonical_url', true ) ) {
+            return $canonical_url;
+        }
+
+        return PostRecipes::canonical_url( $canonical_url, $recipe );
     }
 }

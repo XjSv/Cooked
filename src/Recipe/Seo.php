@@ -9,6 +9,8 @@
 
 namespace Cooked\Recipe;
 
+use Cooked\Blocks\PostRecipes;
+
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -149,6 +151,8 @@ endif;
             endforeach;
         endif;
 
+        $post_url   = PostRecipes::post_url( $rpost->ID );
+        $recipe_url = $post_url ? $post_url : get_permalink( $rpost );
         $directions = [];
         if ( isset( $recipe['directions'] ) && ! empty( $recipe['directions'] ) ) :
             $number = 1;
@@ -173,7 +177,7 @@ endif;
                         /* translators: %d: step number */
                         'name'  => sprintf( __( 'Step %d', 'cooked' ), $number ),
                         'text'  => self::plain_text( $direction ),
-                        'url'   => get_permalink( $rpost ) . '#cooked-single-direction-step-' . $number,
+                        'url'   => $recipe_url . '#' . PostRecipes::step_anchor( $rpost->ID, $number ),
                         'image' => $image,
                     ];
                 endif;

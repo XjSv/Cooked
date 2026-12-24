@@ -25,6 +25,7 @@ tests/
     ├── reporters/           accessibility HTML/JSON reporter
     ├── tests/
     │   ├── admin/           settings, recipes, CSV import, bulk add
+    │   ├── blocks/          Cooked's blocks in the post editor
     │   ├── frontend/
     │   │   ├── browse/      browse, search, filters, sorting
     │   │   ├── home/        home page

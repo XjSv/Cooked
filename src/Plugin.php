@@ -246,6 +246,14 @@ final class Plugin {
     public $abilities;
 
     /**
+     * Editor blocks Object.
+     *
+     * @var \Cooked\Blocks\Blocks
+     * @since 2.0.0
+     */
+    public $blocks;
+
+    /**
      * Recipe templates Object.
      *
      * @var \Cooked\Recipe\Templates
@@ -345,6 +353,7 @@ final class Plugin {
             self::$instance->pro_compat      = new \Cooked\Admin\ProCompat();
             self::$instance->site_health     = new \Cooked\Admin\SiteHealth();
             self::$instance->abilities       = new \Cooked\Abilities\Abilities();
+            self::$instance->blocks          = new \Cooked\Blocks\Blocks();
             self::$instance->setup_wizard    = new \Cooked\Admin\SetupWizard();
             self::$instance->telemetry       = new \Cooked\System\Telemetry();
 

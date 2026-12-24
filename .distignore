@@ -5,6 +5,7 @@
 /node_modules
 /tests
 /bin
+/blocks-src
 /vendor/bin
 /vendor/squizlabs
 /vendor/phpunit

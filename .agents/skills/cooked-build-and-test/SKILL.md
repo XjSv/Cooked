@@ -41,7 +41,7 @@ They need the site running. Specs are in `tests/playwright/tests/`; read that di
 
 | Plugin | Suites |
 |--------|--------|
-| Cooked | `accessibility/`, `admin/`, `frontend/` (`browse`, `home`, `recipe`, `themes.spec.ts`), `multisite/`, `security/` |
+| Cooked | `accessibility/`, `admin/`, `blocks/`, `frontend/` (`browse`, `home`, `recipe`, `themes.spec.ts`), `multisite/`, `security/` |
 | Cooked Pro | `accessibility/`, `admin/`, `frontend/` (`add-recipe`, `browse`, `interactions`, `profiles`, `recipe`, `themes.spec.ts`), `modules/` (`meal-planner`, `shopping-list`, `social`), `multisite/`, `security/` |
 
 Test a feature in the plugin that implements it: Cooked's specs stay off Pro-only UI.
@@ -73,12 +73,14 @@ Cooked and Cooked Pro have no BackstopJS suite. Basil does; see the `basil-build
 - **Standalone checkout:** `bun run init:ddev` once, then `bun run start:ddev`.
 - **PHP 7.4, the lowest supported version:** `bun run start:wp-env` in `cooked/` (port 8888).
 
-## Asset build (Gulp)
+## Asset build (Gulp and wp-scripts)
 
 | Command | What it does |
 |---------|-------------|
-| `bun run build` | Compile SCSS and minify JS once |
-| `bun run watch` | Build, then rebuild on change |
+| `bun run build` | Compile SCSS and minify JS once. In Cooked, compile the blocks too |
+| `bun run watch` | Build, then rebuild on change (not the blocks) |
+| `bun run build:blocks` | Cooked only: compile `blocks-src/` to `assets/blocks/` |
+| `bun run watch:blocks` | Cooked only: rebuild the blocks on change. Run a build before committing, because this writes development files |
 
 Edit the source files, not the generated `.min` files.
 
@@ -114,6 +116,13 @@ Cooked runs in any theme, light or dark, with any base text size:
 - **Dark Mode** sets `--cooked-color-text` to `currentColor`, so the dark boxes in `colors.scss` are see-through or set their own text color.
 - **Front-end sizes use `ck()` instead of `rem`:** `font-size: ck(0.875)`. It needs `@use '../abstracts/functions' as *;`, and `#{ck(3)}` inside a custom property. Keep `rem` or `px` in media and container queries, the print view and the admin. Pro has its own copy of the function; the variable behind it, `--cooked-unit`, comes from Cooked's stylesheet.
 - **Buttons whose background a theme must not change** get WordPress's classes `has-background has-text-color`, which themes leave out of their button styles.
+
+### Blocks
+
+Each block of Cooked is a folder in `blocks-src/` with a `block.json`, compiled by `@wordpress/scripts`. `Cooked\Blocks\Blocks` registers every block in `assets/blocks/`, so a new one needs no PHP to show up. The compiled files are committed.
+
+- `apiVersion` 3 and category `cooked`. The post editor is an iframe: use the block's own element, never the global `document`.
+- Script translations are JSON files in `languages/`, made by `bun run i18n:make-json`. They come from `assets/blocks/`, so build before `bun run i18n`.
 
 ### Third-party libraries
 

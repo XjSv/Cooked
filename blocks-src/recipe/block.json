@@ -1,0 +1,14 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "cooked/recipe",
+    "title": "Recipe",
+    "category": "cooked",
+    "description": "Show a recipe in your post.",
+    "keywords": [ "cooked", "food", "cooking" ],
+    "textdomain": "cooked",
+    "supports": {
+        "html": false
+    },
+    "editorScript": "file:./index.js"
+}

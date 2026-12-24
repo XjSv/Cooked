@@ -3,6 +3,7 @@
 tests/
 build/
 bin/
+blocks-src/
 .gitattributes
 .editorconfig
 .distignore

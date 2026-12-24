@@ -118,11 +118,14 @@ bun run destroy:ddev # remove env and wordpress/
 Run with wp-env or DDEV started. The script detects which environment you use.
 
 ``` bash
-bun run i18n              # make .pot, update all .po files, compile .mo
+bun run i18n              # make .pot, update all .po files, compile .mo, make the script .json files
 bun run i18n:make-pot     # generate cooked.pot only
 bun run i18n:update-po    # update all .po files in languages/ from the .pot
 bun run i18n:make-mo      # compile all .po files in languages/ to .mo
+bun run i18n:make-json    # make the .json files the block scripts read
 ```
+Run `bun run build` first: the block strings are read from `assets/blocks/`.
+
 #### Compiling assets (SCSS/JS)
 Styles are written in SCSS and compiled to minified bundles in `assets/css/`. Edit the partials, never the compiled CSS. `bun run watch` also writes source maps, so browser dev tools point at the SCSS partials.
 
@@ -140,9 +143,12 @@ assets/scss/
 
 JavaScript lives in `assets/js/`; `bun run build` minifies `cooked-functions.js`, `cooked-bulk-add.js`, `cooked-admin-functions.js`, `cooked-migration.js` and `cooked-recipe-assistant.js`.
 
+The editor blocks live in `blocks-src/`. `@wordpress/scripts` compiles them to `assets/blocks/`; edit the source, never the compiled files.
+
 ``` bash
-bun run build   # one-off build
-bun run watch   # watch and rebuild on change
+bun run build          # one-off build of everything
+bun run watch          # watch and rebuild SCSS and JS on change
+bun run watch:blocks   # watch and rebuild the blocks on change
 ```
 #### Creating distribution bundle
 ``` bash

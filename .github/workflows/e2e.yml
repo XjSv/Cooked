@@ -55,6 +55,8 @@ jobs:
         include:
           - name: Admin
             suite: admin
+          - name: Blocks
+            suite: blocks
           - name: Frontend
             suite: frontend
           - name: Security

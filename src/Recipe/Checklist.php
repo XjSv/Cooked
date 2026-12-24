@@ -43,7 +43,7 @@ class Checklist {
      */
     public static function register_meta_box( $post_type ) {
         if ( in_array( $post_type, RecipeMeta::post_types(), true ) ) {
-            add_meta_box( 'cooked_recipe_checklist', __( 'Recipe Checklist', 'cooked' ), [ __CLASS__, 'render_meta_box' ], $post_type, 'side', 'core' );
+            add_meta_box( 'cooked_recipe_checklist', __( 'Google Rich Results Checklist', 'cooked' ), [ __CLASS__, 'render_meta_box' ], $post_type, 'side', 'core' );
             add_filter( 'get_user_option_meta-box-order_' . $post_type, [ __CLASS__, 'place_after_publish_box' ] );
         }
     }
@@ -197,7 +197,7 @@ class Checklist {
         }
         echo '</ul>';
 
-        echo '<div role="status"><p class="cooked-checklist-complete"' . ( $complete ? '' : ' hidden' ) . '>' . esc_html__( 'This recipe has everything on the list.', 'cooked' ) . '</p></div>';
+        echo '<div role="status"><p class="cooked-checklist-complete"' . ( $complete ? '' : ' hidden' ) . '>' . esc_html__( 'This recipe is ready for Google rich results.', 'cooked' ) . '</p></div>';
     }
 
     /**

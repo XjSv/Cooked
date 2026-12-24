@@ -766,6 +766,9 @@ var cooked_loading = false;
                         cookedAnnounceResults(form, imported);
                         load.request    = null;
                         load.desiredUrl = null;
+
+                        // For scripts that set up the recipes or the pagination in a list.
+                        document.dispatchEvent(new CustomEvent('cooked:resultsUpdated', { detail: { results: imported } }));
                     })
                     .catch(function(error) {
                         if (error && error.name === 'AbortError') {

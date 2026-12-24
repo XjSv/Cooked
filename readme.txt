@@ -86,7 +86,7 @@ Cooked has a whole bunch of actions and filters to customize Cooked as much as y
 
 1. Upload the plugin files to the `/wp-content/plugins/cooked` directory, or install the plugin through the WordPress plugins screen directly.
 2. Activate the plugin through the 'Plugins' screen in WordPress.
-3. Use the Recipes > Settings screen to configure the plugin.
+3. Follow the setup wizard, or use the Recipes > Settings screen to configure the plugin.
 4. Go to Recipes > Add New to start adding your recipes!
 5. Head over to the [Cooked Documentation](https://docs.cooked.pro/) for more help.
 
@@ -117,7 +117,7 @@ Yes. It's translation-ready and supports WPML and Polylang.
 Yes. Each recipe has an editable shortcode template, and there are 167 actions and filters, a REST API (/wp-json/wp/v2/cooked_recipe) and WP-CLI commands.
 
 = Does Cooked collect any data? =
-No. The free plugin doesn't send any data to us or to third parties.
+Not unless you ask it to. You can choose to share anonymous usage data, which helps us decide what to work on next. It is off by default. See "External services" below for exactly what is sent.
 
 = What's the difference between Cooked and Cooked Pro? =
 Cooked is fully featured and free forever. Cooked Pro adds community and growth features: ratings, favorites, user profiles, front-end recipe submissions, social sharing, extra taxonomies (Cuisine, Cooking Method, Diet, Tags), automatic nutrition and more layouts. See [cooked.pro](https://cooked.pro/get-cooked/).
@@ -127,6 +127,28 @@ No. A license includes one year of support and updates. Cooked Pro keeps working
 
 = Where do I report security bugs found in this plugin? =
 Please report security bugs found in the source code of the Cooked plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/9e5fbd28-34aa-4ce6-9dfd-8a2024a2170f). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
+
+== External services ==
+
+= Usage data (optional, off by default) =
+
+Cooked can send an anonymous usage report to telemetry.cooked.pro, a service run by the makers of Cooked. Nothing is sent unless you turn on "Share anonymous usage data" in the setup wizard, in the question shown after your first recipe, or under Recipes > Settings. On a multisite network, each site decides for itself.
+
+While it is on, one report is sent about once a week. It contains:
+
+* The versions of Cooked and Cooked Pro, and the main versions of WordPress and PHP.
+* Whether your theme is Basil, and whether Elementor is active. Other themes are not named.
+* The site language, and the type of web server (Apache, Nginx, LiteSpeed or other).
+* A rough number of recipes: 0, 1-10, 11-100 or 100+.
+* Whether the site is part of a multisite network, and how Cooked was activated.
+* Which Cooked Pro features are on, such as the meal planner or recipe submissions.
+* A random ID, created when you opt in, so that reports from the same site are counted once.
+
+It never contains your site address, email addresses, user information, recipes or license keys, and IP addresses are not stored. The settings show the exact report under "This is what we send".
+
+You can turn it off at any time in the settings. Reports then stop right away, and the random ID is deleted. The ID is also deleted when you uninstall Cooked.
+
+Privacy policy: [https://cooked.pro/privacy-policy/](https://cooked.pro/privacy-policy/)
 
 == Screenshots ==
 

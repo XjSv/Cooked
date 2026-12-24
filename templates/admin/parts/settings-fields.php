@@ -104,8 +104,8 @@ foreach ( $cooked_settings_tabs_fields as $cooked_tab_slug => $tab ) :
     echo '</div>';
 endforeach;
 
-// The classic layout has no Developer tab.
-if ( COOKED_DEV && ! Cooked_Admin_Enqueues::use_classic_ui() ) :
+// The classic layout and the setup wizard have no Developer tab.
+if ( COOKED_DEV && ! Cooked_Admin_Enqueues::use_classic_ui() && ! isset( $cooked_setup_step ) ) :
     echo '<div id="cooked-settings-tab-content-developer" class="cooked-settings-tab-content">';
     Cooked_Functions::wpml_xml( $cooked_settings_tabs_fields );
     echo '</div>';

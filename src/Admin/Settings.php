@@ -536,7 +536,7 @@ class Settings {
         // Only show on admin pages, not on the Cooked settings page itself.
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only admin page query var.
         $page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-        if ( 'cooked_settings' === $page ) {
+        if ( 'cooked_settings' === $page || SetupWizard::PAGE === $page || SetupWizard::is_pending() ) {
             return;
         }
 
@@ -1033,6 +1033,16 @@ class Settings {
 								'classic' => __( 'Use the Classic Layout', 'cooked' ),
 							],
 							'after_control' => [ __CLASS__, 'layout_compare_button' ],
+						],
+						\Cooked\System\Telemetry::SETTING  => [
+							'title'         => __( 'Usage Data', 'cooked' ),
+							'desc'          => \Cooked\System\Telemetry::description(),
+							'type'          => 'checkboxes',
+							'default'       => [],
+							'options'       => [
+								'enabled' => __( 'Share anonymous usage data', 'cooked' ),
+							],
+							'after_control' => [ \Cooked\System\Telemetry::class, 'preview' ],
 						],
 						'advanced'                         => [
 							'title'   => __( 'Advanced Settings', 'cooked' ),

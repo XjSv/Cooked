@@ -70,6 +70,17 @@
     color: #fff;
 }
 
+.wp-core-ui .notice.cooked-notice .button:not(.button-primary) {
+    border-color: currentcolor;
+    background: transparent;
+    color: var(--cooked-color-accent-strong, #007a55);
+}
+
+.wp-core-ui .notice.cooked-notice .button:not(.button-primary):hover,
+.wp-core-ui .notice.cooked-notice .button:not(.button-primary):focus {
+    background: color-mix(in srgb, var(--cooked-color-accent-strong, #007a55) 12%, transparent);
+}
+
 // Small screens: the icon beside the text, the action on its own row below them.
 @media screen and (max-width: 782px) {
     .notice.cooked-notice {

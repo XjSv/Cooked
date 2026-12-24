@@ -97,6 +97,36 @@ class UninstallTest extends FilterTestCase {
     }
 
     /**
+     * @dataProvider usage_data_choices
+     */
+    public function test_usage_data_never_outlives_the_plugin( $advanced ) {
+        update_option( 'cooked_settings', [ 'advanced' => $advanced, 'usage_data' => [ 'enabled' ], 'carb_format' => 'net' ] );
+        update_option( 'cooked_telemetry', [ 'id' => 'uuid', 'last_sent' => 1 ] );
+        update_option( 'cooked_telemetry_prompt', 'answered' );
+        update_option( 'cooked_setup_wizard', [ 'status' => 'completed', 'steps' => [] ] );
+        wp_schedule_event( time(), 'weekly', 'cooked_send_telemetry' );
+        $this->use_temp_upload();
+
+        include COOKED_DIR . 'uninstall.php';
+
+        $this->assertFalse( get_option( 'cooked_telemetry' ) );
+        $this->assertFalse( get_option( 'cooked_telemetry_prompt' ) );
+        $this->assertFalse( wp_next_scheduled( 'cooked_send_telemetry' ) );
+        $this->assertFalse( \Cooked\System\Telemetry::has_consent() );
+        $this->assertSame( [] === $advanced, false !== get_option( 'cooked_setup_wizard' ) );
+        if ( [] === $advanced ) {
+            $this->assertSame( 'net', get_option( 'cooked_settings' )['carb_format'] );
+        }
+    }
+
+    public static function usage_data_choices() {
+        return [
+            'data kept'    => [ [] ],
+            'data deleted' => [ [ 'delete_cooked_data_on_uninstall' ] ],
+        ];
+    }
+
+    /**
      * @dataProvider pro_choices
      */
     public function test_pro_user_data_goes_with_the_settings_only_when_asked( $advanced, $blog_id, $deleted_meta_keys ) {

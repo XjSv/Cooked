@@ -52,6 +52,7 @@ defined( 'ABSPATH' ) || exit;
                             <li><i class="cooked-icon cooked-icon-link-lt cooked-icon-fw"></i><a href="https://docs.cooked.pro/" target="_blank"><?php esc_html_e( 'Documentation', 'cooked' ); ?></a></li>
                             <li><i class="cooked-icon cooked-icon-comment cooked-icon-fw"></i><a href="https://discord.gg/qdGwXaXxc6" target="_blank"><?php esc_html_e( 'Discord', 'cooked' ); ?></a></li>
                             <li><i class="cooked-icon cooked-icon-gear cooked-icon-fw"></i><a href="<?php echo esc_url( admin_url( 'admin.php?page=cooked_settings' ) ); ?>"><?php esc_html_e( 'Cooked Settings', 'cooked' ); ?></a></li>
+                            <li><i class="cooked-icon cooked-icon-wrench cooked-icon-fw"></i><a href="<?php echo esc_url( Cooked\Admin\SetupWizard::step_url( Cooked\Admin\SetupWizard::FIRST_STEP ) ); ?>"><?php esc_html_e( 'Setup Wizard', 'cooked' ); ?></a></li>
                             <li><i class="cooked-icon cooked-icon-pencil cooked-icon-fw"></i><a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=cp_recipe' ) ); ?>"><?php esc_html_e( 'Create a Recipe', 'cooked' ); ?></a></li>
                             <?php
                             if ( ! class_exists( 'Cooked_Pro_Plugin' ) ) :

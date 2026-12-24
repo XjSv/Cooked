@@ -32,6 +32,11 @@ $cooked_quick_links = [
         'url'   => admin_url( 'admin.php?page=cooked_settings' ),
     ],
     [
+        'icon'  => 'wrench',
+        'label' => __( 'Setup Wizard', 'cooked' ),
+        'url'   => Cooked\Admin\SetupWizard::step_url( Cooked\Admin\SetupWizard::FIRST_STEP ),
+    ],
+    [
         'icon'  => 'pencil',
         'label' => __( 'Create a Recipe', 'cooked' ),
         'url'   => admin_url( 'post-new.php?post_type=cp_recipe' ),

@@ -15,5 +15,7 @@ export default function globalSetup(): void {
   // TinyMCE does not start.
   fs.rmSync(getAuthPath(ADMIN_USER.user), { force: true });
   wpCliArgs(['eval', `delete_user_option( get_user_by( 'login', '${ADMIN_USER.user}' )->ID, 'user-settings' );`]);
+  // On a new site the setup wizard is open and holds back other notices. It has its own spec.
+  wpCliArgs(['eval', "if ( 'pending' === ( get_option( 'cooked_setup_wizard' )['status'] ?? '' ) ) { update_option( 'cooked_setup_wizard', [ 'status' => 'dismissed', 'steps' => [] ] ); }"]);
   seedSite();
 }

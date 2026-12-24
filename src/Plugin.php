@@ -270,6 +270,22 @@ final class Plugin {
     public $templates_screen;
 
     /**
+     * Setup wizard Object.
+     *
+     * @var \Cooked\Admin\SetupWizard
+     * @since 2.0.0
+     */
+    public $setup_wizard;
+
+    /**
+     * Usage data Object.
+     *
+     * @var \Cooked\System\Telemetry
+     * @since 2.0.0
+     */
+    public $telemetry;
+
+    /**
      * Main Cooked_Plugin Instance.
      *
      * Insures that only one instance of Cooked_Plugin exists in memory at any one
@@ -329,6 +345,8 @@ final class Plugin {
             self::$instance->pro_compat      = new \Cooked\Admin\ProCompat();
             self::$instance->site_health     = new \Cooked\Admin\SiteHealth();
             self::$instance->abilities       = new \Cooked\Abilities\Abilities();
+            self::$instance->setup_wizard    = new \Cooked\Admin\SetupWizard();
+            self::$instance->telemetry       = new \Cooked\System\Telemetry();
 
             if ( is_admin() ) {
                 self::$instance->templates_screen = new \Cooked\Admin\TemplatesScreen();

@@ -18,7 +18,9 @@ define( 'COOKED_URL', 'http://example.com/wp-content/plugins/cooked/' );
 define( 'COOKED_FOLDER', 'cooked' );
 define( 'COOKED_PLUGIN_FILE', COOKED_DIR . 'cooked.php' );
 define( 'OBJECT', 'OBJECT' );
+define( 'MINUTE_IN_SECONDS', 60 );
 define( 'HOUR_IN_SECONDS', 3600 );
+define( 'WEEK_IN_SECONDS', 604800 );
 define( 'KB_IN_BYTES', 1024 );
 
 /**
@@ -190,6 +192,7 @@ function update_option( $option, $value, $autoload = null ) {
     $old = isset( $GLOBALS['_cooked_test_options'][ $option ] )
         ? $GLOBALS['_cooked_test_options'][ $option ]
         : false;
+    $value = apply_filters( "sanitize_option_{$option}", $value, $option, $value );
     $GLOBALS['_cooked_test_options'][ $option ] = $value;
     do_action( "update_option_{$option}", $old, $value, $option );
     return true;
@@ -1379,6 +1382,59 @@ function _deprecated_file( $file, $version, $replacement = '', $message = '' ) {
 
 function _deprecated_function( $function_name, $version, $replacement = '' ) {
     $GLOBALS['_cooked_test_deprecated_functions'][] = [ $function_name, $version, $replacement ];
+}
+
+/**
+ * WP-Cron, HTTP and screen stubs. Each site of a network has its own events.
+ */
+$GLOBALS['_cooked_test_cron']          = [];
+$GLOBALS['_cooked_test_http_requests'] = [];
+
+function wp_schedule_event( $timestamp, $recurrence, $hook, $args = [] ) {
+    $GLOBALS['_cooked_test_cron'][ get_current_blog_id() ][ $hook ] = [ $timestamp, $recurrence ];
+    return true;
+}
+
+function wp_next_scheduled( $hook, $args = [] ) {
+    return $GLOBALS['_cooked_test_cron'][ get_current_blog_id() ][ $hook ][0] ?? false;
+}
+
+function wp_clear_scheduled_hook( $hook, $args = [] ) {
+    unset( $GLOBALS['_cooked_test_cron'][ get_current_blog_id() ][ $hook ] );
+    return 1;
+}
+
+function wp_remote_post( $url, $args = [] ) {
+    $GLOBALS['_cooked_test_http_requests'][] = [ $url, $args ];
+    return new WP_Error( 'http_request_failed', 'No connection.' );
+}
+
+function wp_generate_uuid4() {
+    return sprintf( '00000000-0000-4000-8000-%012d', wp_rand( 1, 999999999 ) );
+}
+
+function wp_count_posts( $type = 'post', $perm = '' ) {
+    return (object) ( $GLOBALS['_cooked_test_count_posts'] ?? [] );
+}
+
+function get_template() {
+    return $GLOBALS['_cooked_test_template'] ?? 'twentytwentyfive';
+}
+
+function wp_get_theme( $stylesheet = '' ) {
+    return new class() {
+        public function get( $header ) {
+            return 'basil' === get_template() ? 'Basil' : 'My Secret Client Theme';
+        }
+    };
+}
+
+function get_current_screen() {
+    return $GLOBALS['_cooked_test_screen'] ?? null;
+}
+
+function is_network_admin() {
+    return ! empty( $GLOBALS['_cooked_test_is_network_admin'] );
 }
 
 /**

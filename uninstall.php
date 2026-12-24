@@ -22,6 +22,15 @@ $cooked_uninstall_site = static function () use ( &$cooked_shared_user_meta_need
 	$cooked_settings = get_option( 'cooked_settings' );
 	$cooked_advanced = ( is_array( $cooked_settings ) && isset( $cooked_settings['advanced'] ) && is_array( $cooked_settings['advanced'] ) ) ? $cooked_settings['advanced'] : [];
 
+	// Usage data: the ID and the consent never outlive the plugin.
+	wp_clear_scheduled_hook( 'cooked_send_telemetry' );
+	delete_option( 'cooked_telemetry' );
+	delete_option( 'cooked_telemetry_prompt' );
+	if ( is_array( $cooked_settings ) && ! empty( $cooked_settings['usage_data'] ) ) {
+		$cooked_settings['usage_data'] = [];
+		update_option( 'cooked_settings', $cooked_settings );
+	}
+
 	if ( ! in_array( 'delete_cooked_data_on_uninstall', $cooked_advanced, true ) ) {
 		$cooked_stored_version = get_option( 'cooked_settings_version' );
 		if ( false === $cooked_settings && false === $cooked_stored_version ) {
@@ -44,6 +53,7 @@ $cooked_uninstall_site = static function () use ( &$cooked_shared_user_meta_need
 		'cooked_site_template',
 		'cooked_template_switch',
 		'cooked_modern_notice',
+		'cooked_setup_wizard',
 		'cooked_pro_settings_version',
 		'cooked_delicious_recipes_imported',
 		'cooked_wp_recipe_maker_imported',

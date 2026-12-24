@@ -208,7 +208,7 @@ class Enqueues {
             $classes .= ' cooked-recipe-editor';
         }
 
-        $is_frame_screen = (bool) self::app_screen_for( $screen->id );
+        $is_frame_screen = self::app_screen_for( $screen->id ) || SetupWizard::is_wizard_screen();
         if ( $is_frame_screen ) {
             $classes .= ' cooked-admin-page';
         }
@@ -442,6 +442,7 @@ class Enqueues {
             'cooked_welcome',
             'cooked_pending',
             'cooked_pro',
+            SetupWizard::PAGE,
         ];
 
         $min = COOKED_DEV ? '' : '.min';

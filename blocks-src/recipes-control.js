@@ -1,6 +1,6 @@
 import { Button, Flex, FlexBlock } from '@wordpress/components';
 import { useEntityRecords } from '@wordpress/core-data';
-import { useEffect, useRef } from '@wordpress/element';
+import { Fragment, useEffect, useRef } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
 import { DOWN, REMOVE, UP } from './recipe-form/rows';
@@ -14,8 +14,9 @@ import RecipeSelect, { FIELDS, toOption } from './recipe/recipe-select';
  * @param {string}   props.help     Help text.
  * @param {number[]} props.value    Recipe IDs.
  * @param {Function} props.onChange Called with the new recipe IDs.
+ * @param {Function} props.children Renders more fields below a recipe: ( id, name ).
  */
-export default function RecipesControl( { label, help, value, onChange } ) {
+export default function RecipesControl( { label, help, value, onChange, children } ) {
     const ref = useRef();
     const focus = useRef();
     const { records } = useEntityRecords(
@@ -56,37 +57,40 @@ export default function RecipesControl( { label, help, value, onChange } ) {
                 const name = nameOf( id );
 
                 return (
-                    <Flex key={ id } data-recipe={ id } gap={ 1 }>
-                        <FlexBlock>{ name }</FlexBlock>
-                        <Button
-                            className="cooked-recipes__up"
-                            size="small"
-                            icon={ UP }
-                            /* translators: %s: recipe title */
-                            label={ sprintf( __( 'Move up: %s', 'cooked' ), name ) }
-                            disabled={ 0 === index }
-                            accessibleWhenDisabled
-                            onClick={ () => move( index, -1 ) }
-                        />
-                        <Button
-                            className="cooked-recipes__down"
-                            size="small"
-                            icon={ DOWN }
-                            /* translators: %s: recipe title */
-                            label={ sprintf( __( 'Move down: %s', 'cooked' ), name ) }
-                            disabled={ value.length - 1 === index }
-                            accessibleWhenDisabled
-                            onClick={ () => move( index, 1 ) }
-                        />
-                        <Button
-                            className="cooked-recipes__remove"
-                            size="small"
-                            icon={ REMOVE }
-                            /* translators: %s: recipe title */
-                            label={ sprintf( __( 'Remove: %s', 'cooked' ), name ) }
-                            onClick={ () => remove( index ) }
-                        />
-                    </Flex>
+                    <Fragment key={ id }>
+                        <Flex data-recipe={ id } gap={ 1 }>
+                            <FlexBlock>{ name }</FlexBlock>
+                            <Button
+                                className="cooked-recipes__up"
+                                size="small"
+                                icon={ UP }
+                                /* translators: %s: recipe title */
+                                label={ sprintf( __( 'Move up: %s', 'cooked' ), name ) }
+                                disabled={ 0 === index }
+                                accessibleWhenDisabled
+                                onClick={ () => move( index, -1 ) }
+                            />
+                            <Button
+                                className="cooked-recipes__down"
+                                size="small"
+                                icon={ DOWN }
+                                /* translators: %s: recipe title */
+                                label={ sprintf( __( 'Move down: %s', 'cooked' ), name ) }
+                                disabled={ value.length - 1 === index }
+                                accessibleWhenDisabled
+                                onClick={ () => move( index, 1 ) }
+                            />
+                            <Button
+                                className="cooked-recipes__remove"
+                                size="small"
+                                icon={ REMOVE }
+                                /* translators: %s: recipe title */
+                                label={ sprintf( __( 'Remove: %s', 'cooked' ), name ) }
+                                onClick={ () => remove( index ) }
+                            />
+                        </Flex>
+                        { children?.( id, name ) }
+                    </Fragment>
                 );
             } ) }
             <RecipeSelect

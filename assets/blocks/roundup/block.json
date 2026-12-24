@@ -1,0 +1,59 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "cooked/roundup",
+  "title": "Recipe Roundup",
+  "category": "cooked",
+  "description": "Show a numbered list of recipes with a note for each one, such as “10 soups for cold days”.",
+  "keywords": [
+    "cooked",
+    "recipes",
+    "collection"
+  ],
+  "textdomain": "cooked",
+  "attributes": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "default": []
+    },
+    "numbers": {
+      "type": "boolean",
+      "default": true
+    },
+    "showImage": {
+      "type": "boolean",
+      "default": true
+    },
+    "showExcerpt": {
+      "type": "boolean",
+      "default": true
+    },
+    "showAuthor": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "usesContext": [
+    "postId"
+  ],
+  "supports": {
+    "align": [
+      "wide",
+      "full"
+    ],
+    "html": false
+  },
+  "editorScript": "cooked-blocks",
+  "editorStyle": "cooked-blocks-editor"
+}

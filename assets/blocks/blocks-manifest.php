@@ -686,6 +686,67 @@ return array(
 		'editorScript' => 'cooked-blocks',
 		'editorStyle' => 'cooked-blocks-editor'
 	),
+	'roundup' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'cooked/roundup',
+		'title' => 'Recipe Roundup',
+		'category' => 'cooked',
+		'description' => 'Show a numbered list of recipes with a note for each one, such as “10 soups for cold days”.',
+		'keywords' => array(
+			'cooked',
+			'recipes',
+			'collection'
+		),
+		'textdomain' => 'cooked',
+		'attributes' => array(
+			'items' => array(
+				'type' => 'array',
+				'items' => array(
+					'type' => 'object',
+					'properties' => array(
+						'id' => array(
+							'type' => 'number'
+						),
+						'note' => array(
+							'type' => 'string'
+						)
+					)
+				),
+				'default' => array(
+					
+				)
+			),
+			'numbers' => array(
+				'type' => 'boolean',
+				'default' => true
+			),
+			'showImage' => array(
+				'type' => 'boolean',
+				'default' => true
+			),
+			'showExcerpt' => array(
+				'type' => 'boolean',
+				'default' => true
+			),
+			'showAuthor' => array(
+				'type' => 'boolean',
+				'default' => true
+			)
+		),
+		'usesContext' => array(
+			'postId'
+		),
+		'supports' => array(
+			'align' => array(
+				'wide',
+				'full'
+			),
+			'html' => false
+		),
+		'editorScript' => 'cooked-blocks',
+		'editorStyle' => 'cooked-blocks-editor'
+	),
 	'search' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,

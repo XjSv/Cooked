@@ -11,6 +11,7 @@ namespace Cooked\Blocks;
 
 use Cooked\Frontend\Enqueues;
 use Cooked\Frontend\RecipeEmbed;
+use Cooked\Frontend\Roundup;
 use Cooked\Frontend\Shortcodes;
 use Cooked\Recipe\Templates;
 
@@ -61,6 +62,7 @@ class Blocks {
         add_action( 'rest_api_init', [ RecipeField::class, 'register' ] );
         add_action( 'rest_api_init', [ PostRecipes::class, 'register_route' ] );
         add_action( 'wp_footer', [ RecipeEmbed::class, 'print_parts_schema' ] );
+        add_action( 'wp_footer', [ Roundup::class, 'print_schema' ] );
         add_action( 'transition_post_status', [ PostRecipes::class, 'publish_with_post' ], 10, 3 );
         add_filter( 'get_canonical_url', [ PostRecipes::class, 'canonical_url' ], 20, 2 );
     }
@@ -365,6 +367,28 @@ class Blocks {
         }
 
         return self::wrap( self::run_shortcode( 'cooked-related-recipes', $atts ) );
+    }
+
+    /**
+     * The Recipe Roundup block, as [cooked-roundup].
+     *
+     * @param array<string, mixed> $attributes Block attributes.
+     * @return string
+     */
+    public static function render_roundup( $attributes ) {
+        if ( is_admin() ) {
+            return '';
+        }
+
+        $items = [];
+        foreach ( (array) ( $attributes['items'] ?? [] ) as $item ) {
+            $items[] = [
+                'id'   => (int) ( $item['id'] ?? 0 ),
+                'note' => wpautop( wp_kses_post( (string) ( $item['note'] ?? '' ) ) ),
+            ];
+        }
+
+        return self::wrap( Roundup::render( $items, [ 'numbers' => ! empty( $attributes['numbers'] ) ] + self::hidden_parts( $attributes, [ 'image', 'excerpt', 'author' ] ) ) );
     }
 
     /**

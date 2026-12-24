@@ -1,0 +1,67 @@
+@use '../abstracts/functions' as *;
+
+/* Recipe Roundup */
+.cooked-roundup {
+    container: cooked-roundup / inline-size;
+    margin: ck(1.5) 0;
+}
+
+.cooked-roundup-item {
+    display: flex;
+    gap: ck(0.9);
+}
+
+.cooked-roundup-item + .cooked-roundup-item {
+    margin-top: ck(2);
+}
+
+.cooked-roundup-number {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: ck(2);
+    height: ck(2);
+    padding: 0 ck(0.35);
+    border-radius: ck(1);
+    background: var(--cooked-main-color, #128666);
+    color: #fff;
+    font-size: ck(1);
+    font-weight: 600;
+    line-height: 1;
+}
+
+.cooked-roundup-body {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.cooked-roundup .cooked-recipe-card {
+    height: auto;
+}
+
+.cooked-roundup-note {
+    margin-top: ck(0.75);
+}
+
+.cooked-roundup-note > :first-child {
+    margin-top: 0;
+}
+
+.cooked-roundup-note > :last-child {
+    margin-bottom: 0;
+}
+
+@container cooked-roundup (min-width: 480px) {
+    .cooked-roundup .cooked-recipe-card {
+        flex-direction: row;
+    }
+
+    .cooked-roundup .cooked-recipe-card-image {
+        flex: 0 0 38%;
+        width: auto;
+        min-height: ck(9);
+        aspect-ratio: auto;
+    }
+}

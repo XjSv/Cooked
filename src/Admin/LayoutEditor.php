@@ -248,6 +248,20 @@ class LayoutEditor {
                         ],
                         'example' => '[cooked-print-recipe id="' . $recipe_id . '" text="' . esc_attr__( 'Print this recipe', 'cooked' ) . '"]',
                     ],
+                    'cooked-roundup'         => [
+                        'icon'    => 'list',
+                        'title'   => __( 'Recipe roundup', 'cooked' ),
+                        'desc'    => __( 'A numbered list of recipes, for a post such as “10 soups for cold days”. Search engines get the list as well.', 'cooked' ),
+                        'code'    => '[cooked-roundup recipes="' . $recipe_id . ',101,102"]',
+                        'options' => [
+                            'recipes'      => [ __( 'The recipes, in this order. To add a note to a recipe, put it between [cooked-roundup] and [/cooked-roundup] instead, as in the example.', 'cooked' ), __( 'comma-separated recipe IDs', 'cooked' ) ],
+                            'numbers'      => [ __( 'Set to false to hide the numbers.', 'cooked' ), $true_or_false ],
+                            'hide_image'   => [ __( 'Hide the card images.', 'cooked' ), $true_or_false ],
+                            'hide_excerpt' => [ __( 'Hide the card excerpts.', 'cooked' ), $true_or_false ],
+                            'hide_author'  => [ __( 'Hide the card authors.', 'cooked' ), $true_or_false ],
+                        ],
+                        'example' => '[cooked-roundup][cooked-roundup-item id="' . $recipe_id . '"]' . esc_html__( 'My favorite.', 'cooked' ) . '[/cooked-roundup-item][cooked-roundup-item id="101"][/cooked-roundup]',
+                    ],
                     'cooked-related-recipes' => [
                         'icon'    => 'link',
                         'title'   => __( 'Related recipes', 'cooked' ),

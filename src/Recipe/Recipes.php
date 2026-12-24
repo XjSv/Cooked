@@ -734,9 +734,10 @@ endif;
      * @param bool|string                     $hide_excerpt Hide the excerpt.
      * @param bool|string                     $hide_author  Hide the author.
      * @param string|false                    $style        Card style.
+     * @param string                          $url          Page the card links to. Empty for the recipe's own page.
      * @return string|false Card HTML, or an empty string when the recipe is not published.
      */
-    public static function card( $rid, $width = false, $hide_image = false, $hide_title = false, $hide_excerpt = false, $hide_author = false, $style = false ) {
+    public static function card( $rid, $width = false, $hide_image = false, $hide_title = false, $hide_excerpt = false, $hide_author = false, $style = false, $url = '' ) {
         global $_cooked_settings;
 
         $recipe = self::card_settings( $rid );
@@ -754,7 +755,7 @@ endif;
 
         ob_start();
 
-        echo '<a href="' . esc_url( (string) get_permalink( (int) $rid ) ) . '" class="cooked-recipe-card' . esc_attr( $style_class ) . '" style="width:100%; max-width:' . esc_attr( $width ) . '">';
+        echo '<a href="' . esc_url( $url ? $url : (string) get_permalink( (int) $rid ) ) . '" class="cooked-recipe-card' . esc_attr( $style_class ) . '" style="width:100%; max-width:' . esc_attr( $width ) . '">';
 
             do_action( 'cooked_recipe_grid_before_recipe', $recipe );
 

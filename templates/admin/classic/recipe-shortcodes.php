@@ -496,6 +496,72 @@ defined( 'ABSPATH' ) || exit;
 
                 <hr class="cooked-hr">
 
+                <!-- [cooked-roundup] -->
+                <div class="cooked-clearfix">
+
+                    <div class="cooked-setting-column-23">
+
+                        <h3 class="cooked-settings-title cooked-bm-0"><?php esc_html_e( 'Recipe roundup', 'cooked' ); ?></h3>
+                        <p class="cooked-bm-10"><?php esc_html_e( 'A numbered list of recipes, for a post such as “10 soups for cold days”. Search engines get the list as well.', 'cooked' ); ?></p>
+                        <div class="cooked-bm-20 cooked-block">
+                            <input class='cooked-shortcode-field' type='text' readonly value='[cooked-roundup recipes="101,102,103"]' />
+                        </div>
+                        <p class="cooked-bm-10"><?php esc_html_e( 'With a note for each recipe:', 'cooked' ); ?></p>
+                        <div class="cooked-bm-20 cooked-block">
+                            <input class='cooked-shortcode-field' type='text' readonly value='[cooked-roundup][cooked-roundup-item id="101"]<?php esc_attr_e( 'My favorite.', 'cooked' ); ?>[/cooked-roundup-item][cooked-roundup-item id="102"][/cooked-roundup]' />
+                        </div>
+
+                        <div class="cooked-clearfix">
+                            <div class="cooked-setting-column-12">
+                                <p class="cooked-bm-5"><strong>"recipes"</strong></p>
+                                <p class="cooked-bm-10"><?php esc_html_e( 'The recipes, in this order, as comma-separated recipe IDs.', 'cooked' ); ?></p>
+                                <div class="cooked-bm-20 cooked-block">
+                                    <input class='cooked-shortcode-field' type='text' readonly value='recipes="101,102,103"' />
+                                </div>
+                            </div>
+                            <div class="cooked-setting-column-12">
+                                <p class="cooked-bm-5"><strong>"numbers"</strong></p>
+                                <p class="cooked-bm-10"><?php esc_html_e( 'Set to false to hide the numbers.', 'cooked' ); ?></p>
+                                <div class="cooked-bm-20 cooked-block">
+                                    <input class='cooked-shortcode-field' type='text' readonly value='numbers="false"' />
+                                </div>
+                            </div>
+                            <div class="cooked-setting-column-12">
+                                <p class="cooked-bm-5"><strong>"hide_image"</strong></p>
+                                <p class="cooked-bm-10"><?php esc_html_e( 'Hide the card images.', 'cooked' ); ?></p>
+                                <div class="cooked-bm-20 cooked-block">
+                                    <input class='cooked-shortcode-field' type='text' readonly value='hide_image="true"' />
+                                </div>
+                            </div>
+                            <div class="cooked-setting-column-12">
+                                <p class="cooked-bm-5"><strong>"hide_excerpt"</strong></p>
+                                <p class="cooked-bm-10"><?php esc_html_e( 'Hide the card excerpts.', 'cooked' ); ?></p>
+                                <div class="cooked-bm-20 cooked-block">
+                                    <input class='cooked-shortcode-field' type='text' readonly value='hide_excerpt="true"' />
+                                </div>
+                            </div>
+                            <div class="cooked-setting-column-12">
+                                <p class="cooked-bm-5"><strong>"hide_author"</strong></p>
+                                <p class="cooked-bm-10"><?php esc_html_e( 'Hide the card authors.', 'cooked' ); ?></p>
+                                <div class="cooked-bm-20 cooked-block">
+                                    <input class='cooked-shortcode-field' type='text' readonly value='hide_author="true"' />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="cooked-setting-column-13">
+                        <p class="cooked-bm-10 cooked-tm-10"><strong class="cooked-heading"><?php esc_html_e( 'Available Variables', 'cooked' ); ?></strong></p>
+                        <p class="cooked-bm-10">
+                            <em><?php esc_html_e( 'None', 'cooked' ); ?></em>
+                        </p>
+                    </div>
+
+                </div>
+
+                <hr class="cooked-hr">
+
                 <!-- [cooked-related-recipes] -->
                 <div class="cooked-clearfix">
 

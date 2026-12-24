@@ -124,7 +124,7 @@ Each block of Cooked is a folder in `blocks-src/` with a `block.json`, compiled 
 - `apiVersion` 3 and category `cooked`. The post editor is an iframe: use the block's own element, never the global `document`.
 - All blocks are in one script, `blocks-src/index.js` (handle `cooked-blocks`), because the blocks of a recipe share its unsaved changes (`recipe-edits.js`). Name that handle in `block.json`, not `file:./index.js`, and add the block to `index.js`, `parts.js` (parts of a recipe) or `shortcodes.js` (cards, lists and search).
 - A block that shows a recipe has `id` and the local attribute `edits`, and is listed in `BLOCKS` in `recipe-edits.js` and in `Recipes::recipes_in_content()`.
-- A block that only links to recipes has no `edits` and stays out of those two lists. It renders with `Blocks::run_shortcode()` and `Blocks::wrap()`.
+- A block that only links to recipes has no `edits` and stays out of those two lists. It renders with `Blocks::run_shortcode()` and `Blocks::wrap()`. The Recipe Roundup block holds notes with any text, so it calls `Cooked\Frontend\Roundup` directly, as its shortcode does.
 - WordPress runs the shortcodes in a block's output once more. Write a shortcode that is only text with `&#91;` and `&#93;`.
 - Script translations are JSON files in `languages/`, made by `bun run i18n:make-json`. They come from `assets/blocks/`, so build before `bun run i18n`.
 

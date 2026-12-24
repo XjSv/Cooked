@@ -69,6 +69,9 @@ class Shortcodes {
         add_shortcode( 'cooked-related-recipes', [ $this, 'cooked_related_recipes_shortcode' ] );
         add_shortcode( 'cooked-jump-to-recipe', [ $this, 'cooked_jump_to_recipe_shortcode' ] );
         add_shortcode( 'cooked-print-recipe', [ $this, 'cooked_print_recipe_shortcode' ] );
+        add_shortcode( 'cooked-roundup', [ $this, 'cooked_roundup_shortcode' ] );
+        // Only has a meaning in a roundup, which reads its items itself.
+        add_shortcode( 'cooked-roundup-item', '__return_empty_string' );
 
         if ( shortcode_exists( 'timer' ) ) :
             add_shortcode( 'cooked-timer', [ $this, 'cooked_timer' ] );
@@ -118,6 +121,8 @@ class Shortcodes {
             'cooked-related-recipes',
             'cooked-jump-to-recipe',
             'cooked-print-recipe',
+            'cooked-roundup',
+            'cooked-roundup-item',
             'cooked-categories',
             'cooked-cuisines',
             'cooked-cooking-methods',
@@ -604,6 +609,56 @@ class Shortcodes {
         $text = '' !== trim( (string) $atts['text'] ) ? (string) $atts['text'] : __( 'Print', 'cooked' );
 
         return self::print_button( $recipe_id, $current_post ? $current_post->ID : 0, $text );
+    }
+
+    /**
+     * [cooked-roundup]: a numbered list of recipe cards, from "recipes" or from [cooked-roundup-item] with a note.
+     *
+     * @since 2.0.0
+     * @param array<int|string, mixed>|string $atts    Shortcode attributes.
+     * @param string|null                     $content Shortcode content.
+     * @return string
+     */
+    public function cooked_roundup_shortcode( $atts, $content = null ) {
+        if ( is_admin() ) {
+            return '';
+        }
+
+        // Shortcode Attributes.
+        $atts = shortcode_atts(
+            [
+                'recipes'      => '',
+                'numbers'      => true,
+                'hide_image'   => false,
+                'hide_excerpt' => false,
+                'hide_author'  => false,
+            ],
+            (array) $atts
+        );
+
+        $items = [];
+        foreach ( wp_parse_id_list( (string) $atts['recipes'] ) as $recipe_id ) {
+            $items[] = [
+                'id'   => $recipe_id,
+                'note' => '',
+            ];
+        }
+
+        // Not WordPress's own pattern: that one takes the next item for the note of an item that is not closed.
+        preg_match_all( '#\[cooked-roundup-item(?![\w-])([^\]]*)\](?:((?:(?!\[cooked-roundup-item).)*?)\[/cooked-roundup-item\])?#s', (string) $content, $matches, PREG_SET_ORDER );
+        foreach ( $matches as $match ) {
+            $item_atts = (array) shortcode_parse_atts( $match[1] );
+            // WordPress adds paragraphs before it runs shortcodes, so a note can start or end with half of one.
+            $note    = (string) preg_replace( '#^(?:\s|</p>|<br\s*/?>)+|(?:\s|<p>|<br\s*/?>)+$#', '', $match[2] ?? '' );
+            $items[] = [
+                'id'   => absint( $item_atts['id'] ?? 0 ),
+                'note' => do_shortcode( shortcode_unautop( wpautop( $note ) ) ),
+            ];
+        }
+
+        unset( $atts['recipes'] );
+
+        return Roundup::render( $items, array_map( 'rest_sanitize_boolean', $atts ) );
     }
 
     /**

@@ -289,6 +289,7 @@ class DeliciousRecipes {
             ];
         }
         \Cooked\Recipe\Templates::set_for_recipe( $new_recipe_id, \Cooked\Recipe\Templates::site_template()['key'] );
+        update_post_meta( $new_recipe_id, Import::SOURCE_META_KEY, 'delicious_recipes:' . (int) $id );
 
         // Updte the _thumbnail_id meta.
         $thumbnail_id = get_post_meta( $id, '_thumbnail_id', true );

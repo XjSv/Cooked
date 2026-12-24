@@ -24,6 +24,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Import {
 
     /**
+     * Meta key of an imported recipe's source: the importer and the other plugin's recipe ID, such as "wp_recipe_maker:123".
+     */
+    const SOURCE_META_KEY = '_cooked_import_source';
+
+    /**
      * Registers the import settings hooks.
      */
     public function __construct() {

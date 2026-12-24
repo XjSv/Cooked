@@ -79,6 +79,27 @@ class RecipeImportersTest extends TestCase {
     }
 
     /**
+     * @dataProvider sources
+     */
+    public function test_imported_recipe_keeps_its_source( $importer, $source ) {
+        try {
+            $importer::import_recipe( 50 );
+            $saved = $GLOBALS['_cooked_test_post_meta'][1];
+        } finally {
+            unset( $GLOBALS['_cooked_test_post_meta'][1] );
+        }
+
+        $this->assertSame( $source, $saved['_cooked_import_source'] );
+    }
+
+    public function sources() {
+        return [
+            'WP Delicious'    => [ Cooked_Delicious_Recipes::class, 'delicious_recipes:50' ],
+            'WP Recipe Maker' => [ Cooked_Recipe_Maker_Recipes::class, 'wp_recipe_maker:50' ],
+        ];
+    }
+
+    /**
      * @dataProvider rating_keys
      */
     public function test_imported_replies_stay_with_their_comment( $importer, $rating_key ) {

@@ -835,7 +835,7 @@ endif;
 
     /**
      * Shows the print view for ?print requests. With public recipes disabled, recipes print
-     * only from a page that embeds them with [cooked-recipe] (?cooked_print=<recipe ID>).
+     * only from a page that embeds them (?cooked_print=<recipe ID>).
      *
      * @return void
      */
@@ -1860,7 +1860,7 @@ endif;
     }
 
     /**
-     * Whether content embeds the given recipe with [cooked-recipe].
+     * Whether content embeds the given recipe with [cooked-recipe] or the Recipe block.
      *
      * @param string $content   Content.
      * @param int    $recipe_id Recipe ID.
@@ -1873,12 +1873,15 @@ endif;
 
         $recipe_id = intval( $recipe_id );
 
-        if ( ! preg_match_all( '#\[cooked-recipe\b[^\]]*\bid\s*=\s*["\']?(\d+)#i', $content, $matches ) ) {
-            return false;
+        preg_match_all( '#\[cooked-recipe(?![\w-])[^\]]*\bid\s*=\s*["\']?(\d+)#i', $content, $matches );
+        if ( in_array( $recipe_id, array_map( 'intval', $matches[1] ), true ) ) {
+            return true;
         }
 
-        foreach ( $matches[1] as $embedded_id ) {
-            if ( intval( $embedded_id ) === $recipe_id ) {
+        preg_match_all( '#<!--\s+wp:cooked/recipe\s+({.*?})\s+/?-->#s', $content, $matches );
+        foreach ( $matches[1] as $attributes ) {
+            $attributes = json_decode( $attributes, true );
+            if ( is_array( $attributes ) && isset( $attributes['id'] ) && intval( $attributes['id'] ) === $recipe_id ) {
                 return true;
             }
         }

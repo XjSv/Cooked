@@ -30,9 +30,11 @@ $cooked_recipe_content = apply_filters( 'cooked_pre_recipe_content', $cooked_rec
 global $cooked_recipe_layout_content;
 $cooked_recipe_layout_content = $cooked_recipe_content;
 
-if ( ( is_feed() && ! is_admin() ) || ( is_singular() && ! is_admin() ) ) :
+$cooked_is_preview = \Cooked\Frontend\RecipeEmbed::is_preview();
+
+if ( ( is_feed() && ! is_admin() ) || ( is_singular() && ! is_admin() ) || $cooked_is_preview ) :
 	// Cooked_SEO::print_page_schema() prints the schema of the page's own recipe.
-	if ( ! is_singular( 'cp_recipe' ) || get_queried_object_id() !== (int) $cooked_recipe_id ) :
+	if ( ! $cooked_is_preview && ( ! is_singular( 'cp_recipe' ) || get_queried_object_id() !== (int) $cooked_recipe_id ) ) :
 		$cooked_recipe_seo_content = Cooked_SEO::json_ld( $recipe_settings );
 	endif;
 

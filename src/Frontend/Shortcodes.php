@@ -10,7 +10,6 @@
 namespace Cooked\Frontend;
 
 use Cooked\Recipe\StepAmounts;
-use Cooked\Recipe\Templates;
 use Cooked\System\TemplateLoader;
 
 // Exit if accessed directly.
@@ -45,13 +44,6 @@ class Shortcodes {
         'cooked-directions',
         'cooked-nutrition',
     ];
-
-    /**
-     * Recipe IDs currently being rendered by [cooked-recipe] in this request.
-     *
-     * @var int[]
-     */
-    private static $recipe_embed_stack = [];
 
     /**
      * Recipes with a Cook Mode button on this page, by recipe ID.
@@ -518,128 +510,7 @@ class Shortcodes {
             (array) $atts
         );
 
-        global $recipe, $recipe_settings, $_cooked_content_unfiltered;
-
-        $recipe_id = intval( $atts['id'] );
-
-        if ( ! $recipe_id ) {
-            return '';
-        }
-
-        if ( in_array( $recipe_id, self::$recipe_embed_stack, true ) ) {
-            $output = self::recipe_embed_blocked_message( $recipe_id );
-
-            if ( $output ) {
-                $output = '<div id="cooked-recipe-embed-' . intval( $recipe_id ) . '" class="cooked-recipe-embed">' . $output . '</div>';
-                $output = apply_filters( 'cooked_recipe_shortcode_output', $output, $recipe_id );
-            }
-
-            return $output;
-        }
-
-        $password_form = self::published_recipe_password_form( $recipe_id );
-        if ( $password_form ) {
-            $output = '<div id="cooked-recipe-embed-' . intval( $recipe_id ) . '" class="cooked-recipe-embed">' . $password_form . '</div>';
-
-            return apply_filters( 'cooked_recipe_shortcode_output', $output, $recipe_id );
-        }
-
-        if ( \Cooked_Recipes::membership_restricted( $recipe_id ) ) {
-            $output = '<div id="cooked-recipe-embed-' . intval( $recipe_id ) . '" class="cooked-recipe-embed">' . \Cooked_Recipes::membership_message( $recipe_id ) . '</div>';
-
-            return apply_filters( 'cooked_recipe_shortcode_output', $output, $recipe_id );
-        }
-
-        $embedded_settings = \Cooked_Recipes::get( $recipe_id, true );
-        if ( empty( $embedded_settings ) ) {
-            $output = wpautop( '<strong>[cooked-recipe id="' . intval( $recipe_id ) . '"]</strong><br><em>' . __( '(recipe not found or in draft status)', 'cooked' ) . '</em>' );
-
-            if ( $output ) {
-                $output = '<div id="cooked-recipe-embed-' . intval( $recipe_id ) . '" class="cooked-recipe-embed">' . $output . '</div>';
-                $output = apply_filters( 'cooked_recipe_shortcode_output', $output, $recipe_id );
-            }
-
-            return $output;
-        }
-
-        // A password-protected recipe shows WordPress's password form until the visitor has entered it.
-        if ( post_password_required( $recipe_id ) ) {
-            $output = '<div id="cooked-recipe-embed-' . intval( $recipe_id ) . '" class="cooked-recipe-embed">' . get_the_password_form( $recipe_id ) . '</div>';
-            return apply_filters( 'cooked_recipe_shortcode_output', $output, $recipe_id );
-        }
-
-        // The template and its shortcodes read these globals, and so does the page around the embed.
-        $previous_recipe            = $recipe;
-        $previous_recipe_settings   = $recipe_settings;
-        $recipe_settings            = $embedded_settings;
-        self::$recipe_embed_stack[] = $recipe_id;
-
-        // An unknown template leaves the recipe's own layout.
-        $template = Templates::get( sanitize_title( $atts['layout'] ) );
-        $filter   = $template ? Templates::show_with( $recipe_id, $template ) : null;
-
-        try {
-            ob_start();
-            load_template( TemplateLoader::locate( 'recipe.php', COOKED_DIR . 'templates/front/recipe.php' ), false );
-            $output = do_shortcode( (string) ob_get_clean() );
-
-            if ( $output ) {
-                $output = '<div id="cooked-recipe-embed-' . intval( $recipe_id ) . '" class="cooked-recipe-embed">' . $output . '</div>';
-                $output = apply_filters( 'cooked_recipe_shortcode_output', $output, $recipe_id );
-            }
-
-            return $output;
-        } finally {
-            if ( $filter ) {
-                remove_filter( 'cooked_single_recipe_settings', $filter, 5 );
-            }
-            array_pop( self::$recipe_embed_stack );
-            $recipe          = $previous_recipe;
-            $recipe_settings = $previous_recipe_settings;
-        }
-    }
-
-    /**
-     * Message shown instead of a recipe that embeds itself.
-     *
-     * @param int $recipe_id Recipe ID.
-     * @return string
-     */
-    private static function recipe_embed_blocked_message( $recipe_id ) {
-        $shortcode = '[cooked-recipe id="' . intval( $recipe_id ) . '"]';
-        $message   = '<em>' . sprintf(
-            /* translators: %s: recipe embed shortcode */
-            __( 'This recipe could not be displayed because it is set up to include itself (containing shortcode %s). Remove the duplicate recipe embed from the Recipe Template.', 'cooked' ),
-            $shortcode
-        ) . '</em>';
-
-        $message = apply_filters( 'cooked_recipe_embed_blocked_message', $message, $recipe_id, self::$recipe_embed_stack );
-
-        return wpautop( $message );
-    }
-
-    /**
-     * The password form for a published, password-protected recipe, or an empty string.
-     *
-     * @param int $recipe_id Recipe ID.
-     * @return string
-     */
-    private static function published_recipe_password_form( $recipe_id ) {
-        $recipe_id = absint( $recipe_id );
-        if ( ! $recipe_id ) {
-            return '';
-        }
-
-        $recipe = get_post( $recipe_id );
-        if ( ! $recipe instanceof \WP_Post || 'cp_recipe' !== $recipe->post_type || 'publish' !== $recipe->post_status ) {
-            return '';
-        }
-
-        if ( ! post_password_required( $recipe ) ) {
-            return '';
-        }
-
-        return get_the_password_form( $recipe );
+        return RecipeEmbed::render( intval( $atts['id'] ), (string) $atts['layout'] );
     }
 
     /**
@@ -1864,7 +1735,7 @@ class Shortcodes {
 
         if ( isset( $atts['id'] ) && $atts['id'] ) :
             $nutrition_id  = intval( $atts['id'] );
-            $password_form = self::published_recipe_password_form( $nutrition_id );
+            $password_form = RecipeEmbed::published_recipe_password_form( $nutrition_id );
             if ( $password_form ) {
                 return $password_form;
             }

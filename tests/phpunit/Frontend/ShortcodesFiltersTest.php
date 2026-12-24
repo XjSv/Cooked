@@ -121,7 +121,7 @@ class ShortcodesFiltersTest extends FilterTestCase {
     }
 
     public function test_cooked_recipe_embed_blocked_message_can_replace_text() {
-        $property = new ReflectionProperty( 'Cooked_Shortcodes', 'recipe_embed_stack' );
+        $property = new ReflectionProperty( \Cooked\Frontend\RecipeEmbed::class, 'stack' );
         if ( PHP_VERSION_ID < 80100 ) {
             $property->setAccessible( true );
         }

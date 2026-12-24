@@ -3,12 +3,14 @@
 /* Action buttons in the recipe info bar: print and Cook Mode (Cooked Pro adds its favorite and
    nutrition buttons in the same style). An outlined button with an icon and a label; on phones the
    label goes under the icon (components/_recipe-info.scss). */
-span.cooked-print {
+span.cooked-print,
+span.cooked-jump-to-recipe {
     display: inline-flex;
 }
 
 span.cooked-print > a,
 span.cooked-print > button,
+span.cooked-jump-to-recipe > a,
 .cooked-recipe-info span.cooked-fsm-button {
     display: inline-flex;
     align-items: center;
@@ -33,6 +35,7 @@ span.cooked-print > button,
 
 span.cooked-print > a:hover,
 span.cooked-print > button:hover,
+span.cooked-jump-to-recipe > a:hover,
 .cooked-recipe-info span.cooked-fsm-button:hover {
     border-color: var(--cooked-main-color, #128666);
     background: color-mix(in srgb, var(--cooked-main-color, #128666) 8%, transparent);
@@ -54,13 +57,20 @@ span.cooked-print > button:hover,
 
 span.cooked-print > a:focus-visible,
 span.cooked-print > button:focus-visible,
+span.cooked-jump-to-recipe > a:focus-visible,
 .cooked-recipe-info span.cooked-fsm-button:focus-visible {
     outline: var(--cooked-focus-ring);
     outline-offset: 2px;
 }
 
 span.cooked-print .cooked-icon,
+span.cooked-jump-to-recipe .cooked-icon,
 .cooked-recipe-info span.cooked-fsm-button .cooked-icon {
     font-size: ck(1.15);
     line-height: 1;
+}
+
+// Jump to Recipe moves the focus here.
+.cooked-recipe-embed:focus {
+    outline: none;
 }

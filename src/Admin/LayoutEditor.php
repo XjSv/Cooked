@@ -226,6 +226,28 @@ class LayoutEditor {
                         ],
                         'example' => '[cooked-recipe-card id="' . $recipe_id . '" style="modern" width="300px"]',
                     ],
+                    'cooked-jump-to-recipe'  => [
+                        'icon'    => 'angle-down',
+                        'title'   => __( 'Jump to Recipe button', 'cooked' ),
+                        'desc'    => __( 'A button for the top of a post that shows the full recipe further down.', 'cooked' ),
+                        'code'    => '[cooked-jump-to-recipe id="' . $recipe_id . '"]',
+                        'options' => [
+                            'id'   => [ __( 'The recipe to jump to. Leave it out to use the first recipe in the post.', 'cooked' ), __( 'a recipe ID', 'cooked' ) ],
+                            'text' => [ __( 'The button text.', 'cooked' ), __( 'any text', 'cooked' ) ],
+                        ],
+                        'example' => '[cooked-jump-to-recipe id="' . $recipe_id . '" text="' . esc_attr__( 'Go to the recipe', 'cooked' ) . '"]',
+                    ],
+                    'cooked-print-recipe'    => [
+                        'icon'    => 'print',
+                        'title'   => __( 'Print button', 'cooked' ),
+                        'desc'    => __( 'A button that opens the print view of the recipe.', 'cooked' ),
+                        'code'    => '[cooked-print-recipe id="' . $recipe_id . '"]',
+                        'options' => [
+                            'id'   => [ __( 'The recipe to print. Leave it out to use the first recipe in the post.', 'cooked' ), __( 'a recipe ID', 'cooked' ) ],
+                            'text' => [ __( 'The button text.', 'cooked' ), __( 'any text', 'cooked' ) ],
+                        ],
+                        'example' => '[cooked-print-recipe id="' . $recipe_id . '" text="' . esc_attr__( 'Print this recipe', 'cooked' ) . '"]',
+                    ],
                     'cooked-related-recipes' => [
                         'icon'    => 'link',
                         'title'   => __( 'Related recipes', 'cooked' ),

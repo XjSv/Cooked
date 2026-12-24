@@ -1871,22 +1871,26 @@ endif;
             return false;
         }
 
-        $recipe_id = intval( $recipe_id );
+        return in_array( intval( $recipe_id ), self::embedded_recipe_ids( $content ), true );
+    }
 
-        preg_match_all( '#\[cooked-recipe(?![\w-])[^\]]*\bid\s*=\s*["\']?(\d+)#i', $content, $matches );
-        if ( in_array( $recipe_id, array_map( 'intval', $matches[1] ), true ) ) {
-            return true;
+    /**
+     * The recipes that content embeds with [cooked-recipe] or the Recipe block, in the order of the content.
+     *
+     * @since 2.0.0
+     * @param string $content Content.
+     * @return int[]
+     */
+    public static function embedded_recipe_ids( $content ) {
+        $recipe_ids = [];
+
+        preg_match_all( '#(?i:\[cooked-recipe(?![\w-])[^\]]*\bid\s*=\s*["\']?(\d+))|<!--\s+wp:cooked/recipe\s+({.*?})\s+/?-->#s', $content, $matches, PREG_SET_ORDER );
+        foreach ( $matches as $match ) {
+            $attributes   = json_decode( $match[2] ?? '', true );
+            $recipe_ids[] = intval( $attributes['id'] ?? $match[1] ?? 0 );
         }
 
-        preg_match_all( '#<!--\s+wp:cooked/recipe\s+({.*?})\s+/?-->#s', $content, $matches );
-        foreach ( $matches[1] as $attributes ) {
-            $attributes = json_decode( $attributes, true );
-            if ( is_array( $attributes ) && isset( $attributes['id'] ) && intval( $attributes['id'] ) === $recipe_id ) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_values( array_unique( array_filter( $recipe_ids ) ) );
     }
 
     /**

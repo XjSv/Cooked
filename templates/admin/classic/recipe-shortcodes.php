@@ -414,6 +414,88 @@ defined( 'ABSPATH' ) || exit;
 
                 <hr class="cooked-hr">
 
+                <!-- [cooked-jump-to-recipe] -->
+                <div class="cooked-clearfix">
+
+                    <div class="cooked-setting-column-23">
+
+                        <h3 class="cooked-settings-title cooked-bm-0"><?php esc_html_e( 'Jump to Recipe button', 'cooked' ); ?></h3>
+                        <p class="cooked-bm-10"><?php esc_html_e( 'A button for the top of a post that shows the full recipe further down.', 'cooked' ); ?></p>
+                        <div class="cooked-bm-20 cooked-block">
+                            <input class='cooked-shortcode-field' type='text' readonly value='[cooked-jump-to-recipe]' />
+                        </div>
+
+                        <div class="cooked-clearfix">
+                            <div class="cooked-setting-column-12">
+                                <p class="cooked-bm-5"><strong>"id"</strong></p>
+                                <p class="cooked-bm-10"><?php esc_html_e( 'The recipe to jump to. Leave it out to use the first recipe in the post.', 'cooked' ); ?></p>
+                                <div class="cooked-bm-20 cooked-block">
+                                    <input class='cooked-shortcode-field' type='text' readonly value='id="123"' />
+                                </div>
+                            </div>
+                            <div class="cooked-setting-column-12">
+                                <p class="cooked-bm-5"><strong>"text"</strong></p>
+                                <p class="cooked-bm-10"><?php esc_html_e( 'The button text.', 'cooked' ); ?></p>
+                                <div class="cooked-bm-20 cooked-block">
+                                    <input class='cooked-shortcode-field' type='text' readonly value='text="Go to the recipe"' />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="cooked-setting-column-13">
+                        <p class="cooked-bm-10 cooked-tm-10"><strong class="cooked-heading"><?php esc_html_e( 'Available Variables', 'cooked' ); ?></strong></p>
+                        <p class="cooked-bm-10">
+                            <em><?php esc_html_e( 'None', 'cooked' ); ?></em>
+                        </p>
+                    </div>
+
+                </div>
+
+                <hr class="cooked-hr">
+
+                <!-- [cooked-print-recipe] -->
+                <div class="cooked-clearfix">
+
+                    <div class="cooked-setting-column-23">
+
+                        <h3 class="cooked-settings-title cooked-bm-0"><?php esc_html_e( 'Print button', 'cooked' ); ?></h3>
+                        <p class="cooked-bm-10"><?php esc_html_e( 'A button that opens the print view of the recipe.', 'cooked' ); ?></p>
+                        <div class="cooked-bm-20 cooked-block">
+                            <input class='cooked-shortcode-field' type='text' readonly value='[cooked-print-recipe]' />
+                        </div>
+
+                        <div class="cooked-clearfix">
+                            <div class="cooked-setting-column-12">
+                                <p class="cooked-bm-5"><strong>"id"</strong></p>
+                                <p class="cooked-bm-10"><?php esc_html_e( 'The recipe to print. Leave it out to use the first recipe in the post.', 'cooked' ); ?></p>
+                                <div class="cooked-bm-20 cooked-block">
+                                    <input class='cooked-shortcode-field' type='text' readonly value='id="123"' />
+                                </div>
+                            </div>
+                            <div class="cooked-setting-column-12">
+                                <p class="cooked-bm-5"><strong>"text"</strong></p>
+                                <p class="cooked-bm-10"><?php esc_html_e( 'The button text.', 'cooked' ); ?></p>
+                                <div class="cooked-bm-20 cooked-block">
+                                    <input class='cooked-shortcode-field' type='text' readonly value='text="Print this recipe"' />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="cooked-setting-column-13">
+                        <p class="cooked-bm-10 cooked-tm-10"><strong class="cooked-heading"><?php esc_html_e( 'Available Variables', 'cooked' ); ?></strong></p>
+                        <p class="cooked-bm-10">
+                            <em><?php esc_html_e( 'None', 'cooked' ); ?></em>
+                        </p>
+                    </div>
+
+                </div>
+
+                <hr class="cooked-hr">
+
                 <!-- [cooked-related-recipes] -->
                 <div class="cooked-clearfix">
 

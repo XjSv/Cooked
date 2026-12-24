@@ -67,6 +67,8 @@ class Shortcodes {
         add_shortcode( 'cooked-recipe-list', [ $this, 'cooked_recipe_list_shortcode' ] );
         add_shortcode( 'cooked-recipe-card', [ $this, 'cooked_recipe_card_shortcode' ] );
         add_shortcode( 'cooked-related-recipes', [ $this, 'cooked_related_recipes_shortcode' ] );
+        add_shortcode( 'cooked-jump-to-recipe', [ $this, 'cooked_jump_to_recipe_shortcode' ] );
+        add_shortcode( 'cooked-print-recipe', [ $this, 'cooked_print_recipe_shortcode' ] );
 
         if ( shortcode_exists( 'timer' ) ) :
             add_shortcode( 'cooked-timer', [ $this, 'cooked_timer' ] );
@@ -114,6 +116,8 @@ class Shortcodes {
             'cooked-recipe-list',
             'cooked-recipe-card',
             'cooked-related-recipes',
+            'cooked-jump-to-recipe',
+            'cooked-print-recipe',
             'cooked-categories',
             'cooked-cuisines',
             'cooked-cooking-methods',
@@ -511,6 +515,108 @@ class Shortcodes {
         );
 
         return RecipeEmbed::render( intval( $atts['id'] ), (string) $atts['layout'] );
+    }
+
+    /**
+     * [cooked-jump-to-recipe]: a link to a recipe further down the page.
+     *
+     * @since 2.0.0
+     * @param array<int|string, mixed>|string $atts    Shortcode attributes.
+     * @return string
+     */
+    public function cooked_jump_to_recipe_shortcode( $atts ) {
+        if ( is_admin() || is_feed() ) {
+            return '';
+        }
+
+        // Shortcode Attributes.
+        $atts = shortcode_atts(
+            [
+                'id'   => false,
+                'text' => '',
+            ],
+            (array) $atts
+        );
+
+        // Only the part of the post that is on this page.
+        $recipe_ids = self::published_recipes_in( get_the_content() );
+        $recipe_id  = $atts['id'] ? absint( $atts['id'] ) : (int) reset( $recipe_ids );
+        if ( ! in_array( $recipe_id, $recipe_ids, true ) ) {
+            return '';
+        }
+
+        $text = '' !== trim( (string) $atts['text'] ) ? (string) $atts['text'] : __( 'Jump to Recipe', 'cooked' );
+
+        return '<span class="cooked-jump-to-recipe"><a href="#cooked-recipe-embed-' . $recipe_id . '"><i class="cooked-icon cooked-icon-angle-down" aria-hidden="true"></i><span class="cooked-action-label">' . esc_html( $text ) . '</span></a></span>';
+    }
+
+    /**
+     * [cooked-print-recipe]: a print button for a recipe.
+     *
+     * Without an ID: the current recipe, otherwise the first recipe in the post.
+     *
+     * @since 2.0.0
+     * @param array<int|string, mixed>|string $atts    Shortcode attributes.
+     * @return string
+     */
+    public function cooked_print_recipe_shortcode( $atts ) {
+        global $recipe_settings;
+
+        if ( is_admin() ) {
+            return '';
+        }
+
+        // Shortcode Attributes.
+        $atts = shortcode_atts(
+            [
+                'id'   => false,
+                'text' => '',
+            ],
+            (array) $atts
+        );
+
+        $current_post = get_post();
+        $recipe_ids   = $current_post ? self::published_recipes_in( $current_post->post_content ) : [];
+
+        if ( $atts['id'] ) {
+            $recipe_id = absint( $atts['id'] );
+        } elseif ( ! empty( $recipe_settings['id'] ) ) {
+            $recipe_id = (int) $recipe_settings['id'];
+        } elseif ( $current_post && 'cp_recipe' === $current_post->post_type ) {
+            $recipe_id = $current_post->ID;
+        } else {
+            $recipe_id = (int) reset( $recipe_ids );
+        }
+
+        if ( ! $recipe_id || 'cp_recipe' !== get_post_type( $recipe_id ) || ! \Cooked_Recipes::status_is_readable( $recipe_id ) || ! \Cooked_Recipes::visitor_can_view( $recipe_id ) ) {
+            return '';
+        }
+
+        // With public recipes disabled, only a page that embeds the recipe can print it.
+        if ( \Cooked_Recipes::public_recipes_disabled() && ! in_array( $recipe_id, $recipe_ids, true ) ) {
+            return '';
+        }
+
+        $text = '' !== trim( (string) $atts['text'] ) ? (string) $atts['text'] : __( 'Print', 'cooked' );
+
+        return self::print_button( $recipe_id, $current_post ? $current_post->ID : 0, $text );
+    }
+
+    /**
+     * The published recipes that content embeds, in the order of the content.
+     *
+     * @param string $content Content.
+     * @return int[]
+     */
+    private static function published_recipes_in( $content ) {
+        return array_values(
+            array_filter(
+                \Cooked_Recipes::embedded_recipe_ids( $content ),
+                static function ( $recipe_id ) {
+                    return 'cp_recipe' === get_post_type( $recipe_id ) && 'publish' === get_post_status( $recipe_id );
+                }
+            )
+        );
     }
 
     /**
@@ -1244,6 +1350,18 @@ class Shortcodes {
             return;
         }
 
+        echo wp_kses_post( self::print_button( $recipe_id, get_queried_object_id(), __( 'Print', 'cooked' ) ) );
+    }
+
+    /**
+     * A print button, or an empty string when there is no page to print from.
+     *
+     * @param int    $recipe_id Recipe ID.
+     * @param int    $page_id   The page that embeds the recipe.
+     * @param string $text      Button text.
+     * @return string
+     */
+    private static function print_button( $recipe_id, $page_id, $text ) {
         $servings   = (float) esc_html( get_query_var( 'servings', false ) );
         $query_args = [
             'servings' => ! empty( $servings ) ? $servings : false,
@@ -1256,10 +1374,9 @@ class Shortcodes {
 
         // With public recipes disabled, the recipe prints from the page that embeds it.
         if ( \Cooked_Recipes::public_recipes_disabled() ) {
-            $page_id  = get_queried_object_id();
             $base_url = $page_id ? get_permalink( $page_id ) : '';
             if ( ! $base_url ) {
-                return;
+                return '';
             }
             $query_args['cooked_print'] = $recipe_id;
         } else {
@@ -1267,7 +1384,7 @@ class Shortcodes {
             $query_args['print'] = 1;
         }
 
-        echo '<span class="cooked-print"><a target="_blank" rel="nofollow" href="' . esc_url( add_query_arg( $query_args, $base_url ) ) . '" class="cooked-print-icon"><i class="cooked-icon cooked-icon-print" aria-hidden="true"></i><span class="cooked-action-label">' . esc_html__( 'Print', 'cooked' ) . '</span></a></span>';
+        return '<span class="cooked-print"><a target="_blank" rel="nofollow" href="' . esc_url( add_query_arg( $query_args, $base_url ) ) . '" class="cooked-print-icon"><i class="cooked-icon cooked-icon-print" aria-hidden="true"></i><span class="cooked-action-label">' . esc_html( $text ) . '</span></a></span>';
     }
 
     /**

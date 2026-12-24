@@ -217,12 +217,12 @@
     border-top-color: var(--cooked-color-accent-text);
 }
 
-@include cooked-dark('span.cooked-print > a', 'span.cooked-print > button') {
+@include cooked-dark('span.cooked-print > a', 'span.cooked-print > button', 'span.cooked-jump-to-recipe > a') {
     border-color: rgba(255, 255, 255, 0.18);
     color: rgba(255, 255, 255, 0.85);
 }
 
-@include cooked-dark('span.cooked-print > a:hover', 'span.cooked-print > button:hover') {
+@include cooked-dark('span.cooked-print > a:hover', 'span.cooked-print > button:hover', 'span.cooked-jump-to-recipe > a:hover') {
     border-color: rgba(255, 255, 255, 0.6);
     color: #fff;
 }

@@ -1252,6 +1252,10 @@ function checked( $checked, $current = true, $echo = true ) {
     return $result;
 }
 
+function get_the_content() {
+    return isset( $GLOBALS['post']->post_content ) ? $GLOBALS['post']->post_content : '';
+}
+
 function get_the_ID() {
     return isset( $GLOBALS['post']->ID ) ? $GLOBALS['post']->ID : 0;
 }

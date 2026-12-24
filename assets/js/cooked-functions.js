@@ -10,6 +10,7 @@ Contents:
 5. Browse Search Button
 6. Timers
 7. Full-Screen Mode
+8. Jump to Recipe
 */
 
 var cooked_loading = false;
@@ -1341,6 +1342,22 @@ var cooked_loading = false;
                 }
             });
         }
+
+        /****   8. Jump to Recipe   ****/
+
+        $(document).on('click', '.cooked-jump-to-recipe > a', function(e) {
+            var recipe = document.getElementById(this.hash.slice(1));
+
+            if (!recipe || e.ctrlKey || e.metaKey || e.shiftKey) {
+                return;
+            }
+
+            // The browser scrolls; without the focus, Tab would continue at the top of the post.
+            $(recipe).attr('tabindex', '-1').one('blur', function() {
+                $(this).removeAttr('tabindex');
+            });
+            recipe.focus({ preventScroll: true });
+        });
 	});
 
 })( jQuery );

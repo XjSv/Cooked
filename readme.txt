@@ -191,6 +191,7 @@ Major update with new admin screens and recipe editor. Update Cooked Pro to 2.0 
 * **FIX:** Settings are sanitized by field type, inline script data is escaped JSON, and loading the default template checks a nonce.
 * **NEW:** Added a Rest Time field next to Prep Time and Cook Time for time a dish spends cooling, chilling, or resting. It shows with the other recipe times, including the rest_time variable in the [cooked-info] shortcode, hides when empty, and counts toward the calculated Total Time and the totalTime in recipe structured data. Turn it on under Global Recipe Toggles.
 * **NEW:** Readers can now set any number of servings on a recipe. The servings dropdown is replaced by − and + buttons and a number field, so a recipe can be made for 3 or 7 servings, not only a quarter, half, double, or triple. Ingredient amounts, the nutrition label, and the print link update to match. The cooked_servings_switcher_options filter no longer has any effect and is deprecated.
+* **NEW:** On WordPress 6.9 or later, AI agents can search, read, scale and make shopping lists from your recipes through the MCP Adapter plugin, seeing only what their WordPress user can see. To also let them create and edit draft recipes, turn on Settings > General > AI Agents (off by default).
 
 = 1.18.1 =
 * **FIX:** Fixed bug where sites with thousands of recipes could run out of memory and show a critical error while a recipe author was logged in, on author recipe pages, or when editing the Recipe Card widget.

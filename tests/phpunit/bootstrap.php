@@ -226,8 +226,9 @@ function wp_kses_post( $data ) { return $data; }
 function wp_kses_no_null( $content, $options = null ) { return preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $content ); }
 function get_post_status_object( $status ) {
     return 'missing' === $status ? null : (object) [
-        'name'   => $status,
-        'public' => 'publish' === $status,
+        'name'     => $status,
+        'public'   => 'publish' === $status,
+        'internal' => in_array( $status, [ 'trash', 'auto-draft' ], true ),
     ];
 }
 function is_post_publicly_viewable( $post = null ) { return 'publish' === get_post( $post )->post_status; }
@@ -448,6 +449,9 @@ function wp_update_post( $postarr = [], $wp_error = false, $fire_after_hooks = t
  */
 function get_query_var( $var, $default = '' ) {
     return isset( $GLOBALS['_cooked_test_query_vars'][ $var ] ) ? $GLOBALS['_cooked_test_query_vars'][ $var ] : $default;
+}
+function set_query_var( $var, $value ) {
+    $GLOBALS['_cooked_test_query_vars'][ $var ] = $value;
 }
 function add_query_arg( $args, $url = '' ) {
     if ( is_array( $args ) ) {
@@ -718,7 +722,7 @@ function flush_rewrite_rules( $hard = true ) {
 /**
  * Additional WP stubs needed by various tests
  */
-function wp_rand( $min = 0, $max = 9999999 ) { return 1234567; }
+function wp_rand( $min = 0, $max = 9999999 ) { static $number = 1234566; return ++$number; }
 function wp_list_pluck( $list, $field, $index_key = null ) {
     $values = array_map( function ( $item ) use ( $field ) { return is_object( $item ) ? $item->$field : $item[ $field ]; }, $list );
     return null === $index_key ? $values : array_combine( wp_list_pluck( $list, $index_key ), $values );
@@ -925,6 +929,8 @@ function wp_kses_allowed_html( $context = 'post' ) {
     ];
 }
 function wp_json_encode( $data, $options = 0, $depth = 512 ) { return json_encode( $data, $options, $depth ); }
+function get_edit_post_link( $post = 0, $context = 'display' ) { return 'http://example.com/wp-admin/post.php?post=' . (int) $post . '&action=edit'; }
+function get_preview_post_link( $post = null ) { return 'http://example.com/?p=' . (int) $post . '&preview=true'; }
 function get_admin_url() { return 'http://example.com/wp-admin/'; }
 function get_the_author_meta( $field = '', $user_id = false ) { return 'Admin User'; }
 function get_the_date( $format = 'Y-m-d', $post = null ) { return '2024-01-15'; }

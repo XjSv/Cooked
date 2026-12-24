@@ -78,6 +78,7 @@ Core groups in `src/`:
 | `Frontend` | Enqueues, shortcodes, widgets |
 | `Import` | CSV and competitor importers |
 | `Integrations` | Gutenberg, Elementor, Yoast, Rank Math, Pixwell, multilingual |
+| `Abilities` | What AI agents can do with recipes, through the WordPress Abilities API (6.9+) |
 | `System` | AJAX, WP-CLI, shared functions, template loader |
 
 Pro has `Admin`, `Frontend`, `Integrations` and `Modules`. The `shopping-list` and `meal-planner` modules are the exception: their classes are still un-namespaced files in `modules/` (see `cooked-modules`).

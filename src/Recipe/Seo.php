@@ -81,7 +81,7 @@ class Seo {
      * @param string $text Text.
      * @return string
      */
-    private static function plain_text( $text ) {
+    public static function plain_text( $text ) {
         return self::decode( wp_strip_all_tags( (string) preg_replace( '~(?:\[/?)[^/\]]+/?\]~s', '', $text ) ) );
     }
 

@@ -238,6 +238,14 @@ final class Plugin {
     public $site_health;
 
     /**
+     * AI agent abilities Object.
+     *
+     * @var \Cooked\Abilities\Abilities
+     * @since 2.0.0
+     */
+    public $abilities;
+
+    /**
      * Recipe templates Object.
      *
      * @var \Cooked\Recipe\Templates
@@ -320,6 +328,7 @@ final class Plugin {
             self::$instance->pixwell         = new \Cooked_Pixwell();
             self::$instance->pro_compat      = new \Cooked\Admin\ProCompat();
             self::$instance->site_health     = new \Cooked\Admin\SiteHealth();
+            self::$instance->abilities       = new \Cooked\Abilities\Abilities();
 
             if ( is_admin() ) {
                 self::$instance->templates_screen = new \Cooked\Admin\TemplatesScreen();

@@ -1579,30 +1579,7 @@ endif;
             $recipe_args['post__not_in'] = $exclude; // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- Set by the exclude attribute.
         endif;
 
-        // Treat plus signs, commas, semicolons, double quotes and angle brackets as spaces.
-        $prep_text = str_replace( [ '+', ',', ';', '"', '<', '>' ], ' ', $text_search );
-
-        // Replace duplicate spaces.
-        $prep_text = trim( (string) preg_replace( '/\s+/', ' ', $prep_text ) );
-
-        if ( $prep_text ) :
-            // Each word adds a database join, so a longer search uses only the first ones.
-            $words     = array_slice( explode( ' ', $prep_text ), 0, self::MAX_SEARCH_WORDS );
-            $prep_text = implode( ' ', $words );
-
-            $meta_query = [ 'relation' => 'AND' ];
-            foreach ( array_unique( $words ) as $word ) :
-                $meta_query[] = [
-                    'key'     => '_recipe_settings',
-                    'value'   => $word,
-                    'compare' => 'LIKE',
-                ];
-            endforeach;
-            $recipe_args['_cooked_title'] = $prep_text;
-            $recipe_args['s']             = $prep_text;
-            $recipe_args['meta_query']    = $meta_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Recipe list filters need meta queries.
-
-        endif;
+        $recipe_args = array_merge( $recipe_args, self::search_query_args( $text_search ) );
 
         if ( ! empty( $tax_query ) ) :
             $recipe_args['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Recipe list filters by taxonomy.
@@ -1655,6 +1632,44 @@ endif;
             $recipe_settings = $previous_recipe_settings;
         // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
         }
+    }
+
+    /**
+     * The query arguments for a recipe search, to use with get().
+     *
+     * @since 2.0.0
+     * @param string $text Searched text.
+     * @return array<string, mixed> Empty when there is nothing to search for.
+     */
+    public static function search_query_args( $text ) {
+        // Treat plus signs, commas, semicolons, double quotes and angle brackets as spaces.
+        $text = str_replace( [ '+', ',', ';', '"', '<', '>' ], ' ', $text );
+
+        // Replace duplicate spaces.
+        $text = trim( (string) preg_replace( '/\s+/', ' ', $text ) );
+
+        if ( ! $text ) {
+            return [];
+        }
+
+        // Each word adds a database join, so a longer search uses only the first ones.
+        $words = array_slice( explode( ' ', $text ), 0, self::MAX_SEARCH_WORDS );
+        $text  = implode( ' ', $words );
+
+        $meta_query = [ 'relation' => 'AND' ];
+        foreach ( array_unique( $words ) as $word ) {
+            $meta_query[] = [
+                'key'     => '_recipe_settings',
+                'value'   => $word,
+                'compare' => 'LIKE',
+            ];
+        }
+
+        return [
+            '_cooked_title' => $text,
+            's'             => $text,
+            'meta_query'    => $meta_query, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Recipe list filters need meta queries.
+        ];
     }
 
     /**

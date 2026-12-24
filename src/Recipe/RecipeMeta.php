@@ -466,18 +466,36 @@ class RecipeMeta {
 			return;
         }
 
-        global $recipe_settings;
-
-        // OK, it's safe for us to validate/sanitize the data now.
-        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in meta_cleanup().
-        $recipe_settings = isset( $_POST['_recipe_settings'] ) ? self::meta_cleanup( wp_unslash( $_POST['_recipe_settings'] ) ) : [];
-        $stored_settings = get_post_meta( $post_id, '_recipe_settings', true );
-        $recipe_settings = self::keep_permitted_values( $recipe_settings, $stored_settings );
-
         if ( isset( $_POST['_cooked_template'] ) && is_string( $_POST['_cooked_template'] ) ) {
             // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only the key of an existing template is saved; sanitize_text_field() would strip percent-encoded keys.
             Templates::set_for_recipe( $post_id, wp_unslash( $_POST['_cooked_template'] ) );
         }
+
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in save_settings().
+        $this->save_settings( $post_id, isset( $_POST['_recipe_settings'] ) ? wp_unslash( $_POST['_recipe_settings'] ) : [] );
+    }
+
+    /**
+     * Sanitizes and saves recipe settings, and updates the post's excerpt and content from them.
+     *
+     * Checks which images and author details the current user may set, but not whether the user
+     * may edit the recipe: the caller does that.
+     *
+     * @since 2.0.0
+     * @param int                  $post_id   Recipe ID.
+     * @param array<string, mixed> $submitted Unslashed recipe settings.
+     * @param bool                 $partial   Whether stored settings that are not submitted stay as they are.
+     * @return void
+     */
+    public function save_settings( $post_id, $submitted, $partial = false ) {
+        global $recipe_settings;
+
+        $recipe_settings = self::meta_cleanup( $submitted );
+        $stored_settings = get_post_meta( $post_id, '_recipe_settings', true );
+        if ( $partial && is_array( $stored_settings ) ) {
+            $recipe_settings += array_diff_key( $stored_settings, $submitted );
+        }
+        $recipe_settings = self::keep_permitted_values( $recipe_settings, $stored_settings );
 
         // While the recipe follows a template, its own layout stays as it is stored.
         if ( Templates::for_recipe( $post_id ) ) {

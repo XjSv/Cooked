@@ -9,6 +9,10 @@
 
 namespace Cooked\Blocks;
 
+use Cooked\Frontend\Enqueues;
+use Cooked\Frontend\RecipeEmbed;
+use Cooked\Recipe\Templates;
+
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -34,10 +38,12 @@ class Blocks {
     public function __construct() {
         add_action( 'init', [ __CLASS__, 'register' ] );
         add_filter( 'block_categories_all', [ __CLASS__, 'add_category' ] );
+        add_action( 'enqueue_block_assets', [ __CLASS__, 'editor_styles' ] );
+        add_action( 'enqueue_block_editor_assets', [ __CLASS__, 'editor_data' ] );
     }
 
     /**
-     * Registers every compiled block and its translations.
+     * Registers every compiled block with its render method and translations.
      *
      * @return void
      */
@@ -45,12 +51,84 @@ class Blocks {
         $path     = COOKED_DIR . 'assets/blocks';
         $manifest = $path . '/blocks-manifest.php';
 
-        wp_register_block_types_from_metadata_collection( $path, $manifest );
+        wp_register_block_metadata_collection( $path, $manifest );
 
-        // Without a path, WordPress skips the bundled translations when it finds a language pack.
-        foreach ( array_keys( require $manifest ) as $block ) {
+        foreach ( array_map( 'strval', array_keys( require $manifest ) ) as $block ) {
+            $render = [ __CLASS__, 'render_' . str_replace( '-', '_', $block ) ];
+
+            register_block_type_from_metadata( $path . '/' . $block, [ 'render_callback' => $render ] );
+
+            // Without a path, WordPress skips the bundled translations when it finds a language pack.
             wp_set_script_translations( generate_block_asset_handle( 'cooked/' . $block, 'editorScript' ), 'cooked', COOKED_DIR . 'languages' );
         }
+    }
+
+    /**
+     * The Recipe block: a full recipe, as [cooked-recipe] shows it.
+     *
+     * @param array<string, mixed> $attributes Block attributes.
+     * @return string
+     */
+    public static function render_recipe( $attributes ) {
+        if ( is_admin() ) {
+            return '';
+        }
+
+        $output = RecipeEmbed::render( (int) ( $attributes['id'] ?? 0 ), (string) ( $attributes['layout'] ?? '' ), self::is_preview() );
+
+        return $output ? '<div ' . get_block_wrapper_attributes() . '>' . $output . '</div>' : '';
+    }
+
+    /**
+     * Whether a block is rendered for its writer: in the editor, or in the preview of a post.
+     *
+     * @return bool
+     */
+    private static function is_preview() {
+        $route = $GLOBALS['wp']->query_vars['rest_route'] ?? '';
+
+        return is_preview() || ( is_string( $route ) && false !== strpos( $route, '/wp/v2/block-renderer/' ) );
+    }
+
+    /**
+     * Loads the front-end styles in the editor, for the previews of the blocks.
+     *
+     * @return void
+     */
+    public static function editor_styles() {
+        if ( ! is_admin() ) {
+            return;
+        }
+
+        Enqueues::enqueue_styles();
+        Enqueues::enqueue_colors();
+    }
+
+    /**
+     * Passes the recipe templates and the Dark Mode setting to the block scripts.
+     *
+     * @return void
+     */
+    public static function editor_data() {
+        $templates = [];
+        foreach ( Templates::names() as $key => $name ) {
+            $templates[] = [
+                'value' => (string) $key,
+                'label' => $name,
+            ];
+        }
+
+        $settings = \Cooked_Settings::get();
+        $data     = [
+            'templates' => $templates,
+            'darkMode'  => \Cooked_Settings::normalize_dark_mode( $settings['dark_mode'] ?? 'off' ),
+        ];
+
+        wp_add_inline_script(
+            generate_block_asset_handle( 'cooked/recipe', 'editorScript' ),
+            'window.cookedBlocks = ' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';',
+            'before'
+        );
     }
 
     /**

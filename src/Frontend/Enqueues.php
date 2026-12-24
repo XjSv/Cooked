@@ -92,8 +92,7 @@ class Enqueues {
 
         $min = COOKED_DEV ? '' : '.min';
 
-        wp_enqueue_style( 'cooked-essentials', COOKED_URL . 'assets/css/essentials.min.css', [], COOKED_VERSION );
-        wp_enqueue_style( 'cooked-styling', COOKED_URL . 'assets/css/style.min.css', [ 'cooked-essentials' ], COOKED_VERSION );
+        self::enqueue_styles();
 
         wp_register_style( 'cooked-tom-select', COOKED_URL . 'assets/vendor/tom-select/tom-select.default' . $min . '.css', [], '2.6.2' );
         wp_register_script( 'cooked-tom-select', COOKED_URL . 'assets/vendor/tom-select/tom-select.complete' . $min . '.js', [], '2.6.2', true );
@@ -155,6 +154,27 @@ class Enqueues {
             return;
         }
 
+        self::enqueue_colors();
+    }
+
+    /**
+     * Loads the recipe styles, on the front end and in the block editor.
+     *
+     * @since 2.0.0
+     * @return void
+     */
+    public static function enqueue_styles() {
+        wp_enqueue_style( 'cooked-essentials', COOKED_URL . 'assets/css/essentials.min.css', [], COOKED_VERSION );
+        wp_enqueue_style( 'cooked-styling', COOKED_URL . 'assets/css/style.min.css', [ 'cooked-essentials' ], COOKED_VERSION );
+    }
+
+    /**
+     * Loads the colour stylesheet with the configured colours, on the front end and in the block editor.
+     *
+     * @since 2.0.0
+     * @return void
+     */
+    public static function enqueue_colors() {
         self::enqueue_colors_style( 'cooked-colors', COOKED_DIR . 'assets/css/colors.min.css', COOKED_URL . 'assets/css/colors.min.css', [ 'cooked-styling' ], COOKED_VERSION );
 
         $settings = \Cooked_Settings::get();

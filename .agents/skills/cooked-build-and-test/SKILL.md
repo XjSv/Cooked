@@ -119,9 +119,10 @@ Cooked runs in any theme, light or dark, with any base text size:
 
 ### Blocks
 
-Each block of Cooked is a folder in `blocks-src/` with a `block.json`, compiled by `@wordpress/scripts`. `Cooked\Blocks\Blocks` registers every block in `assets/blocks/`, so a new one needs no PHP to show up. The compiled files are committed.
+Each block of Cooked is a folder in `blocks-src/` with a `block.json`, compiled by `@wordpress/scripts`. `Cooked\Blocks\Blocks` registers every block in `assets/blocks/` and renders it with its `render_{folder}()` method (`-` becomes `_`), which calls the same code as the block's shortcode. The compiled files are committed.
 
 - `apiVersion` 3 and category `cooked`. The post editor is an iframe: use the block's own element, never the global `document`.
+- WordPress runs the shortcodes in a block's output once more. Write a shortcode that is only text with `&#91;` and `&#93;`.
 - Script translations are JSON files in `languages/`, made by `bun run i18n:make-json`. They come from `assets/blocks/`, so build before `bun run i18n`.
 
 ### Third-party libraries

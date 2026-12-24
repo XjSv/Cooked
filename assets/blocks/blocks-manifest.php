@@ -14,6 +14,18 @@ return array(
 			'cooking'
 		),
 		'textdomain' => 'cooked',
+		'attributes' => array(
+			'id' => array(
+				'type' => 'number'
+			),
+			'layout' => array(
+				'type' => 'string',
+				'default' => ''
+			)
+		),
+		'usesContext' => array(
+			'postId'
+		),
 		'supports' => array(
 			'html' => false
 		),

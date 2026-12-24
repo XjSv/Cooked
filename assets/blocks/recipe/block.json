@@ -11,6 +11,18 @@
     "cooking"
   ],
   "textdomain": "cooked",
+  "attributes": {
+    "id": {
+      "type": "number"
+    },
+    "layout": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "usesContext": [
+    "postId"
+  ],
   "supports": {
     "html": false
   },

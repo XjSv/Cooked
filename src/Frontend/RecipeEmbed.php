@@ -75,7 +75,7 @@ class RecipeEmbed {
         $status            = $preview ? self::preview_status( $recipe_id ) : 'publish';
         $embedded_settings = \Cooked_Recipes::get( $recipe_id, true, false, false, false, $status );
         if ( empty( $embedded_settings ) ) {
-            $output = wpautop( '<strong>[cooked-recipe id="' . $recipe_id . '"]</strong><br><em>' . __( '(recipe not found or in draft status)', 'cooked' ) . '</em>' );
+            $output = wpautop( '<strong>' . self::shortcode_text( $recipe_id ) . '</strong><br><em>' . __( '(recipe not found or in draft status)', 'cooked' ) . '</em>' );
 
             return $output ? self::wrap( $output, $recipe_id ) : $output;
         }
@@ -175,17 +175,26 @@ class RecipeEmbed {
     }
 
     /**
+     * The recipe's shortcode as text. WordPress runs the shortcodes in a block's output, so the brackets are encoded.
+     *
+     * @param int $recipe_id Recipe ID.
+     * @return string
+     */
+    private static function shortcode_text( $recipe_id ) {
+        return '&#91;cooked-recipe id="' . $recipe_id . '"&#93;';
+    }
+
+    /**
      * Message shown instead of a recipe that embeds itself.
      *
      * @param int $recipe_id Recipe ID.
      * @return string
      */
     private static function blocked_message( $recipe_id ) {
-        $shortcode = '[cooked-recipe id="' . $recipe_id . '"]';
-        $message   = '<em>' . sprintf(
+        $message = '<em>' . sprintf(
             /* translators: %s: recipe embed shortcode */
             __( 'This recipe could not be displayed because it is set up to include itself (containing shortcode %s). Remove the duplicate recipe embed from the Recipe Template.', 'cooked' ),
-            $shortcode
+            self::shortcode_text( $recipe_id )
         ) . '</em>';
 
         $message = apply_filters( 'cooked_recipe_embed_blocked_message', $message, $recipe_id, self::$stack );

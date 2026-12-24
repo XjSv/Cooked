@@ -101,6 +101,14 @@ class RecipeEmbedTest extends FilterTestCase {
         $this->assertStringNotContainsString( 'LAYOUT', $output );
     }
 
+    public function test_the_message_for_a_missing_recipe_holds_no_shortcode_that_would_run_again() {
+        $GLOBALS['_cooked_test_posts'] = [];
+
+        $output = RecipeEmbed::render( 41 );
+        $this->assertStringContainsString( '&#91;cooked-recipe id="41"&#93;', $output );
+        $this->assertStringNotContainsString( '[cooked-recipe', $output );
+    }
+
     /**
      * @dataProvider embedding_content
      */

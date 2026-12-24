@@ -1976,7 +1976,7 @@ endif;
         $recipe_settings = $settings; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
         $markup          = '<div id="cooked-fsm-' . $recipe_id . '" class="cooked-fsm" data-recipe-id="' . $recipe_id . '">';
         $markup         .= do_shortcode( self::fsm_content() );
-        $markup         .= '<div class="cooked-fsm-top">' . esc_html( $settings['title'] ) . '<a href="#" class="cooked-close-fsm"><i class="cooked-icon cooked-icon-close"></i></a></div>';
+        $markup         .= '<div class="cooked-fsm-top">' . esc_html( $settings['title'] ) . '<a href="#" class="cooked-close-fsm" aria-label="' . esc_attr__( 'Close', 'cooked' ) . '"><i class="cooked-icon cooked-icon-close" aria-hidden="true"></i></a></div>';
         $markup         .= '<div class="cooked-fsm-mobile-nav">';
         $markup         .= '<a href="#ingredients" data-nav-id="ingredients" class="cooked-fsm-nav-ingredients cooked-active">' . __( 'Ingredients', 'cooked' ) . '</a>';
         $markup         .= '<a href="#directions" data-nav-id="directions" class="cooked-fsm-nav-directions">' . __( 'Directions', 'cooked' ) . '</a>';

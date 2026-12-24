@@ -982,6 +982,8 @@ var cooked_loading = false;
 
         /****   6. Timers   ****/
         function init_cooked_timers(Cooked_Timers) {
+            Cooked_Timers.attr('tabindex', '0');
+
             Cooked_Timers.on('click', function(e) {
                 e.preventDefault();
 
@@ -1251,7 +1253,7 @@ var cooked_loading = false;
             var noSleep = new NoSleep();
 
             // The button is a span, so Enter and Space open it as a click does.
-            $_Cooked_FSM_Button.on('keydown', function(e) {
+            $_Cooked_FSM_Button.attr('tabindex', '0').on('keydown', function(e) {
                 if ('Enter' === e.key || ' ' === e.key) {
                     e.preventDefault();
                     $(this).trigger('click');
@@ -1261,6 +1263,7 @@ var cooked_loading = false;
             $_Cooked_FSM_Button.on('click', function(e) {
                 e.preventDefault();
 
+                var FSM_Button = this;
                 var FSM_Template = document.getElementById('cooked-fsm-template-' + $(this).data('recipe-id'));
 
                 if (!FSM_Template) {
@@ -1272,7 +1275,8 @@ var cooked_loading = false;
                 var New_FSM_Container = $(FSM_Template.content.firstElementChild).clone().appendTo('body');
 
                 setTimeout(function() {
-                    New_FSM_Container.addClass('cooked-visible');
+                    New_FSM_Container.addClass('cooked-visible').attr('tabindex', '-1');
+                    New_FSM_Container[0].focus({ preventScroll: true });
                 }, 10);
 
                 setTimeout(function() {
@@ -1283,6 +1287,8 @@ var cooked_loading = false;
                 var Cooked_Ingredient_Boxes = New_FSM_Container.find('.cooked-ingredient-checkbox');
                 init_cooked_timers(Cooked_Timers);
                 init_cooked_ingredients(Cooked_Ingredient_Boxes);
+                // wp_kses_post() strips aria-checked from this copy, and tabindex before WordPress 7.1.
+                New_FSM_Container.find('.cooked-directions-checkable .cooked-direction-number').attr({ tabindex: '0', 'aria-checked': 'false' });
                 apply_cooked_progress($(this).data('recipe-id'));
 
                 // Enable wake lock aka "Hands Free Cooking Mode" (Keeps the screen from going dark).
@@ -1292,6 +1298,8 @@ var cooked_loading = false;
                     e.preventDefault();
                     New_FSM_Container.removeClass('cooked-active');
                     $('body').removeClass('cooked-noscroll cooked-fsm-active');
+                    FSM_Button.focus({ preventScroll: true });
+                    $(document).off('keydown.cookedFSM');
 
                     // Disable wake lock aka "Hands Free Cooking Mode".
                     noSleep.disable();
@@ -1299,6 +1307,13 @@ var cooked_loading = false;
                     setTimeout(function() {
                         New_FSM_Container.remove();
                     }, 350);
+                });
+
+                // On the document, as a timer block outside Cook Mode can have the focus.
+                $(document).on('keydown.cookedFSM', function(e) {
+                    if ('Escape' === e.key) {
+                        New_FSM_Container.find('.cooked-close-fsm').trigger('click');
+                    }
                 });
             });
 

@@ -91,6 +91,50 @@ test('the page and Cook Mode show the same ticks', async ({ page }) => {
   await expect(recipe.count).toHaveText('1');
 });
 
+test('Cook Mode, its steps and its timers work with a keyboard', async ({ page }) => {
+  // WordPress before 7.1 strips tabindex from the button and from Cook Mode.
+  await page.route(/post_type=cp_recipe/, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace(/ tabindex="0"/g, '') });
+  });
+  await openRecipe(page);
+  const button = page.locator('.cooked-fsm-button').first();
+  const dialog = page.locator('.cooked-fsm.cooked-active');
+  const cookMode = inCookMode(page);
+  await expect(button).toHaveAttribute('tabindex', '0');
+
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeFocused();
+  // The first Tab lands inside Cook Mode, not on the page behind it.
+  await page.keyboard.press('Tab');
+  await expect(dialog.getByRole('checkbox').first()).toBeFocused();
+
+  const step = cookMode.steps.first();
+  await expect(step).toHaveAttribute('aria-checked', 'false');
+  await step.focus();
+  await page.keyboard.press('Space');
+  await expect(step).toBeChecked();
+  await expect(step).toBeFocused();
+
+  await dialog.locator('.cooked-timer > a').first().focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#cooked-timers-wrap .cooked-timer-block')).toHaveCount(1);
+
+  await dialog.getByRole('link', { name: 'Close', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.cooked-fsm')).toHaveCount(0);
+  await expect(button).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeFocused();
+  // Escape also closes it while a running timer has the focus.
+  await page.locator('#cooked-timers-wrap .cooked-timer-close').focus();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.cooked-fsm')).toHaveCount(0);
+  await expect(button).toBeFocused();
+});
+
 test('Clear resets ingredients and steps, and keeps keyboard focus', async ({ page }) => {
   await openRecipe(page);
   const recipe = onPage(page);

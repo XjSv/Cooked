@@ -20,6 +20,10 @@
     display: block;
 }
 
+.cooked-fsm:focus {
+    outline: none;
+}
+
 .cooked-fsm.cooked-active {
     opacity: 1;
     transform: scale(1);

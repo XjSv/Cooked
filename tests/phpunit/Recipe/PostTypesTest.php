@@ -179,6 +179,46 @@ class PostTypesTest extends TestCase {
         $this->assertFalse( Cooked_Post_Types::is_disabled_category_archive() );
     }
 
+    public function test_browse_page_title_changes_only_outside_menus() {
+        $saved = $GLOBALS['_cooked_test_filters'] ?? [];
+
+        $GLOBALS['_cooked_test_filters'] = [];
+        $GLOBALS['_cooked_settings']     = [ 'browse_page' => 50 ];
+        $GLOBALS['_cooked_test_is_page'] = true;
+        $GLOBALS['_cooked_test_terms']   = [
+            (object) [
+                'term_id'  => 3,
+                'slug'     => 'soup',
+                'name'     => 'Soup',
+                'taxonomy' => 'cp_recipe_category',
+            ],
+        ];
+        $GLOBALS['wp_query']             = (object) [ 'query' => [ 'cp_recipe_category' => 'soup' ] ];
+
+        new Cooked_Post_Types();
+
+        // An empty menu location stops here, without the hooks for the menu's items.
+        apply_filters( 'pre_wp_nav_menu', null, (object) [] );
+        $this->assertSame( 'Soup', apply_filters( 'the_title', 'Recipes', 50 ) );
+
+        $pairs = [
+            'pre_wp_setup_nav_menu_item' => 'wp_setup_nav_menu_item',
+            'wp_nav_menu_objects'        => 'wp_nav_menu_items',
+            'wp_list_pages_excludes'     => 'wp_list_pages',
+        ];
+
+        foreach ( $pairs as $start => $end ) {
+            $this->assertSame( [ 'value' ], apply_filters( $start, [ 'value' ] ) );
+            $this->assertSame( 'Recipes', apply_filters( 'the_title', 'Recipes', 50 ), $start );
+
+            $this->assertSame( 'value', apply_filters( $end, 'value' ) );
+            $this->assertSame( 'Soup', apply_filters( 'the_title', 'Recipes', 50 ), $end );
+        }
+
+        $GLOBALS['_cooked_test_filters'] = $saved;
+        unset( $GLOBALS['_cooked_test_is_page'], $GLOBALS['_cooked_test_terms'], $GLOBALS['wp_query'] );
+    }
+
     /**
      * @param string[] $advanced Options that are on.
      * @param string   $archive  category, recipe or none.

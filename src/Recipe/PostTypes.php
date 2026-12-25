@@ -52,34 +52,40 @@ class PostTypes {
         // Taxonomy Titles.
         add_filter( 'document_title_parts', [ &$this, 'category_document_title' ] );
         add_filter( 'the_title', [ &$this, 'taxonomy_page_title' ], 10, 2 );
-        add_filter( 'pre_wp_nav_menu', [ &$this, 'disable_taxonomy_page_title' ] );
-        add_filter( 'wp_nav_menu_items', [ &$this, 'enable_taxonomy_page_title' ] );
         add_filter( 'wp_title', [ &$this, 'taxonomy_meta_title' ], 10 );
+
+        // Each pair of hooks always runs together, also when a menu location is empty.
+        add_filter( 'pre_wp_setup_nav_menu_item', [ &$this, 'disable_taxonomy_page_title' ] );
+        add_filter( 'wp_setup_nav_menu_item', [ &$this, 'enable_taxonomy_page_title' ] );
+        add_filter( 'wp_nav_menu_objects', [ &$this, 'disable_taxonomy_page_title' ] );
+        add_filter( 'wp_nav_menu_items', [ &$this, 'enable_taxonomy_page_title' ] );
+        add_filter( 'wp_list_pages_excludes', [ &$this, 'disable_taxonomy_page_title' ] );
+        add_filter( 'wp_list_pages', [ &$this, 'enable_taxonomy_page_title' ] );
 
         // Add a post display state for special pages.
         add_filter( 'display_post_states', [ &$this, 'add_display_post_states' ], 10, 2 );
     }
 
     /**
-     * Stops the category title replacing page titles inside navigation menus.
+     * Stops the category title replacing page titles inside navigation menus and page lists.
      *
-     * @param mixed $nav_menu Menu output.
+     * @param mixed $value Filtered value.
      * @return mixed
      */
-    public function disable_taxonomy_page_title( $nav_menu ) {
+    public function disable_taxonomy_page_title( $value ) {
         remove_filter( 'the_title', [ &$this, 'taxonomy_page_title' ], 10 );
-        return $nav_menu;
+        return $value;
     }
 
     /**
-     * Restores the category page title after a navigation menu is built.
+     * Restores the category page title after a navigation menu or page list.
      *
-     * @param mixed $items Menu items.
+     * @param mixed $value Filtered value.
      * @return mixed
      */
-    public function enable_taxonomy_page_title( $items ) {
+    public function enable_taxonomy_page_title( $value ) {
         add_filter( 'the_title', [ &$this, 'taxonomy_page_title' ], 10, 2 );
-        return $items;
+        return $value;
     }
 
     /**

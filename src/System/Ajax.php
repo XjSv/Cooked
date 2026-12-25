@@ -843,7 +843,7 @@ class Ajax {
 
     /**
      * Parses Bulk Add lines into ingredients (amount, unit, name). A line that starts with a range,
-     * such as "2-3 cloves garlic", stays whole as the name and is marked with `range`.
+     * such as "2-3 cloves garlic" or "2 to 3 cloves garlic", stays whole as the name and is marked with `range`.
      *
      * @return void
      */
@@ -887,6 +887,10 @@ class Ajax {
         );
 
         $units_pattern = '/^(' . implode( '|', $escaped ) . ')\.?(?:\s*([,;:])\s*|\s+)/iu';
+
+        /* translators: words between the two numbers of a range, such as "2 to 3" or "2 or 3". Separate them with commas. */
+        $range_words   = array_filter( array_map( 'trim', explode( ',', 'to,or,' . __( 'to, or', 'cooked' ) ) ) );
+        $range_pattern = '/^(?:' . implode( '|', array_map( fn( $word ) => preg_quote( $word, '/' ), $range_words ) ) . ')\s+\d/iu';
 
         $fractions    = \Cooked_Measurements::get_fraction_array();
         $fraction_map = [];
@@ -933,7 +937,7 @@ class Ajax {
                 $raw    = trim( substr( $raw, strlen( $match[0] ) ) );
             }
 
-            if ( \Cooked_Measurements::is_range( $amount ) ) {
+            if ( \Cooked_Measurements::is_range( $amount ) || ( '' !== $amount && preg_match( $range_pattern, $raw ) ) ) {
                 $parsed[ $index ] = [
                     'amount'      => '',
                     'measurement' => '',

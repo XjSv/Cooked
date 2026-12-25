@@ -66,6 +66,13 @@
     border-radius: 4px;
 }
 
+.cooked-paste-recipe {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
 .cooked-rows__row {
     margin-bottom: 8px;
 }

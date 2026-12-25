@@ -9,7 +9,7 @@ import Rows from './rows';
 
 const { measurements = [] } = window.cookedBlocks ?? {};
 
-const RANGE_WARNING = __( 'Ranges are not supported as an amount. Enter one amount (e.g. 2) and put the range in the item name.', 'cooked' );
+export const RANGE_WARNING = __( 'Ranges are not supported as an amount. Enter one amount (e.g. 2) and put the range in the item name.', 'cooked' );
 
 // The same check as in the recipe editor (cooked-bulk-add.js).
 const isRange = ( amount ) => /[\d\u00BC-\u00BE\u2150-\u215E]\s*[-\u2013\u2014]\s*[\d\u00BC-\u00BE\u2150-\u215E]/.test( amount ?? '' );

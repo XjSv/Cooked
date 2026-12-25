@@ -8,7 +8,7 @@ import { newRow } from './rows';
 const { ajaxUrl, bulkAddNonce } = window.cookedBlocks ?? {};
 
 // The list markers that Bulk Add in the recipe editor removes (cooked-bulk-add.js).
-const MARKER = /^(\d+\)\s+|\d+\.\s+|[a-z]+\)\s+|[•·\-*]\s+|[A-Z]+\.\s+|[IVX]+\.\s+)/;
+export const MARKER = /^(\d+\)\s+|\d+\.\s+|[a-z]+\)\s+|[•·\-*]\s+|[A-Z]+\.\s+|[IVX]+\.\s+)/;
 
 const toLines = ( text ) =>
     text

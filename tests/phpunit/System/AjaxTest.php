@@ -321,6 +321,23 @@ class AjaxTest extends TestCase {
         }, $parsed ) );
     }
 
+    public function test_bulk_ingredients_recognize_a_range_in_words() {
+        $GLOBALS['_cooked_test_logged_in'] = true;
+        $GLOBALS['_cooked_test_json']      = [];
+        $_POST = [ 'nonce' => 'x', 'lines' => [ '2 to 3 cloves garlic', '1 or 2 eggs', '2 tortillas', '1 orange', 'salt to taste' ] ];
+
+        ( new ReflectionClass( Cooked_Ajax::class ) )->newInstanceWithoutConstructor()->parse_bulk_ingredients();
+        $parsed = $GLOBALS['_cooked_test_json'][0]['data']['parsed'];
+        $_POST  = [];
+        unset( $GLOBALS['_cooked_test_json'] );
+
+        $this->assertSame( [ '', '', '2', '1', '' ], array_column( $parsed, 'amount' ) );
+        $this->assertSame( [ '2 to 3 cloves garlic', '1 or 2 eggs', 'tortillas', 'orange', 'salt to taste' ], array_column( $parsed, 'name' ) );
+        $this->assertSame( [ true, true, false, false, false ], array_map( function ( $row ) {
+            return ! empty( $row['range'] );
+        }, $parsed ) );
+    }
+
     public function test_bulk_ingredients_read_every_fraction_symbol() {
         $fractions = [ '¼' => '1/4', '½' => '1/2', '¾' => '3/4', '⅓' => '1/3', '⅔' => '2/3', '⅕' => '1/5', '⅖' => '2/5', '⅗' => '3/5', '⅘' => '4/5', '⅙' => '1/6', '⅚' => '5/6', '⅛' => '1/8', '⅜' => '3/8', '⅝' => '5/8', '⅞' => '7/8' ];
         $lines     = [];

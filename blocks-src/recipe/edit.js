@@ -11,6 +11,8 @@ import icon from '../icon';
 import usePreviewProps from '../preview-props';
 import { firstRecipeInPost, hasUnsavedChanges, loadRecipe, replaceRecipe, useCurrentEdits, useIsFirstOfRecipe } from '../recipe-edits';
 import Categories from '../recipe-form/categories';
+import { RANGE_WARNING } from '../recipe-form/ingredients';
+import PasteRecipe from './paste-recipe';
 import RecipeSelect, { useRecipe } from './recipe-select';
 import UsageNotice from './usage-notice';
 
@@ -59,6 +61,8 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
     const [ isEditing, setIsEditing ] = useState( false );
     const [ isBusy, setIsBusy ] = useState( false );
     const [ error, setError ] = useState( '' );
+    const [ isPasting, setIsPasting ] = useState( false );
+    const [ ranges, setRanges ] = useState( [] );
 
     const post = useEditedPost( clientId );
     const viewed = useRecipe( id );
@@ -99,16 +103,19 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
         }
         setIsBusy( false );
     };
-    const create = ( copy ) =>
+    const create = ( { copy, parse } = {} ) =>
         run( async () => {
+            const pasted = await parse?.();
             const { id: created, title: copyTitle } = await apiFetch( { path: '/cooked/v2/post-recipes', method: 'POST', data: { post: post.id, copy } } );
             await loadRecipe( created );
             if ( copy ) {
                 // Unsaved changes go to the copy, and the original stays as it is.
                 replaceRecipe( copy, { id: created, edits: { ...( hasUnsavedChanges( copy ) && edits ), title: copyTitle } } );
             } else {
-                setAttributes( { id: created, edits: undefined } );
+                setAttributes( { id: created, edits: pasted?.values } );
             }
+            setRanges( pasted?.ranges ?? [] );
+            setIsPasting( false );
             setIsEditing( true );
         } );
     const edit = () =>
@@ -136,20 +143,29 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
                     label={ title }
                     instructions={ canCreateHere ? __( 'Create a recipe here, or choose one you already have.', 'cooked' ) : undefined }
                 >
-                    <Flex direction="column" gap={ 4 }>
-                        { canCreateHere && (
-                            <div>
-                                <Button __next40pxDefaultSize variant="primary" isBusy={ isBusy } disabled={ isBusy } accessibleWhenDisabled onClick={ () => create() }>
-                                    { __( 'Create a recipe', 'cooked' ) }
-                                </Button>
-                            </div>
-                        ) }
-                        <RecipeSelect
-                            label={ __( 'Choose a recipe', 'cooked' ) }
-                            placeholder={ __( 'Search recipes', 'cooked' ) }
-                            onChange={ choose }
-                        />
-                    </Flex>
+                    { isPasting ? (
+                        <PasteRecipe isBusy={ isBusy } onCreate={ ( parse ) => create( { parse } ) } onClose={ () => setIsPasting( false ) } />
+                    ) : (
+                        <Flex direction="column" gap={ 4 }>
+                            { canCreateHere && (
+                                <Flex justify="flex-start" gap={ 2 } wrap>
+                                    <Button __next40pxDefaultSize variant="primary" isBusy={ isBusy } disabled={ isBusy } accessibleWhenDisabled onClick={ () => create() }>
+                                        { __( 'Create a recipe', 'cooked' ) }
+                                    </Button>
+                                    { ! isPart && (
+                                        <Button __next40pxDefaultSize variant="secondary" disabled={ isBusy } accessibleWhenDisabled onClick={ () => setIsPasting( true ) }>
+                                            { __( 'Paste a recipe', 'cooked' ) }
+                                        </Button>
+                                    ) }
+                                </Flex>
+                            ) }
+                            <RecipeSelect
+                                label={ __( 'Choose a recipe', 'cooked' ) }
+                                placeholder={ __( 'Search recipes', 'cooked' ) }
+                                onChange={ choose }
+                            />
+                        </Flex>
+                    ) }
                 </Placeholder>
             </div>
         );
@@ -188,6 +204,16 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
                 </PanelBody>
             </InspectorControls>
             { errorNotice }
+            { ranges.length > 0 && (
+                <Notice status="warning" onRemove={ () => setRanges( [] ) }>
+                    { RANGE_WARNING }
+                    <ul className="cooked-recipe-usage">
+                        { ranges.map( ( line, index ) => (
+                            <li key={ index }>{ line }</li>
+                        ) ) }
+                    </ul>
+                </Notice>
+            ) }
             { isFirst && lockedBy && (
                 <Notice status="warning" isDismissible={ false }>
                     {
@@ -216,7 +242,7 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
                     id={ id }
                     postId={ post.id }
                     isCreatedHere={ editable.cooked_recipe_info?.post === post.id }
-                    onCopy={ canCreate ? () => create( id ) : null }
+                    onCopy={ canCreate ? () => create( { copy: id } ) : null }
                     isBusy={ isBusy }
                 />
             ) }

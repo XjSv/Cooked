@@ -31,7 +31,7 @@ Taxonomy registration is filterable via `cooked_taxonomies`.
 
 ## Recipe Meta Structure
 
-The recipe's fields are stored in a single post meta key: `_recipe_settings` (serialized array). The template a recipe follows has its own key (`_cooked_template`, see [Recipe Templates](#recipe-templates)), and so do Pro's rating and favorite totals (`_recipe_rating`, `_recipe_favorites`).
+The recipe's fields are stored in a single post meta key: `_recipe_settings` (serialized array). The template a recipe follows has its own key (`_cooked_template`, see [Recipe Templates](#recipe-templates)), and so do Pro's rating and favorite totals (`_recipe_rating`, `_recipe_favorites`). Two more are written only by the server: `_cooked_parent_post`, the post a recipe was [created in](#recipes-in-posts), and `_cooked_import_source`, the plugin and ID an imported recipe comes from (`wp_recipe_maker:123`).
 
 ```php
 $recipe_settings = get_post_meta( $post_id, '_recipe_settings', true );
@@ -175,6 +175,31 @@ Templates::names();                                  // Key => name, for a menu
 - Changing templates needs `edit_cooked_default_template`. Choosing one for a recipe only needs permission to edit that recipe.
 - `Templates::show_with()` shows a recipe with another template without saving anything. The preview (`?cooked_template_preview=<key>`) and `[cooked-recipe layout="<key>"]` use it.
 - The update to 2.0.0 made templates from the layouts of older recipes (`Updates::move_recipe_layouts_to_templates()`, also a tool). A recipe without the meta has not been through it.
+
+## Recipes in Posts
+
+A block or shortcode only holds the ID of a normal `cp_recipe`, never recipe data. The Recipe block and the blocks for parts of a recipe edit that recipe through the REST API (`src/Blocks/`, no old names):
+
+| What | Where |
+|------|-------|
+| Read and save the settings | Field `cooked_recipe` of `/wp/v2/cooked_recipe/<id>`, only with `context=edit` (`RecipeField`) |
+| Create or copy | `POST /cooked/v2/post-recipes` with `post`, and `copy` for a copy (`PostRecipes`) |
+| Posts that show a recipe | `GET /cooked/v2/post-recipes/<id>/posts` |
+
+- `cooked_recipe` reads the raw meta, not `get_settings()`. Ingredients and directions are lists whose items have a `key`. Send back the keys and any item fields you do not know, because Pro stores its own there. Settings that are not submitted stay as they are.
+- A new recipe is an `auto-draft` until the post is saved.
+- Publishing a post publishes the draft recipes in its content whose `_cooked_parent_post` is that post, and no others. Never write that key from submitted data: it would let someone publish another user's draft.
+- `PostRecipes::post_url( $id )` is the post search engines should show instead of the recipe's page, or empty (setting `post_recipe_url`).
+
+Which recipes a content has, in `Cooked_Recipes`:
+
+| Method | Finds |
+|--------|-------|
+| `embedded_recipe_ids( $content )` | Recipes shown in full. Decides what may be printed when public recipes are disabled |
+| `shown_recipe_ids( $content )` | Also recipes shown only in parts |
+| `recipes_in_content( $content )` | Every shortcode and block, with its part |
+
+Cards, lists and roundups only link to recipes, so none of these methods return them.
 
 ## Querying Recipes
 

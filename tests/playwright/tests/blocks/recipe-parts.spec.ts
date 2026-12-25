@@ -137,6 +137,17 @@ test.describe('Blocks for parts of a recipe', () => {
     await expect(page.locator(`#cooked-recipe-${id}-details`).first()).toBeFocused();
   });
 
+  test('changing the servings changes every part', async ({ page }) => {
+    const id = createRecipe();
+    const post = create('post', 'publish', ['details', 'ingredients'].map((name) => block(`recipe-${name}`, { id })).join('\n'));
+    await page.goto(`/?p=${post}`);
+    const amount = page.locator('.cooked-recipe-ingredients .cooked-ing-amount').first();
+    await expect(amount).toHaveAttribute('data-decimal', '2');
+    await page.goto(`/?p=${post}&servings=8`);
+    await expect(amount).toHaveAttribute('data-decimal', '4');
+    await expect(page.locator('.cooked-recipe-details input[type="number"], .cooked-servings input').first()).toHaveValue('8');
+  });
+
   test('the full recipe on the page leaves one schema', async ({ page }) => {
     const id = createRecipe();
     const post = create('post', 'publish', ['recipe-ingredients', 'recipe-directions', 'recipe'].map((name) => block(name, { id })).join('\n'));

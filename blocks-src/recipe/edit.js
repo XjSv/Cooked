@@ -3,7 +3,7 @@ import { BlockControls, InspectorControls, store as blockEditorStore } from '@wo
 import { Button, Disabled, ExternalLink, Flex, Notice, PanelBody, Placeholder, ToolbarButton, ToolbarGroup } from '@wordpress/components';
 import { store as coreStore } from '@wordpress/core-data';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import ServerSideRender from '@wordpress/server-side-render';
 
@@ -63,6 +63,8 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
     const [ error, setError ] = useState( '' );
     const [ isPasting, setIsPasting ] = useState( false );
     const [ ranges, setRanges ] = useState( [] );
+    const content = useRef();
+    const focus = useRef();
 
     const post = useEditedPost( clientId );
     const viewed = useRecipe( id );
@@ -79,6 +81,15 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
     }, [ post.id ] );
     useCurrentEdits( clientId, id );
 
+    // The button that had the focus is gone after these changes.
+    useEffect( () => {
+        const target = focus.current && content.current?.querySelector( focus.current );
+        if ( target ) {
+            target.focus();
+            focus.current = undefined;
+        }
+    }, [ id, isEditing, isPasting ] );
+
     const editable = useSelect(
         ( select ) => {
             const { canUser, getEntityRecord } = select( coreStore );
@@ -91,7 +102,7 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
     );
     const recipe = editable ?? viewed;
 
-    const blockProps = usePreviewProps();
+    const blockProps = usePreviewProps( content );
 
     const run = async ( task ) => {
         setIsBusy( true );
@@ -108,6 +119,7 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
             const pasted = await parse?.();
             const { id: created, title: copyTitle } = await apiFetch( { path: '/cooked/v2/post-recipes', method: 'POST', data: { post: post.id, copy } } );
             await loadRecipe( created );
+            focus.current = '.cooked-recipe-form__title input';
             if ( copy ) {
                 // Unsaved changes go to the copy, and the original stays as it is.
                 replaceRecipe( copy, { id: created, edits: { ...( hasUnsavedChanges( copy ) && edits ), title: copyTitle } } );
@@ -118,6 +130,10 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
             setIsPasting( false );
             setIsEditing( true );
         } );
+    const cancelPaste = () => {
+        focus.current = '.cooked-recipe__paste';
+        setIsPasting( false );
+    };
     const edit = () =>
         run( async () => {
             await loadRecipe( id );
@@ -144,7 +160,7 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
                     instructions={ canCreateHere ? __( 'Create a recipe here, or choose one you already have.', 'cooked' ) : undefined }
                 >
                     { isPasting ? (
-                        <PasteRecipe isBusy={ isBusy } onCreate={ ( parse ) => create( { parse } ) } onClose={ () => setIsPasting( false ) } />
+                        <PasteRecipe isBusy={ isBusy } onCreate={ ( parse ) => create( { parse } ) } onClose={ cancelPaste } />
                     ) : (
                         <Flex direction="column" gap={ 4 }>
                             { canCreateHere && (
@@ -153,7 +169,14 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
                                         { __( 'Create a recipe', 'cooked' ) }
                                     </Button>
                                     { ! isPart && (
-                                        <Button __next40pxDefaultSize variant="secondary" disabled={ isBusy } accessibleWhenDisabled onClick={ () => setIsPasting( true ) }>
+                                        <Button
+                                            __next40pxDefaultSize
+                                            className="cooked-recipe__paste"
+                                            variant="secondary"
+                                            disabled={ isBusy }
+                                            accessibleWhenDisabled
+                                            onClick={ () => setIsPasting( true ) }
+                                        >
                                             { __( 'Paste a recipe', 'cooked' ) }
                                         </Button>
                                     ) }

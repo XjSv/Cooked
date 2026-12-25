@@ -23,6 +23,10 @@ Be sure to check out the **[Live Preview](https://wordpress.org/plugins/cooked/?
 
 Using the drag & drop recipe builder, you can create your recipes quickly and without limitations. Add ingredients, directions — and then add a gallery, nutrition facts, cooking times and much more.
 
+= Write recipes where you write your posts =
+
+Add the Recipe block to a post and write the recipe right there, or paste a whole recipe as text and let Cooked sort out the ingredients and directions. The recipe is saved and published with your post, and it still shows up in your recipe browser, search and print view.
+
 = Google-friendly =
 
 Cooked automatically adds Google-ready Recipe structured data (JSON-LD, schema.org) to every recipe you publish, including ingredients, step-by-step instructions, times and nutrition, so your recipes can show up as rich results in search.
@@ -40,6 +44,9 @@ Your readers can scale servings up or down and switch between Metric and US Cust
 Most recipe plugins require that you purchase a PRO version for features like nutrition facts, galleries, powerful searching, timers, etc. The standard version of Cooked includes all of these. Here's what you get out of the box:
 
 * Drag & drop recipe builder with section headings and Bulk Add for ingredients and directions.
+* 16 blocks for the block editor: create, edit and show recipes in your posts, in full or in parts, such as only the ingredients.
+* Recipe roundups with your own notes and ItemList schema for Google.
+* Jump to Recipe and Print buttons for your posts.
 * Google Recipe schema (JSON-LD) on every recipe.
 * Responsive recipe grid that adapts to any screen size.
 * Servings switcher and Metric / US Customary unit conversion, with kitchen-friendly rounding.
@@ -99,7 +106,7 @@ Check the [Cooked Documentation](https://docs.cooked.pro/) first. If you're stil
 Yes. Every recipe outputs Recipe structured data as JSON-LD. If another plugin already handles your schema, you can turn Cooked's off in the settings.
 
 = Can I switch from WP Recipe Maker or Delicious Recipes? =
-Yes. Cooked includes importers for both, plus CSV import for bulk recipes, with sample files included.
+Yes. Cooked includes importers for both, plus CSV import for bulk recipes, with sample files included. After the import, Cooked can also replace the old plugin's blocks and shortcodes in your posts. It shows you the posts first and keeps a revision of each one.
 
 = Can readers change servings or units? =
 Yes. Readers can scale a recipe up or down and switch between Metric and US Customary. Ingredient amounts update instantly, including in the print view.
@@ -108,7 +115,9 @@ Yes. Readers can scale a recipe up or down and switch between Metric and US Cust
 Yes. Cooked shortcodes work in both.
 
 = Does Cooked use the block editor? =
-Recipes use Cooked's own drag & drop builder. To show a recipe in any post or page, use [cooked-recipe id="123"].
+Yes. With the Recipe block you create a recipe in the post you are writing, or show one you already have. There are also blocks for the parts of a recipe, roundups, recipe cards and lists, the recipe browser, search, categories, related recipes, timers and the Jump to Recipe and Print buttons.
+
+The full recipe editor under Recipes is still Cooked's own drag & drop builder. That is where you add nutrition facts, galleries, step videos, substitutions and allergens. If you prefer shortcodes, [cooked-recipe id="123"] shows a recipe in any post or page.
 
 = Can I translate Cooked? =
 Yes. It's translation-ready and supports WPML and Polylang.
@@ -149,6 +158,10 @@ It never contains your site address, email addresses, user information, recipes 
 You can turn it off at any time in the settings. Reports then stop right away, and the random ID is deleted. The ID is also deleted when you uninstall Cooked.
 
 Privacy policy: [https://cooked.pro/privacy-policy/](https://cooked.pro/privacy-policy/)
+
+== Source Code ==
+
+The editor blocks in assets/blocks/ are compiled. Their source is in the blocks-src/ folder of the [public repository](https://github.com/XjSv/Cooked), along with the build tools. To build them, run `bun install` and `bun run build:blocks`. The sources of Cooked's other scripts and styles are included in the plugin, in assets/js/ and assets/scss/.
 
 == Screenshots ==
 

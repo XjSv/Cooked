@@ -42,7 +42,7 @@ They need the site running. Specs are in `tests/playwright/tests/`; read that di
 | Plugin | Suites |
 |--------|--------|
 | Cooked | `accessibility/`, `admin/`, `blocks/`, `frontend/` (`browse`, `home`, `recipe`, `themes.spec.ts`), `multisite/`, `security/` |
-| Cooked Pro | `accessibility/`, `admin/`, `frontend/` (`add-recipe`, `browse`, `interactions`, `profiles`, `recipe`, `themes.spec.ts`), `modules/` (`meal-planner`, `shopping-list`, `social`), `multisite/`, `security/` |
+| Cooked Pro | `accessibility/`, `admin/`, `frontend/` (`add-recipe`, `blocks`, `browse`, `interactions`, `profiles`, `recipe`, `themes.spec.ts`), `modules/` (`meal-planner`, `shopping-list`, `social`), `multisite/`, `security/` |
 
 Test a feature in the plugin that implements it: Cooked's specs stay off Pro-only UI.
 
@@ -126,6 +126,7 @@ Each block of Cooked is a folder in `blocks-src/` with a `block.json`, compiled 
 - A block that shows a recipe has `id` and the local attribute `edits`, and is listed in `BLOCKS` in `recipe-edits.js` and in `Recipes::recipes_in_content()`.
 - A block that only links to recipes has no `edits` and stays out of those two lists. It renders with `Blocks::run_shortcode()` and `Blocks::wrap()`. The Recipe Roundup block holds notes with any text, so it calls `Cooked\Frontend\Roundup` directly, as its shortcode does.
 - WordPress runs the shortcodes in a block's output once more. Write a shortcode that is only text with `&#91;` and `&#93;`.
+- The filter `cooked_block_editor_data` changes `window.cookedBlocks`, the data the block scripts get. Pro's blocks are built on that object, without this build: see `cooked-modules`.
 - Script translations are JSON files in `languages/`, made by `bun run i18n:make-json`. They come from `assets/blocks/`, so build before `bun run i18n`.
 
 ### Third-party libraries

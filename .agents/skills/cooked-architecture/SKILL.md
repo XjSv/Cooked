@@ -75,8 +75,9 @@ Core groups in `src/`:
 | `Measurement` | Measurements, unit conversion, ingredient density |
 | `User` | Users, roles |
 | `Admin` | Menus, enqueues, settings, Templates screen, layout editor, migration, updates, Pro version check, Site Health |
-| `Frontend` | Enqueues, shortcodes, widgets |
-| `Import` | CSV and competitor importers |
+| `Blocks` | Editor blocks, the REST field and route that edit recipes in a post, publishing and canonical URL of those recipes |
+| `Frontend` | Enqueues, shortcodes, widgets, embedded recipes (`RecipeEmbed`), roundups |
+| `Import` | CSV and competitor importers, and replacing those plugins' recipes in posts (`PostEmbeds`) |
 | `Integrations` | Gutenberg, Elementor, Yoast, Rank Math, Pixwell, multilingual |
 | `Abilities` | What AI agents can do with recipes, through the WordPress Abilities API (6.9+) |
 | `System` | AJAX, WP-CLI, shared functions, template loader |

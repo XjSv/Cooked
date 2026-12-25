@@ -23,6 +23,9 @@ Most recipe plugins require that you purchase a PRO version for features like nu
 ## Features
 
 * Drag & drop recipe builder with section headings and Bulk Add for ingredients and directions.
+* 16 blocks for the block editor: create, edit and show recipes in your posts, in full or in parts.
+* Recipe roundups with notes and ItemList schema.
+* Jump to Recipe and Print buttons for posts.
 * Google Recipe schema (JSON-LD) on every recipe.
 * Responsive recipe grid that adapts to any screen size.
 * Servings switcher and metric/imperial unit conversion.

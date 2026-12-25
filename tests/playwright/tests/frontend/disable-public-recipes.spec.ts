@@ -19,6 +19,7 @@ let originalSettings: Record<string, unknown> = {};
 let recipeId = 0;
 let pageId = 0;
 let plainPageId = 0;
+const blockPageIds: number[] = [];
 let recipePath = '';
 let pagePath = '';
 let plainPagePath = '';
@@ -139,6 +140,7 @@ test.afterAll(() => {
   deletePost(recipeId);
   deletePost(pageId);
   deletePost(plainPageId);
+  blockPageIds.forEach(deletePost);
   if (Object.keys(originalSettings).length) {
     setCookedSettings(originalSettings);
     wpCliArgs(['rewrite', 'flush', '--hard']);
@@ -241,5 +243,22 @@ test.describe('Disable Public Recipes', () => {
     const response = await page.request.get(`${plainPagePath}?cooked_print=${recipeId}`);
     expect(response.status()).toBe(200);
     expect(await response.text()).not.toContain(marker);
+  });
+
+  test('prints a recipe from a page with the Recipe block, not from one that only shows a part', async ({ page }) => {
+    setPublicRecipesDisabled(true);
+
+    const printed = async (block: string) => {
+      const id = Number(
+        wpCliArgs(['post', 'create', '--post_type=page', '--post_status=publish', `--post_title=${plainTitle} block`, `--post_content=<!-- wp:cooked/${block} {"id":${recipeId}} /-->`, '--porcelain'])
+      );
+      blockPageIds.push(id);
+      const response = await page.request.get(`${permalinkPath(id)}?cooked_print=${recipeId}`);
+      expect(response.status()).toBe(200);
+
+      return (await response.text()).includes(marker);
+    };
+    expect(await printed('recipe')).toBe(true);
+    expect(await printed('recipe-nutrition')).toBe(false);
   });
 });

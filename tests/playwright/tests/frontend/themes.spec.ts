@@ -54,9 +54,17 @@ const PAGES: Record<string, { layout?: ThemePreview['layout']; scope?: string; o
       await expect(page.locator('[class*="cooked-related-recipes"]').first()).toBeVisible();
     },
   },
+  blocks: {
+    open: async (page) => {
+      await page.goto(`/?page_id=${blocksId}`, { waitUntil: 'networkidle' });
+      await expect(page.locator('.cooked-roundup-note')).toBeVisible();
+      await expect(page.locator('.cooked-recipe-part').first()).toBeVisible();
+    },
+  },
 };
 
 let themes: string[] = [];
+let blocksId = '';
 let recipeId = '';
 let browseId = '';
 let relatedId = '';
@@ -73,12 +81,23 @@ test.beforeAll(() => {
   // The seed recipes are the oldest ones.
   browseId = addPage('E2E Theme Browse', '[cooked-browse order="asc" orderby="date" show="6"]');
   relatedId = addPage('E2E Theme Related', `[cooked-related-recipes id="${recipeId}"]`);
+  blocksId = addPage(
+    'E2E Theme Blocks',
+    [
+      `recipe-buttons {"id":${recipeId}}`,
+      `roundup {"items":[{"id":${recipeId},"note":"Our favorite."}]}`,
+      ...['details', 'ingredients', 'directions', 'nutrition', 'notes'].map((part) => `recipe-${part} {"id":${recipeId}}`),
+    ]
+      .map((block) => `<!-- wp:cooked/${block} /-->`)
+      .join('\n\n')
+  );
 });
 
 test.afterAll(() => {
   removeThemePreview();
   deletePost(browseId);
   deletePost(relatedId);
+  deletePost(blocksId);
 });
 
 function skipMissing(preview: ThemePreview): void {

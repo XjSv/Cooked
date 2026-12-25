@@ -21,6 +21,8 @@ const BLOCKS = [
     'cooked/recipe-notes',
     'cooked/recipe-gallery',
 ];
+// Whoever publishes a post with one of these can see that there is a recipe in it.
+const MAIN_BLOCKS = [ 'cooked/recipe', 'cooked/recipe-ingredients', 'cooked/recipe-directions' ];
 const EDITOR = 'core/editor';
 const DRAFTS = [ 'draft', 'auto-draft' ];
 
@@ -136,6 +138,23 @@ export const useIsFirstOfRecipe = ( clientId, id ) =>
     useSelect( ( selectStore ) => recipeBlocks( selectStore( blockEditorStore ), id )[ 0 ] === clientId, [ clientId, id ] );
 
 /**
+ * Whether the post shows a recipe in full, or with its ingredients or directions. Without them, the
+ * server does not publish the recipe with the post.
+ *
+ * @param {number|undefined} id Recipe ID.
+ * @return {boolean} Whether it does.
+ */
+export const useHasMainBlock = ( id ) =>
+    useSelect(
+        ( selectStore ) => {
+            const blockEditor = selectStore( blockEditorStore );
+
+            return recipeBlocks( blockEditor, id ).some( ( clientId ) => MAIN_BLOCKS.includes( blockEditor.getBlockName( clientId ) ) );
+        },
+        [ id ]
+    );
+
+/**
  * Whether a recipe has changes that are not saved yet.
  *
  * @param {number}           id    Recipe ID.
@@ -223,7 +242,7 @@ function isEmptyRow( { key, section_heading_element: element, ...fields } ) {
 const changedFields = ( values, saved ) =>
     Object.fromEntries( Object.entries( values ).filter( ( [ key, value ] ) => ! isEqual( value, saved[ key ] ) ) );
 
-async function saveRecipe( id, isPostPublished ) {
+async function saveRecipe( id ) {
     const loaded = recipes.get( id );
     const recipe = select( coreStore ).getEntityRecord( 'postType', 'cp_recipe', id );
     const values = merge( loaded.original, findEdits( select( blockEditorStore ), id ) );
@@ -249,8 +268,8 @@ async function saveRecipe( id, isPostPublished ) {
     }
 
     if ( isNew ) {
-        // The server publishes a draft recipe together with its post, but this post is published already.
-        changes.status = isPostPublished && recipe._links?.[ 'wp:action-publish' ] ? 'publish' : 'draft';
+        // The server publishes it once the post is saved, so nothing is public when that fails.
+        changes.status = 'draft';
         changes.title = values.title;
     }
 
@@ -281,7 +300,7 @@ addFilter( 'editor.preSavePost', 'cooked/save-recipes', async ( edits, options )
 
         // An autosave or a preview must not change a recipe that visitors can see.
         if ( ! ( options?.isAutosave || options?.isPreview ) || ( DRAFTS.includes( status ) && DRAFTS.includes( recipe.status ) ) ) {
-            await saveRecipe( id, 'publish' === status && 'publish' === ( edits.status ?? status ) );
+            await saveRecipe( id );
         }
     }
 

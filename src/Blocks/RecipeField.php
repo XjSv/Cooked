@@ -33,7 +33,7 @@ class RecipeField {
     const NAME = 'cooked_recipe';
 
     /**
-     * Name of the read-only field with the post a recipe was created in and who has it open.
+     * Name of the read-only field with the post a recipe was created in, its state and who has it open.
      */
     const INFO = 'cooked_recipe_info';
 
@@ -80,8 +80,10 @@ class RecipeField {
                     'context'     => [ 'edit' ],
                     'readonly'    => true,
                     'properties'  => [
-                        'post'      => [ 'type' => 'integer' ],
-                        'locked_by' => [ 'type' => 'string' ],
+                        'post'         => [ 'type' => 'integer' ],
+                        'is_new'       => [ 'type' => 'boolean' ],
+                        'members_only' => [ 'type' => 'boolean' ],
+                        'locked_by'    => [ 'type' => 'string' ],
                     ],
                 ],
             ]
@@ -89,13 +91,14 @@ class RecipeField {
     }
 
     /**
-     * The post a recipe was created in (0 for none) and the name of another user who has it open in
-     * the recipe editor. Null when the user cannot edit the recipe.
+     * The post a recipe was created in (0 for none) and whether only members can read that post,
+     * whether the recipe has never been published, and the name of another user who has it open in the
+     * recipe editor. Null when the user cannot edit the recipe.
      *
      * @param array<string, mixed> $recipe  Recipe in the response.
      * @param string               $name    Field name.
      * @param \WP_REST_Request     $request Request.
-     * @return array{post: int, locked_by: string}|null
+     * @return array{post: int, is_new: bool, members_only: bool, locked_by: string}|null
      */
     public static function info( $recipe, $name, $request ) {
         $recipe_id = (int) ( $recipe['id'] ?? get_the_ID() );
@@ -109,9 +112,13 @@ class RecipeField {
         $user_id = wp_check_post_lock( $recipe_id );
         $user    = $user_id ? get_userdata( $user_id ) : false;
 
+        $post_id = (int) get_post_meta( $recipe_id, PostRecipes::META_KEY, true );
+
         return [
-            'post'      => (int) get_post_meta( $recipe_id, PostRecipes::META_KEY, true ),
-            'locked_by' => $user ? $user->display_name : '',
+            'post'         => $post_id,
+            'is_new'       => PostRecipes::is_new( get_post( $recipe_id ) ),
+            'members_only' => \Cooked_Recipes::membership_restricted( $post_id, 0 ),
+            'locked_by'    => $user ? $user->display_name : '',
         ];
     }
 

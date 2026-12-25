@@ -188,7 +188,7 @@ A block or shortcode only holds the ID of a normal `cp_recipe`, never recipe dat
 
 - `cooked_recipe` reads the raw meta, not `get_settings()`. Ingredients and directions are lists whose items have a `key`. Send back the keys and any item fields you do not know, because Pro stores its own there. Settings that are not submitted stay as they are.
 - A new recipe is an `auto-draft` until the post is saved.
-- Publishing a post publishes the draft recipes in its content whose `_cooked_parent_post` is that post, and no others. Never write that key from submitted data: it would let someone publish another user's draft.
+- Publishing a post publishes the draft recipes in its content whose `_cooked_parent_post` is that post, and no others. The post must be open to everyone (no password, not private, not members-only) and show the recipe, or its ingredients or directions. Otherwise the recipe stays a draft, and its blocks show it in that post only (`PostRecipes::shows_draft()`). Never write that key from submitted data: it would let someone publish another user's draft.
 - `PostRecipes::post_url( $id )` is the post search engines should show instead of the recipe's page, or empty (setting `post_recipe_url`).
 
 Which recipes a content has, in `Cooked_Recipes`:

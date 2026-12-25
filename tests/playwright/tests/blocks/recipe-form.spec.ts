@@ -278,6 +278,43 @@ test.describe('Recipe form in a post', () => {
     await expect(canvas.getByText('saved and published together')).toHaveCount(0);
   });
 
+  test('a new recipe stays a draft when the update of its post fails', async ({ adminContext }) => {
+    const post = create('post', 'publish', '<!-- wp:cooked/recipe /-->');
+    const page = await adminContext.newPage();
+    const canvas = await openEditor(page, post);
+    await canvas.getByRole('button', { name: 'Create a recipe' }).click();
+    await canvas.getByLabel('Recipe title').fill('E2E Failed Soup');
+    const recipeId = await blockId(page);
+    ids.push(recipeId);
+
+    const url = (address: URL) => decodeURIComponent(address.href).includes(`/wp/v2/posts/${post}`);
+    await page.route(url, (route) => ('GET' === route.request().method() ? route.fallback() : route.abort()));
+    const update = () => page.evaluate(() => (window as any).wp.data.dispatch('core/editor').savePost());
+    await update();
+    expect(recipeInfo(recipeId)).toMatchObject({ title: 'E2E Failed Soup', status: 'draft' });
+
+    await page.unroute(url);
+    await update();
+    expect(recipeInfo(recipeId).status).toBe('publish');
+  });
+
+  test('says when the recipe stays in the post', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    const { canvas, recipeId } = await newPostWithRecipe(page);
+    const edit = (changes: Record<string, unknown>) =>
+      page.evaluate((edits) => (window as any).wp.data.dispatch('core/editor').editPost(edits), changes);
+
+    await expect(canvas.getByText('saved and published together')).toBeVisible();
+    await edit({ password: 'family' });
+    await expect(canvas.getByText('only this post shows it')).toBeVisible();
+    await edit({ password: '', status: 'publish' });
+    await canvas.getByLabel('Recipe title').fill('E2E Public Soup');
+    await page.evaluate(() => (window as any).wp.data.dispatch('core/editor').savePost());
+    expect(recipeInfo(recipeId).status).toBe('publish');
+    await edit({ password: 'family' });
+    await expect(canvas.getByText('This recipe is public')).toBeVisible();
+  });
+
   test('says where else a recipe is used, and a copy takes the unsaved changes along', async ({ adminContext }) => {
     const recipeId = create('cp_recipe', 'publish');
     storeSettings(recipeId, { ...SETTINGS, notes: 'Back\\slash' });

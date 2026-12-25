@@ -86,7 +86,7 @@ class RecipeFieldTest extends FilterTestCase {
             return RecipeField::info( [ 'id' => 801 ], RecipeField::INFO, [ 'context' => $context ] );
         };
 
-        $this->assertSame( [ 'post' => 12, 'locked_by' => '' ], $info( 'edit' ) );
+        $this->assertSame( [ 'post' => 12, 'is_new' => false, 'members_only' => false, 'locked_by' => '' ], $info( 'edit' ) );
         $this->assertNull( $info( 'view' ) );
 
         $GLOBALS['_cooked_test_post_lock'] = 7;

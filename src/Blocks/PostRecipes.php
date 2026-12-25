@@ -19,8 +19,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * PostRecipes Class
  *
- * Creates a recipe for the post it is written in, and publishes it together with that post. Also
- * finds the posts that show a recipe.
+ * Creates a recipe for the post it is written in, and publishes it together with that post. In a post
+ * that is not open to everyone, the recipe stays a draft that only that post shows. Also finds the
+ * posts that show a recipe.
  *
  * @since 2.0.0
  */
@@ -114,13 +115,16 @@ class PostRecipes {
 
         $recipe_id = (int) $request['id'];
 
+        // The regular expressions work in every version of MySQL and MariaDB. LIKE is faster and goes first.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- WordPress has no function to search the raw content of every post type.
         $candidates = $wpdb->get_results(
             $wpdb->prepare(
-                "SELECT ID, post_content FROM {$wpdb->posts} WHERE post_type <> 'revision' AND post_status NOT IN ( 'trash', 'auto-draft', 'inherit' ) AND ID <> %d AND ( post_content LIKE %s OR post_content LIKE %s ) ORDER BY post_date DESC LIMIT 200",
+                "SELECT ID, post_content FROM {$wpdb->posts} WHERE post_type <> 'revision' AND post_status NOT IN ( 'trash', 'auto-draft', 'inherit' ) AND ID <> %d AND ( ( post_content LIKE %s AND post_content REGEXP %s ) OR ( post_content LIKE %s AND post_content REGEXP %s ) ) ORDER BY post_date DESC",
                 (int) $request['exclude'],
                 '%' . $wpdb->esc_like( '<!-- wp:cooked/' ) . '%' . $wpdb->esc_like( '"id":' . $recipe_id ) . '%',
-                '%' . $wpdb->esc_like( '[cooked-' ) . '%' . $recipe_id . '%'
+                '<!-- wp:cooked/[a-z-]+ [^>]*"id":' . $recipe_id . '[^0-9]',
+                '%' . $wpdb->esc_like( '[cooked-' ) . '%' . $recipe_id . '%',
+                'id[[:space:]]*=[[:space:]]*["\']?' . $recipe_id . '[^0-9]'
             )
         );
 
@@ -256,7 +260,7 @@ class PostRecipes {
         }
 
         $post = get_post( $post_id );
-        if ( ! $post || ! is_post_publicly_viewable( $post ) || ! empty( $post->post_password ) || \Cooked_Recipes::membership_restricted( $post, 0 ) ) {
+        if ( ! $post || ! self::is_open( $post ) ) {
             return '';
         }
 
@@ -323,8 +327,71 @@ class PostRecipes {
     }
 
     /**
+     * Whether everyone can read a post, without a password or a membership.
+     *
+     * @param \WP_Post $post Post.
+     * @return bool
+     */
+    private static function is_open( $post ) {
+        return is_post_publicly_viewable( $post ) && empty( $post->post_password ) && ! \Cooked_Recipes::membership_restricted( $post, 0 );
+    }
+
+    /**
+     * Whether a recipe has never been published. WordPress gives a draft its date when it is published.
+     *
+     * @param \WP_Post|null $recipe Recipe.
+     * @return bool
+     */
+    public static function is_new( $recipe ) {
+        return $recipe && in_array( $recipe->post_status, [ 'draft', 'auto-draft' ], true ) && '0000-00-00 00:00:00' === $recipe->post_date_gmt;
+    }
+
+    /**
+     * Whether the current post shows a draft to everyone who can read the post: a recipe that was
+     * created in it and has never been published.
+     *
+     * @param int $recipe_id Recipe ID.
+     * @return bool
+     */
+    public static function shows_draft( $recipe_id ) {
+        $post_id = (int) get_post_meta( $recipe_id, self::META_KEY, true );
+        $post    = get_post();
+        if ( ! $post_id || ! $post || (int) $post->ID !== $post_id ) {
+            return false;
+        }
+
+        $recipe = get_post( $recipe_id );
+
+        return $recipe && 'cp_recipe' === $recipe->post_type && 'draft' === $recipe->post_status && self::is_new( $recipe )
+            && \Cooked_Recipes::status_is_readable( $post ) && \Cooked_Recipes::visitor_can_view( $post->ID );
+    }
+
+    /**
+     * The recipes that content shows in full, or with their ingredients or directions. A part without
+     * content does not count: whoever publishes the post would not see that there is a recipe.
+     *
+     * @param string $content Content.
+     * @return int[]
+     */
+    private static function visible_recipe_ids( $content ) {
+        $recipe_ids = [];
+        foreach ( \Cooked_Recipes::recipes_in_content( $content ) as $found ) {
+            if ( 'recipe' === $found['part'] ) {
+                $recipe_ids[] = $found['id'];
+            } elseif ( in_array( $found['part'], [ 'ingredients', 'directions' ], true ) ) {
+                $settings = get_post_meta( $found['id'], '_recipe_settings', true );
+                if ( ! empty( $settings[ $found['part'] ] ) ) {
+                    $recipe_ids[] = $found['id'];
+                }
+            }
+        }
+
+        return array_values( array_unique( $recipe_ids ) );
+    }
+
+    /**
      * Publishes the draft recipes that were created in a post and are still in it, when the post
-     * is published.
+     * is published. An update of a published post only publishes recipes that are new.
      *
      * @param string   $new_status New post status.
      * @param string   $old_status Old post status.
@@ -332,13 +399,18 @@ class PostRecipes {
      * @return void
      */
     public static function publish_with_post( $new_status, $old_status, $post ) {
-        if ( 'publish' !== $new_status || 'publish' === $old_status || 'cp_recipe' === $post->post_type ) {
+        if ( 'publish' !== $new_status || 'cp_recipe' === $post->post_type || ! self::is_open( $post ) ) {
             return;
         }
 
-        foreach ( \Cooked_Recipes::shown_recipe_ids( $post->post_content ) as $recipe_id ) {
+        foreach ( self::visible_recipe_ids( $post->post_content ) as $recipe_id ) {
             // Anyone can put any recipe in a post, so only the post it was created in counts.
             if ( (int) get_post_meta( $recipe_id, self::META_KEY, true ) !== (int) $post->ID ) {
+                continue;
+            }
+
+            // A recipe that someone unpublished stays that way when the post is updated.
+            if ( 'publish' === $old_status && ! ( self::is_new( get_post( $recipe_id ) ) && current_user_can( 'publish_post', $recipe_id ) ) ) {
                 continue;
             }
 

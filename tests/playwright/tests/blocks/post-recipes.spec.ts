@@ -180,4 +180,53 @@ test.describe('Recipes created in a post', () => {
     expect(after.data.status).toBe('publish');
     expect(after.data.cooked_recipe).toEqual(before.data.cooked_recipe);
   });
+
+  test('a post with a password shows its recipe behind that password only', async ({ page }) => {
+    const { postId, recipeId } = draftWithRecipe(admin);
+    const results = rest([
+      savePost(admin, postId, { status: 'publish', password: 'family' }),
+      savePost(admin, postId, { title: 'E2E post recipes again' }),
+      readRecipe(admin, recipeId),
+    ]);
+    expect(results[2].data.status).toBe('draft');
+
+    const response = await page.goto(`/?post_type=cp_recipe&p=${recipeId}`);
+    expect(response?.status()).toBe(404);
+
+    await page.goto(`/?p=${postId}`);
+    await expect(page.locator('.cooked-recipe-embed')).toHaveCount(0);
+    await page.locator('input[name="post_password"]').fill('family');
+    await page.locator('input[name="post_password"]').press('Enter');
+    await expect(page.locator('.cooked-recipe-embed')).toContainText('flour');
+    await expect(page.locator('.cooked-recipe-embed .cooked-print')).toHaveCount(0);
+
+    // Without the password, the recipe is as public as its post.
+    const [, recipe] = rest([savePost(admin, postId, { password: '' }), readRecipe(admin, recipeId)]);
+    expect(recipe.data.status).toBe('publish');
+  });
+
+  test('a private post shows its recipe to those who can read it', async ({ adminContext }) => {
+    const { postId, recipeId } = draftWithRecipe(author);
+    const [, recipe] = rest([savePost(author, postId, { status: 'private' }), readRecipe(admin, recipeId)]);
+    expect(recipe.data.status).toBe('draft');
+
+    const page = await adminContext.newPage();
+    await page.goto(`/?p=${postId}`);
+    await expect(page.locator('.cooked-recipe-embed')).toContainText('flour');
+  });
+
+  test('the posts that show a recipe are found by its exact ID', () => {
+    const { postId, recipeId } = draftWithRecipe(admin);
+    const content = [
+      `<!-- wp:cooked/recipe {"layout":"modern","id":${recipeId}} /-->`,
+      `<!-- wp:cooked/recipe-ingredients {"id":${recipeId},"checkboxes":false} /-->`,
+      `[cooked-recipe id=${recipeId}]`,
+      `[cooked-ingredients show_header="true" id='${recipeId}']`,
+      `<!-- wp:cooked/recipe {"id":${recipeId}1} /--><!-- wp:image {"id":${recipeId}} /-->`,
+      `[cooked-recipe id="1${recipeId}"]`,
+    ].map((text): Call => ({ user: admin, method: 'POST', route: '/wp/v2/posts', params: { title: 'E2E usage', status: 'draft', content: text } }));
+
+    const results = rest([...content, { user: admin, method: 'GET', route: `/cooked/v2/post-recipes/${recipeId}/posts`, params: { exclude: postId } }]);
+    expect(results[6].data.total).toBe(4);
+  });
 });

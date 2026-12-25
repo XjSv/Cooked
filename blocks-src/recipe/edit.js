@@ -9,7 +9,7 @@ import ServerSideRender from '@wordpress/server-side-render';
 
 import icon from '../icon';
 import usePreviewProps from '../preview-props';
-import { firstRecipeInPost, hasUnsavedChanges, loadRecipe, replaceRecipe, useCurrentEdits, useIsFirstOfRecipe } from '../recipe-edits';
+import { firstRecipeInPost, hasUnsavedChanges, loadRecipe, replaceRecipe, useCurrentEdits, useHasMainBlock, useIsFirstOfRecipe } from '../recipe-edits';
 import Categories from '../recipe-form/categories';
 import { RANGE_WARNING } from '../recipe-form/ingredients';
 import PasteRecipe from './paste-recipe';
@@ -37,6 +37,18 @@ function useEditedPost( clientId ) {
         [ clientId ]
     );
 }
+
+/**
+ * Whether the post in the editor is for some readers only, by its password or because it is private.
+ *
+ * @return {boolean} Whether it is.
+ */
+const useIsRestrictedPost = () =>
+    useSelect( ( select ) => {
+        const { getEditedPostAttribute } = select( 'core/editor' ) ?? {};
+
+        return !! getEditedPostAttribute && ( !! getEditedPostAttribute( 'password' ) || 'private' === getEditedPostAttribute( 'status' ) );
+    }, [] );
 
 const NothingToShow = () => (
     <p>{ __( 'Nothing to show here yet. The recipe has no content for this block, or the settings of Cooked hide it.', 'cooked' ) }</p>
@@ -69,6 +81,8 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
     const post = useEditedPost( clientId );
     const viewed = useRecipe( id );
     const isFirst = useIsFirstOfRecipe( clientId, id );
+    const hasMainBlock = useHasMainBlock( id );
+    const isRestrictedPost = useIsRestrictedPost();
     const { __unstableMarkNextChangeAsNotPersistent: skipUndoStep } = useDispatch( blockEditorStore );
     const canCreateHere = canCreate && post.id && Form;
 
@@ -195,10 +209,11 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
     }
 
     const isOutdated = editable && ! editable.cooked_recipe;
-    const isPublishedWithPost =
-        'auto-draft' === editable?.status ||
-        ( 'draft' === editable?.status && editable.cooked_recipe_info?.post === post.id && 'publish' !== post.status );
-    const lockedBy = editable?.cooked_recipe_info?.locked_by;
+    const { post: createdIn, is_new: isUnpublished, members_only: isMembersOnly, locked_by: lockedBy } = editable?.cooked_recipe_info ?? {};
+    const isCreatedHere = !! createdIn && createdIn === post.id;
+    const isNew = isCreatedHere && isUnpublished;
+    const isPostOpen = ! isRestrictedPost && ! isMembersOnly;
+    const isPublishedWithPost = isNew && isPostOpen && hasMainBlock && ( 'publish' !== post.status || !! editable._links?.[ 'wp:action-publish' ] );
 
     return (
         <div { ...blockProps }>
@@ -255,7 +270,17 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
                     { __( 'This recipe is saved and published together with the post.', 'cooked' ) }
                 </Notice>
             ) }
-            { isFirst && recipe && 'publish' !== recipe.status && ! isPublishedWithPost && (
+            { isFirst && isNew && ! isPublishedWithPost && (
+                <Notice status="info" isDismissible={ false }>
+                    { __( 'This recipe is saved with the post, and only this post shows it. It has no page of its own, and visitors do not find it in recipe lists or the search.', 'cooked' ) }
+                </Notice>
+            ) }
+            { isFirst && isCreatedHere && ! isPostOpen && 'publish' === editable.status && (
+                <Notice status="warning" isDismissible={ false }>
+                    { __( 'This recipe is public: everyone can read it on its own page, also without access to this post.', 'cooked' ) }
+                </Notice>
+            ) }
+            { isFirst && recipe && 'publish' !== recipe.status && ! isNew && (
                 <Notice status="warning" isDismissible={ false }>
                     { __( 'This recipe is not published, so visitors cannot see it yet.', 'cooked' ) }
                 </Notice>
@@ -264,7 +289,7 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
                 <UsageNotice
                     id={ id }
                     postId={ post.id }
-                    isCreatedHere={ editable.cooked_recipe_info?.post === post.id }
+                    isCreatedHere={ isCreatedHere }
                     onCopy={ canCreate ? () => create( { copy: id } ) : null }
                     isBusy={ isBusy }
                 />

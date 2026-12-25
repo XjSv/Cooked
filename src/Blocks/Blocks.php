@@ -104,9 +104,9 @@ class Blocks {
             return '';
         }
 
-        $output = RecipeEmbed::render( (int) ( $attributes['id'] ?? 0 ), (string) ( $attributes['layout'] ?? '' ), self::is_preview() );
+        $recipe_id = (int) ( $attributes['id'] ?? 0 );
 
-        return $output ? '<div ' . get_block_wrapper_attributes() . '>' . $output . '</div>' : '';
+        return self::wrap( RecipeEmbed::render( $recipe_id, (string) ( $attributes['layout'] ?? '' ), self::shows_unpublished( $recipe_id ) ) );
     }
 
     /**
@@ -457,16 +457,24 @@ class Blocks {
             return '';
         }
 
-        // WordPress runs the shortcodes in a block's output, also those in the title of a recipe.
-        $output = preg_replace_callback(
+        return '<div ' . get_block_wrapper_attributes() . '>' . self::encode_shortcodes( $output ) . '</div>';
+    }
+
+    /**
+     * Encodes the opening brackets in HTML. WordPress runs the shortcodes in a block's output, also
+     * those in the text of a recipe.
+     *
+     * @param string $html HTML.
+     * @return string
+     */
+    private static function encode_shortcodes( $html ) {
+        return (string) preg_replace_callback(
             '#<(script|style)\b.*?</\1>|\[#is',
             static function ( $found ) {
                 return '[' === $found[0] ? '&#91;' : $found[0];
             },
-            $output
+            $html
         );
-
-        return '<div ' . get_block_wrapper_attributes() . '>' . $output . '</div>';
     }
 
     /**
@@ -484,7 +492,7 @@ class Blocks {
         }
 
         $recipe_id = (int) ( $attributes['id'] ?? 0 );
-        $output    = RecipeEmbed::render_part( $recipe_id, $tag, $options, self::is_preview() );
+        $output    = RecipeEmbed::render_part( $recipe_id, $tag, $options, self::shows_unpublished( $recipe_id ) );
         if ( '' === trim( $output ) ) {
             return '';
         }
@@ -496,18 +504,20 @@ class Blocks {
             ]
         );
 
-        return '<div ' . $wrapper . '>' . $output . '</div>';
+        return '<div ' . $wrapper . '>' . self::encode_shortcodes( $output ) . '</div>';
     }
 
     /**
-     * Whether a block is rendered for its writer: in the editor, or in the preview of a post.
+     * Whether a block can show a recipe that is not published: to its writer, in the editor or in the
+     * preview of a post, and a new recipe in the post it was created in.
      *
+     * @param int $recipe_id Recipe ID.
      * @return bool
      */
-    private static function is_preview() {
+    private static function shows_unpublished( $recipe_id ) {
         $route = $GLOBALS['wp']->query_vars['rest_route'] ?? '';
 
-        return is_preview() || ( is_string( $route ) && false !== strpos( $route, '/wp/v2/block-renderer/' ) );
+        return is_preview() || ( is_string( $route ) && false !== strpos( $route, '/wp/v2/block-renderer/' ) ) || PostRecipes::shows_draft( $recipe_id );
     }
 
     /**

@@ -9,6 +9,7 @@
 
 namespace Cooked\Frontend;
 
+use Cooked\Blocks\PostRecipes;
 use Cooked\Recipe\Templates;
 use Cooked\System\TemplateLoader;
 
@@ -228,7 +229,8 @@ class RecipeEmbed {
     }
 
     /**
-     * The status to look for in a preview: the recipe's own when the user may read it.
+     * The status to look for in a preview: the recipe's own when the user may read it, or when the
+     * current post shows its draft.
      *
      * @param int $recipe_id Recipe ID.
      * @return string
@@ -236,7 +238,7 @@ class RecipeEmbed {
     private static function preview_status( $recipe_id ) {
         $status = (string) get_post_status( $recipe_id );
 
-        return 'trash' !== $status && \Cooked_Recipes::status_is_readable( $recipe_id ) ? $status : 'publish';
+        return 'trash' !== $status && ( \Cooked_Recipes::status_is_readable( $recipe_id ) || PostRecipes::shows_draft( $recipe_id ) ) ? $status : 'publish';
     }
 
     /**

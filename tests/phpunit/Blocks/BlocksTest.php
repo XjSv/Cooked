@@ -45,6 +45,17 @@ class BlocksTest extends FilterTestCase {
         $this->assertMatchesRegularExpression( '#^<div class="wp-block"><div id="cooked-recipe-embed-41".*</div></div>$#s', Blocks::render_recipe( [ 'id' => 41 ] ) );
     }
 
+    public function test_shortcodes_in_the_text_of_a_recipe_stay_text() {
+        add_filter(
+            'cooked_recipe_shortcode_output',
+            function () {
+                return '<b>[gallery] [[x]]</b><script>a[0]</script>';
+            }
+        );
+
+        $this->assertSame( '<div class="wp-block"><b>&#91;gallery] &#91;&#91;x]]</b><script>a[0]</script></div>', Blocks::render_recipe( [ 'id' => 41 ] ) );
+    }
+
     /**
      * @dataProvider preview_requests
      */

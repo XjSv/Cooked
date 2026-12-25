@@ -9,6 +9,7 @@
 
 namespace Cooked\Frontend;
 
+use Cooked\Blocks\PostRecipes;
 use Cooked\Recipe\StepAmounts;
 use Cooked\System\TemplateLoader;
 
@@ -662,7 +663,7 @@ class Shortcodes {
     }
 
     /**
-     * The element to jump to for each published recipe in content: the full recipe, or else its first part block.
+     * The element to jump to for each recipe that content shows: the full recipe, or else its first part block.
      *
      * @param string $content Content.
      * @return array<int, string> Element IDs by recipe ID, in the order of the content.
@@ -677,7 +678,15 @@ class Shortcodes {
             }
         }
 
-        return array_intersect_key( $targets, array_flip( self::only_published( array_keys( $targets ) ) ) );
+        $published = self::only_published( array_keys( $targets ) );
+
+        return array_filter(
+            $targets,
+            static function ( $recipe_id ) use ( $published ) {
+                return in_array( $recipe_id, $published, true ) || PostRecipes::shows_draft( $recipe_id );
+            },
+            ARRAY_FILTER_USE_KEY
+        );
     }
 
     /**
@@ -1440,6 +1449,11 @@ class Shortcodes {
      * @return string
      */
     private static function print_button( $recipe_id, $page_id, $text ) {
+        // A draft that only its post shows has no print page for visitors.
+        if ( ! \Cooked_Recipes::status_is_readable( $recipe_id ) ) {
+            return '';
+        }
+
         $servings   = (float) esc_html( get_query_var( 'servings', false ) );
         $query_args = [
             'servings' => ! empty( $servings ) ? $servings : false,

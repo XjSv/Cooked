@@ -6,12 +6,18 @@ require_once dirname( __DIR__ ) . '/framework/rest-api.php';
 
 class PostRecipesTest extends FilterTestCase {
 
+    protected function tearDown(): void {
+        unset( $GLOBALS['post'], $GLOBALS['_cooked_test_password_required'] );
+        parent::tearDown();
+    }
+
     private function add_post( $id, $type, $status, $parent = null, $content = '' ) {
         $GLOBALS['_cooked_test_posts'][ $id ] = (object) [
             'ID'           => $id,
             'post_type'    => $type,
             'post_status'  => $status,
             'post_content' => $content,
+            'post_date_gmt' => '0000-00-00 00:00:00',
         ];
         if ( null !== $parent ) {
             $GLOBALS['_cooked_test_post_meta'][ $id ][ PostRecipes::META_KEY ] = (string) $parent;
@@ -127,6 +133,7 @@ class PostRecipesTest extends FilterTestCase {
         $this->add_post( 17, 'cp_recipe', 'draft', 5 );
 
         $this->add_post( 18, 'cp_recipe', 'draft', 5 );
+        $GLOBALS['_cooked_test_post_meta'][18]['_recipe_settings'] = [ 'ingredients' => [ 'i1' => [ 'name' => 'flour' ] ] ];
 
         $content = '[cooked-recipe id="17"]<!-- wp:cooked/recipe-ingredients {"id":18} /-->';
         foreach ( [ 11, 12, 13, 14, 15 ] as $id ) {
@@ -136,6 +143,107 @@ class PostRecipesTest extends FilterTestCase {
 
         $this->assertEqualsCanonicalizing( [ 11, 17, 18 ], array_column( $GLOBALS['_cooked_test_updated_posts'], 'ID' ) );
         $this->assertSame( [ 'publish', 'publish', 'publish' ], array_column( $GLOBALS['_cooked_test_updated_posts'], 'post_status' ) );
+    }
+
+    /** @dataProvider restricted_posts */
+    public function test_a_post_that_is_not_open_to_everyone_keeps_its_recipe_a_draft( $post_fields, $members_only = false ) {
+        $this->add_post( 11, 'cp_recipe', 'draft', 5 );
+        $post = $this->add_post( 5, 'post', 'publish', null, '<!-- wp:cooked/recipe {"id":11} /-->' );
+        foreach ( $post_fields as $name => $value ) {
+            $post->$name = $value;
+        }
+        if ( $members_only ) {
+            $GLOBALS['_cooked_test_current_user_can'] = function () {
+                return false;
+            };
+            add_filter(
+                'cooked_membership_restricted',
+                function ( $restricted, $checked ) {
+                    return 5 === $checked->ID;
+                },
+                10,
+                2
+            );
+        }
+
+        foreach ( [ 'draft', 'publish' ] as $old_status ) {
+            PostRecipes::publish_with_post( $post->post_status, $old_status, $post );
+        }
+
+        $this->assertSame( [], $GLOBALS['_cooked_test_updated_posts'] );
+    }
+
+    public static function restricted_posts() {
+        return [
+            'password' => [ [ 'post_password' => 'x' ] ],
+            'private'  => [ [ 'post_status' => 'private' ] ],
+            'members'  => [ [], true ],
+        ];
+    }
+
+    /** @dataProvider references_without_content */
+    public function test_a_reference_that_shows_nothing_does_not_publish_the_recipe( $content ) {
+        $this->add_post( 11, 'cp_recipe', 'draft', 5 );
+        $GLOBALS['_cooked_test_post_meta'][11]['_recipe_settings'] = [ 'directions' => [ 'd1' => [ 'content' => 'Mix.' ] ] ];
+
+        PostRecipes::publish_with_post( 'publish', 'draft', $this->add_post( 5, 'post', 'publish', null, $content ) );
+
+        $this->assertSame( [], $GLOBALS['_cooked_test_updated_posts'] );
+    }
+
+    public static function references_without_content() {
+        return [
+            'details'           => [ '<!-- wp:cooked/recipe-details {"id":11,"details":[]} /-->' ],
+            'notes'             => [ '<!-- wp:cooked/recipe-notes {"id":11} /-->' ],
+            'image shortcode'   => [ '[cooked-image id="11"]' ],
+            'empty ingredients' => [ '<!-- wp:cooked/recipe-ingredients {"id":11} /-->' ],
+        ];
+    }
+
+    /** @dataProvider updates_of_a_published_post */
+    public function test_updating_a_published_post_publishes_only_new_recipes( $published, $date, $can_publish = true ) {
+        $this->add_post( 11, 'cp_recipe', 'draft', 5 )->post_date_gmt = $date;
+        $GLOBALS['_cooked_test_current_user_can']                     = function ( $capability ) use ( $can_publish ) {
+            return 'publish_post' !== $capability || $can_publish;
+        };
+
+        PostRecipes::publish_with_post( 'publish', 'publish', $this->add_post( 5, 'post', 'publish', null, '<!-- wp:cooked/recipe {"id":11} /-->' ) );
+
+        $this->assertSame( $published ? [ 11 ] : [], array_column( $GLOBALS['_cooked_test_updated_posts'], 'ID' ) );
+    }
+
+    public static function updates_of_a_published_post() {
+        return [
+            'new recipe'                => [ true, '0000-00-00 00:00:00' ],
+            'unpublished by someone'    => [ false, '2026-12-01 10:00:00' ],
+            'user who may not publish'  => [ false, '0000-00-00 00:00:00', false ],
+        ];
+    }
+
+    /** @dataProvider drafts_in_a_post */
+    public function test_only_the_post_a_new_recipe_was_created_in_shows_its_draft( $shown, $recipe_fields = [], $post_id = 5, $password_required = false ) {
+        $recipe = $this->add_post( 11, 'cp_recipe', 'draft', 5 );
+        foreach ( $recipe_fields as $name => $value ) {
+            $recipe->$name = $value;
+        }
+        $GLOBALS['post']                           = $this->add_post( $post_id, 'post', 'publish' );
+        $GLOBALS['_cooked_test_current_user_can']  = function () {
+            return false;
+        };
+        $GLOBALS['_cooked_test_password_required'] = $password_required ? [ $post_id ] : false;
+
+        $this->assertSame( $shown, PostRecipes::shows_draft( 11 ) );
+    }
+
+    public static function drafts_in_a_post() {
+        return [
+            'its own post'        => [ true ],
+            'another post'        => [ false, [], 6 ],
+            'password not given'  => [ false, [], 5, true ],
+            'unpublished'         => [ false, [ 'post_date_gmt' => '2026-12-01 10:00:00' ] ],
+            'waiting for review'  => [ false, [ 'post_status' => 'pending' ] ],
+            'in the trash'        => [ false, [ 'post_status' => 'trash' ] ],
+        ];
     }
 
     /** @dataProvider other_status_changes */
@@ -150,7 +258,6 @@ class PostRecipesTest extends FilterTestCase {
 
     public static function other_status_changes() {
         return [
-            'update'    => [ 'publish', 'publish' ],
             'unpublish' => [ 'draft', 'publish' ],
             'trash'     => [ 'trash', 'publish' ],
             'schedule'  => [ 'future', 'draft' ],

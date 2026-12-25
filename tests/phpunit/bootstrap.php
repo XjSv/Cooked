@@ -1187,6 +1187,7 @@ class WP_Post {
     public $post_type = 'cp_recipe';
     public $post_status = 'publish';
     public $post_author = 1;
+    public $post_date_gmt = '0000-00-00 00:00:00';
 }
 
 function load_template( $template, $load_once = true, $args = [] ) {

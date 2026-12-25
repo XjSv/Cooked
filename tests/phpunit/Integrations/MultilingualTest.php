@@ -35,4 +35,9 @@ class MultilingualTest extends TestCase {
         $this->assertSame('fr_FR', Cooked_Multilingual::get_post_locale(5));
         unset($GLOBALS['_cooked_test_locale']);
     }
+
+    public function test_a_path_is_added_before_the_query_string() {
+        $this->assertSame( 'http://example.com/recipes/author/jo/', Cooked_Multilingual::add_url_path( 'http://example.com/recipes/', 'author/jo/' ) );
+        $this->assertSame( 'http://example.com/recettes/author/jo/?lang=fr', Cooked_Multilingual::add_url_path( 'http://example.com/recettes/?lang=fr', 'author/jo/' ) );
+    }
 }

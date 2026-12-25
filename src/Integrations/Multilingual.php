@@ -28,6 +28,7 @@ class Multilingual {
      */
     public function __construct() {
         add_action( 'admin_notices', [ $this, 'translation_notice' ] );
+        add_filter( 'request', [ $this, 'request_browse_page_language' ] );
     }
 
     /**
@@ -140,7 +141,7 @@ class Multilingual {
      * Returns an array of all translated browse page IDs and slugs.
      * Useful for creating rewrite rules for each language.
      *
-     * @return array<string, array{id: int, slug: string|null}> Browse pages keyed by language code; a null slug means the page does not exist.
+     * @return array<string, array{id: int, slug: string|null}> Browse pages keyed by language code; a null slug means the page does not exist or has no permalink yet.
      */
     public static function get_all_browse_pages() {
         global $_cooked_settings;
@@ -192,7 +193,7 @@ class Multilingual {
      * Get page slug from ID.
      *
      * @param int $page_id The page ID.
-     * @return string|null The page slug (empty string for homepage), or null if page doesn't exist.
+     * @return string|null The page slug (empty string for homepage), or null if the page doesn't exist or has no permalink yet.
      */
     private static function get_page_slug( $page_id ) {
         if ( ! $page_id ) {
@@ -200,12 +201,73 @@ class Multilingual {
         }
 
         $permalink = get_permalink( $page_id );
-        if ( ! $permalink ) {
+
+        // A draft has a plain link.
+        if ( ! $permalink || false !== strpos( $permalink, 'page_id=' ) ) {
             return null;
         }
 
+        // WPML and Polylang can put the language in the domain or in a URL parameter.
+        $path      = trim( (string) wp_parse_url( $permalink, PHP_URL_PATH ), '/' );
+        $home_path = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
+
+        if ( '' !== $home_path && 0 === strpos( $path . '/', $home_path . '/' ) ) {
+            $path = ltrim( substr( $path, strlen( $home_path ) ), '/' );
+        }
+
         // Returns empty string for homepage, which is valid.
-        return ltrim( untrailingslashit( str_replace( home_url(), '', $permalink ) ), '/' );
+        return $path;
+    }
+
+    /**
+     * The path of a Browse page without WPML's language folder.
+     *
+     * @since 2.0.0
+     * @param string $slug Page slug from get_all_browse_pages().
+     * @return string
+     */
+    public static function strip_language_folder( $slug ) {
+        if ( ! self::is_wpml_active() ) {
+            return $slug;
+        }
+
+        $languages = apply_filters( 'wpml_active_languages', null ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML hook.
+        $parts     = explode( '/', $slug, 2 );
+
+        return isset( $parts[1], $languages[ $parts[0] ] ) ? $parts[1] : $slug;
+    }
+
+    /**
+     * Adds a path to a page URL, before its query string.
+     *
+     * @since 2.0.0
+     * @param string $url  Page URL.
+     * @param string $path Path to add.
+     * @return string
+     */
+    public static function add_url_path( $url, $path ) {
+        $parts = explode( '?', $url, 2 );
+
+        return untrailingslashit( $parts[0] ) . '/' . $path . ( isset( $parts[1] ) ? '?' . $parts[1] : '' );
+    }
+
+    /**
+     * Opens the Browse page of the current language in WPML, where two languages can have the same path.
+     *
+     * @since 2.0.0
+     * @param array<string, mixed> $query_vars Requested query variables.
+     * @return array<string, mixed>
+     */
+    public function request_browse_page_language( $query_vars ) {
+        if ( empty( $query_vars['page_id'] ) || self::is_polylang_active() || ! self::is_wpml_active() ) {
+            return $query_vars;
+        }
+
+        if ( in_array( (int) $query_vars['page_id'], array_map( 'intval', array_column( self::get_all_browse_pages(), 'id' ) ), true ) ) {
+            $query_vars['page_id'] = self::get_browse_page_id( $query_vars['page_id'] );
+        }
+
+        return $query_vars;
     }
 
     /**

@@ -467,7 +467,15 @@ var cooked_loading = false;
                 // Build URL using browse_page_url as base (includes language prefix for multilingual sites).
                 var baseUrl = cooked_functions_js_vars.browse_page_url || cooked_functions_js_vars.site_url;
 
-                var browseUrl = (baseUrl + '/' + segments.join('/')).replace(/\/+/g, '/').replace(':/', '://');
+                // WPML can add the language as a URL parameter.
+                var queryStart = baseUrl.indexOf('?');
+                var baseQuery  = queryStart === -1 ? '' : baseUrl.slice(queryStart).replace(/\/+$/, '');
+
+                if (baseQuery) {
+                    baseUrl = baseUrl.slice(0, queryStart);
+                }
+
+                var browseUrl = (baseUrl + '/' + segments.join('/')).replace(/\/+/g, '/').replace(':/', '://') + baseQuery;
 
                 if (searchInQuery) {
                     browseUrl += (browseUrl.indexOf('?') === -1 ? '?' : '&') + 'cooked_search_s=' + encodeURIComponent(values.search);

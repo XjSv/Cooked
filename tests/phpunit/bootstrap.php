@@ -394,7 +394,7 @@ function get_the_title( $post_id = 0 ) {
 }
 function get_permalink( $post_id = 0 ) {
     $id = is_object( $post_id ) ? $post_id->ID : $post_id;
-    return 'http://example.com/recipe/' . (int) $id . '/';
+    return $GLOBALS['_cooked_test_permalinks'][ $id ] ?? 'http://example.com/recipe/' . (int) $id . '/';
 }
 function has_post_thumbnail( $post_id = 0 ) { return ! empty( $GLOBALS['_cooked_test_thumbnails'][ $post_id ] ); }
 function post_type_supports( $post_type, $feature ) { return true; }

@@ -1347,7 +1347,7 @@ class Shortcodes {
                 }
 
                 $permalink = (int) $front_page_id !== (int) $browse_page_id && get_option( 'permalink_structure' ) ?
-                                esc_url( untrailingslashit( (string) $browse_page_url ) . '/' . $_cooked_settings['recipe_author_permalink'] . '/' . trailingslashit( $author_slug ) ) :
+                                esc_url( \Cooked_Multilingual::add_url_path( (string) $browse_page_url, $_cooked_settings['recipe_author_permalink'] . '/' . trailingslashit( $author_slug ) ) ) :
                                 esc_url( trailingslashit( get_home_url() ) . 'index.php?page_id=' . $browse_page_id . '&recipe_author=' . $author['id'] );
 
                 $permalink = apply_filters( 'cooked_author_permalink', $permalink, $author['id'], $author_slug );

@@ -64,12 +64,8 @@ class Users {
                 continue;
             }
 
-            $browse_page_paths = [ $page_data['slug'] ];
-
             // WPML can remove the language folder before WordPress matches the request.
-            if ( \Cooked_Multilingual::is_wpml_active() ) {
-                $browse_page_paths[] = basename( $page_data['slug'] );
-            }
+            $browse_page_paths = [ $page_data['slug'], \Cooked_Multilingual::strip_language_folder( $page_data['slug'] ) ];
 
             foreach ( array_unique( $browse_page_paths ) as $browse_page_path ) {
                 add_rewrite_rule( '^' . $browse_page_path . '/' . $_cooked_settings['recipe_author_permalink'] . '/([^/]*)/page/([^/]*)/?', 'index.php?page_id=' . esc_attr( $browse_page_id ) . '&paged=$matches[2]&recipe_author=$matches[1]', 'top' );

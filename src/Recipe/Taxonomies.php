@@ -219,7 +219,7 @@ endif;
             $custom_cooked_tax_setting = 'recipe_category_permalink';
 
             if ( (int) $parent_page_browse_page !== (int) $front_page && get_option( 'permalink_structure' ) ) {
-                $url = esc_url_raw( untrailingslashit( (string) get_permalink( $parent_page_browse_page ) ) . '/' . $_cooked_settings[ $custom_cooked_tax_setting ] . '/' . $term->slug );
+                $url = esc_url_raw( \Cooked_Multilingual::add_url_path( (string) get_permalink( $parent_page_browse_page ), $_cooked_settings[ $custom_cooked_tax_setting ] . '/' . $term->slug ) );
             } elseif ( (int) $parent_page_browse_page === (int) $front_page ) {
                 if ( get_option( 'permalink_structure' ) ) {
                     $url = esc_url_raw( get_home_url() . '/' . $_cooked_settings[ $custom_cooked_tax_setting ] . '/' . $term->slug );

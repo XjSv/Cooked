@@ -105,7 +105,7 @@ class RankMathSeo {
 
             // Build the canonical URL based on permalink structure.
             if ( get_option( 'permalink_structure' ) ) {
-                $new_canonical = untrailingslashit( (string) get_permalink( $browse_page_id ) ) . '/' . $_cooked_settings['recipe_category_permalink'] . '/' . $wp_query->query['cp_recipe_category'];
+                $new_canonical = \Cooked_Multilingual::add_url_path( (string) get_permalink( $browse_page_id ), $_cooked_settings['recipe_category_permalink'] . '/' . $wp_query->query['cp_recipe_category'] );
             } else {
                 $new_canonical = add_query_arg( 'cp_recipe_category', $wp_query->query['cp_recipe_category'], (string) get_permalink( $browse_page_id ) );
             }

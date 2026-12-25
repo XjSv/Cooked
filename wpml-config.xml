@@ -3,6 +3,7 @@
         <custom-field action="copy-once">_recipe_settings</custom-field>
         <custom-field action="copy-once">_cooked_template</custom-field>
         <custom-field action="ignore">_cooked_parent_post</custom-field>
+        <custom-field action="ignore">_cooked_import_source</custom-field>
     </custom-fields>
     <custom-types>
         <custom-type translate="1">cp_recipe</custom-type>

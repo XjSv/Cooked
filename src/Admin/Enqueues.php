@@ -575,6 +575,23 @@ class Enqueues {
                     'i18n_recipes_imported'          => __( 'recipes imported', 'cooked' ),
                     'i18n_errors'                    => __( 'Errors:', 'cooked' ),
                     'i18n_import_ranges'             => __( 'Amounts with a range, such as 2-3, are not supported and show as a wrong number. Edit these recipes, enter one amount (e.g. 2) and put the range in the item name:', 'cooked' ),
+                    'i18n_posts_searching'           => __( 'Looking for posts...', 'cooked' ),
+                    'i18n_posts_none'                => __( 'No posts show recipes from another plugin.', 'cooked' ),
+                    /* translators: %s: number of posts. */
+                    'i18n_posts_found'               => __( 'Posts with recipes from another plugin: %s', 'cooked' ),
+                    'i18n_posts_failed'              => __( 'The posts could not be loaded. Nothing was changed, so it is safe to try again.', 'cooked' ),
+                    /* translators: %s: number of blocks and shortcodes in a post. */
+                    'i18n_posts_to_replace'          => __( '%s to replace', 'cooked' ),
+                    'i18n_posts_unchanged'           => __( 'Stays as it is', 'cooked' ),
+                    'i18n_posts_select'              => __( 'Select at least one post.', 'cooked' ),
+                    /* translators: 1: number of posts done, 2: number of posts selected. */
+                    'i18n_posts_progress'            => __( 'Posts updated: %1$s of %2$s', 'cooked' ),
+                    /* translators: 1: number of posts done, 2: number of posts selected. */
+                    'i18n_posts_stopped'             => __( 'Stopped. Posts updated: %1$s of %2$s. It is safe to try again.', 'cooked' ),
+                    'i18n_edit'                      => __( 'Edit', 'cooked' ),
+                    /* translators: %s: title of a post. */
+                    'i18n_edit_post'                 => __( 'Edit %s', 'cooked' ),
+                    'i18n_posts_replaced'            => __( 'Replaced', 'cooked' ),
                     'i18n_import_failed'             => __( 'Import failed.', 'cooked' ),
                     'i18n_failed_process_csv'        => __( 'Failed to process CSV file.', 'cooked' ),
                     'i18n_failed_upload_csv'         => __( 'Failed to upload CSV file.', 'cooked' ),

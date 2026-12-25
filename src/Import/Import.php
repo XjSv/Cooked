@@ -87,6 +87,7 @@ class Import {
                 $html_desc .= '<li>' . __( 'The existing WP Delicious recipes and data will not be modified or deleted.', 'cooked' ) . '</li>';
                 $html_desc .= '<li>' . __( 'Certain data that is not suppoted by Cooked will not be imported (such as Cooking Temp, Estimated Cost, Recipe Keywords, etc).', 'cooked' ) . '</li>';
                 $html_desc .= '<li>' . __( 'You can run the import multiple times, but keep in mind that duplicate recipes will be created.', 'cooked' ) . '</li>';
+                $html_desc .= '<li>' . __( 'Posts keep showing the old recipes. After the import, use <b>Update Posts</b> on this screen to show the new ones instead.', 'cooked' ) . '</li>';
             $html_desc     .= '</ul>';
 
             if ( $total > 2000 ) {
@@ -143,6 +144,7 @@ class Import {
                 $html_desc .= '<li>' . __( 'The existing WP Recipe Maker and data will not be modified or deleted.', 'cooked' ) . '</li>';
                 $html_desc .= '<li>' . __( 'Certain data that is not suppoted by Cooked will not be imported (such as Cooking Temp, Estimated Cost, Recipe Keywords, etc).', 'cooked' ) . '</li>';
                 $html_desc .= '<li>' . __( 'You can run the import multiple times, but keep in mind that duplicate recipes will be created.', 'cooked' ) . '</li>';
+                $html_desc .= '<li>' . __( 'Posts keep showing the old recipes. After the import, use <b>Update Posts</b> on this screen to show the new ones instead.', 'cooked' ) . '</li>';
             $html_desc     .= '</ul>';
 
             if ( $total > 2000 ) {
@@ -177,6 +179,28 @@ class Import {
                         'type'        => 'message',
                         'message'     => __( 'No recipes were found in WP Recipe Maker. If you add recipes there, they will appear here ready to import.', 'cooked' ),
                         'empty_state' => 'migrate',
+                    ],
+                ],
+            ];
+        }
+
+        if ( PostEmbeds::has_sources() ) {
+            $html_desc      = __( 'Your posts can still show recipes with the blocks and shortcodes of WP Recipe Maker or WP Delicious. Replace them with the recipes that you imported into Cooked.', 'cooked' );
+            $html_desc     .= '<ul class="cooked-admin-ul">';
+                $html_desc .= '<li>' . __( 'First you see the posts, and you choose which ones to change.', 'cooked' ) . '</li>';
+                $html_desc .= '<li>' . __( 'Only recipes that are <b>published</b> in Cooked are used, so that visitors never see an empty spot.', 'cooked' ) . '</li>';
+                $html_desc .= '<li>' . __( 'Recipes, jump and print buttons, nutrition labels and roundups are replaced. A template, title or photo that was set in the post itself is not kept.', 'cooked' ) . '</li>';
+                $html_desc .= '<li>' . __( 'The old version of each post is kept as a revision.', 'cooked' ) . '</li>';
+            $html_desc     .= '</ul>';
+
+            $import_tabs['update_posts'] = [
+                'name'   => __( 'Update Posts', 'cooked' ),
+                'icon'   => 'migrate',
+                'fields' => [
+                    'cooked_update_posts' => [
+                        'title' => __( 'Show the Imported Recipes in Your Posts', 'cooked' ),
+                        'desc'  => $html_desc,
+                        'type'  => 'update_posts',
                     ],
                 ],
             ];
@@ -260,6 +284,25 @@ class Import {
             echo '<div class="cooked-import-warnings" role="status" style="display:none;"></div>';
             echo '<p class="cooked-batch-completed cooked-import-completed"><strong>Import Complete!</strong> You can now <a href="' . esc_url( add_query_arg( [ 'page' => 'cooked_import' ], esc_url( admin_url( 'admin.php' ) ) ) ) . '">' . esc_html__( 'reload', 'cooked' ) . '</a> the import screen.</p>';
         }
+    }
+
+    /**
+     * Renders the list of posts that show another plugin's recipes. The script fills it.
+     *
+     * @since 2.0.0
+     * @param string $name Field key.
+     * @return void
+     */
+    public static function field_update_posts( $name ) {
+        echo '<div class="cooked-update-posts">';
+            echo '<p><input type="button" class="button-secondary cooked-find-posts" value="' . esc_attr__( 'Find Posts', 'cooked' ) . '"></p>';
+            echo '<p class="cooked-update-posts-status" role="status"></p>';
+            echo '<div class="cooked-update-posts-results" style="display:none;">';
+                echo '<p><label><input type="checkbox" class="cooked-update-posts-all"> ' . esc_html__( 'Select all', 'cooked' ) . '</label></p>';
+                echo '<ul class="cooked-update-posts-list" aria-labelledby="' . esc_attr( \Cooked_Settings::title_id( $name ) ) . '"></ul>';
+                echo '<p><input type="button" class="button-primary cooked-replace-posts" value="' . esc_attr__( 'Replace in Selected Posts', 'cooked' ) . '"></p>';
+            echo '</div>';
+        echo '</div>';
     }
 
     /**

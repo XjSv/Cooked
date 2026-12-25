@@ -54,6 +54,45 @@
     background: var(--cooked-color-accent-soft);
 }
 
+.cooked-update-posts-list {
+    margin: 0 0 1rem;
+    border: 1px solid var(--cooked-color-border);
+    border-radius: var(--cooked-radius);
+}
+
+.cooked-update-posts-list li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    align-items: center;
+    margin: 0;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--cooked-color-border);
+
+    &:last-child {
+        border-bottom: 0;
+    }
+}
+
+.cooked-update-posts-list label {
+    flex: 1 1 240px;
+}
+
+.cooked-update-posts-result {
+    color: var(--cooked-color-text-muted);
+}
+
+.cooked-update-posts-list .is-replaced .cooked-update-posts-result {
+    color: var(--cooked-color-text);
+    font-weight: 600;
+}
+
+#cooked_import_settings .cooked-update-posts-list .cooked-update-posts-note {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--cooked-color-text-muted);
+}
+
 // An importer with nothing to import: an empty state instead of a lone sentence.
 .cooked-import-empty {
     display: flex;

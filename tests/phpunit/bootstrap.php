@@ -325,6 +325,9 @@ function shortcode_parse_atts( $text ) {
     }
     return $atts;
 }
+function get_comment_delimited_block_content( $block_name, $block_attributes, $block_content ) {
+    return '<!-- wp:' . $block_name . ' ' . ( $block_attributes ? json_encode( $block_attributes, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . ' ' : '' ) . ( '' === $block_content ? '/-->' : '-->' . $block_content . '<!-- /wp:' . $block_name . ' -->' );
+}
 function do_shortcode( $content ) {
     if ( isset( $GLOBALS['_cooked_test_do_shortcode'] ) && is_callable( $GLOBALS['_cooked_test_do_shortcode'] ) ) {
         return call_user_func( $GLOBALS['_cooked_test_do_shortcode'], $content );

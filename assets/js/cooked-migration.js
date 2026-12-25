@@ -88,6 +88,10 @@
             });
         }
 
+        $('.cooked-update-posts').each(function() {
+            cooked_update_posts($(this));
+        });
+
         // CSV Import Button Exists?
         if ($_CookedCSVImportButton.length) {
             $_CookedCSVImportButton.on('click', function(e) {
@@ -369,6 +373,123 @@ function cooked_import_warnings(container, warnings) {
         container.children('ul').append(jQuery('<li>').text(warning));
     });
     container.show();
+}
+
+// Update Posts: lists the posts that show another plugin's recipes, and replaces them in the selected ones.
+function cooked_update_posts(block) {
+    var $ = jQuery,
+        vars = cooked_admin_functions_js_vars,
+        find = block.find('.cooked-find-posts'),
+        replace = block.find('.cooked-replace-posts'),
+        all = block.find('.cooked-update-posts-all'),
+        list = block.find('.cooked-update-posts-list'),
+        results = block.find('.cooked-update-posts-results'),
+        status = block.find('.cooked-update-posts-status');
+
+    function boxes() {
+        return list.find('input:enabled');
+    }
+
+    function busy(is_busy) {
+        find.add(replace).prop('disabled', is_busy);
+    }
+
+    function post_row(post) {
+        var row = $('<li>').attr('data-post-id', post.id),
+            label = $('<label>').appendTo(row);
+
+        $('<input type="checkbox">').val(post.id).prop({ checked: post.count > 0, disabled: !post.count }).appendTo(label);
+        label.append(document.createTextNode(' ' + post.title));
+        $('<span class="cooked-update-posts-result">').text(post.count ? vars.i18n_posts_to_replace.replace('%s', post.count) : vars.i18n_posts_unchanged).appendTo(row);
+        if (post.link) {
+            $('<a target="_blank">').attr({ href: post.link, 'aria-label': vars.i18n_edit_post.replace('%s', post.title) }).text(vars.i18n_edit).appendTo(row);
+        }
+        post.notes.forEach(function(note) {
+            $('<p class="cooked-update-posts-note">').text(note).appendTo(row);
+        });
+
+        return row;
+    }
+
+    find.on('click', function() {
+        busy(true);
+        results.hide();
+        status.text(vars.i18n_posts_searching);
+
+        $.post(vars.ajax_url, { action: 'cooked_find_recipe_posts', nonce: vars.cooked_import_recipes_nonce }, null, 'json').done(function(response) {
+            if (!response || !response.success) {
+                status.text(vars.i18n_posts_failed);
+                return;
+            }
+
+            status.text(response.data.length ? vars.i18n_posts_found.replace('%s', response.data.length) : vars.i18n_posts_none);
+            list.empty().append(response.data.map(post_row));
+            all.prop({ checked: boxes().length > 0, disabled: !boxes().length });
+            results.toggle(response.data.length > 0);
+        }).fail(function() {
+            status.text(vars.i18n_posts_failed);
+        }).always(function() {
+            busy(false);
+            replace.prop('disabled', !boxes().length);
+        });
+    });
+
+    all.on('change', function() {
+        boxes().prop('checked', this.checked);
+    });
+
+    list.on('change', 'input', function() {
+        all.prop('checked', !boxes().not(':checked').length);
+    });
+
+    replace.on('click', function() {
+        var post_ids = boxes().filter(':checked').map(function() { return Number(this.value); }).get(),
+            total = post_ids.length,
+            updated = 0;
+
+        if (!total) {
+            status.text(vars.i18n_posts_select);
+            return;
+        }
+
+        function finish(message) {
+            status.text(message.replace('%1$s', updated).replace('%2$s', total));
+            busy(false);
+            replace.add(all).prop('disabled', !boxes().length);
+        }
+
+        function next_batch() {
+            var batch = post_ids.splice(0, cooked_batch_size);
+            if (!batch.length) {
+                finish(vars.i18n_posts_progress);
+                return;
+            }
+
+            $.post(vars.ajax_url, { action: 'cooked_replace_in_posts', post_ids: JSON.stringify(batch), nonce: vars.cooked_import_recipes_nonce }, null, 'json').done(function(response) {
+                if (!response || !response.success) {
+                    finish(vars.i18n_posts_stopped);
+                    return;
+                }
+
+                response.data.forEach(function(result) {
+                    var row = list.children('[data-post-id="' + result.id + '"]');
+                    row.toggleClass('is-replaced', !result.error);
+                    row.find('.cooked-update-posts-result').text(result.error || vars.i18n_posts_replaced);
+                    if (!result.error) {
+                        updated += 1;
+                        row.find('input').prop({ checked: false, disabled: true });
+                    }
+                });
+                status.text(vars.i18n_posts_progress.replace('%1$s', updated).replace('%2$s', total));
+                next_batch();
+            }).fail(function() {
+                finish(vars.i18n_posts_stopped);
+            });
+        }
+
+        busy(true);
+        next_batch();
+    });
 }
 
 function cooked_import_recipes(block, recipe_ids, total_recipes, import_type, total_failed) {

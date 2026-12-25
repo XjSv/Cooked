@@ -51,6 +51,10 @@ class Ajax {
         // Import Recipes.
         add_action( 'wp_ajax_cooked_import_recipes', [ &$this, 'import_recipes' ] );
 
+        // Replace other plugins' recipes in posts.
+        add_action( 'wp_ajax_cooked_find_recipe_posts', [ &$this, 'find_recipe_posts' ] );
+        add_action( 'wp_ajax_cooked_replace_in_posts', [ &$this, 'replace_in_posts' ] );
+
         // CSV Import - Upload file.
         add_action( 'wp_ajax_cooked_upload_csv', [ &$this, 'upload_csv' ] );
 
@@ -486,6 +490,30 @@ class Ajax {
             self::log_batch_error( $rid, $e );
             return false;
         }
+    }
+
+    /**
+     * Sends the posts that show recipes with another plugin's blocks or shortcodes.
+     *
+     * @since 2.0.0
+     * @return void
+     */
+    public function find_recipe_posts() {
+        self::require_settings_ajax( 'cooked_import_recipes' );
+        wp_send_json_success( \Cooked\Import\PostEmbeds::find_posts() );
+    }
+
+    /**
+     * Replaces another plugin's recipes in a batch of at most 10 posts.
+     *
+     * @since 2.0.0
+     * @return void
+     */
+    public function replace_in_posts() {
+        self::require_settings_ajax( 'cooked_import_recipes' );
+
+        $post_ids = self::recipe_ids_from_json( isset( $_POST['post_ids'] ) ? wp_unslash( $_POST['post_ids'] ) : '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.NonceVerification.Missing -- JSON decoded then absint in recipe_ids_from_json; nonce checked in require_settings_ajax().
+        wp_send_json_success( \Cooked\Import\PostEmbeds::replace_in_posts( array_slice( $post_ids, 0, 10 ) ) );
     }
 
     /**

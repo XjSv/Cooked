@@ -14,7 +14,7 @@ class ShortcodesTimerTest extends TestCase {
     }
 
     protected function tearDown(): void {
-        unset( $GLOBALS['cooked_timer_identifier'] );
+        unset( $GLOBALS['cooked_timer_identifier'], $GLOBALS['recipe_settings'] );
         parent::tearDown();
     }
 
@@ -64,6 +64,19 @@ class ShortcodesTimerTest extends TestCase {
 
         $this->assertStringContainsString( 'role="button"', $output );
         $this->assertStringContainsString( 'tabindex="0"', $output );
+    }
+
+    public function test_the_same_timer_in_two_recipes_has_its_own_id() {
+        $ids = [];
+        foreach ( [ 41, 42 ] as $recipe_id ) {
+            $GLOBALS['recipe_settings']         = [ 'id' => $recipe_id ];
+            $GLOBALS['cooked_timer_identifier'] = 0;
+
+            preg_match( '/data-timer-id="([^"]+)"/', $this->timer_without_warning( [ 'minutes' => '5' ], '5 Minutes' ), $match );
+            $ids[] = $match[1];
+        }
+
+        $this->assertNotSame( $ids[0], $ids[1] );
     }
 
     /**

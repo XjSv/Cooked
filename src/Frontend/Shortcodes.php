@@ -279,7 +279,7 @@ class Shortcodes {
      * @return string
      */
     public function cooked_timer( $atts, $content = null ) {
-        global $cooked_timer_identifier;
+        global $cooked_timer_identifier, $recipe_settings;
 
         // Shortcode Attributes.
         $atts = shortcode_atts(
@@ -308,7 +308,9 @@ class Shortcodes {
             ++$cooked_timer_identifier;
         }
 
-        $timer_id = md5( $seconds . $desc . $content ) . '_' . $cooked_timer_identifier;
+        // The counter starts again for each recipe on the page.
+        $recipe_id = ! empty( $recipe_settings['id'] ) ? (int) $recipe_settings['id'] : 0;
+        $timer_id  = md5( $seconds . $desc . $content ) . '_' . $recipe_id . '_' . $cooked_timer_identifier;
 
         wp_enqueue_script( 'cooked-timer' );
 

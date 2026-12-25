@@ -63,6 +63,8 @@ class StepAmountsTest extends FilterTestCase {
             'singular in the step'       => [ 'eggs', 'Beat egg.', 'Beat egg {2 tsp}.' ],
             'plural with es'             => [ 'tomato', 'Dice tomatoes.', 'Dice tomatoes {2 tsp}.' ],
             'singular of es'             => [ 'tomatoes', 'Dice tomato.', 'Dice tomato {2 tsp}.' ],
+            'plural of us'               => [ 'hummus', 'Mix both hummuses.', 'Mix both hummuses {2 tsp}.' ],
+            'singular of uses'           => [ 'baby octopuses', 'Grill the octopus.', 'Grill the octopus {2 tsp}.' ],
             'plural with ies'            => [ 'berry', 'Add berries.', 'Add berries {2 tsp}.' ],
             'singular of ies'            => [ 'berries', 'Add berry.', 'Add berry {2 tsp}.' ],
             'singular with ie'           => [ 'cookies', 'Crush cookie.', 'Crush cookie {2 tsp}.' ],

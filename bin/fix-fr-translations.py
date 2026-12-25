@@ -30,12 +30,15 @@ def format_po_string(s: str, prefix: str) -> List[str]:
     escaped = escape_po(s)
     if len(escaped) <= 70:
         return [f'{prefix}"{escaped}"']
-    lines = [f'{prefix}"{escaped[:70]}"']
-    rest = escaped[70:]
+    lines = []
+    rest = escaped
     while rest:
-        chunk = rest[:70]
-        rest = rest[70:]
-        lines.append(f'"{chunk}"')
+        cut = min(70, len(rest))
+        if (cut - len(rest[:cut].rstrip('\\'))) % 2:
+            cut -= 1
+        lines.append(f'"{rest[:cut]}"')
+        rest = rest[cut:]
+    lines[0] = prefix + lines[0]
     return lines
 
 

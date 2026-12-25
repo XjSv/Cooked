@@ -298,7 +298,7 @@ class RecipeWriter {
         $total = $minutes( $stored, 'total_time' );
         if ( isset( $input['total_time'] ) ) {
             $times['total_time'] = $minutes( $input, 'total_time' );
-        } elseif ( $times && ( ! $total || $total === $before ) ) {
+        } elseif ( $times && ( ! $total || abs( $total - $before ) < 0.001 ) ) {
             $times['total_time'] = $after;
         }
 
@@ -336,7 +336,7 @@ class RecipeWriter {
                 $new_item = 'ingredients' === $type ? self::ingredient( $item, $kept ) : self::direction( $item, $kept );
             }
 
-            $both = $is_heading && ( isset( $item['name'] ) || isset( $item['text'] ) );
+            $both = $is_heading && isset( $item[ 'ingredients' === $type ? 'name' : 'text' ] );
             if ( $both || ! $new_item ) {
                 return self::invalid(
                     sprintf(

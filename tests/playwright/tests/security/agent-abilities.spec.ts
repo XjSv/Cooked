@@ -100,7 +100,8 @@ test('an agent creates drafts only, and never publishes', () => {
 test('published, scheduled and private recipes are refused, a pending one becomes a draft', () => {
   const update = (id: number) => run(ADMIN_USER.user, [['update-recipe', { id, title: 'Changed' }]])[0].error;
 
-  for (const fields of [{ post_status: 'publish' }, { post_status: 'private' }, { post_status: 'future', post_date: '2090-01-01 00:00:00' }]) {
+  const refused: Record<string, string>[] = [{ post_status: 'publish' }, { post_status: 'private' }, { post_status: 'future', post_date: '2090-01-01 00:00:00' }];
+  for (const fields of refused) {
     const id = createRecipe(ADMIN_USER.user, fields);
     expect(update(id), fields.post_status).toBe('cooked_recipe_not_draft');
     expect(field(id, 'post_status')).toBe(fields.post_status);
@@ -181,6 +182,54 @@ test('users without the capability and logged-out visitors are refused', () => {
 
   expect(run(CONTRIB_USER.user, calls, subscriber).map((result) => result.error)).toEqual(['ability_invalid_permissions', undefined]);
   expect(run('', calls).map((result) => result.error)).toEqual(['ability_invalid_permissions', 'ability_invalid_permissions']);
+});
+
+test('a recipe that an agent reads can be sent back', () => {
+  const id = createRecipe(CONTRIB_USER.user, { post_status: 'draft' });
+  const image = wpCliArgs(['eval', "echo get_posts(array('post_type' => 'attachment', 'post_mime_type' => 'image', 'numberposts' => 1, 'fields' => 'ids'))[0] ?? 0;"]);
+  const settings = {
+    cooked_version: '2.0.0',
+    difficulty_level: '2',
+    prep_time: 7.5,
+    cook_time: 22.5,
+    total_time: 30,
+    nutrition: { servings: '4', calories: '120' },
+    ingredients: { i0: { section_heading_name: 'Dough' }, i1: { amount: '2', measurement: 'cup', name: 'flour', sub_amount: '1', sub_measurement: 'cup', sub_name: 'spelt' } },
+    directions: { d0: { section_heading_name: 'Bake' }, d1: { content: 'Mix.', image }, d2: { content: '' } },
+  };
+  wpCliArgs(['post', 'meta', 'update', String(id), '_recipe_settings', JSON.stringify(settings), '--format=json']);
+  const read = () => run(CONTRIB_USER.user, [['get-recipe', { id }]])[0].data!;
+
+  const recipe = read();
+  expect(recipe.directions).toHaveLength(2);
+  const { title, servings, prep_time, rest_time, cook_time, total_time, difficulty, ingredients, directions, nutrition } = recipe;
+  const fields = { title, servings, prep_time, rest_time, cook_time, total_time, difficulty, ingredients, directions, nutrition };
+  expect(run(CONTRIB_USER.user, [['update-recipe', { id, ...fields }]])[0].error).toBeUndefined();
+  // WordPress moves the date of a draft with every save.
+  expect(read()).toEqual({ ...recipe, date: expect.any(String) });
+
+  expect(run(CONTRIB_USER.user, [['update-recipe', { id, cook_time: 25, difficulty: 0 }]])[0].error).toBeUndefined();
+  expect(read()).toMatchObject({ total_time: 32.5, difficulty: 0 });
+});
+
+test('search takes a limited number of terms, and only editors see unused ones', () => {
+  const term = Number(wpCliArgs(['term', 'create', 'cp_recipe_category', `${word} unused`, '--porcelain']));
+  const calls: [string, unknown][] = [
+    ['search-recipes', { term_ids: Array(20).fill(term) }],
+    ['search-recipes', { term_ids: Array(21).fill(term) }],
+    ['list-taxonomies', { taxonomy: 'cp_recipe_category', search: word }],
+  ];
+  const subscriber = `add_filter('user_has_cap', function ($caps) { return array('read' => true, 'exist' => true); });`;
+
+  try {
+    const [found, tooMany, all] = run(CONTRIB_USER.user, calls);
+    expect(found.data?.total).toBe(0);
+    expect(tooMany.error).toBe('ability_invalid_input');
+    expect(all.data?.taxonomies[0].terms.map((item: { id: number }) => item.id)).toEqual([term]);
+    expect(run(CONTRIB_USER.user, calls.slice(2), subscriber)[0].data?.taxonomies[0].terms).toEqual([]);
+  } finally {
+    wpCliArgs(['term', 'delete', 'cp_recipe_category', String(term)]);
+  }
 });
 
 test('malformed ingredients are refused and create nothing', () => {

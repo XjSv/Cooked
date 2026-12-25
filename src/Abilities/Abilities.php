@@ -35,6 +35,11 @@ class Abilities {
     const SETTING = 'agent_abilities';
 
     /**
+     * Most terms in one search. Each one is a join, and MySQL allows 61 tables in a query.
+     */
+    const MAX_SEARCH_TERMS = 20;
+
+    /**
      * Setup guide.
      */
     const DOCS_URL = 'https://docs.cooked.pro/docs/ai-agents/';
@@ -229,6 +234,7 @@ class Abilities {
                         ],
                         'term_ids' => [
                             'type'        => 'array',
+                            'maxItems'    => self::MAX_SEARCH_TERMS,
                             'items'       => [ 'type' => 'integer' ],
                             'description' => __( 'Term IDs from cooked/list-taxonomies. A recipe has to have all of them.', 'cooked' ),
                         ],
@@ -392,9 +398,14 @@ class Abilities {
      * @return array<string, array<string, mixed>>
      */
     private static function recipe_input_fields() {
+        $levels  = [ 0 => __( 'no difficulty', 'cooked' ) ] + \Cooked_Recipes::difficulty_levels();
         $text    = [ 'type' => 'string' ];
+        $ignored = [
+            'type'        => 'string',
+            'description' => __( 'Read only: cooked/get-recipe returns it, and it is ignored here.', 'cooked' ),
+        ];
         $minutes = [
-            'type'        => 'integer',
+            'type'        => 'number',
             'minimum'     => 0,
             'description' => __( 'Minutes.', 'cooked' ),
         ];
@@ -441,8 +452,8 @@ class Abilities {
             'total_time'      => [ 'description' => __( 'Minutes. Leave out to add up the other times.', 'cooked' ) ] + $minutes,
             'difficulty'      => [
                 'type'        => 'integer',
-                'enum'        => array_keys( \Cooked_Recipes::difficulty_levels() ),
-                'description' => self::choices( \Cooked_Recipes::difficulty_levels() ),
+                'enum'        => array_keys( $levels ),
+                'description' => self::choices( $levels ),
             ],
             'ingredients'     => [
                 'type'  => 'array',
@@ -453,6 +464,7 @@ class Abilities {
                             'items' => self::object_schema( $amounts, [ 'name' ] ),
                         ],
                         'heading'       => $heading,
+                        'text'          => $ignored,
                     ]
                 ),
             ],
@@ -466,6 +478,8 @@ class Abilities {
                             'description' => __( 'One step.', 'cooked' ),
                         ],
                         'heading' => $heading,
+                        'image'   => $ignored,
+                        'video'   => $ignored,
                     ]
                 ),
             ],

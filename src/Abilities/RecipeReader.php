@@ -167,9 +167,10 @@ class RecipeReader {
             $query_args['has_password'] = false;
         }
 
-        $ids = array_map( 'intval', (array) \Cooked_Recipes::get( $query_args, false, true ) );
-        if ( ! $edits_all && \Cooked_Recipes::search_needs_membership_checks() ) {
-            $ids = self::without_restricted( $ids );
+        $ids       = array_map( 'intval', (array) \Cooked_Recipes::get( $query_args, false, true ) );
+        $opens_all = $edits_all && current_user_can( 'edit_published_posts' ) && current_user_can( 'edit_private_posts' );
+        if ( ! $opens_all && ( $edits_all || $only_mine || \Cooked_Recipes::search_needs_membership_checks() ) ) {
+            $ids = self::only_readable( $ids );
         }
 
         $recipes = [];
@@ -193,20 +194,22 @@ class RecipeReader {
     }
 
     /**
-     * Leaves out the recipes a membership plugin hides from the user.
+     * Leaves out the recipes the user cannot open, so that the total matches the pages.
      *
      * @param int[] $ids Recipe IDs.
      * @return int[]
      */
-    private static function without_restricted( $ids ) {
-        /** This filter is documented in src/Recipe/Recipes.php */
-        $limit   = max( 0, (int) apply_filters( 'cooked_membership_search_limit', 1000 ) );
-        $allowed = [];
+    private static function only_readable( $ids ) {
+        if ( \Cooked_Recipes::search_needs_membership_checks() ) {
+            /** This filter is documented in src/Recipe/Recipes.php */
+            $ids = array_slice( $ids, 0, max( 0, (int) apply_filters( 'cooked_membership_search_limit', 1000 ) ) );
+        }
 
-        foreach ( array_chunk( array_slice( $ids, 0, $limit ), 100 ) as $chunk ) {
+        $allowed = [];
+        foreach ( array_chunk( $ids, 100 ) as $chunk ) {
             _prime_post_caches( $chunk );
             foreach ( $chunk as $id ) {
-                if ( ! \Cooked_Recipes::membership_restricted( $id ) ) {
+                if ( self::readable( $id ) ) {
                     $allowed[] = $id;
                 }
             }
@@ -241,7 +244,7 @@ class RecipeReader {
      * @return array<int|string, mixed>|\WP_Error
      */
     private static function tax_query( $term_ids ) {
-        $terms = self::find_terms( $term_ids );
+        $terms = self::find_terms( array_unique( $term_ids, SORT_REGULAR ) );
         if ( is_wp_error( $terms ) ) {
             return $terms;
         }
@@ -281,7 +284,8 @@ class RecipeReader {
             $terms    = get_terms(
                 [
                     'taxonomy'   => $name,
-                    'hide_empty' => false,
+                    // Names of terms that only unpublished recipes have are not public.
+                    'hide_empty' => ! current_user_can( 'edit_posts' ),
                     'orderby'    => 'count',
                     'order'      => 'DESC',
                     'number'     => self::MAX_TERMS,
@@ -425,6 +429,8 @@ class RecipeReader {
             $item = $can_edit ? [ 'key' => (string) $key ] : [];
             if ( ! empty( $direction['section_heading_name'] ) ) {
                 $item['heading'] = self::text( $direction['section_heading_name'], $can_edit );
+            } elseif ( empty( $direction['content'] ) && empty( $direction['image'] ) && empty( $direction['video'] ) ) {
+                continue;
             } else {
                 $item['text'] = self::text( $direction['content'] ?? '', $can_edit );
                 if ( ! empty( $direction['image'] ) && is_scalar( $direction['image'] ) ) {

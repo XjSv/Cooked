@@ -91,6 +91,18 @@ class AbilitiesTest extends FilterTestCase {
         }
     }
 
+    public function test_the_fields_of_a_recipe_can_be_sent_back() {
+        $abilities = $this->registered( [ 'draft_write' ] );
+        $fields    = $abilities['cooked/update-recipe']['input_schema']['properties'];
+
+        $this->assertSame( 'number', $fields['prep_time']['type'] );
+        $this->assertContains( 0, $fields['difficulty']['enum'] );
+        $this->assertArrayHasKey( 'text', $fields['ingredients']['items']['properties'] );
+        $this->assertArrayHasKey( 'image', $fields['directions']['items']['properties'] );
+        $this->assertArrayHasKey( 'video', $fields['directions']['items']['properties'] );
+        $this->assertSame( 20, $abilities['cooked/search-recipes']['input_schema']['properties']['term_ids']['maxItems'] );
+    }
+
     public function test_the_setting_is_off_by_default_and_follows_unit_conversion() {
         require_once dirname( __DIR__ ) . '/framework/abilities-api.php';
 

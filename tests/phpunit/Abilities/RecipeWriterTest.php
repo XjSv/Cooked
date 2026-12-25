@@ -1,5 +1,6 @@
 <?php
 
+use Cooked\Abilities\RecipeReader;
 use Cooked\Abilities\RecipeWriter;
 use Cooked\Plugin;
 
@@ -212,6 +213,29 @@ class RecipeWriterTest extends FilterTestCase {
         $this->stored( 'draft', [ 'total_time' => 90 ] + self::STORED );
         RecipeWriter::update( [ 'id' => 801, 'cook_time' => 40 ] );
         $this->assertSame( 90, $this->saved()['total_time'] );
+    }
+
+    public function test_the_total_time_follows_decimal_minutes() {
+        $this->stored( 'draft', [ 'prep_time' => 7.5, 'cook_time' => 22.5, 'total_time' => 30 ] + self::STORED );
+        RecipeWriter::update( [ 'id' => 801, 'cook_time' => 25 ] );
+
+        $this->assertSame( 32.5, $this->saved()['total_time'] );
+    }
+
+    public function test_a_recipe_as_it_was_read_can_be_saved_again() {
+        $settings               = [ 'prep_time' => 7.5, 'total_time' => 27.5, 'difficulty_level' => '2' ] + self::STORED;
+        $settings['directions'] = [ 'd0' => [ 'section_heading_name' => 'Bake' ] ] + $settings['directions'] + [ 'd2' => [ 'content' => '' ] ];
+        $this->stored( 'draft', $settings );
+
+        $recipe = RecipeReader::get( [ 'id' => 801 ] );
+        $result = RecipeWriter::update( [ 'nutrition' => (array) $recipe['nutrition'] ] + $recipe );
+
+        $this->assertIsArray( $result );
+        $this->assertEquals( $recipe, RecipeReader::get( [ 'id' => 801 ] ) );
+        $this->assertSame( '55', $this->saved()['directions']['d1']['image'] );
+
+        RecipeWriter::update( [ 'id' => 801, 'difficulty' => 0 ] );
+        $this->assertSame( 0, RecipeReader::get( [ 'id' => 801 ] )['difficulty'] );
     }
 
     /** @dataProvider refused_statuses */

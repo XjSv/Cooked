@@ -199,6 +199,21 @@ test.describe('Full recipe (anonymous user)', () => {
     await expect(page.locator('.cooked-fsm.cooked-active')).toHaveCount(0);
   });
 
+  test('a double tap opens Cook Mode once', async ({ page }) => {
+    await openRecipe(page);
+    await page.locator('.cooked-fsm-button').first().evaluate((button: HTMLElement) => {
+      button.click();
+      button.click();
+    });
+    await expect(page.locator('.cooked-fsm.cooked-active')).toBeVisible();
+    await expect(page.locator('.cooked-fsm')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.cooked-fsm')).toHaveCount(0);
+
+    await page.locator('.cooked-fsm-button').first().click();
+    await expect(page.locator('.cooked-fsm.cooked-active')).toHaveCount(1);
+  });
+
   test('gallery thumbnails change the slide', async ({ page }) => {
     await openRecipe(page);
     const thumbs = page.locator('.cooked-gallery .cooked-gallery-nav-item');

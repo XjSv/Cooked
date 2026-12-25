@@ -1270,7 +1270,8 @@ var cooked_loading = false;
                 var FSM_Button = this;
                 var FSM_Template = document.getElementById('cooked-fsm-template-' + $(this).data('recipe-id'));
 
-                if (!FSM_Template) {
+                // On small screens, a second tap can hit the button while Cook Mode slides in.
+                if (!FSM_Template || $('body').hasClass('cooked-fsm-active')) {
                     return;
                 }
 

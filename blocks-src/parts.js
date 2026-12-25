@@ -23,8 +23,9 @@ const ShowHeading = toggle( 'showHeading', __( 'Show the heading', 'cooked' ) );
 const DETAILS = [
     [ 'author', __( 'Author', 'cooked' ) ],
     [ 'difficulty', __( 'Difficulty Level', 'cooked' ) ],
-    [ 'servings', __( 'Servings and units', 'cooked' ) ],
+    [ 'servings', __( 'Servings', 'cooked' ) ],
     [ 'units', __( 'Unit buttons', 'cooked' ) ],
+    [ 'units_dropdown', __( 'Unit dropdown', 'cooked' ) ],
     [ 'prep_time', __( 'Prep Time', 'cooked' ) ],
     [ 'rest_time', __( 'Rest Time', 'cooked' ) ],
     [ 'cook_time', __( 'Cook Time', 'cooked' ) ],

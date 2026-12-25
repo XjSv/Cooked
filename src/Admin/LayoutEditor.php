@@ -73,6 +73,7 @@ class LayoutEditor {
                 'servings'        => __( 'Servings Switcher', 'cooked' ),
                 'servings_toggle' => __( 'Servings Toggle', 'cooked' ),
                 'units'           => __( 'Measurement System Toggle', 'cooked' ),
+                'units_dropdown'  => __( 'Measurement System Dropdown', 'cooked' ),
                 'taxonomies'      => __( 'Category', 'cooked' ),
                 'print'           => __( 'Print Mode', 'cooked' ),
                 'cook_mode'       => __( 'Cook Mode', 'cooked' ),

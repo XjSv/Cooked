@@ -1207,6 +1207,7 @@ class Shortcodes {
 					'cooked_info_servings'        => 'Cooked_Recipes',
 					'cooked_info_servings_toggle' => 'Cooked_Recipes',
 					'cooked_info_units'           => 'Cooked_Recipes',
+					'cooked_info_units_dropdown'  => 'Cooked_Recipes',
 					'cooked_info_print'           => 'Cooked_Recipes',
 					'cooked_info_cook_mode'       => 'Cooked_Recipes',
 					'cooked_info_fullscreen'      => 'Cooked_Recipes',
@@ -1383,7 +1384,7 @@ class Shortcodes {
     }
 
     /**
-     * Outputs the servings and measurement switchers for [cooked-info].
+     * Outputs the servings switcher for [cooked-info].
      *
      * @param array<string, mixed> $recipe Recipe settings.
      * @return void
@@ -1394,7 +1395,6 @@ class Shortcodes {
         if ( in_array( 'servings', $_cooked_settings['recipe_info_display_options'], true ) ) {
             $servings = \Cooked_Measurements::servings_number( $recipe['nutrition']['servings'] ?? 1 );
             \Cooked_Recipes::serving_size_switcher( $servings );
-            \Cooked_Recipes::measurement_system_switcher();
         }
     }
 
@@ -1422,6 +1422,16 @@ class Shortcodes {
      */
     public static function cooked_info_units() {
         \Cooked_Recipes::measurement_system_switcher( 'toggle' );
+    }
+
+    /**
+     * Outputs the measurement system dropdown for [cooked-info].
+     *
+     * @since 2.0.0
+     * @return void
+     */
+    public static function cooked_info_units_dropdown() {
+        \Cooked_Recipes::measurement_system_switcher();
     }
 
     /**

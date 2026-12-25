@@ -380,7 +380,6 @@ class SettingsTest extends TestCase {
         $this->assertArrayHasKey('keep_spoons', $field['options']);
         $this->assertArrayHasKey('round_converted', $field['options']);
         $this->assertArrayHasKey('density_cups', $field['options']);
-        $this->assertArrayHasKey('enable_measurement_switcher', $tabs['recipe_settings']['fields']['advanced']['options']);
     }
 
     public function test_get_returns_array() {

@@ -84,7 +84,7 @@ test.describe('Blocks for parts of a recipe', () => {
     settings = getCookedSettings();
     setCookedSettings({
       ...settings,
-      advanced: ['enable_measurement_switcher'],
+      advanced: [],
       recipe_info_display_options: ['author', 'taxonomies', 'difficulty_level', 'excerpt', 'notes', 'timing_prep', 'timing_rest', 'timing_cook', 'timing_total', 'servings'],
     });
   });
@@ -103,6 +103,7 @@ test.describe('Blocks for parts of a recipe', () => {
     const parts: [string, Record<string, unknown>, string][] = [
       ['details', {}, `[cooked-info id="${id}"]`],
       ['details', { details: ['units', 'prep_time'] }, `[cooked-info id="${id}" include="units,prep_time"]`],
+      ['details', { details: ['units_dropdown'] }, `[cooked-info id="${id}" include="units_dropdown"]`],
       ['ingredients', { checkboxes: false, showHeading: true }, `[cooked-ingredients id="${id}" checkboxes="false" show_header="true"]`],
       ['directions', {}, `[cooked-directions id="${id}"]`],
       ['nutrition', { display: 'tiles' }, `[cooked-nutrition id="${id}" style="tiles"]`],

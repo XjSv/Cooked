@@ -305,6 +305,18 @@ class ShortcodesFiltersTest extends FilterTestCase {
         $this->assertSame( '<div class="filtered-info">INFO</div>', $html );
     }
 
+    public function test_measurement_switcher_is_its_own_info_item() {
+        $servings = $this->shortcodes->cooked_info_shortcode( [ 'include' => 'servings' ] );
+        $toggle   = $this->shortcodes->cooked_info_shortcode( [ 'include' => 'units' ] );
+        $dropdown = $this->shortcodes->cooked_info_shortcode( [ 'include' => 'units_dropdown' ] );
+
+        $this->assertStringNotContainsString( 'cooked-measurement-system', $servings );
+        $this->assertStringContainsString( 'cooked-measurement-system-toggle', $toggle );
+        $this->assertStringContainsString( '<select', $dropdown );
+        $this->assertStringContainsString( 'cooked-measurement-system-changer', $dropdown );
+        $this->assertStringNotContainsString( 'cooked-servings', $dropdown );
+    }
+
     public function test_cooked_info_shortcode_removes_kses_allowlist_filter() {
         $html = $this->shortcodes->cooked_info_shortcode( [ 'include' => 'servings' ] );
 

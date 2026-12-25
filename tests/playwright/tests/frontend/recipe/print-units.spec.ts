@@ -1,12 +1,11 @@
 import { test, expect } from '../../../utils/fixtures';
-import { deletePost, getCookedSettings, setCookedSettings, wpCliArgs } from '../../../utils/wp-cli';
+import { deletePost, wpCliArgs } from '../../../utils/wp-cli';
 
-let settings: Record<string, unknown>;
 let recipeId = '';
 
 const RECIPE = {
   cooked_version: '2.0.0',
-  content: '[cooked-info left="servings" right="print"][cooked-ingredients]',
+  content: '[cooked-info left="servings,units_dropdown" right="print"][cooked-ingredients]',
   nutrition: { servings: '4' },
   ingredients: {
     11: { amount: '1', measurement: 'lb', name: 'ground beef' },
@@ -14,16 +13,12 @@ const RECIPE = {
 };
 
 test.beforeAll(() => {
-  settings = getCookedSettings();
-  const advanced = Array.isArray(settings.advanced) ? settings.advanced : [];
-  setCookedSettings({ ...settings, advanced: [...new Set([...advanced, 'enable_measurement_switcher'])] });
   recipeId = wpCliArgs(['post', 'create', '--post_type=cp_recipe', '--post_status=publish', '--post_title=E2E Print Units', '--porcelain']);
   wpCliArgs(['post', 'meta', 'update', recipeId, '_recipe_settings', JSON.stringify(RECIPE), '--format=json']);
   wpCliArgs(['post', 'meta', 'update', recipeId, '_cooked_template', 'custom']);
 });
 
 test.afterAll(() => {
-  setCookedSettings(settings);
   deletePost(recipeId);
 });
 

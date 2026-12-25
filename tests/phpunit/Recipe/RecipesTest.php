@@ -271,9 +271,6 @@ class RecipesTest extends TestCase {
     }
 
     public function test_measurement_system_switcher_labels_the_authored_system() {
-        $GLOBALS['_cooked_settings'] = [
-            'advanced' => [ 'enable_measurement_switcher' ],
-        ];
         $GLOBALS['recipe_settings'] = [
             'ingredients' => [
                 [ 'measurement' => 'cup' ],
@@ -294,9 +291,6 @@ class RecipesTest extends TestCase {
     }
 
     public function test_measurement_system_switcher_keeps_an_explicit_choice_selected() {
-        $GLOBALS['_cooked_settings'] = [
-            'advanced' => [ 'enable_measurement_switcher' ],
-        ];
         $GLOBALS['recipe_settings'] = [
             'ingredients' => [
                 [ 'measurement' => 'cup' ],

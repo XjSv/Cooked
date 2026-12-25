@@ -65,17 +65,18 @@ defined( 'ABSPATH' ) || exit;
                             $cooked_available_cooked_info_vars = apply_filters(
                                 'cooked_available_info_vars',
                                 [
-                                    'author'     => __( 'Author', 'cooked' ),
-                                    'prep_time'  => __( 'Prep Time', 'cooked' ),
-                                    'rest_time'  => __( 'Rest Time', 'cooked' ),
-                                    'cook_time'  => __( 'Cook Time', 'cooked' ),
-                                    'total_time' => __( 'Total Time', 'cooked' ),
-                                    'difficulty' => __( 'Difficulty', 'cooked' ),
-                                    'servings'   => __( 'Servings Switcher', 'cooked' ),
-                                    'units'      => __( 'Measurement System Toggle', 'cooked' ),
-                                    'taxonomies' => __( 'Category', 'cooked' ),
-                                    'print'      => esc_html__( 'Print Mode', 'cooked' ),
-                                    'cook_mode'  => __( 'Cook Mode', 'cooked' ),
+                                    'author'         => __( 'Author', 'cooked' ),
+                                    'prep_time'      => __( 'Prep Time', 'cooked' ),
+                                    'rest_time'      => __( 'Rest Time', 'cooked' ),
+                                    'cook_time'      => __( 'Cook Time', 'cooked' ),
+                                    'total_time'     => __( 'Total Time', 'cooked' ),
+                                    'difficulty'     => __( 'Difficulty', 'cooked' ),
+                                    'servings'       => __( 'Servings Switcher', 'cooked' ),
+                                    'units'          => __( 'Measurement System Toggle', 'cooked' ),
+                                    'units_dropdown' => __( 'Measurement System Dropdown', 'cooked' ),
+                                    'taxonomies'     => __( 'Category', 'cooked' ),
+                                    'print'          => esc_html__( 'Print Mode', 'cooked' ),
+                                    'cook_mode'      => __( 'Cook Mode', 'cooked' ),
                                 ]
                             );
 

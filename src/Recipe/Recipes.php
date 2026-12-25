@@ -2308,19 +2308,16 @@ endif;
     }
 
     /**
-     * Outputs the Metric/US Customary switcher, if enabled.
+     * Outputs the Metric/US Customary switcher. The print view has none.
      *
      * @param string $style dropdown or toggle.
      * @return void
      */
     public static function measurement_system_switcher( $style = 'dropdown' ) {
-        global $_cooked_settings, $recipe_settings;
+        global $recipe_settings;
         static $instance = 0;
 
-        $switcher_enabled = ( isset( $_cooked_settings['advanced'] ) && in_array( 'enable_measurement_switcher', $_cooked_settings['advanced'], true ) ? true : false );
-        $printing         = self::is_print_request();
-
-        if ( ! $printing && $switcher_enabled ) :
+        if ( ! self::is_print_request() ) :
             $recipe        = is_array( $recipe_settings ) ? $recipe_settings : [];
             $authored      = self::recipe_measurement_system( $recipe );
             $requested     = get_query_var( 'measurement_system', '' );

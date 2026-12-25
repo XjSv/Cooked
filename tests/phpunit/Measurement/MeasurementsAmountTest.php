@@ -49,6 +49,18 @@ class MeasurementsAmountTest extends TestCase {
             'en 2,'           => [ $english, '2,', 2.0 ],
             'fr 1,5'          => [ $french, '1,5', 1.5 ],
             'fr 1.250'        => [ $french, '1.250', 1.25 ],
+            'fr 1 250'        => [ $french, '1 250', 1250.0 ],
+            'fr 1 250 g'      => [ $french, '1 250 g', 1250.0 ],
+            'fr 1 250,5'      => [ $french, '1 250,5', 1250.5 ],
+            'fr 1 234 567'    => [ $french, '1 234 567', 1234567.0 ],
+            'fr 1 250 1/2'    => [ $french, '1 250 1/2', 1250.5 ],
+            'fr nbsp'         => [ $french, "1\u{00A0}250,5", 1250.5 ],
+            'fr narrow nbsp'  => [ $french, "1\u{202F}250,5", 1250.5 ],
+            'fr nbsp entity'  => [ $french, '1&nbsp;250,5', 1250.5 ],
+            'en 1 250.5'      => [ $english, '1 250.5', 1250.5 ],
+            'en 1 100/3'      => [ $english, '1 100/3', 1 + 100 / 3 ],
+            'en nbsp 1 1/2'   => [ $english, "1\u{00A0}1/2", 1.5 ],
+            'en entity 1 1/2' => [ $english, '1&nbsp;1/2', 1.5 ],
         ];
     }
 
@@ -67,6 +79,15 @@ class MeasurementsAmountTest extends TestCase {
         $this->assertSame( '2', $this->measurements->cleanup_amount( '2,' ) );
         $this->assertSame( '2', $this->measurements->cleanup_amount( '2.' ) );
         $this->assertSame( '', $this->measurements->cleanup_amount( '.' ) );
+    }
+
+    public function test_a_space_between_thousands_is_removed_from_a_text_with_a_number() {
+        $this->use_locale( ',', '&nbsp;' );
+
+        $this->assertSame( '1250 mg', $this->measurements->locale_formatted( '1 250 mg' ) );
+        $this->assertSame( '1250.5', $this->measurements->locale_formatted( "1\u{00A0}250,5" ) );
+        $this->assertSame( '1250.5', $this->measurements->locale_formatted( "1\u{202F}250,5" ) );
+        $this->assertSame( '1 25', $this->measurements->locale_formatted( '1 25' ) );
     }
 
     public static function typed_fractions_provider(): array {

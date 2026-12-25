@@ -407,10 +407,6 @@ class UnitConverter {
             return null;
         }
 
-        if ( 'mg' === $from ) {
-            return 'g';
-        }
-
         if ( self::$systems[ $from ] === $target_system ) {
             return null;
         }

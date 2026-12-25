@@ -649,7 +649,7 @@ class Measurements {
         foreach ( $fractions['fractions_a'] as $key => $f ) :
             $amount = str_replace( $f, ' ' . $fractions['fractions_b'][ $key ], $amount );
         endforeach;
-        $amount = trim( (string) preg_replace( '/ +/', ' ', $amount ) );
+        $amount = self::join_digit_groups( trim( (string) preg_replace( '/(?: |&nbsp;|\xC2\xA0|\xE2\x80\xAF)+/', ' ', $amount ) ) );
 
         $amount_parts = explode( ' ', $amount );
         if ( isset( $amount_parts[1] ) ) :
@@ -696,7 +696,23 @@ class Measurements {
 
                 return str_replace( [ '.', ',' ], '', substr( $number, 0, $last ) ) . '.' . substr( $number, $last + 1 );
             },
-            (string) $amount
+            self::join_digit_groups( (string) $amount )
+        );
+    }
+
+    /**
+     * Removes the spaces that group thousands, e.g. 1 250 g into 1250 g. Leaves mixed numbers such as 1 100/3.
+     *
+     * @param string $text Text with numbers.
+     * @return string
+     */
+    private static function join_digit_groups( $text ) {
+        return (string) preg_replace_callback(
+            '/(?<![\d.,\/])[1-9]\d{0,2}(?:(?: |\xC2\xA0|\xE2\x80\xAF)\d{3})+(?![\d\/])/',
+            static function ( $matches ) {
+                return (string) preg_replace( '/\D/', '', $matches[0] );
+            },
+            $text
         );
     }
 

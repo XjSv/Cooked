@@ -196,7 +196,13 @@ class UnitConverterTest extends TestCase {
     public function test_an_amount_that_rounds_to_zero_stays_as_written() {
         $this->assertNull( UnitConverter::convert_for_ingredient( 0.25, 'ml', null, 'imperial' ) );
         $this->assertNull( UnitConverter::convert_for_ingredient( 5, 'g', null, 'imperial' ) );
-        $this->assertNull( UnitConverter::convert_for_ingredient( 100, 'mg', null, 'imperial' ) );
+    }
+
+    public function test_milligrams_stay_as_written() {
+        foreach ( [ 100, 500, 1500 ] as $amount ) {
+            $this->assertNull( UnitConverter::convert_for_ingredient( $amount, 'mg', null, 'imperial' ) );
+            $this->assertNull( UnitConverter::convert_for_ingredient( $amount, 'mg', null, 'metric' ) );
+        }
     }
 
     public function test_pre_2_0_class_name_still_works() {

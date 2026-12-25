@@ -190,8 +190,8 @@ class RecipeRenderingTest extends FilterTestCase {
 
         foreach ( [ 'true', 'false' ] as $numbers ) {
             $html = $this->shortcodes->cooked_directions_shortcode( [ 'numbers' => $numbers ] );
-            $this->assertStringContainsString( 'id="cooked-single-direction-step-1"', $html );
-            $this->assertStringContainsString( 'id="cooked-single-direction-step-2"', $html );
+            $this->assertStringContainsString( 'id="cooked-recipe-5-step-1"', $html );
+            $this->assertStringContainsString( 'id="cooked-recipe-5-step-2"', $html );
         }
     }
 

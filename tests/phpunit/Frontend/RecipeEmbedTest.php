@@ -67,7 +67,9 @@ class RecipeEmbedTest extends FilterTestCase {
         $GLOBALS['recipe_settings']          = null;
 
         foreach ( $tags as $tag ) {
-            $this->assertSame( "[$tag" . ( $preview ? '' : ' id="41"' ) . ']', RecipeEmbed::render_part( 41, $tag, [], $preview ) );
+            $shortcode = RecipeEmbed::render_part( 41, $tag, [], $preview );
+            $this->assertSame( "[$tag" . ( $preview ? '' : ' id="41"' ) . ']', $shortcode );
+            RecipeEmbed::mark_part( 'HTML', $tag, $preview ? '' : [ 'id' => '41' ] );
         }
         if ( $full ) {
             RecipeEmbed::render( 41 );
@@ -77,6 +79,16 @@ class RecipeEmbedTest extends FilterTestCase {
         RecipeEmbed::print_parts_schema();
         $this->assertSame( $expected, substr_count( ob_get_clean(), 'application/ld+json' ) );
         $this->assertNull( $GLOBALS['recipe_settings'] );
+    }
+
+    public function test_a_part_without_output_gets_no_schema() {
+        $shown = new ReflectionProperty( RecipeEmbed::class, 'shown' );
+        $shown->setAccessible( true );
+        $shown->setValue( null, [] );
+
+        $this->assertSame( 'HTML', RecipeEmbed::mark_part( 'HTML', 'cooked-ingredients', [ 'id' => '41' ] ) );
+        $this->assertSame( '', RecipeEmbed::mark_part( '', 'cooked-directions', [ 'id' => '41' ] ) );
+        $this->assertSame( [ 41 => [ 'cooked-ingredients' => true ] ], $shown->getValue() );
     }
 
     public static function pages_with_parts() {

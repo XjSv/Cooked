@@ -7,7 +7,7 @@ require_once dirname( __DIR__ ) . '/framework/rest-api.php';
 class PostRecipesTest extends FilterTestCase {
 
     protected function tearDown(): void {
-        unset( $GLOBALS['post'], $GLOBALS['_cooked_test_password_required'] );
+        unset( $GLOBALS['post'], $GLOBALS['_cooked_test_password_required'], $GLOBALS['_cooked_test_is_singular'], $GLOBALS['_cooked_test_queried_object_id'] );
         parent::tearDown();
     }
 
@@ -330,12 +330,97 @@ class PostRecipesTest extends FilterTestCase {
         unset( $GLOBALS['_cooked_test_queried_object_id'] );
     }
 
-    public function test_only_steps_of_recipes_created_in_a_post_have_the_recipe_in_their_id() {
+    public function test_a_recipe_keeps_its_own_url_when_its_post_cannot_be_indexed() {
+        $this->add_post( 11, 'cp_recipe', 'publish', 5 );
+        $this->add_post( 5, 'post', 'publish', null, '[cooked-recipe id="11"]' );
+
+        $this->with_filter(
+            'cooked_post_is_indexable',
+            fn() => false,
+            function () {
+                $this->assertSame( '', PostRecipes::post_url( 11 ) );
+
+                $GLOBALS['_cooked_settings'] = [ 'advanced' => [ 'disable_public_recipes' ] ];
+                $this->assertSame( get_permalink( 5 ), PostRecipes::post_url( 11 ) );
+            }
+        );
+    }
+
+    /** @dataProvider noindex_cases */
+    public function test_yoast_and_rank_math_say_whether_a_post_can_be_indexed( $expected, $meta, $type_is_noindex = false ) {
+        $post = $this->add_post( 5, 'post', 'publish' );
+
+        $GLOBALS['_cooked_test_post_meta'][5]['_yoast_wpseo_meta-robots-noindex'] = $meta;
+        $GLOBALS['_cooked_test_options']['wpseo_titles']                          = [ 'noindex-post' => $type_is_noindex ];
+        $GLOBALS['_cooked_test_rank_math_indexable']                              = $expected;
+
+        foreach ( [ new \Cooked\Integrations\YoastSeo(), new \Cooked\Integrations\RankMathSeo() ] as $plugin ) {
+            $this->assertSame( $expected, $plugin->is_post_indexable( true, $post ) );
+            $this->assertFalse( $plugin->is_post_indexable( false, $post ) );
+        }
+        unset( $GLOBALS['_cooked_test_rank_math_indexable'] );
+    }
+
+    public static function noindex_cases() {
+        return [
+            'default'                     => [ true, '' ],
+            'noindex'                     => [ false, '1' ],
+            'noindex for the type'        => [ false, '', true ],
+            'index, noindex for the type' => [ true, '2', true ],
+        ];
+    }
+
+    public function test_a_recipe_that_points_to_a_post_is_not_in_the_sitemaps() {
+        $moved = $this->add_post( 11, 'cp_recipe', 'publish', 5 );
+        $own   = $this->add_post( 12, 'cp_recipe', 'publish', 5 );
+        $post  = $this->add_post( 5, 'post', 'publish', null, '[cooked-recipe id="11"]' );
+
+        $GLOBALS['_cooked_test_get_posts'] = [ 11, 12 ];
+        $this->assertSame( [ 'post__not_in' => [ 7, 11 ] ], PostRecipes::sitemap_query_args( [ 'post__not_in' => [ 7 ] ], 'cp_recipe' ) );
+        $this->assertSame( [], PostRecipes::sitemap_query_args( [], 'post' ) );
+        unset( $GLOBALS['_cooked_test_get_posts'] );
+
+        $entry = [ 'loc' => 'url' ];
+        foreach ( [ '_yoast_wpseo_canonical' => new \Cooked\Integrations\YoastSeo(), 'rank_math_canonical_url' => new \Cooked\Integrations\RankMathSeo() ] as $key => $plugin ) {
+            $this->assertFalse( $plugin->filter_sitemap_entry( $entry, 'post', $moved ) );
+            $this->assertSame( $entry, $plugin->filter_sitemap_entry( $entry, 'post', $own ) );
+            $this->assertSame( $entry, $plugin->filter_sitemap_entry( $entry, 'post', $post ) );
+            $this->assertSame( $entry, $plugin->filter_sitemap_entry( $entry, 'term', (object) [ 'term_id' => 11 ] ) );
+
+            $GLOBALS['_cooked_test_post_meta'][11][ $key ] = 'own';
+            $this->assertSame( $entry, $plugin->filter_sitemap_entry( $entry, 'post', $moved ) );
+        }
+    }
+
+    public function test_only_a_recipe_on_its_own_page_has_steps_without_its_id() {
         $this->add_post( 11, 'cp_recipe', 'publish', 5 );
         $this->add_post( 12, 'cp_recipe', 'publish' );
+        $GLOBALS['_cooked_test_is_singular'] = true;
 
-        $this->assertSame( 'cooked-recipe-11-step-2', PostRecipes::step_anchor( 11, 2 ) );
+        foreach ( [ 11, 12 ] as $page ) {
+            $GLOBALS['_cooked_test_queried_object_id'] = $page;
+            $this->assertSame( 'cooked-recipe-11-step-2', PostRecipes::step_anchor( 11, 2 ) );
+        }
         $this->assertSame( 'cooked-single-direction-step-2', PostRecipes::step_anchor( 12, 2 ) );
         $this->assertSame( 'cooked-single-direction-step-2', PostRecipes::step_anchor( 0, 2 ) );
+
+        $GLOBALS['_cooked_test_queried_object_id'] = 5;
+        $this->assertSame( 'cooked-recipe-12-step-2', PostRecipes::step_anchor( 12, 2 ) );
+        $this->assertSame( 'cooked-single-direction-step-2', PostRecipes::step_anchor( 12, 2, true ) );
+    }
+
+    public function test_step_urls_lead_to_the_current_page_without_public_recipes() {
+        $this->add_post( 12, 'cp_recipe', 'publish' );
+        $this->add_post( 5, 'post', 'publish', null, '[cooked-recipe id="12"]' );
+        $GLOBALS['_cooked_test_is_singular']       = true;
+        $GLOBALS['_cooked_test_queried_object_id'] = 5;
+
+        $this->assertSame( '', PostRecipes::steps_url( 12 ) );
+
+        $GLOBALS['_cooked_settings'] = [ 'advanced' => [ 'disable_public_recipes' ] ];
+        $this->assertSame( get_permalink( 5 ), PostRecipes::steps_url( 12 ) );
+
+        $GLOBALS['_cooked_test_queried_object_id'] = 12;
+        $this->assertSame( '', PostRecipes::steps_url( 12 ) );
     }
 }

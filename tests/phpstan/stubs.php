@@ -92,6 +92,47 @@ namespace {
     if ( ! function_exists( 'wpseo_register_var_replacement' ) ) {
         function wpseo_register_var_replacement( $var, $callback, $type, $description ): void {}
     }
+
+    if ( ! class_exists( 'WPSEO_Meta', false ) ) {
+        class WPSEO_Meta {
+            /**
+             * @param string $key
+             * @param int    $postid
+             * @return string
+             */
+            public static function get_value( $key, $postid = 0 ) {
+                return '';
+            }
+        }
+    }
+
+    if ( ! class_exists( 'WPSEO_Options', false ) ) {
+        class WPSEO_Options {
+            /**
+             * @param string $key
+             * @param mixed  $default_value
+             * @return mixed
+             */
+            public static function get( $key, $default_value = null ) {
+                return $default_value;
+            }
+        }
+    }
+}
+
+namespace RankMath {
+    if ( ! class_exists( 'RankMath\Helper', false ) ) {
+        class Helper {
+            /**
+             * @param int  $post_id
+             * @param bool $should_check_excluded_list
+             * @return bool
+             */
+            public static function is_post_indexable( $post_id, $should_check_excluded_list = true ) {
+                return true;
+            }
+        }
+    }
 }
 
 namespace WP_CLI\Utils {

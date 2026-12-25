@@ -65,6 +65,8 @@ class Blocks {
         add_action( 'wp_footer', [ Roundup::class, 'print_schema' ] );
         add_action( 'transition_post_status', [ PostRecipes::class, 'publish_with_post' ], 10, 3 );
         add_filter( 'get_canonical_url', [ PostRecipes::class, 'canonical_url' ], 20, 2 );
+        add_filter( 'wp_sitemaps_posts_query_args', [ PostRecipes::class, 'sitemap_query_args' ], 10, 2 );
+        add_filter( 'do_shortcode_tag', [ RecipeEmbed::class, 'mark_part' ], 10, 3 );
     }
 
     /**

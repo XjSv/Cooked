@@ -42,6 +42,8 @@ class YoastSeo {
 
         add_filter( 'wpseo_canonical', [ $this, 'modify_browse_page_canonical_url' ], 20 );
         add_filter( 'wpseo_canonical', [ $this, 'modify_recipe_canonical_url' ], 20, 2 );
+        add_filter( 'cooked_post_is_indexable', [ $this, 'is_post_indexable' ], 10, 2 );
+        add_filter( 'wpseo_sitemap_entry', [ $this, 'filter_sitemap_entry' ], 10, 3 );
     }
 
     /**
@@ -125,5 +127,37 @@ class YoastSeo {
         $recipe = get_post( (int) $model->object_id );
 
         return $recipe ? PostRecipes::canonical_url( $canonical_url, $recipe ) : $canonical_url;
+    }
+
+    /**
+     * Whether Yoast SEO lets search engines index a post.
+     *
+     * @since 2.0.0
+     * @param bool     $indexable Whether the post can be indexed.
+     * @param \WP_Post $post      Post.
+     * @return bool
+     */
+    public function is_post_indexable( $indexable, $post ) {
+        // 1 is noindex, 2 is index, and 0 is the default of the post type.
+        $noindex = (int) \WPSEO_Meta::get_value( 'meta-robots-noindex', $post->ID );
+
+        return $indexable && ( $noindex ? 1 !== $noindex : ! \WPSEO_Options::get( 'noindex-' . $post->post_type, false ) );
+    }
+
+    /**
+     * Leaves a recipe out of the sitemap when its canonical URL is the post it was created in.
+     *
+     * @since 2.0.0
+     * @param array<string, mixed>|false $url  Sitemap entry.
+     * @param string                     $type Type of the entry.
+     * @param \WP_Post                   $post Post, or another object for other types.
+     * @return array<string, mixed>|false
+     */
+    public function filter_sitemap_entry( $url, $type, $post ) {
+        if ( 'post' !== $type || 'cp_recipe' !== get_post_type( $post->ID ) || \WPSEO_Meta::get_value( 'canonical', $post->ID ) ) {
+            return $url;
+        }
+
+        return PostRecipes::post_url( $post->ID ) ? false : $url;
     }
 }

@@ -255,12 +255,25 @@ class PostRecipes {
         }
 
         // Without public recipes there is no recipe page to choose.
-        if ( 'recipe' === ( $_cooked_settings['post_recipe_url'] ?? 'post' ) && ! \Cooked_Recipes::public_recipes_disabled() ) {
+        $has_own_page = ! \Cooked_Recipes::public_recipes_disabled();
+        if ( $has_own_page && 'recipe' === ( $_cooked_settings['post_recipe_url'] ?? 'post' ) ) {
             return '';
         }
 
         $post = get_post( $post_id );
         if ( ! $post || ! self::is_open( $post ) ) {
+            return '';
+        }
+
+        /**
+         * Filters whether search engines may index a post that shows a recipe. When they may not,
+         * the recipe keeps its own URL.
+         *
+         * @since 2.0.0
+         * @param bool     $indexable Whether the post can be indexed.
+         * @param \WP_Post $post      Post.
+         */
+        if ( $has_own_page && ! apply_filters( 'cooked_post_is_indexable', true, $post ) ) {
             return '';
         }
 
@@ -314,16 +327,93 @@ class PostRecipes {
     }
 
     /**
-     * The HTML ID of a step. A post can hold several recipes, so a recipe created in one has its ID in it.
+     * Leaves recipes whose canonical URL is a post out of the WordPress sitemap.
+     *
+     * @param array<string, mixed> $args      Query arguments.
+     * @param string               $post_type Post type.
+     * @return array<string, mixed>
+     */
+    public static function sitemap_query_args( $args, $post_type ) {
+        if ( 'cp_recipe' !== $post_type ) {
+            return $args;
+        }
+
+        $recipe_ids = get_posts(
+            [
+                'post_type'      => 'cp_recipe',
+                'post_status'    => 'publish',
+                'posts_per_page' => -1,
+                'fields'         => 'ids',
+                'meta_key'       => self::META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Only runs for the recipe sitemap.
+            ]
+        );
+
+        $exclude = [];
+        foreach ( array_chunk( $recipe_ids, 100 ) as $chunk ) {
+            update_meta_cache( 'post', $chunk );
+            _prime_post_caches( array_map( static fn( $recipe_id ) => (int) get_post_meta( $recipe_id, self::META_KEY, true ), $chunk ), false );
+            foreach ( $chunk as $recipe_id ) {
+                if ( self::post_url( $recipe_id ) ) {
+                    $exclude[] = $recipe_id;
+                }
+            }
+
+            // Thousands of posts do not fit in memory at the same time.
+            if ( wp_cache_supports( 'flush_runtime' ) ) {
+                wp_cache_flush_runtime();
+            }
+        }
+
+        if ( $exclude ) {
+            $args['post__not_in'] = array_merge( $args['post__not_in'] ?? [], $exclude ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- The sitemap has to leave out exactly these recipes.
+        }
+
+        return $args;
+    }
+
+    /**
+     * Whether the current page is the recipe's own page.
+     *
+     * @param int $recipe_id Recipe ID.
+     * @return bool
+     */
+    private static function is_own_page( $recipe_id ) {
+        return is_singular( 'cp_recipe' ) && get_queried_object_id() === (int) $recipe_id;
+    }
+
+    /**
+     * The HTML ID of a step. A page can show several recipes, so only a recipe on its own page that
+     * was not created in a post has no recipe ID in it.
      *
      * @param int        $recipe_id Recipe ID.
      * @param int|string $step      Step number.
+     * @param bool|null  $own_page  Whether the step is on the recipe's own page. Null looks at the current page.
      * @return string
      */
-    public static function step_anchor( $recipe_id, $step ) {
-        $prefix = $recipe_id && get_post_meta( $recipe_id, self::META_KEY, true ) ? 'cooked-recipe-' . $recipe_id . '-step-' : 'cooked-single-direction-step-';
+    public static function step_anchor( $recipe_id, $step, $own_page = null ) {
+        $own_page = $own_page ?? self::is_own_page( $recipe_id );
+        $prefix   = $recipe_id && ( ! $own_page || get_post_meta( $recipe_id, self::META_KEY, true ) ) ? 'cooked-recipe-' . $recipe_id . '-step-' : 'cooked-single-direction-step-';
 
         return $prefix . $step;
+    }
+
+    /**
+     * The page that the step URLs in the recipe schema lead to, when it is not the recipe's own page:
+     * the post that search engines should show, or the current page when there are no public recipes.
+     *
+     * @param int $recipe_id Recipe ID.
+     * @return string Empty for the recipe's own page.
+     */
+    public static function steps_url( $recipe_id ) {
+        $url = self::post_url( $recipe_id );
+        if ( $url || ! \Cooked_Recipes::public_recipes_disabled() || ! is_singular() || self::is_own_page( $recipe_id ) ) {
+            return $url;
+        }
+
+        $page_id = get_queried_object_id();
+        $url     = (string) wp_get_canonical_url( $page_id );
+
+        return $url ? $url : (string) get_permalink( $page_id );
     }
 
     /**

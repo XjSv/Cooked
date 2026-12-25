@@ -43,7 +43,7 @@ class RecipeEmbed {
     private static $previewing = false;
 
     /**
-     * What this page shows of each recipe: "recipe" for a full recipe, or the tags of its part blocks.
+     * What this page shows of each recipe: "recipe" for a full recipe, or the tags of its parts.
      *
      * @var array<int, array<string, bool>>
      */
@@ -166,8 +166,22 @@ class RecipeEmbed {
             $recipe_settings = $previous_settings; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
         }
 
-        if ( ! $preview && '' !== $output ) {
-            self::$shown[ $recipe_id ][ $tag ] = true;
+        return $output;
+    }
+
+    /**
+     * Remembers that this page shows the ingredients or directions of a recipe, through a block or a
+     * shortcode with an ID.
+     *
+     * @since 2.0.0
+     * @param string                       $output Shortcode output.
+     * @param string                       $tag    Shortcode tag.
+     * @param array<string, string>|string $attr   Shortcode attributes.
+     * @return string
+     */
+    public static function mark_part( $output, $tag, $attr ) {
+        if ( '' !== $output && in_array( $tag, [ 'cooked-ingredients', 'cooked-directions' ], true ) && is_array( $attr ) && ! empty( $attr['id'] ) ) {
+            self::$shown[ absint( $attr['id'] ) ][ $tag ] = true;
         }
 
         return $output;

@@ -966,6 +966,20 @@ function wp_attachment_is( $type, $post = null ) {
     return 'image' === $type ? wp_attachment_is_image( $post ) : in_array( (int) $post, $GLOBALS['_cooked_test_videos'] ?? [], true );
 }
 function _prime_post_caches( $ids, $update_term_cache = true, $update_meta_cache = true ) {}
+function update_meta_cache( $meta_type, $object_ids ) { return []; }
+function wp_cache_supports( $feature ) { return false; }
+function wp_get_canonical_url( $post = null ) { return get_permalink( $post ); }
+
+class WPSEO_Meta {
+    public static function get_value( $key, $postid = 0 ) { return $GLOBALS['_cooked_test_post_meta'][ $postid ][ '_yoast_wpseo_' . $key ] ?? ''; }
+}
+class WPSEO_Options {
+    public static function get( $key, $default_value = null ) { return get_option( 'wpseo_titles', [] )[ $key ] ?? $default_value; }
+}
+class Cooked_Test_Rank_Math_Helper {
+    public static function is_post_indexable( $post_id, $should_check_excluded_list = true ) { return $GLOBALS['_cooked_test_rank_math_indexable'] ?? true; }
+}
+class_alias( 'Cooked_Test_Rank_Math_Helper', 'RankMath\Helper' );
 
 // WooCommerce Memberships: the posts in _cooked_test_members_only are restricted for everyone but the users in
 // _cooked_test_members. As in the plugin, wc_memberships_user_can() refuses anyone who is not a member.

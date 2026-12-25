@@ -151,8 +151,8 @@ endif;
             endforeach;
         endif;
 
-        $post_url   = PostRecipes::post_url( $rpost->ID );
-        $recipe_url = $post_url ? $post_url : get_permalink( $rpost );
+        $steps_url  = PostRecipes::steps_url( $rpost->ID );
+        $recipe_url = $steps_url ? $steps_url : get_permalink( $rpost );
         $directions = [];
         if ( isset( $recipe['directions'] ) && ! empty( $recipe['directions'] ) ) :
             $number = 1;
@@ -177,7 +177,7 @@ endif;
                         /* translators: %d: step number */
                         'name'  => sprintf( __( 'Step %d', 'cooked' ), $number ),
                         'text'  => self::plain_text( $direction ),
-                        'url'   => $recipe_url . '#' . PostRecipes::step_anchor( $rpost->ID, $number ),
+                        'url'   => $recipe_url . '#' . PostRecipes::step_anchor( $rpost->ID, $number, ! $steps_url ),
                         'image' => $image,
                     ];
                 endif;

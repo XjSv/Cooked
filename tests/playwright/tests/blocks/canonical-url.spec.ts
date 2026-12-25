@@ -11,12 +11,12 @@ const create = (type: string, content = '') =>
 
 const permalink = (id: number) => wpCliArgs(['post', 'get', String(id), '--field=url']).trim();
 
-function createRecipe(post: number) {
+function createRecipe(post = 0) {
   const id = create('cp_recipe');
-  const settings = JSON.stringify({ cooked_version: '2.0.0', directions: { d1: { content: 'Mix.' }, d2: { content: 'Bake.' } } });
+  const settings = JSON.stringify({ cooked_version: '2.0.0', ingredients: { i1: { amount: '1', name: 'Flour' } }, directions: { d1: { content: 'Mix.' }, d2: { content: 'Bake.' } } });
   wpCliArgs([
     'eval',
-    `update_post_meta(${id}, '_recipe_settings', json_decode(base64_decode('${Buffer.from(settings).toString('base64')}'), true)); update_post_meta(${id}, '_cooked_parent_post', ${post});`,
+    `update_post_meta(${id}, '_recipe_settings', json_decode(base64_decode('${Buffer.from(settings).toString('base64')}'), true)); ${post ? `update_post_meta(${id}, '_cooked_parent_post', ${post});` : ''}`,
   ]);
 
   return id;
@@ -73,4 +73,80 @@ test.describe('Canonical URL of recipes created in a post', () => {
       }
     });
   }
+});
+
+test.describe('Recipes shown in a post they were not created in', () => {
+  let settings: Record<string, unknown>;
+  let post: number;
+  let recipes: number[];
+
+  test.beforeAll(() => {
+    settings = getCookedSettings();
+    recipes = [createRecipe(), createRecipe()];
+    post = create(
+      'post',
+      `[cooked-recipe id="${recipes[0]}"][cooked-ingredients id="${recipes[1]}"][cooked-directions id="${recipes[1]}"]`
+    );
+  });
+
+  test.afterAll(() => {
+    setCookedSettings(settings);
+    [post, ...recipes].forEach((id) => deletePost(id));
+  });
+
+  for (const isPublic of [true, false]) {
+    test(`steps have their own ID, recipe pages are ${isPublic ? 'public' : 'disabled'}`, async ({ page }) => {
+      setCookedSettings({ ...settings, advanced: isPublic ? [] : ['disable_public_recipes'] });
+      const postUrl = permalink(post);
+
+      await page.goto(postUrl);
+      for (const id of recipes) {
+        await expect(page.locator(`#cooked-recipe-${id}-step-2`)).toHaveCount(1);
+      }
+      await expect(page.locator('#cooked-single-direction-step-2')).toHaveCount(0);
+
+      // One schema each, also for the recipe shown with part shortcodes.
+      expect(await stepUrls(page)).toEqual(
+        recipes.map((id) => [1, 2].map((step) => (isPublic ? `${permalink(id)}#cooked-single-direction-step-${step}` : `${postUrl}#cooked-recipe-${id}-step-${step}`)))
+      );
+
+      if (isPublic) {
+        await page.goto(permalink(recipes[0]));
+        await expect(page.locator('#cooked-single-direction-step-2')).toHaveCount(1);
+      }
+    });
+  }
+});
+
+test.describe('Sitemap', () => {
+  let settings: Record<string, unknown>;
+  let post: number;
+  let recipes: number[];
+
+  test.beforeAll(() => {
+    settings = getCookedSettings();
+    post = create('post');
+    recipes = [createRecipe(post), createRecipe()];
+    wpCliArgs(['post', 'update', String(post), `--post_content=[cooked-recipe id="${recipes[0]}"]`]);
+  });
+
+  test.afterAll(() => {
+    setCookedSettings(settings);
+    [post, ...recipes].forEach((id) => deletePost(id));
+  });
+
+  test('has a recipe only when its own page is the canonical one', async () => {
+    const urls = recipes.map(permalink);
+    const inSitemap = () => {
+      const all: string[] = JSON.parse(wpCliArgs(['eval', `echo wp_json_encode( array_column( ( new WP_Sitemaps_Posts() )->get_url_list( 1, 'cp_recipe' ), 'loc' ) );`]));
+
+      return urls.filter((url) => all.includes(url));
+    };
+
+    setCookedSettings({ ...settings, advanced: [], post_recipe_url: 'post' });
+    expect(inSitemap()).toEqual([urls[1]]);
+
+    setCookedSettings({ ...settings, advanced: [], post_recipe_url: 'recipe' });
+    expect(inSitemap()).toEqual(urls);
+  });
 });

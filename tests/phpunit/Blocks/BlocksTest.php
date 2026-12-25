@@ -92,6 +92,48 @@ class BlocksTest extends FilterTestCase {
         $this->assertSame( [ '1', '2', '3' ], array_column( $data['difficultyLevels'], 'value' ) );
     }
 
+    public function test_another_plugin_can_add_data_for_the_block_scripts() {
+        $GLOBALS['_cooked_test_inline_scripts'] = [];
+        add_filter(
+            'cooked_block_editor_data',
+            function ( $data ) {
+                $data['moreDetails'][] = [ 'value' => 'rating', 'label' => '</script>' ];
+
+                return $data;
+            }
+        );
+
+        Blocks::editor_data();
+
+        $script = $GLOBALS['_cooked_test_inline_scripts'][0]['data'];
+        $data   = json_decode( substr( $script, strlen( 'window.cookedBlocks = ' ), -1 ), true );
+        $this->assertSame( [ [ 'value' => 'rating', 'label' => '</script>' ] ], $data['moreDetails'] );
+        $this->assertStringNotContainsString( '</script>', $script );
+    }
+
+    public function test_another_plugin_can_change_what_the_browse_block_shows() {
+        $received                  = null;
+        $GLOBALS['shortcode_tags'] = [
+            'cooked-browse' => function ( $atts ) use ( &$received ) {
+                $received = $atts;
+
+                return 'OUTPUT';
+            },
+        ];
+        add_filter(
+            'cooked_browse_block_atts',
+            function ( $atts, $attributes ) {
+                return [ 'layout' => $attributes['layout'] ] + $atts;
+            },
+            10,
+            2
+        );
+
+        Blocks::render_browse( [ 'layout' => 'modern', 'columns' => 2 ] );
+
+        $this->assertSame( [ 'modern', 2 ], [ $received['layout'], $received['columns'] ] );
+    }
+
     public function test_unsaved_changes_are_never_written_to_the_post() {
         preg_match( '/BLOCKS = \[(.*?)\]/s', file_get_contents( COOKED_DIR . 'blocks-src/recipe-edits.js' ), $list );
         preg_match_all( "/'(.+?)'/", $list[1], $editable );

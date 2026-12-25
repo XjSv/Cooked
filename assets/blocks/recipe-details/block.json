@@ -18,18 +18,7 @@
     "details": {
       "type": "array",
       "items": {
-        "type": "string",
-        "enum": [
-          "author",
-          "difficulty",
-          "servings",
-          "units",
-          "prep_time",
-          "rest_time",
-          "cook_time",
-          "total_time",
-          "taxonomies"
-        ]
+        "type": "string"
       },
       "default": [
         "author",

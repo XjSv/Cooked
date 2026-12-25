@@ -311,6 +311,15 @@ class Blocks {
             ] + $atts;
         }
 
+        /**
+         * Filters the attributes that the Browse Recipes block passes to [cooked-browse].
+         *
+         * @since 2.0.0
+         * @param array<string, mixed> $atts       Shortcode attributes.
+         * @param array<string, mixed> $attributes Block attributes.
+         */
+        $atts = (array) apply_filters( 'cooked_browse_block_atts', $atts, $attributes );
+
         return self::wrap( self::run_shortcode( 'cooked-browse', $atts ) );
     }
 
@@ -425,25 +434,25 @@ class Blocks {
     }
 
     /**
-     * Runs a shortcode with attributes that can hold any text.
+     * Runs a shortcode with attributes that can hold any text. Also used by Cooked Pro's blocks.
      *
      * @param string               $tag  Shortcode.
      * @param array<string, mixed> $atts Shortcode attributes.
      * @return string
      */
-    private static function run_shortcode( $tag, $atts ) {
+    public static function run_shortcode( $tag, $atts ) {
         global $shortcode_tags;
 
         return is_admin() || ! isset( $shortcode_tags[ $tag ] ) ? '' : (string) call_user_func( $shortcode_tags[ $tag ], $atts, null, $tag );
     }
 
     /**
-     * Puts the output of a shortcode in the block's element.
+     * Puts the output of a shortcode in the block's element. Also used by Cooked Pro's blocks.
      *
      * @param string $output HTML.
      * @return string
      */
-    private static function wrap( $output ) {
+    public static function wrap( $output ) {
         if ( '' === trim( $output ) ) {
             return '';
         }
@@ -573,11 +582,23 @@ class Blocks {
             'difficultyLevels' => $levels,
             'galleryRatios'    => $ratios,
             'relatedBy'        => $related,
+            'moreDetails'      => [],
             'canCreate'        => current_user_can( 'edit_cooked_recipes' ) && current_user_can( 'edit_posts' ),
             'editUrl'          => admin_url( 'post.php?action=edit&post=' ),
             'ajaxUrl'          => admin_url( 'admin-ajax.php' ),
             'bulkAddNonce'     => wp_create_nonce( 'cooked_bulk_add' ),
         ];
+
+        /**
+         * Filters the data for Cooked's block scripts.
+         *
+         * To add choices to the Recipe Details block, add them to "moreDetails" as [ 'value' => 'rating', 'label' => 'Rating' ].
+         * The value is a name that [cooked-info] knows, see cooked_available_info_shortcode_methods.
+         *
+         * @since 2.0.0
+         * @param array<string, mixed> $data Data, passed to the script as window.cookedBlocks.
+         */
+        $data = apply_filters( 'cooked_block_editor_data', $data );
 
         wp_add_inline_script(
             self::EDITOR_SCRIPT,

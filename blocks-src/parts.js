@@ -15,7 +15,7 @@ import Notes from './recipe-form/notes';
 import Title from './recipe-form/title';
 import RecipeEdit from './recipe/edit';
 
-const { galleryRatios = [] } = window.cookedBlocks ?? {};
+const { galleryRatios = [], moreDetails = [] } = window.cookedBlocks ?? {};
 
 const ShowHeading = toggle( 'showHeading', __( 'Show the heading', 'cooked' ) );
 
@@ -30,6 +30,7 @@ const DETAILS = [
     [ 'cook_time', __( 'Cook Time', 'cooked' ) ],
     [ 'total_time', __( 'Total Time', 'cooked' ) ],
     [ 'taxonomies', __( 'Categories', 'cooked' ) ],
+    ...moreDetails.map( ( { value, label } ) => [ value, label ] ),
 ];
 
 const DetailsOptions = ( { attributes: { details }, setAttributes } ) => (

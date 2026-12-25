@@ -278,18 +278,7 @@ return array(
 			'details' => array(
 				'type' => 'array',
 				'items' => array(
-					'type' => 'string',
-					'enum' => array(
-						'author',
-						'difficulty',
-						'servings',
-						'units',
-						'prep_time',
-						'rest_time',
-						'cook_time',
-						'total_time',
-						'taxonomies'
-					)
+					'type' => 'string'
 				),
 				'default' => array(
 					'author',

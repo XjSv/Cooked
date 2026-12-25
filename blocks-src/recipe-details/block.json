@@ -13,7 +13,7 @@
         },
         "details": {
             "type": "array",
-            "items": { "type": "string", "enum": [ "author", "difficulty", "servings", "units", "prep_time", "rest_time", "cook_time", "total_time", "taxonomies" ] },
+            "items": { "type": "string" },
             "default": [ "author", "difficulty", "servings", "prep_time", "rest_time", "cook_time", "total_time", "taxonomies" ]
         },
         "edits": {

@@ -27,6 +27,18 @@ const ShowExcerpt = toggle( 'showExcerpt', __( 'Show the excerpt', 'cooked' ) );
 const ShowAuthor = toggle( 'showAuthor', __( 'Show the author', 'cooked' ) );
 const Columns = range( 'columns', __( 'Columns', 'cooked' ), 6 );
 
+/**
+ * The options of a SelectControl for terms, indented as their tree.
+ *
+ * @param {Object[]} terms Terms with an id, name and parent.
+ * @return {Object[]} Options.
+ */
+export const termOptions = ( terms ) =>
+    toTree( terms ).map( ( { id, name, depth } ) => ( {
+        value: String( id ),
+        label: '\u00a0'.repeat( depth * 3 ) + decodeEntities( name ),
+    } ) );
+
 /** A list of all recipe categories. */
 const category =
     ( attribute, label, none ) =>
@@ -39,13 +51,7 @@ const category =
                 __nextHasNoMarginBottom
                 label={ label }
                 value={ String( attributes[ attribute ] ?? '' ) }
-                options={ [
-                    { value: '', label: none },
-                    ...toTree( records ?? [] ).map( ( { id, name, depth } ) => ( {
-                        value: String( id ),
-                        label: '\u00a0'.repeat( depth * 3 ) + decodeEntities( name ),
-                    } ) ),
-                ] }
+                options={ [ { value: '', label: none }, ...termOptions( records ?? [] ) ] }
                 onChange={ ( value ) => setAttributes( { [ attribute ]: Number( value ) || undefined } ) }
             />
         );
@@ -202,9 +208,10 @@ const Recipe = ( { attributes: { id }, setAttributes } ) => (
  * @param {Function} options.Options      Options in the sidebar.
  * @param {string}   options.emptyText    Text for when there is nothing to show.
  * @param {string}   options.instructions Asks for a recipe, for a block that needs one.
+ * @param {string}   options.description  Shown instead of a preview, for a block that only works on the page.
  * @return {Object} Block.
  */
-function shortcode( metadata, { title, blockIcon, Options, emptyText, instructions } ) {
+export function shortcode( metadata, { title, blockIcon, Options, emptyText, instructions, description } ) {
     const Empty = () => <p>{ emptyText }</p>;
 
     const Edit = ( props ) => {
@@ -213,15 +220,18 @@ function shortcode( metadata, { title, blockIcon, Options, emptyText, instructio
 
         return (
             <div { ...usePreviewProps() }>
-                <InspectorControls>
-                    <PanelBody title={ title }>
-                        <Flex direction="column" gap={ 4 }>
-                            { instructions && <Recipe { ...props } /> }
-                            <Options { ...props } />
-                        </Flex>
-                    </PanelBody>
-                </InspectorControls>
-                { needsRecipe ? (
+                { Options && (
+                    <InspectorControls>
+                        <PanelBody title={ title }>
+                            <Flex direction="column" gap={ 4 }>
+                                { instructions && <Recipe { ...props } /> }
+                                <Options { ...props } />
+                            </Flex>
+                        </PanelBody>
+                    </InspectorControls>
+                ) }
+                { description && <Placeholder icon={ icon } label={ title } instructions={ description } /> }
+                { needsRecipe && (
                     <Placeholder icon={ icon } label={ title } instructions={ instructions }>
                         <RecipeSelect
                             label={ __( 'Choose a recipe', 'cooked' ) }
@@ -229,7 +239,8 @@ function shortcode( metadata, { title, blockIcon, Options, emptyText, instructio
                             onChange={ ( id ) => setAttributes( { id } ) }
                         />
                     </Placeholder>
-                ) : (
+                ) }
+                { ! description && ! needsRecipe && (
                     <Disabled>
                         <ServerSideRender
                             block={ name }

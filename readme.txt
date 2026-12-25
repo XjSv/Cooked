@@ -150,7 +150,7 @@ While it is on, one report is sent about once a week. It contains:
 * The site language, and the type of web server (Apache, Nginx, LiteSpeed or other).
 * A rough number of recipes: 0, 1-10, 11-100 or 100+.
 * Whether the site is part of a multisite network, and how Cooked was activated.
-* Which Cooked Pro features are on, such as the meal planner or recipe submissions.
+* Which of these Cooked Pro features are on: meal planner, shopping list, shopping list for guests, recipe submissions and recipe submissions by guests. Also whether a membership plugin can restrict recipes.
 * A random ID, created when you opt in, so that reports from the same site are counted once.
 
 It never contains your site address, email addresses, user information, recipes or license keys, and IP addresses are not stored. The settings show the exact report under "This is what we send".

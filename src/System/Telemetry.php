@@ -248,7 +248,7 @@ class Telemetry {
     public static function description() {
         return sprintf(
             /* translators: 1: address the reports are sent to, 2: privacy policy link */
-            __( 'Help us decide what to work on next. Once a week, Cooked sends an anonymous report to %1$s: software versions, site language, server type, a rough number of recipes, and which features are on. It never contains your site address, email, recipes or license key. Off unless you turn it on, and you can turn it off at any time. %2$s', 'cooked' ),
+            __( 'Help us decide what to work on next. Once a week, Cooked sends an anonymous report to %1$s: software versions, whether you use Basil, Elementor and multisite, site language, server type, a rough number of recipes, which Cooked Pro features are on, and a random ID. It never contains your site address, email, recipes or license key. Off unless you turn it on, and you can turn it off at any time. %2$s', 'cooked' ),
             (string) wp_parse_url( self::ENDPOINT, PHP_URL_HOST ),
             '<a href="' . esc_url( self::PRIVACY_URL ) . '" target="_blank" rel="noopener noreferrer">' . __( 'Privacy policy', 'cooked' ) . '</a>'
         );

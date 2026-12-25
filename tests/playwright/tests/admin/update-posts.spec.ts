@@ -8,10 +8,12 @@ import { deletePost, wpCliArgs } from '../../utils/wp-cli';
 const SOURCE = 987001;
 const DRAFT_SOURCE = 987002;
 const TITLE = 'E2E Update Posts';
+const MODIFIED = '2024-05-06 07:08:09';
 
 let recipe = 0;
 let draftRecipe = 0;
-let posts: Record<'block' | 'draft' | 'locked' | 'elementor' | 'html', number>;
+let copy = 0;
+let posts: Record<'block' | 'draft' | 'locked' | 'elementor' | 'siteorigin' | 'html', number>;
 
 function evalPhp(code: string): string {
   return wpCliArgs(['eval', code]).trim();
@@ -26,7 +28,7 @@ const createPost = (name: string, content: string) =>
     evalPhp(`
       global $wpdb;
       $id = wp_insert_post( [ 'post_title' => '${TITLE} ${name}', 'post_status' => 'publish' ] );
-      $wpdb->update( $wpdb->posts, [ 'post_content' => base64_decode( '${Buffer.from(content).toString('base64')}' ) ], [ 'ID' => $id ] );
+      $wpdb->update( $wpdb->posts, [ 'post_content' => base64_decode( '${Buffer.from(content).toString('base64')}' ), 'post_modified' => '${MODIFIED}', 'post_modified_gmt' => '${MODIFIED}' ], [ 'ID' => $id ] );
       foreach ( wp_get_post_revisions( $id, [ 'check_enabled' => false ] ) as $revision ) { wp_delete_post_revision( $revision ); }
       clean_post_cache( $id );
       echo $id;
@@ -47,22 +49,25 @@ test.describe('Update Posts', () => {
   test.beforeAll(() => {
     recipe = createRecipe('Soup', 'publish', SOURCE);
     draftRecipe = createRecipe('Hidden Stew', 'draft', DRAFT_SOURCE);
+    copy = createRecipe('Soup Copy', 'publish', SOURCE);
     posts = {
       block: createPost('Block', `<!-- wp:wp-recipe-maker/jump-to-recipe /-->\n\n<!-- wp:paragraph -->\n<p>Keep \\ this &amp; that</p>\n<!-- /wp:paragraph -->\n\n${oldBlock(SOURCE)}`),
       draft: createPost('Draft', `[wprm-recipe id="${DRAFT_SOURCE}"]`),
       locked: createPost('Locked', oldBlock(SOURCE)),
       elementor: createPost('Elementor', `[wprm-recipe id="${SOURCE}"]`),
+      siteorigin: createPost('SiteOrigin', `[wprm-recipe id="${SOURCE}"]`),
       html: createPost('Html', `<iframe src="https://example.com"></iframe>[wprm-recipe id="${SOURCE}"]`),
     };
     evalPhp(`
       update_post_meta( ${posts.elementor}, '_elementor_edit_mode', 'builder' );
+      update_post_meta( ${posts.siteorigin}, 'panels_data', [ 'widgets' => [ [ 'text' => 'Soup' ] ] ] );
       $other = wp_insert_user( [ 'user_login' => 'e2e_update_posts', 'user_pass' => wp_generate_password(), 'role' => 'editor' ] );
       update_post_meta( ${posts.locked}, '_edit_lock', ( time() + 3600 ) . ':' . $other );
     `);
   });
 
   test.afterAll(() => {
-    [recipe, draftRecipe, ...Object.values(posts)].forEach(deletePost);
+    [recipe, draftRecipe, copy, ...Object.values(posts)].forEach(deletePost);
     wpCliArgs(['user', 'delete', 'e2e_update_posts', '--yes']);
   });
 
@@ -94,6 +99,7 @@ test.describe('Update Posts', () => {
     expect(contentOf(posts.block)).toBe(
       `<!-- wp:cooked/recipe-buttons {"id":${recipe},"showPrint":false} /-->\n\n<!-- wp:paragraph -->\n<p>Keep \\ this &amp; that</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:cooked/recipe {"id":${recipe}} /-->`
     );
+    expect(evalPhp(`$post = get_post( ${posts.block} ); echo $post->post_modified . '|' . $post->post_modified_gmt;`)).toBe(`${MODIFIED}|${MODIFIED}`);
     expect(contentOf(posts.locked)).toContain('wprm-recipe');
     expect(contentOf(posts.html)).toContain('wprm-recipe');
     expect(evalPhp(`echo implode( '|||', wp_list_pluck( wp_get_post_revisions( ${posts.block} ), 'post_content' ) );`).split('|||')).toContain(before);
@@ -101,6 +107,29 @@ test.describe('Update Posts', () => {
     await visitor.goto(`/?p=${posts.block}`);
     await expect(visitor.locator(`#cooked-recipe-embed-${recipe}`)).toContainText('e2e carrots');
     await expect(visitor.getByRole('link', { name: 'Jump to Recipe' })).toHaveAttribute('href', `#cooked-recipe-embed-${recipe}`);
+  });
+
+  test('leaves posts of an active page builder alone', () => {
+    const find = (code: string) =>
+      JSON.parse(
+        evalPhp(`
+          ${code}
+          wp_set_current_user( get_users( [ 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ] )[0] );
+          require_once ABSPATH . 'wp-admin/includes/post.php';
+          $found = array_column( Cooked\\Import\\PostEmbeds::find_posts(), null, 'id' );
+          echo wp_json_encode( [ $found[ ${posts.siteorigin} ]['count'], $found[ ${posts.siteorigin} ]['notes'], $found[ ${posts.html} ]['count'] ] );
+        `)
+      );
+
+    expect(find('')).toEqual([1, [], 1]);
+    expect(find(`define( 'SITEORIGIN_PANELS_VERSION', '2.39.0' );`)).toEqual([0, ['Built with SiteOrigin: replace the recipe there.'], 1]);
+    const error = evalPhp(`
+      define( 'SITEORIGIN_PANELS_VERSION', '2.39.0' );
+      wp_set_current_user( get_users( [ 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ] )[0] );
+      echo Cooked\\Import\\PostEmbeds::replace_in_posts( [ ${posts.siteorigin} ] )[0]['error'];
+    `);
+    expect(error).toBe('This post cannot be changed.');
+    expect(contentOf(posts.siteorigin)).toContain('wprm-recipe');
   });
 
   test('keeps a revision where revisions are off, and HTML that the user may not add', () => {

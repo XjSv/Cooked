@@ -9,6 +9,8 @@
 
 namespace Cooked\Import;
 
+use Cooked\Blocks\PostRecipes;
+
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -259,6 +261,11 @@ class RecipeMaker {
         // WP Recipe Maker counts the ratings in comments on the recipe and on the post that shows it.
         $parent_id = (int) get_post_meta( $id, 'wprm_parent_post_id', true );
         Import::import_votes( array_filter( [ $id, $parent_id ] ), $new_recipe_id, 'wprm-comment-rating' );
+
+        // Search engines keep showing the post, as with WP Recipe Maker.
+        if ( $parent_id ) {
+            update_post_meta( $new_recipe_id, PostRecipes::META_KEY, $parent_id );
+        }
 
         // Insert recipe taxonomies. Create the terms if they don't exist.
         $recipe_taxonomies_mapping = [

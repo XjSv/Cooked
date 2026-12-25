@@ -167,7 +167,7 @@ class RecipeImportersTest extends TestCase {
         $this->assertSame( 1, $meta['_recipe_thumbs_down'] );
     }
 
-    public function test_wprm_ratings_on_the_parent_post_are_imported() {
+    public function test_wprm_recipe_keeps_its_parent_post_and_the_ratings_on_it() {
         $GLOBALS['_cooked_test_post_meta'][50]['wprm_parent_post_id'] = '60';
         $GLOBALS['_cooked_test_comments']                             = [ $this->comment( 21, 0, 'Lovely', [ 'comment_post_ID' => '60', 'user_id' => '7' ] ) ];
         $GLOBALS['_cooked_test_comment_meta']                         = [ 21 => [ 'wprm-comment-rating' => '5' ] ];
@@ -181,19 +181,21 @@ class RecipeImportersTest extends TestCase {
 
         $this->assertSame( [ 7 => 5 ], $meta['_recipe_votes'] );
         $this->assertSame( '5.0', $meta['_recipe_rating'] );
+        $this->assertSame( 60, $meta['_cooked_parent_post'] );
         $this->assertSame( [], $GLOBALS['_cooked_test_inserted_comments'] );
     }
 
     /**
      * @dataProvider rating_keys
      */
-    public function test_recipes_without_ratings_get_no_votes( $importer ) {
+    public function test_recipes_without_ratings_or_parent_post_get_neither( $importer ) {
         $GLOBALS['_cooked_test_comments'] = [ $this->comment( 11, 0, 'Great' ) ];
 
         $meta = $this->imported_meta( $importer );
 
         $this->assertSame( 0, $meta['_recipe_rating'] );
         $this->assertArrayNotHasKey( '_recipe_votes', $meta );
+        $this->assertArrayNotHasKey( '_cooked_parent_post', $meta );
     }
 
     private function imported_meta( $importer ) {

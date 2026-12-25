@@ -190,7 +190,7 @@ class Import {
                 $html_desc .= '<li>' . __( 'First you see the posts, and you choose which ones to change.', 'cooked' ) . '</li>';
                 $html_desc .= '<li>' . __( 'Only recipes that are <b>published</b> in Cooked are used, so that visitors never see an empty spot.', 'cooked' ) . '</li>';
                 $html_desc .= '<li>' . __( 'Recipes, jump and print buttons, nutrition labels and roundups are replaced. A template, title or photo that was set in the post itself is not kept.', 'cooked' ) . '</li>';
-                $html_desc .= '<li>' . __( 'The old version of each post is kept as a revision.', 'cooked' ) . '</li>';
+                $html_desc .= '<li>' . __( 'The old version of each post is kept as a revision, which you can restore in the post. If your site keeps only a few revisions, later changes to the post remove it, so make a backup first.', 'cooked' ) . '</li>';
             $html_desc     .= '</ul>';
 
             $import_tabs['update_posts'] = [

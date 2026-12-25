@@ -990,7 +990,7 @@ class Settings {
 						],
 						'post_recipe_url'                  => [
 							'title'   => __( 'Recipes Created in Posts', 'cooked' ),
-							'desc'    => __( 'A recipe created in a post is also on its own page. Choose which of the two search engines should show.', 'cooked' ),
+							'desc'    => __( 'A recipe created in a post, or imported from WP Recipe Maker, is also on its own page. Choose which of the two search engines should show.', 'cooked' ),
 							'type'    => 'select',
 							'default' => 'post',
 							'options' => [
@@ -1069,7 +1069,6 @@ class Settings {
 									/* translators: an option to disable "meta" tags. */
 									'disable_meta_tags' => '<strong>' . sprintf( __( 'Disable %s Tags', 'cooked' ), 'Cooked <code>&lt;meta&gt;</code>' ) . '</strong> &mdash; ' . __( 'Prevents duplicates when tags already exist.', 'cooked' ),
 									'disable_servings_switcher' => '<strong>' . __( 'Disable "Servings Switcher"', 'cooked' ) . '</strong> &mdash; ' . __( 'Removes the servings adjuster on recipes.', 'cooked' ),
-									'enable_measurement_switcher' => '<strong>' . __( 'Enable "Measurement System Switcher"', 'cooked' ) . '</strong> &mdash; ' . __( 'Shows the Metric/US Customary toggle on recipes.', 'cooked' ),
 									'disable_schema_output' => '<strong>' . __( 'Disable Recipe Schema Output', 'cooked' ) . '</strong> &mdash; ' . __( 'You should only do this if you\'re using something else to output schema information.', 'cooked' ),
 									'disable_cp_recipe_archive' => [
 										'label' => '<strong>' . __( 'Disable Recipe Archive Page', 'cooked' ) . '</strong> &mdash; ' . sprintf(

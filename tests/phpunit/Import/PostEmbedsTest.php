@@ -64,6 +64,8 @@ class PostEmbedsTest extends TestCase {
                 2,
             ],
             'roundup shortcodes'            => [ '[wprm-recipe-roundup-item id="5" summary="So %22good%22 %5Bx%5D"] [wprm-recipe-roundup-item id="6"]', '[cooked-roundup][cooked-roundup-item id="105"]So &quot;good&quot; &#91;x&#93;[/cooked-roundup-item][cooked-roundup-item id="106"][/cooked-roundup-item][/cooked-roundup]', 2 ],
+            'classic recipe without an end' => [ '<!--WPRM Recipe 6--><p>And</p><!--WPRM Recipe 5--><div>Soup</div><!--End WPRM Recipe-->', '<!--WPRM Recipe 6--><p>And</p>[cooked-recipe id="105"]' ],
+            'recipe block without an end'   => [ '<!-- wp:wp-recipe-maker/recipe {"id":6} --><p>And</p>' . $recipe, '<!-- wp:wp-recipe-maker/recipe {"id":6} --><p>And</p>' . $new_recipe ],
             'WP Delicious'                  => [ '<!-- wp:delicious-recipes/recipe-card {"Recipe":5,"title":"Soup"} /-->[recipe_card id="5"][recipe_page id=\'5\']', '<!-- wp:cooked/recipe {"id":205} /-->[cooked-recipe id="205"][cooked-recipe id="205"]', 3 ],
         ];
     }

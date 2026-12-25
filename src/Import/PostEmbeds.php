@@ -55,10 +55,22 @@ class PostEmbeds {
     ];
 
     /**
-     * The other plugins' recipes in content. Other comments and "[[shortcode]]" match too, so that nothing in them is replaced.
+     * Page builders that show their own data and not the post's content: the constant that is set while the builder is active, and its post meta.
      */
-    private const PATTERN = '~<!--WPRM Recipe (?<fallback>\d+)-->.+?<!--End WPRM Recipe-->'
-        . '|<!--\s+wp:(?<block>(?:wp-recipe-maker|delicious-recipes)/[a-z0-9-]+)\s+(?:(?<json>{(?:(?!-->).)*?})\s+)?(?:/-->|-->.*?<!--\s+/wp:(?P=block)\s+-->)'
+    private const BUILDERS = [
+        'Beaver Builder'   => [ 'FL_BUILDER_VERSION', [ '_fl_builder_enabled' ] ],
+        'Bricks'           => [ 'BRICKS_VERSION', [ '_bricks_editor_mode' ] ],
+        'Oxygen'           => [ 'CT_VERSION', [ '_ct_builder_shortcodes', 'ct_builder_shortcodes' ] ],
+        'SiteOrigin'       => [ 'SITEORIGIN_PANELS_VERSION', [ 'panels_data' ] ],
+        'Thrive Architect' => [ 'TVE_VERSION', [ 'tcb_editor_enabled' ] ],
+    ];
+
+    /**
+     * The other plugins' recipes in content. A recipe without an end does not run on into the next one.
+     * Other comments and "[[shortcode]]" match too, so that nothing in them is replaced.
+     */
+    private const PATTERN = '~<!--WPRM Recipe (?<fallback>\d+)-->(?:(?!<!--WPRM Recipe ).)+?<!--End WPRM Recipe-->'
+        . '|<!--\s+wp:(?<block>(?:wp-recipe-maker|delicious-recipes)/[a-z0-9-]+)\s+(?:(?<json>{(?:(?!-->).)*?})\s+)?(?:/-->|-->(?:(?!<!--\s+wp:(?P=block)\s).)*?<!--\s+/wp:(?P=block)\s+-->)'
         . '|<!--.*?-->|\[\[[^\[\]]*\]\]'
         . '|\[(?<tag>wprm-recipe(?:-jump|-print|-snippet|-roundup-item)?|wprm-nutrition-label|recipe_card|recipe_page)(?![\w-])(?<atts>[^\]]*)\]~s';
 
@@ -75,7 +87,7 @@ class PostEmbeds {
     }
 
     /**
-     * The imported recipes by their source. Of two copies, a published one counts, and then the newest.
+     * The imported recipes by their source. Of two copies, a published one counts, and then the oldest.
      *
      * @return array<string, array{id: int, public: bool}>
      */
@@ -85,7 +97,7 @@ class PostEmbeds {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Admin-only lookup that has to be current.
         $rows = $wpdb->get_results(
             $wpdb->prepare(
-                "SELECT p.ID, p.post_status, m.meta_value FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = %s AND p.post_type = 'cp_recipe' AND p.post_status <> 'trash' ORDER BY p.post_status = 'publish', p.ID",
+                "SELECT p.ID, p.post_status, m.meta_value FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = %s AND p.post_type = 'cp_recipe' AND p.post_status <> 'trash' ORDER BY p.post_status = 'publish', p.ID DESC",
                 Import::SOURCE_META_KEY
             )
         );
@@ -136,9 +148,14 @@ class PostEmbeds {
                     'id'    => $post_id,
                     'title' => html_entity_decode( '' === $title ? __( '(no title)', 'cooked' ) : $title, ENT_QUOTES, 'UTF-8' ),
                     'link'  => (string) get_edit_post_link( $post_id, 'raw' ),
-                    'count' => self::is_elementor( $post_id ) ? 0 : $result['count'],
+                    'count' => self::builder( $post_id ) ? 0 : $result['count'],
                     'notes' => self::notes( $post_id, $result ),
                 ];
+            }
+
+            // Thousands of posts do not fit in memory at the same time.
+            if ( wp_cache_supports( 'flush_runtime' ) ) {
+                wp_cache_flush_runtime();
             }
         }
 
@@ -153,8 +170,10 @@ class PostEmbeds {
      * @return string[]
      */
     private static function notes( $post_id, $result ) {
-        if ( self::is_elementor( $post_id ) ) {
-            return [ __( 'Built with Elementor: replace the recipe in Elementor.', 'cooked' ) ];
+        $builder = self::builder( $post_id );
+        if ( $builder ) {
+            /* translators: %s: name of a page builder, such as Elementor. */
+            return [ sprintf( __( 'Built with %s: replace the recipe there.', 'cooked' ), $builder ) ];
         }
 
         $notes = [];
@@ -181,13 +200,29 @@ class PostEmbeds {
     }
 
     /**
-     * Whether a post is built with Elementor, which shows its own data and not the post's content.
+     * The page builder a post is built with, when it shows its own data and not the post's content.
      *
      * @param int $post_id Post ID.
-     * @return bool
+     * @return string Empty for a post without one.
      */
-    private static function is_elementor( $post_id ) {
-        return 'builder' === get_post_meta( $post_id, '_elementor_edit_mode', true );
+    private static function builder( $post_id ) {
+        if ( 'builder' === get_post_meta( $post_id, '_elementor_edit_mode', true ) ) {
+            return 'Elementor';
+        }
+
+        foreach ( self::BUILDERS as $name => [ $constant, $keys ] ) {
+            if ( ! defined( $constant ) ) {
+                continue;
+            }
+            foreach ( $keys as $key ) {
+                // The last value is what Bricks stores for a post that shows its content.
+                if ( ! in_array( get_post_meta( $post_id, $key, true ), [ '', '0', [], 'wordpress' ], true ) ) { // phpcs:ignore WordPress.WP.CapitalPDangit.MisspelledInText -- Stored value.
+                    return $name;
+                }
+            }
+        }
+
+        return '';
     }
 
     /**
@@ -218,7 +253,7 @@ class PostEmbeds {
      */
     private static function replace_in_post( $post_id, $recipes ) {
         $post = get_post( $post_id );
-        if ( ! $post || ! self::can_change( $post ) || self::is_elementor( $post_id ) ) {
+        if ( ! $post || ! self::can_change( $post ) || self::builder( $post_id ) ) {
             return __( 'This post cannot be changed.', 'cooked' );
         }
         if ( wp_check_post_lock( $post_id ) ) {
@@ -233,6 +268,15 @@ class PostEmbeds {
         // Also where revisions are off or limited to one, which would drop the old version again.
         $keep = static fn( $number ) => $number < 0 ? $number : max( 2, (int) $number );
         add_filter( 'wp_revisions_to_keep', $keep, PHP_INT_MAX );
+        // Only the plugin that shows the recipe changes, so "last updated" stays.
+        $modified = static fn( $data, $postarr ) => (int) ( $postarr['ID'] ?? 0 ) !== $post->ID ? $data : array_merge(
+            $data,
+            [
+                'post_modified'     => $post->post_modified,
+                'post_modified_gmt' => $post->post_modified_gmt,
+            ]
+        );
+        add_filter( 'wp_insert_post_data', $modified, PHP_INT_MAX, 2 );
         // The rest of the content is what the post already had, so a user who may not add HTML must not strip it.
         kses_remove_filters();
 
@@ -250,6 +294,7 @@ class PostEmbeds {
             );
         } finally {
             kses_init();
+            remove_filter( 'wp_insert_post_data', $modified, PHP_INT_MAX );
             remove_filter( 'wp_revisions_to_keep', $keep, PHP_INT_MAX );
         }
 

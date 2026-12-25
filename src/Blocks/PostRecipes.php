@@ -28,8 +28,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 class PostRecipes {
 
     /**
-     * Post meta key with the ID of the post a recipe was created in. Only create() writes it:
-     * publishing that post also publishes the recipe.
+     * Post meta key with the ID of the post a recipe was created in. Only create() and the import
+     * from WP Recipe Maker write it: publishing that post also publishes the recipe.
      */
     const META_KEY = '_cooked_parent_post';
 

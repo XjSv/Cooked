@@ -230,10 +230,9 @@ endif;
             $description = self::decode( $recipe['title'] );
         endif;
 
-        $servings = absint( \Cooked_Measurements::servings_number( $recipe['nutrition']['servings'] ?? 1 ) );
-        if ( ! $servings ) {
-            $servings = 1;
-        }
+        $servings = \Cooked_Measurements::servings_number( $recipe['nutrition']['servings'] ?? 1 );
+        /* translators: singular and plural "serving" sizes */
+        $recipe_yield = strtolower( sprintf( _n( '%s Serving', '%s Servings', (int) ceil( $servings ), 'cooked' ), $servings ) );
 
         $schema_array = false;
         $schema_data  = [
@@ -249,7 +248,7 @@ endif;
             'description'        => $description,
             'recipeIngredient'   => $ingredients,
             'recipeCategory'     => $category_name,
-            'recipeYield'        => $servings . ' ' . strtolower( $_nutrition_facts['top']['servings']['name'] ),
+            'recipeYield'        => $recipe_yield,
             'cookTime'           => \Cooked_Measurements::time_format( $cook_time, 'iso' ),
             'prepTime'           => \Cooked_Measurements::time_format( $prep_time, 'iso' ),
             'totalTime'          => \Cooked_Measurements::time_format( $total_time, 'iso' ),
@@ -262,7 +261,7 @@ endif;
                 'fiberContent'          => ( isset( $nutrition['fiber'] ) && $nutrition['fiber'] ? $nutrition['fiber'] . ' ' . $_nutrition_facts['main']['carbs']['subs']['fiber']['measurement'] : '' ),
                 'proteinContent'        => ( isset( $nutrition['protein'] ) && $nutrition['protein'] ? $nutrition['protein'] . ' ' . $_nutrition_facts['main']['protein']['measurement'] : '' ),
                 'saturatedFatContent'   => ( isset( $nutrition['sat_fat'] ) && $nutrition['sat_fat'] ? $nutrition['sat_fat'] . ' ' . $_nutrition_facts['main']['fat']['subs']['sat_fat']['measurement'] : '' ),
-                'servingSize'           => ( isset( $nutrition['serving_size'] ) && $nutrition['serving_size'] ? $nutrition['serving_size'] . ' ' . strtolower( $_nutrition_facts['top']['servings']['name'] ) : '' ),
+                'servingSize'           => ( isset( $nutrition['serving_size'] ) && $nutrition['serving_size'] ? $nutrition['serving_size'] : '' ),
                 'sodiumContent'         => ( isset( $nutrition['sodium'] ) && $nutrition['sodium'] ? $nutrition['sodium'] . ' ' . $_nutrition_facts['main']['sodium']['measurement'] : '' ),
                 'sugarContent'          => ( isset( $nutrition['sugars'] ) && $nutrition['sugars'] ? $nutrition['sugars'] . ' ' . $_nutrition_facts['main']['carbs']['subs']['sugars']['measurement'] : '' ),
                 'transFatContent'       => ( isset( $nutrition['trans_fat'] ) && $nutrition['trans_fat'] ? $nutrition['trans_fat'] . ' ' . $_nutrition_facts['main']['fat']['subs']['trans_fat']['measurement'] : '' ),

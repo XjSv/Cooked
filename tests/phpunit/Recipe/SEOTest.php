@@ -258,7 +258,35 @@ class SEOTest extends TestCase {
         $this->assertSame( '<1 g', $nutrition['carbohydrateContent'] );
         $this->assertSame( '1 1/2 g', $nutrition['proteinContent'] );
         $this->assertSame( '20 mg', $nutrition['sodiumContent'] );
-        $this->assertStringStartsWith( '1,5 cups', $nutrition['servingSize'] );
+        $this->assertSame( '1,5 cups', $nutrition['servingSize'] );
         $this->assertSame( '', $nutrition['sugarContent'] );
+    }
+
+    /**
+     * @dataProvider recipe_yields
+     */
+    public function test_schema_values_keeps_the_servings_as_entered_in_the_yield( $servings, $expected ) {
+        $GLOBALS['_cooked_settings']['advanced']          = [];
+        $GLOBALS['_cooked_settings']['recipe_taxonomies'] = [];
+
+        $result = Cooked_SEO::schema_values(
+            [
+                'id'        => 1,
+                'nutrition' => [ 'servings' => $servings ],
+            ]
+        );
+
+        $this->assertSame( $expected, $result['recipeYield'] );
+    }
+
+    public function recipe_yields() {
+        return [
+            'one'           => [ '1', '1 serving' ],
+            'several'       => [ 4, '4 servings' ],
+            'decimal'       => [ '4.5', '4.5 servings' ],
+            'decimal comma' => [ '1,5', '1.5 servings' ],
+            'half'          => [ '0.5', '0.5 serving' ],
+            'empty'         => [ '', '1 serving' ],
+        ];
     }
 }

@@ -541,6 +541,8 @@ class Updates {
 
         // Running this again later could bring back favorites that were removed since.
         unset( $tool_methods['copy_shared_user_meta_to_site'] );
+        // This one could bring back a dropdown that was removed since.
+        unset( $tool_methods['add_units_dropdown_to_layouts'] );
 
         return array_values( $tool_methods );
     }
@@ -635,6 +637,7 @@ class Updates {
 				'2.0.0'  => [
 					'copy_shared_user_meta_to_site',
 					'move_recipe_layouts_to_templates',
+					'add_units_dropdown_to_layouts',
 					'restore_recipe_editor_caps',
 				],
 			]
@@ -1022,6 +1025,75 @@ class Updates {
         if ( $failed_count > 0 ) {
             throw new \RuntimeException( sprintf( 'Could not save %d recipe(s).', (int) $failed_count ) );
         }
+    }
+
+    /**
+     * Keep the units dropdown on sites that had the "Measurement System Switcher" setting on. The
+     * servings item of [cooked-info] printed it before 2.0; now it is an item of its own.
+     *
+     * @since 2.0.0
+     * @throws \RuntimeException When a template or a recipe could not be saved.
+     * @return void
+     */
+    private static function add_units_dropdown_to_layouts() {
+        $settings = get_option( 'cooked_settings' );
+        if ( ! is_array( $settings ) || ! in_array( 'enable_measurement_switcher', (array) ( $settings['advanced'] ?? [] ), true ) ) {
+            return;
+        }
+
+        // Every layout has to be a template first. Does nothing when that update is done.
+        self::move_recipe_layouts_to_templates();
+
+        $failed_count = 0;
+        foreach ( Templates::names() as $key => $name ) {
+            $key      = (string) $key;
+            $template = Templates::is_saved( $key ) ? Templates::get( $key ) : null;
+            $layout   = $template ? self::with_units_dropdown( $template['content'] ) : '';
+            if ( $template && $layout !== $template['content'] && false === Templates::save( $name, $layout, $key ) ) {
+                ++$failed_count;
+            }
+        }
+
+        foreach ( Templates::recipe_ids( Templates::CUSTOM ) as $recipe_id ) {
+            $recipe_settings = get_post_meta( (int) $recipe_id, '_recipe_settings', true );
+            if ( ! is_array( $recipe_settings ) || ! isset( $recipe_settings['content'] ) || ! is_string( $recipe_settings['content'] ) ) {
+                continue;
+            }
+
+            $layout = self::with_units_dropdown( $recipe_settings['content'] );
+            if ( $layout !== $recipe_settings['content'] ) {
+                $recipe_settings['content'] = $layout;
+                if ( ! update_post_meta( (int) $recipe_id, '_recipe_settings', wp_slash( $recipe_settings ) ) ) {
+                    ++$failed_count;
+                }
+            }
+        }
+        self::throw_on_database_error();
+
+        if ( $failed_count > 0 ) {
+            throw new \RuntimeException( sprintf( 'Could not save %d layout(s).', (int) $failed_count ) );
+        }
+    }
+
+    /**
+     * Add the units dropdown after the servings of a layout that has no units item yet.
+     *
+     * @since 2.0.0
+     * @param string $layout Layout.
+     * @return string
+     */
+    private static function with_units_dropdown( $layout ) {
+        if ( preg_match( '/\[cooked-info\b[^\]]*(?<![\w-])units(?:_dropdown)?(?![\w-])/', $layout ) ) {
+            return $layout;
+        }
+
+        return (string) preg_replace_callback(
+            '/\[cooked-info\b[^\]]*\]/',
+            static function ( $shortcode ) {
+                return (string) preg_replace( '/\b((?:left|right|include)\s*=\s*["\']?[^"\']*(?<![\w-]))servings(?![\w-])/', '$1servings,units_dropdown', $shortcode[0] );
+            },
+            $layout
+        );
     }
 
     /**

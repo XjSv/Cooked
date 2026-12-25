@@ -29,6 +29,9 @@ class TemplateMigrationTest extends FilterTestCase {
         $GLOBALS['_cooked_test_on_insert_post'] = function ( $template ) {
             return $this->add_post( 900 + count( $GLOBALS['_cooked_test_get_posts'] ), Templates::POST_TYPE, $template['post_title'], $template['post_content'] );
         };
+        $GLOBALS['_cooked_test_on_update_post'] = static function ( $template ) {
+            $GLOBALS['_cooked_test_posts'][ $template['ID'] ]->post_content = $template['post_content'];
+        };
     }
 
     protected function tearDown(): void {
@@ -38,6 +41,7 @@ class TemplateMigrationTest extends FilterTestCase {
             $GLOBALS['_cooked_test_get_posts'],
             $GLOBALS['_cooked_test_get_col'],
             $GLOBALS['_cooked_test_on_insert_post'],
+            $GLOBALS['_cooked_test_on_update_post'],
             $GLOBALS['_cooked_test_insert_post_fails'],
             $GLOBALS['_cooked_test_update_post_meta_fails'],
             $GLOBALS['_cooked_test_locked_options']
@@ -255,5 +259,57 @@ class TemplateMigrationTest extends FilterTestCase {
 
         $this->assertSame( [ 1 => 'recipe-1' ], $this->followed() );
         $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+    }
+
+    private function update_from_1_x( $advanced ) {
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = '1.15.0';
+        $GLOBALS['_cooked_test_options']['cooked_settings']         = [ 'advanced' => $advanced ];
+
+        Cooked_Updates::init();
+    }
+
+    /**
+     * @dataProvider layouts_with_servings
+     */
+    public function test_the_units_dropdown_stays_where_the_setting_was_on( $before, $after ) {
+        $this->add_recipes( [ 1 => $before ] );
+
+        $this->update_from_1_x( [ 'enable_measurement_switcher' ] );
+
+        $this->assertSame( [ 'recipe-1' => $after ], $this->saved_layouts() );
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+    }
+
+    public function layouts_with_servings() {
+        return [
+            'left and right'   => [ '<p>[cooked-info left="servings" right="prep_time"]</p>', '<p>[cooked-info left="servings,units_dropdown" right="prep_time"]</p>' ],
+            'in a list'        => [ "[cooked-info include='author, servings, print']", "[cooked-info include='author, servings,units_dropdown, print']" ],
+            'without quotes'   => [ '[cooked-info right=servings]', '[cooked-info right=servings,units_dropdown]' ],
+            'units are there'  => [ '[cooked-info left="servings" right="units"]', '[cooked-info left="servings" right="units"]' ],
+            'other items'      => [ '[cooked-info left="servings_toggle"]', '[cooked-info left="servings_toggle"]' ],
+            'excluded'         => [ '[cooked-info exclude="servings"]', '[cooked-info exclude="servings"]' ],
+            'other text'       => [ 'left="servings" [cooked-notes]', 'left="servings" [cooked-notes]' ],
+        ];
+    }
+
+    public function test_layouts_stay_the_same_where_the_setting_was_off() {
+        $this->add_recipes( [ 1 => '[cooked-info left="servings"]' ] );
+
+        $this->update_from_1_x( [ 'disable_meta_tags' ] );
+
+        $this->assertSame( [ 'recipe-1' => '[cooked-info left="servings"]' ], $this->saved_layouts() );
+    }
+
+    public function test_a_recipe_with_its_own_layout_keeps_the_units_dropdown() {
+        $this->add_recipes( [ 1 => '[cooked-info left="servings"]' ] );
+        $GLOBALS['_cooked_test_post_meta'][1][ Templates::META_KEY ] = Templates::CUSTOM;
+        $GLOBALS['_cooked_test_get_col']                             = function ( $query ) {
+            return false !== strpos( $query, 'SELECT post_id' ) ? [ '1' ] : [];
+        };
+
+        $this->update_from_1_x( [ 'enable_measurement_switcher' ] );
+
+        $this->assertSame( '[cooked-info left="servings,units_dropdown"]', get_post_meta( 1, '_recipe_settings', true )['content'] );
+        $this->assertSame( [], $this->saved_layouts() );
     }
 }

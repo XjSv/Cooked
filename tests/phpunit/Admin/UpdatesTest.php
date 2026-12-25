@@ -855,6 +855,10 @@ class UpdatesTest extends FilterTestCase {
         $this->assertSame( '1.0.0', get_option( 'cooked_settings_version' ) );
     }
 
+    public function test_adding_the_units_dropdown_is_not_a_tool() {
+        $this->assertNotContains( 'add_units_dropdown_to_layouts', array_column( Cooked_Updates::get_runnable_tools(), 'id' ) );
+    }
+
     public function test_copying_shared_user_data_is_not_a_tool() {
         $this->assertNotContains( 'copy_shared_user_meta_to_site', array_column( Cooked_Updates::get_runnable_tools(), 'id' ) );
         $this->assertSame( 'cooked_tool_invalid', Cooked_Updates::run_tool( 'copy_shared_user_meta_to_site' )->get_error_code() );

@@ -13,7 +13,7 @@ parameters:
 			path: src/Admin/Updates.php
 
 		-
-			message: '#^Static method Cooked\\Admin\\Updates\:\:move_recipe_layouts_to_templates\(\) is unused\.$#'
+			message: '#^Static method Cooked\\Admin\\Updates\:\:add_units_dropdown_to_layouts\(\) is unused\.$#'
 			identifier: method.unused
 			count: 1
 			path: src/Admin/Updates.php

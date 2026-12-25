@@ -124,6 +124,10 @@ class CSVImportTest extends TestCase {
             'several substitutes'                => [ '1|cup|Flour||Almond flour||2|cup|Oat flour||Rice flour|Salt', [ '1/cup/Flour + //Almond flour + 2/cup/Oat flour + //Rice flour', '//Salt' ] ],
             'substitute of a name'               => [ 'Butter||Margarine|1|cup|Milk', [ '//Butter + //Margarine', '1/cup/Milk' ] ],
             'substitute at the end'              => [ '1|cup|Flour||Almond flour', [ '1/cup/Flour + //Almond flour' ] ],
+            'substitute with blank amount'       => [ '1|cup|Flour||||Almond flour|2|cup|Sugar', [ '1/cup/Flour + //Almond flour', '2/cup/Sugar' ] ],
+            'blank ingredient'                   => [ '1|cup|Flour||||2|cup|Sugar', [ '1/cup/Flour', '2/cup/Sugar' ] ],
+            'blank ingredient before a name'     => [ '1|cup|Flour||||||Salt', [ '1/cup/Flour', '//Salt' ] ],
+            'blank substitute'                   => [ '1|cup|Flour|||||2|cup|Sugar', [ '1/cup/Flour', '2/cup/Sugar' ] ],
             'trailing separators'                => [ '1|cup|Flour|||', [ '1/cup/Flour' ] ],
         ];
     }

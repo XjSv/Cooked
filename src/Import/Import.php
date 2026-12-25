@@ -370,13 +370,11 @@ class Import {
      * Copies the comments of another plugin's recipe to an imported recipe.
      *
      * @since 2.0.0
-     * @param int    $from_id    The other plugin's recipe ID.
-     * @param int    $to_id      The imported recipe ID.
-     * @param string $rating_key The comment meta key that holds a rating.
-     * @return array<int, mixed> The ratings.
+     * @param int $from_id The other plugin's recipe ID.
+     * @param int $to_id   The imported recipe ID.
+     * @return void
      */
-    public static function copy_comments( $from_id, $to_id, $rating_key ) {
-        $ratings = [];
+    public static function copy_comments( $from_id, $to_id ) {
         $new_ids = [];
 
         // By ID, so that a comment is copied before its replies.
@@ -405,13 +403,54 @@ class Import {
                     'comment_approved'     => $comment->comment_approved,
                 ]
             );
+        }
+    }
 
-            $rating = get_comment_meta( $comment->comment_ID, $rating_key, true );
-            if ( ! empty( $rating ) ) {
-                $ratings[] = $rating;
+    /**
+     * Saves the ratings in approved comments as votes for an imported recipe, in the format of Cooked Pro.
+     *
+     * @since 2.0.0
+     * @param int[]  $post_ids   The posts with the comments.
+     * @param int    $recipe_id  The imported recipe ID.
+     * @param string $rating_key The comment meta key that holds a rating.
+     * @return void
+     */
+    public static function import_votes( $post_ids, $recipe_id, $rating_key ) {
+        $votes    = [];
+        $comments = get_comments(
+            [
+                'post__in' => $post_ids,
+                'status'   => 'approve',
+                'orderby'  => 'comment_ID',
+                'order'    => 'ASC',
+            ]
+        );
+
+        foreach ( $comments as $comment ) {
+            $rating = (float) get_comment_meta( $comment->comment_ID, $rating_key, true );
+            if ( $rating <= 0 ) {
+                continue;
             }
+
+            // A member has one vote, the latest. A guest's ID is 12 hex characters with a letter, as in Cooked Pro.
+            $voter_id           = (int) $comment->user_id > 0 ? (int) $comment->user_id : 'a' . substr( bin2hex( random_bytes( 6 ) ), 1 );
+            $votes[ $voter_id ] = max( 1, min( 5, (int) round( $rating ) ) );
         }
 
-        return $ratings;
+        update_post_meta( $recipe_id, '_recipe_rating', $votes ? number_format( array_sum( $votes ) / count( $votes ), 1 ) : 0 );
+
+        if ( $votes ) {
+            $thumbs_up = count(
+                array_filter(
+                    $votes,
+                    function ( $vote ) {
+                        return $vote >= 3;
+                    }
+                )
+            );
+            update_post_meta( $recipe_id, '_recipe_votes', $votes );
+            update_post_meta( $recipe_id, '_recipe_thumbs_up', $thumbs_up );
+            update_post_meta( $recipe_id, '_recipe_thumbs_down', count( $votes ) - $thumbs_up );
+        }
     }
 }

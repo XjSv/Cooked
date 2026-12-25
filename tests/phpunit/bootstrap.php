@@ -822,7 +822,13 @@ function get_post_custom( $post_id = 0 ) {
     );
 }
 function get_comments( $args = '' ) {
-    $comments = $GLOBALS['_cooked_test_comments'] ?? [];
+    $post_ids = array_map( 'intval', $args['post__in'] ?? [ $args['post_id'] ?? 0 ] );
+    $comments = array_filter(
+        $GLOBALS['_cooked_test_comments'] ?? [],
+        function ( $comment ) use ( $args, $post_ids ) {
+            return in_array( (int) $comment->comment_post_ID, $post_ids, true ) && ( 'approve' !== ( $args['status'] ?? '' ) || '1' === $comment->comment_approved );
+        }
+    );
     $by_id    = 'comment_ID' === ( $args['orderby'] ?? '' ) && 'ASC' === ( $args['order'] ?? '' );
     usort(
         $comments,

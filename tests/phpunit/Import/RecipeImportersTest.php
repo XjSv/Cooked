@@ -133,9 +133,82 @@ class RecipeImportersTest extends TestCase {
         ];
     }
 
-    private function comment( $id, $parent, $content ) {
-        return (object) [
+    /**
+     * @dataProvider rating_keys
+     */
+    public function test_ratings_in_comments_are_imported_as_votes( $importer, $rating_key ) {
+        $GLOBALS['_cooked_test_comments']     = [
+            $this->comment( 11, 0, 'First', [ 'user_id' => '7' ] ),
+            $this->comment( 12, 0, 'Guest' ),
+            $this->comment( 13, 0, 'Other guest' ),
+            $this->comment( 14, 0, 'Changed my mind', [ 'user_id' => '7' ] ),
+            $this->comment( 15, 0, 'No rating', [ 'user_id' => '8' ] ),
+            $this->comment( 16, 0, 'Pending', [ 'comment_approved' => '0' ] ),
+            $this->comment( 17, 0, 'Other post', [ 'comment_post_ID' => '51' ] ),
+        ];
+        $GLOBALS['_cooked_test_comment_meta'] = array_map(
+            function ( $rating ) use ( $rating_key ) {
+                return [ $rating_key => $rating ];
+            },
+            [ 11 => '1', 12 => '4', 13 => '2', 14 => '4.5', 15 => '0', 16 => '1', 17 => '1' ]
+        );
+
+        $meta  = $this->imported_meta( $importer );
+        $votes = $meta['_recipe_votes'];
+
+        $this->assertSame( 5, $votes[7] );
+        unset( $votes[7] );
+        $this->assertSame( [ 4, 2 ], array_values( $votes ) );
+        foreach ( array_keys( $votes ) as $guest_id ) {
+            $this->assertMatchesRegularExpression( '/^(?=.*[a-f])[a-f0-9]{12}$/', $guest_id );
+        }
+        $this->assertSame( '3.7', $meta['_recipe_rating'] );
+        $this->assertSame( 2, $meta['_recipe_thumbs_up'] );
+        $this->assertSame( 1, $meta['_recipe_thumbs_down'] );
+    }
+
+    public function test_wprm_ratings_on_the_parent_post_are_imported() {
+        $GLOBALS['_cooked_test_post_meta'][50]['wprm_parent_post_id'] = '60';
+        $GLOBALS['_cooked_test_comments']                             = [ $this->comment( 21, 0, 'Lovely', [ 'comment_post_ID' => '60', 'user_id' => '7' ] ) ];
+        $GLOBALS['_cooked_test_comment_meta']                         = [ 21 => [ 'wprm-comment-rating' => '5' ] ];
+        $GLOBALS['_cooked_test_inserted_comments']                    = [];
+
+        try {
+            $meta = $this->imported_meta( Cooked_Recipe_Maker_Recipes::class );
+        } finally {
+            unset( $GLOBALS['_cooked_test_post_meta'][50] );
+        }
+
+        $this->assertSame( [ 7 => 5 ], $meta['_recipe_votes'] );
+        $this->assertSame( '5.0', $meta['_recipe_rating'] );
+        $this->assertSame( [], $GLOBALS['_cooked_test_inserted_comments'] );
+    }
+
+    /**
+     * @dataProvider rating_keys
+     */
+    public function test_recipes_without_ratings_get_no_votes( $importer ) {
+        $GLOBALS['_cooked_test_comments'] = [ $this->comment( 11, 0, 'Great' ) ];
+
+        $meta = $this->imported_meta( $importer );
+
+        $this->assertSame( 0, $meta['_recipe_rating'] );
+        $this->assertArrayNotHasKey( '_recipe_votes', $meta );
+    }
+
+    private function imported_meta( $importer ) {
+        try {
+            $importer::import_recipe( 50 );
+            return $GLOBALS['_cooked_test_post_meta'][1];
+        } finally {
+            unset( $GLOBALS['_cooked_test_post_meta'][1] );
+        }
+    }
+
+    private function comment( $id, $parent, $content, $fields = [] ) {
+        return (object) ( $fields + [
             'comment_ID'           => (string) $id,
+            'comment_post_ID'      => '50',
             'comment_author'       => 'Visitor',
             'comment_author_email' => 'visitor@example.com',
             'comment_author_url'   => '',
@@ -147,7 +220,7 @@ class RecipeImportersTest extends TestCase {
             'comment_agent'        => '',
             'comment_date'         => '2026-01-' . $id . ' 10:00:00',
             'comment_approved'     => '1',
-        ];
+        ] );
     }
 
     /**

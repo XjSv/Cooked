@@ -296,15 +296,8 @@ class DeliciousRecipes {
         update_post_meta( $new_recipe_id, '_thumbnail_id', $thumbnail_id );
 
         // Copy comments from old recipe to new recipe.
-        $ratings = Import::copy_comments( $id, $new_recipe_id, 'rating' );
-
-        // Insert recipe ratings meta data.
-        $rating_sum     = array_sum( $ratings );
-        $rating_average = 0;
-        if ( $rating_sum > 0 ) {
-            $rating_average = number_format( $rating_sum / count( $ratings ), 1 );
-        }
-        update_post_meta( $new_recipe_id, '_recipe_rating', $rating_average );
+        Import::copy_comments( $id, $new_recipe_id );
+        Import::import_votes( [ $id ], $new_recipe_id, 'rating' );
 
         // Insert recipe likes and wishlist meta data.
         $likes = get_post_meta( $id, '_recipe_likes', true );

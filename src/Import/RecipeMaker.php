@@ -254,15 +254,11 @@ class RecipeMaker {
         update_post_meta( $new_recipe_id, '_thumbnail_id', $thumbnail_id );
 
         // Copy comments from old recipe to new recipe.
-        $ratings = Import::copy_comments( $id, $new_recipe_id, 'wprm-comment-rating' );
+        Import::copy_comments( $id, $new_recipe_id );
 
-        // Insert recipe ratings meta data.
-        $rating_sum     = array_sum( $ratings );
-        $rating_average = 0;
-        if ( $rating_sum > 0 ) {
-            $rating_average = number_format( $rating_sum / count( $ratings ), 1 );
-        }
-        update_post_meta( $new_recipe_id, '_recipe_rating', $rating_average );
+        // WP Recipe Maker counts the ratings in comments on the recipe and on the post that shows it.
+        $parent_id = (int) get_post_meta( $id, 'wprm_parent_post_id', true );
+        Import::import_votes( array_filter( [ $id, $parent_id ] ), $new_recipe_id, 'wprm-comment-rating' );
 
         // Insert recipe taxonomies. Create the terms if they don't exist.
         $recipe_taxonomies_mapping = [

@@ -473,9 +473,10 @@ class CsvImport {
      * Parts are separated by "|". An ingredient is "amount|measurement|name" (the measurement may
      * be blank), "amount|name" or "name", and "#Text" is a section heading. "||" after an
      * ingredient starts a substitute in the same format, and "|||" an ingredient with a blank
-     * amount and measurement. A part that is not an amount is a name of its own, unless a known
-     * measurement and a name follow it ("half|cup|Sugar"). An unknown measurement stays as words
-     * at the start of the name.
+     * amount and measurement. "||||" and only a name is a substitute with a blank amount and
+     * measurement. Any other longer run is a blank ingredient, which is skipped. A part that is not
+     * an amount is a name of its own, unless a known measurement and a name follow it
+     * ("half|cup|Sugar"). An unknown measurement stays as words at the start of the name.
      *
      * "4|Eggs|Salt" has the same shape as "4|large|Eggs", so it is one ingredient ("4 Eggs Salt").
      * "4||Eggs|Salt" is two.
@@ -516,11 +517,15 @@ class CsvImport {
                 }
 
                 $blanks = $next - $i;
-                if ( 0 === $blanks || 2 === $blanks || $next >= $num_parts || strpos( $parts[ $next ], '#' ) === 0 ) {
+                if ( ! in_array( $blanks, [ 1, 3 ], true ) || $next >= $num_parts || strpos( $parts[ $next ], '#' ) === 0 ) {
                     break;
                 }
 
-                $sub_parts       = self::ingredient_parts_at( $parts, $next, $measurements );
+                $sub_parts = self::ingredient_parts_at( $parts, $next, $measurements );
+                if ( 3 === $blanks && count( $sub_parts ) > 1 ) {
+                    break;
+                }
+
                 $substitute      = self::parse_ingredient_parts( $sub_parts, $measurements );
                 $substitutions[] = [
                     'amount'      => $substitute['amount'],

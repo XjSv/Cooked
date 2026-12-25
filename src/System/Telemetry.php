@@ -154,13 +154,18 @@ class Telemetry {
     }
 
     /**
-     * Sends the report, at most once a week. The answer is not waited for, and a failure is ignored.
+     * Sends the report, at most once a week and only from a production site. The answer is not waited for, and a failure is ignored.
      *
      * @return void
      */
     public static function send() {
         if ( ! self::has_consent() ) {
             self::sync();
+            return;
+        }
+
+        // A staging copy has the live site's ID, and its report would replace the live one.
+        if ( 'production' !== wp_get_environment_type() ) {
             return;
         }
 

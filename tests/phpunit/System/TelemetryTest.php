@@ -21,7 +21,7 @@ class TelemetryTest extends FilterTestCase {
     }
 
     protected function tearDown(): void {
-        unset( $GLOBALS['_cooked_test_count_posts'], $GLOBALS['_cooked_test_screen'], $GLOBALS['_cooked_test_template'], $GLOBALS['_cooked_test_is_multisite'], $GLOBALS['_cooked_test_site_options'], $GLOBALS['_cooked_test_sites'], $GLOBALS['_cooked_test_blog_id'], $GLOBALS['_cooked_test_blog_options'], $GLOBALS['_cooked_test_blog_stack'], $_SERVER['SERVER_SOFTWARE'] );
+        unset( $GLOBALS['_cooked_test_count_posts'], $GLOBALS['_cooked_test_screen'], $GLOBALS['_cooked_test_template'], $GLOBALS['_cooked_test_is_multisite'], $GLOBALS['_cooked_test_site_options'], $GLOBALS['_cooked_test_sites'], $GLOBALS['_cooked_test_blog_id'], $GLOBALS['_cooked_test_blog_options'], $GLOBALS['_cooked_test_blog_stack'], $GLOBALS['_cooked_test_environment_type'], $_SERVER['SERVER_SOFTWARE'] );
         parent::tearDown();
     }
 
@@ -106,6 +106,25 @@ class TelemetryTest extends FilterTestCase {
         update_option( Telemetry::OPTION, $state );
         $this->run_event();
         $this->assertCount( 2, $this->sent() );
+    }
+
+    /** @dataProvider other_environments */
+    public function test_only_a_production_site_sends_a_report( $environment ) {
+        $this->opt_in();
+        $state = get_option( Telemetry::OPTION );
+
+        $GLOBALS['_cooked_test_environment_type'] = $environment;
+        $this->run_event();
+        $this->assertSame( [], $this->sent() );
+        $this->assertSame( $state, get_option( Telemetry::OPTION ) );
+
+        $GLOBALS['_cooked_test_environment_type'] = 'production';
+        $this->run_event();
+        $this->assertCount( 1, $this->sent() );
+    }
+
+    public static function other_environments() {
+        return [ [ 'local' ], [ 'development' ], [ 'staging' ] ];
     }
 
     public function test_opting_out_stops_sending_and_forgets_the_id() {

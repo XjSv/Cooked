@@ -143,7 +143,7 @@ Please report security bugs found in the source code of the Cooked plugin throug
 
 Cooked can send an anonymous usage report to telemetry.cooked.pro, a service run by the makers of Cooked. Nothing is sent unless you turn on "Share anonymous usage data" in the setup wizard, in the question shown after your first recipe, or under Recipes > Settings. On a multisite network, each site decides for itself.
 
-While it is on, one report is sent about once a week. It contains:
+While it is on, one report is sent about once a week. Sites that WordPress knows as a local, development or staging site do not send it. It contains:
 
 * The versions of Cooked and Cooked Pro, and the main versions of WordPress and PHP.
 * Whether your theme is Basil, and whether Elementor is active. Other themes are not named.

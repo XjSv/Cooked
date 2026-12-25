@@ -1439,6 +1439,10 @@ function wp_remote_post( $url, $args = [] ) {
     return new WP_Error( 'http_request_failed', 'No connection.' );
 }
 
+function wp_get_environment_type() {
+    return $GLOBALS['_cooked_test_environment_type'] ?? 'production';
+}
+
 function wp_generate_uuid4() {
     return sprintf( '00000000-0000-4000-8000-%012d', wp_rand( 1, 999999999 ) );
 }

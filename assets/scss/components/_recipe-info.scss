@@ -1,10 +1,11 @@
 @use '../abstracts/functions' as *;
 
-// The recipe info bar ([cooked-info]). A site lists any items in either section, so the items are
-// grouped by kind, not by section: the sections step aside (display: contents) and `order` puts
-// the byline (author, difficulty; Pro's rating) first, then the action buttons on the right (print,
-// full screen; Pro's favorite and nutrition), the facts (categories; Pro's taxonomies and tags) on a
-// line of their own, the times and servings as large numbers, and the allergens.
+// The recipe info bar ([cooked-info]). `order` groups the items by kind: the byline (author,
+// difficulty; Pro's rating) first, then the action buttons (print, full screen; Pro's favorite and
+// nutrition), the facts (categories; Pro's taxonomies and tags) on a line of their own, the times and
+// servings as large numbers, and the allergens. On wide screens the items are grouped inside their
+// own section, so left stays left and right stays right. On small screens, and in a bar without
+// sections, the whole bar is one group.
 //
 // Only the recipe's own bars: list cards (Cooked Pro's list styles, inside .cooked-recipe-wrap)
 // keep the compact rules in layout/_recipe.scss and layout/_recipe-meta.scss. The :not() also
@@ -134,12 +135,13 @@ $stat-text: var(--cooked-color-accent-text);
     }
 }
 
-#{$bar} .cooked-prep-time { order: 21; }
-#{$bar} .cooked-cook-time { order: 22; }
-#{$bar} .cooked-total-time { order: 23; }
+// One order for all, so they show as listed.
+#{$bar} .cooked-time,
 #{$bar} .cooked-servings,
-#{$bar} .cooked-servings-toggle { order: 24; }
-#{$bar} .cooked-measurement-system { order: 25; }
+#{$bar} .cooked-servings-toggle,
+#{$bar} .cooked-measurement-system {
+    order: 21;
+}
 
 #{$bar} span.cooked-time-icon,
 #{$bar} span.cooked-servings-icon,
@@ -195,6 +197,48 @@ $stat-text: var(--cooked-color-accent-text);
 // Allergens last.
 #{$bar} .cooked-allergens-info {
     order: 30;
+}
+
+@media not screen and (max-width: 750px) {
+    #{$bar} > section.cooked-left,
+    #{$bar} > section.cooked-right {
+        display: flex;
+        gap: inherit;
+    }
+
+    // Shares the row with the right section instead of pushing it down; the facts wrap inside.
+    #{$bar} > section.cooked-left:has(> .cooked-taxonomy) {
+        flex: 1 1 ck(16);
+    }
+
+    // Beside the byline, not halfway down the facts.
+    #{$bar} > section.cooked-left:has(> .cooked-taxonomy) + section.cooked-right {
+        align-self: flex-start;
+    }
+
+    // The sections place the buttons and the facts, so the bar's own spacers are not needed.
+    #{$bar}:has(> section.cooked-left, > section.cooked-right)::before,
+    #{$bar}:has(> section.cooked-left, > section.cooked-right)::after {
+        content: none;
+    }
+
+    #{$bar} > section:has(> .cooked-taxonomy)::after {
+        content: "";
+        order: 7;
+        flex-basis: 100%;
+        height: 0;
+        margin-top: calc(-1 * $info-gap-y);
+    }
+
+    // Only a button that follows another one moves closer to it.
+    #{$bar} > section > :is(.cooked-print, .cooked-fsm-button):not(:is(.cooked-print, .cooked-fsm-button, .cooked-favorite, .cooked-info-action) ~ *) {
+        margin-inline-start: 0;
+    }
+
+    // Hides the line before the first number of each row, as the bar does, but not the focus rings.
+    #{$bar} > section:has(> .cooked-time, > .cooked-servings, > .cooked-measurement-system) {
+        clip-path: inset(-100vmax -100vmax -100vmax 0);
+    }
 }
 
 @media screen and (max-width: 750px) {

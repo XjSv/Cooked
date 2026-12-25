@@ -176,6 +176,36 @@ class SetupWizardTest extends FilterTestCase {
         $this->assertSame( 'completed', $this->state()['status'] );
     }
 
+    public function test_the_last_step_goes_back_to_earlier_open_steps() {
+        update_option( SetupWizard::OPTION, [ 'status' => 'pending', 'steps' => array_fill_keys( [ 'welcome', 'display', 'template', 'usage_data' ], 'done' ) ] );
+
+        $this->assertStringEndsWith( 'step=recipes_page', SetupWizard::advance( 'usage_data', 'done' ) );
+        $this->assertTrue( SetupWizard::is_pending() );
+
+        $this->assertStringEndsWith( 'step=design', SetupWizard::advance( 'recipes_page', 'done' ) );
+        $this->assertStringEndsWith( 'step=finish', SetupWizard::advance( 'design', 'done' ) );
+        $this->assertSame( 'completed', $this->state()['status'] );
+    }
+
+    /** @dataProvider states_without_a_save */
+    public function test_showing_the_wizard_completes_it_when_no_step_is_open( $status, $steps, $expected ) {
+        update_option( SetupWizard::OPTION, [ 'status' => $status, 'steps' => array_fill_keys( $steps, 'done' ) ] );
+        $_GET['step'] = 'finish';
+        $this->capture_output( [ new SetupWizard(), 'render' ] );
+
+        $this->assertSame( $expected, $this->state()['status'] );
+    }
+
+    public static function states_without_a_save() {
+        $all = [ 'welcome', 'recipes_page', 'display', 'template', 'design', 'usage_data' ];
+
+        return [
+            'no open steps' => [ 'pending', $all, 'completed' ],
+            'open steps'    => [ 'pending', [ 'welcome', 'usage_data' ], 'pending' ],
+            'dismissed'     => [ 'dismissed', $all, 'dismissed' ],
+        ];
+    }
+
     public function test_starting_again_goes_through_every_step() {
         update_option( SetupWizard::OPTION, [ 'status' => 'completed', 'steps' => array_fill_keys( [ 'welcome', 'recipes_page', 'display', 'template', 'design', 'usage_data' ], 'done' ) ] );
 

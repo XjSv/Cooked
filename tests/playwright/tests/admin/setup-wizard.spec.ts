@@ -8,6 +8,7 @@ import { deletePost, getCookedSettings, wpCliArgs } from '../../utils/wp-cli';
 test.describe.configure({ mode: 'serial' });
 
 const CORE_STEPS = ['welcome', 'recipes_page', 'display', 'template', 'design', 'usage_data', 'finish'];
+const PRO_STEPS = ['license', 'profile_page', 'recipe_submission', 'meal_planning', 'nutrition'];
 const PAGE_TITLE = 'E2E Setup Recipes';
 
 let restore = () => {};
@@ -94,6 +95,9 @@ test('skipping changes nothing', async ({ adminContext }) => {
 });
 
 test('usage data is off until it is ticked, and off again when unticked', async ({ adminContext }) => {
+  // The only open step, also with Cooked Pro's steps.
+  const others = [...CORE_STEPS.filter((step) => !['usage_data', 'finish'].includes(step)), ...PRO_STEPS];
+  wpCliArgs(['eval', `update_option( 'cooked_setup_wizard', [ 'status' => 'pending', 'steps' => array_fill_keys( explode( ' ', '${others.join(' ')}' ), 'skipped' ) ] );`]);
   const page = await adminContext.newPage();
   await openStep(page, 'usage_data');
   const checkbox = page.getByLabel('Share anonymous usage data');

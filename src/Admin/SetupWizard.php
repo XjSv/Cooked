@@ -398,6 +398,10 @@ class SetupWizard {
         self::save_state( $state['status'], $steps );
 
         $next = self::next_step( $step_id );
+        // Earlier steps can still be open, e.g. after reopen().
+        if ( self::LAST_STEP === $next ) {
+            $next = self::next_step();
+        }
         if ( self::LAST_STEP === $next ) {
             self::save_state( 'completed', $steps );
         }
@@ -666,6 +670,11 @@ class SetupWizard {
         $steps   = self::get_steps();
         $step_id = self::current_step();
         $done    = self::state()['steps'];
+
+        // The last open steps can go away without being saved, e.g. when Cooked Pro is deactivated.
+        if ( self::is_pending() && self::LAST_STEP === self::next_step() ) {
+            self::save_state( 'completed', $done );
+        }
 
         include COOKED_DIR . 'templates/admin/setup.php';
     }

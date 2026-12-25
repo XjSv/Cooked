@@ -106,6 +106,19 @@ class RecipeButtonsTest extends FilterTestCase {
         $this->assertSame( '', $this->print_button( '', [ 'id' => '41' ] ) );
     }
 
+    public function test_print_is_left_out_of_feeds() {
+        $GLOBALS['_cooked_test_is_feed'] = true;
+        $this->assertSame( '', $this->print_button( '[cooked-recipe id="41"]' ) );
+        $this->assertSame( '', $this->print_button( '', [ 'id' => '41' ] ) );
+
+        $GLOBALS['recipe_settings'] = [ 'id' => 41 ];
+        ob_start();
+        Cooked_Shortcodes::cooked_info_print();
+        $info = ob_get_clean();
+        $GLOBALS['recipe_settings'] = null;
+        $this->assertSame( '', $info );
+    }
+
     public function test_print_uses_the_page_when_recipes_are_not_public() {
         $GLOBALS['_cooked_settings']['advanced'] = [ 'disable_public_recipes' ];
 

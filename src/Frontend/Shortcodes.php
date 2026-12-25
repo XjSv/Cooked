@@ -1459,6 +1459,10 @@ class Shortcodes {
      * @return string
      */
     private static function print_button( $recipe_id, $page_id, $text ) {
+        if ( is_feed() ) {
+            return '';
+        }
+
         // A draft that only its post shows has no print page for visitors.
         if ( ! \Cooked_Recipes::status_is_readable( $recipe_id ) ) {
             return '';

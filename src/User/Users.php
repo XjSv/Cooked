@@ -318,8 +318,10 @@ class Users {
             // We need the order - default is ASC.
             $order = isset( $query->query_vars['order'] ) && 0 === strcasecmp( $query->query_vars['order'], 'desc' ) ? 'DESC' : 'ASC';
 
-            // Order the posts by recipe count.
-            $query->query_orderby = "ORDER BY ( SELECT COUNT(*) FROM {$wpdb->posts} posts WHERE posts.post_type = 'cp_recipe' AND posts.post_status IN ('publish', 'pending', 'draft') AND posts.post_author = {$wpdb->users}.ID ) {$order}";
+            // The same recipes as count_user_posts() counts for the column.
+            $where = get_posts_by_author_sql( 'cp_recipe' );
+
+            $query->query_orderby = "ORDER BY ( SELECT COUNT(*) FROM {$wpdb->posts} {$where} AND post_author = {$wpdb->users}.ID ) {$order}, {$wpdb->users}.ID {$order}";
         }
     }
 }

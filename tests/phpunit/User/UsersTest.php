@@ -84,4 +84,31 @@ class UsersTest extends TestCase {
         $this->assertArrayHasKey( '^recipe/10/recipe-author/([^/]*)/?', $rules );
         $this->assertArrayHasKey( '^10/recipe-author/([^/]*)/?', $rules );
     }
+
+    /** @dataProvider sort_orders */
+    public function test_sort_by_recipes_counts_as_the_column_and_has_a_fixed_order( $order, $expected ) {
+        global $wpdb;
+
+        $GLOBALS['_cooked_test_is_admin'] = true;
+        $GLOBALS['current_screen']        = (object) [ 'id' => 'users' ];
+
+        $query = (object) [
+            'query_vars'    => [ 'orderby' => 'cooked_recipe_count', 'order' => $order ],
+            'query_orderby' => '',
+        ];
+
+        ( new ReflectionClass( Cooked_Users::class ) )->newInstanceWithoutConstructor()->pre_user_query( $query );
+
+        unset( $GLOBALS['_cooked_test_is_admin'], $GLOBALS['current_screen'] );
+
+        $this->assertStringContainsString( get_posts_by_author_sql( 'cp_recipe' ) . ' AND post_author = ', $query->query_orderby );
+        $this->assertStringEndsWith( ") {$expected}, {$wpdb->users}.ID {$expected}", $query->query_orderby );
+    }
+
+    public static function sort_orders() {
+        return [
+            [ 'asc', 'ASC' ],
+            [ 'desc', 'DESC' ],
+        ];
+    }
 }

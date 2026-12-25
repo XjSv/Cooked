@@ -1089,6 +1089,7 @@ class Cooked_Test_wpdb {
     public $posts = 'wp_posts';
     public $postmeta = 'wp_postmeta';
     public $usermeta = 'wp_usermeta';
+    public $users = 'wp_users';
     public $prefix = 'wp_';
     public $base_prefix = 'wp_';
     public $options = 'wp_options';
@@ -1446,6 +1447,10 @@ function wp_get_theme( $stylesheet = '' ) {
 
 function get_current_screen() {
     return $GLOBALS['_cooked_test_screen'] ?? null;
+}
+
+function get_posts_by_author_sql( $post_type, $full = true, $post_author = null, $public_only = false ) {
+    return "WHERE ( ( post_type = '{$post_type}' AND ( post_status = 'publish' ) ) )";
 }
 
 function is_network_admin() {

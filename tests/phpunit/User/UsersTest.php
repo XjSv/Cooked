@@ -118,11 +118,13 @@ class UsersTest extends TestCase {
     /**
      * @runInSeparateProcess
      * @preserveGlobalState disabled
+     * @testWith ["browse_page"]
+     *           ["profile_page"]
      */
-    public function test_a_browse_page_request_opens_the_page_of_the_current_wpml_language() {
+    public function test_a_page_request_opens_the_page_of_the_current_wpml_language( $setting ) {
         $this->activate_wpml();
-        $GLOBALS['_cooked_settings']['browse_page'] = 10;
-        $multilingual                               = new Cooked_Multilingual();
+        $GLOBALS['_cooked_settings'][ $setting ] = 10;
+        $multilingual                            = new Cooked_Multilingual();
 
         $this->assertSame( 10, $multilingual->request_browse_page_language( [ 'page_id' => '11' ] )['page_id'] );
 

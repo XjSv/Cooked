@@ -146,8 +146,19 @@ class Multilingual {
     public static function get_all_browse_pages() {
         global $_cooked_settings;
 
+        return self::get_page_translations( ! empty( $_cooked_settings['browse_page'] ) ? $_cooked_settings['browse_page'] : false );
+    }
+
+    /**
+     * Get a page and all its translations.
+     *
+     * @since 2.0.0
+     * @param int|string|false $default_page_id Page ID from the settings.
+     * @return array<string, array{id: int, slug: string|null}> Pages as in get_all_browse_pages(), the given page first.
+     */
+    public static function get_page_translations( $default_page_id ) {
         $pages           = [];
-        $default_page_id = ! empty( $_cooked_settings['browse_page'] ) ? $_cooked_settings['browse_page'] : false;
+        $default_page_id = (int) $default_page_id;
 
         if ( ! $default_page_id ) {
             return $pages;
@@ -155,7 +166,7 @@ class Multilingual {
 
         // Default page (always include).
         $pages['default'] = [
-            'id'   => (int) $default_page_id,
+            'id'   => $default_page_id,
             'slug' => self::get_page_slug( $default_page_id ),
         ];
 
@@ -163,7 +174,7 @@ class Multilingual {
         if ( self::is_polylang_active() && function_exists( 'pll_get_post_translations' ) ) {
             $translations = pll_get_post_translations( $default_page_id );
             foreach ( $translations as $lang => $translated_id ) {
-                if ( $translated_id && (int) $translated_id !== (int) $default_page_id ) {
+                if ( $translated_id && (int) $translated_id !== $default_page_id ) {
                     $pages[ $lang ] = [
                         'id'   => (int) $translated_id,
                         'slug' => self::get_page_slug( $translated_id ),
@@ -176,7 +187,7 @@ class Multilingual {
             if ( is_array( $languages ) ) {
                 foreach ( $languages as $lang_code => $lang_data ) {
                     $translated_id = icl_object_id( $default_page_id, 'page', false, $lang_code );
-                    if ( $translated_id && (int) $translated_id !== (int) $default_page_id ) {
+                    if ( $translated_id && (int) $translated_id !== $default_page_id ) {
                         $pages[ $lang_code ] = [
                             'id'   => $translated_id,
                             'slug' => self::get_page_slug( $translated_id ),
@@ -252,7 +263,7 @@ class Multilingual {
     }
 
     /**
-     * Opens the Browse page of the current language in WPML, where two languages can have the same path.
+     * Opens the Browse or profile page of the current language in WPML, where two languages can have the same path.
      *
      * @since 2.0.0
      * @param array<string, mixed> $query_vars Requested query variables.
@@ -263,7 +274,14 @@ class Multilingual {
             return $query_vars;
         }
 
-        if ( in_array( (int) $query_vars['page_id'], array_map( 'intval', array_column( self::get_all_browse_pages(), 'id' ) ), true ) ) {
+        global $_cooked_settings;
+
+        $page_ids = array_merge(
+            array_column( self::get_all_browse_pages(), 'id' ),
+            array_column( self::get_page_translations( $_cooked_settings['profile_page'] ?? false ), 'id' )
+        );
+
+        if ( in_array( (int) $query_vars['page_id'], array_map( 'intval', $page_ids ), true ) ) {
             $query_vars['page_id'] = self::get_browse_page_id( $query_vars['page_id'] );
         }
 

@@ -92,6 +92,17 @@ test('times and servings show in the order they are listed on a phone, modern', 
   }
 });
 
+test('the buttons have a line of their own on a phone, modern', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await open(page, 'modern');
+  const bar = (await bars(page))[2];
+  const [print, time] = bar.leftItems;
+  expect([print.left, print.right]).toEqual([bar.left, bar.right]);
+  for (const item of [time, bar.rightItems[1]]) {
+    expect(item.top).toBeGreaterThan(print.top + 40);
+  }
+});
+
 test('the classic bar is the default: plain icons on one line with the times', async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   await open(page, 'classic');

@@ -14,7 +14,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 
 test.beforeAll(() => {
   id = wpCliArgs(['post', 'create', '--post_type=cp_recipe', '--post_status=publish', '--post_title=E2E Modern', `--user=${ADMIN_USER.user}`, '--porcelain']);
-  wpCliArgs(['eval', `$settings = get_post_meta( ${fullRecipeId()}, '_recipe_settings', true ); unset( $settings['content'] ); $settings['nutrition'] = array_merge( $settings['nutrition'], [ 'calories' => '851', 'protein' => '27.83', 'sodium' => '1352' ] ); update_post_meta( ${id}, '_recipe_settings', wp_slash( $settings ) ); update_post_meta( ${id}, '_cooked_template', 'modern' );`]);
+  wpCliArgs(['eval', `$settings = get_post_meta( ${fullRecipeId()}, '_recipe_settings', true ); unset( $settings['content'] ); $settings['nutrition'] = array_merge( $settings['nutrition'], [ 'calories' => '851', 'protein' => '27.83', 'sodium' => '1352' ] ); $photo = get_post_thumbnail_id( ${fullRecipeId()} ); foreach ( $settings['directions'] as $key => $step ) { if ( isset( $step['content'] ) ) { $settings['directions'][ $key ]['image'] = $photo; break; } } update_post_meta( ${id}, '_recipe_settings', wp_slash( $settings ) ); update_post_meta( ${id}, '_cooked_template', 'modern' );`]);
 });
 
 test.afterAll(() => deletePost(id));
@@ -64,13 +64,56 @@ test('nutrition shows key numbers, with the label behind a button', async ({ pag
   await expectAccessible(page);
 });
 
+test('step photos are beside the text, open larger, and can be hidden', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 800 });
+  await open(page);
+  await page.addStyleTag({ content: '.cooked-columns { width: 1000px !important; max-width: none !important; position: relative; z-index: 9; }' });
+  const step = page.locator('.cooked-direction', { has: page.locator('.cooked-dir-media') }).first();
+  const photo = step.locator('.cooked-dir-zoom');
+  const [text, media] = [(await step.locator('.cooked-dir-text').boundingBox())!, (await photo.boundingBox())!];
+  expect(media.x).toBeGreaterThan(text.x + text.width);
+  expect(Math.abs(media.y - text.y)).toBeLessThan(4);
+
+  await photo.click();
+  await expect(page.locator('.pswp__cooked-caption')).toContainText(/^Step \d/);
+  // PhotoSwipe ignores Escape while it is still opening.
+  await expect(async () => {
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.pswp')).toHaveCount(0, { timeout: 1000 });
+  }).toPass();
+  await expect(photo).toBeFocused();
+
+  const toggle = page.getByRole('switch', { name: 'Step photos' });
+  await expect(toggle).toBeChecked();
+  await toggle.focus();
+  await page.keyboard.press('Space');
+  await expect(toggle).not.toBeChecked();
+  await expect(photo).toBeHidden();
+
+  // The choice is kept for the next recipe.
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect(toggle).not.toBeChecked();
+  await expect(photo).toBeHidden();
+  await toggle.click();
+  await expect(photo).toBeVisible();
+  await expectAccessible(page, { include: ['.cooked-recipe-directions'] });
+});
+
+test('on a phone the step photos are below the text', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await open(page);
+  const step = page.locator('.cooked-direction', { has: page.locator('.cooked-dir-media') }).first();
+  const [text, media] = [(await step.locator('.cooked-dir-text').boundingBox())!, (await step.locator('.cooked-dir-media').boundingBox())!];
+  expect(media.y).toBeGreaterThanOrEqual(text.y + text.height - 1);
+});
+
 test('Cook Mode and the print view have their own layout', async ({ page }) => {
   await open(page);
   await page.locator('.cooked-fsm-button').first().click();
   await expect(page.locator('.cooked-fsm.cooked-active .cooked-ingredient').first()).toBeVisible();
-  await expect(page.locator('.cooked-fsm .cooked-columns')).toHaveCount(0);
+  await expect(page.locator('.cooked-fsm').locator('.cooked-columns, .cooked-step-photos')).toHaveCount(0);
 
   await open(page, '&print=1');
   await expect(page.locator('.cooked-ingredient').first()).toBeVisible();
-  await expect(page.locator('.cooked-columns, .cooked-nutrition-tiles')).toHaveCount(0);
+  await expect(page.locator('.cooked-columns, .cooked-nutrition-tiles, .cooked-step-photos')).toHaveCount(0);
 });

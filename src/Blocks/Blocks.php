@@ -126,7 +126,7 @@ class Blocks {
             [
                 'checkboxes'  => empty( $attributes['checkboxes'] ) ? 'false' : 'true',
                 'show_header' => empty( $attributes['showHeading'] ) ? 'false' : 'true',
-            ]
+            ] + self::look( $attributes )
         );
     }
 
@@ -137,6 +137,14 @@ class Blocks {
      * @return string
      */
     public static function render_recipe_directions( $attributes ) {
+        $options = [];
+        if ( 'right' === ( $attributes['media'] ?? '' ) ) {
+            $options['media'] = 'right';
+        }
+        if ( ! empty( $attributes['mediaToggle'] ) ) {
+            $options['media_toggle'] = 'true';
+        }
+
         return self::render_part(
             'directions',
             'cooked-directions',
@@ -144,8 +152,18 @@ class Blocks {
             [
                 'numbers'     => empty( $attributes['numbers'] ) ? 'false' : 'true',
                 'show_header' => empty( $attributes['showHeading'] ) ? 'false' : 'true',
-            ]
+            ] + self::look( $attributes ) + $options
         );
+    }
+
+    /**
+     * The style option of a block that has two looks. `style` itself is a block attribute of WordPress.
+     *
+     * @param array<string, mixed> $attributes Block attributes.
+     * @return array<string, string>
+     */
+    private static function look( $attributes ) {
+        return 'modern' === ( $attributes['look'] ?? '' ) ? [ 'style' => 'modern' ] : [];
     }
 
     /**
@@ -161,7 +179,7 @@ class Blocks {
             return '';
         }
 
-        return self::render_part( 'details', 'cooked-info', $attributes, [ 'include' => implode( ',', $details ) ] );
+        return self::render_part( 'details', 'cooked-info', $attributes, [ 'include' => implode( ',', $details ) ] + self::look( $attributes ) );
     }
 
     /**
@@ -171,9 +189,19 @@ class Blocks {
      * @return string
      */
     public static function render_recipe_nutrition( $attributes ) {
-        $display = $attributes['display'] ?? 'label';
+        $options = [];
+        if ( 'tiles' === ( $attributes['display'] ?? 'label' ) ) {
+            $options['style'] = 'tiles';
+            if ( isset( $attributes['tiles'] ) ) {
+                // An empty list would show the usual numbers.
+                $options['show'] = $attributes['tiles'] ? implode( ',', array_map( 'sanitize_key', (array) $attributes['tiles'] ) ) : 'none';
+            }
+            if ( ! ( $attributes['fullLabel'] ?? true ) ) {
+                $options['full_label'] = 'false';
+            }
+        }
 
-        return self::render_part( 'nutrition', 'cooked-nutrition', $attributes, 'tiles' === $display ? [ 'style' => 'tiles' ] : [] );
+        return self::render_part( 'nutrition', 'cooked-nutrition', $attributes, $options );
     }
 
     /**
@@ -587,6 +615,14 @@ class Blocks {
             }
         }
 
+        $nutrients = [];
+        foreach ( \Cooked_Measurements::nutrient_names() as $slug => $name ) {
+            $nutrients[] = [
+                'value' => $slug,
+                'label' => $name,
+            ];
+        }
+
         $settings = \Cooked_Settings::get();
         $data     = [
             'templates'        => $templates,
@@ -595,6 +631,7 @@ class Blocks {
             'difficultyLevels' => $levels,
             'galleryRatios'    => $ratios,
             'relatedBy'        => $related,
+            'nutrients'        => $nutrients,
             'moreDetails'      => [],
             'canCreate'        => current_user_can( 'edit_cooked_recipes' ) && current_user_can( 'edit_posts' ),
             'editUrl'          => admin_url( 'post.php?action=edit&post=' ),

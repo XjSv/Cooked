@@ -1970,7 +1970,7 @@ endif;
      * @return string
      */
     public static function default_content() {
-        return apply_filters( 'cooked_default_content', '<p>[cooked-info left="author,taxonomies,difficulty" right="print,cook_mode"]</p><p>[cooked-excerpt]</p><p>[cooked-image]</p><p>[cooked-info left="servings" right="prep_time,rest_time,cook_time,total_time"]</p><p>[cooked-info left="allergens"]</p><p>[cooked-ingredients]</p><p>[cooked-directions]</p><p>[cooked-notes show_header=true]</p><p>[cooked-gallery]</p>' );
+        return apply_filters( 'cooked_default_content', '<p>[cooked-info left="author,taxonomies,difficulty" right="print,fullscreen"]</p><p>[cooked-excerpt]</p><p>[cooked-image]</p><p>[cooked-info left="servings" right="prep_time,rest_time,cook_time,total_time"]</p><p>[cooked-info left="allergens"]</p><p>[cooked-ingredients]</p><p>[cooked-directions]</p><p>[cooked-notes show_header=true]</p><p>[cooked-gallery]</p>' );
     }
 
     /**
@@ -1986,7 +1986,7 @@ endif;
          * @since 2.0.0
          * @param string $content Layout.
          */
-        return apply_filters( 'cooked_modern_content', '<p>[cooked-info style="modern" left="author,taxonomies,difficulty" right="print,cook_mode"]</p><p>[cooked-excerpt]</p><p>[cooked-image]</p><p>[cooked-info style="modern" left="servings" right="prep_time,rest_time,cook_time,total_time"]</p><p>[cooked-info style="modern" left="allergens"]</p><p>[cooked-columns sticky="left"][cooked-ingredients show_header=true][cooked-directions show_header=true][/cooked-columns]</p><p>[cooked-notes show_header=true]</p><p>[cooked-nutrition style="tiles"]</p><p>[cooked-gallery]</p>' );
+        return apply_filters( 'cooked_modern_content', '<p>[cooked-info style="modern" left="author,difficulty,taxonomies" right="print,cook_mode"]</p><p>[cooked-excerpt]</p><p>[cooked-image]</p><p>[cooked-info style="modern" include="prep_time,rest_time,cook_time,total_time"]</p><p>[cooked-info style="modern" include="allergens"]</p><p>[cooked-columns sticky="left"][cooked-ingredients style="modern" show_header=true][cooked-info style="modern" include="servings,servings_toggle,units"][/cooked-ingredients][cooked-directions style="modern" show_header=true media="right" media_toggle=true][cooked-notes show_header=true][cooked-nutrition style="tiles"][cooked-gallery][/cooked-columns]</p>' );
     }
 
     /**
@@ -2952,7 +2952,17 @@ endif;
 				} else {
 					echo $number ? '<span class="cooked-direction-number">' . esc_html( $number ) . '</span>' : '';
 				}
-				echo '<div class="cooked-dir-content">' . do_shortcode( $content ) . ( $image ? wp_kses_post( wpautop( $image ) ) : '' ) . ( $video ? '<video class="cooked-direction-video" src="' . esc_url( $video ) . '" controls preload="metadata" playsinline></video>' : '' ) . '</div>';
+				$content    = do_shortcode( $content );
+				$video_html = $video ? '<video class="cooked-direction-video" src="' . esc_url( $video ) . '" controls preload="metadata" playsinline></video>' : '';
+				$beside     = 'right' === ( $atts['media'] ?? '' );
+
+				if ( ( $image || $video ) && ( $beside || ! empty( $atts['media_toggle'] ) ) ) {
+					$image_html = $beside && $image ? self::direction_image_link( $image, (int) $dir['image'], $step_string, $content ) : wpautop( $image );
+					$html       = '<div class="cooked-dir-content cooked-dir-content-has-media"><div class="cooked-dir-text">' . $content . '</div><div class="cooked-dir-media">' . wp_kses_post( $image_html ) . $video_html . '</div></div>';
+				} else {
+					$html = '<div class="cooked-dir-content">' . $content . ( $image ? wp_kses_post( wpautop( $image ) ) : '' ) . $video_html . '</div>';
+				}
+				echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above; wp_kses_post() would strip the timers and videos.
                 echo '</div>';
 			}
         }
@@ -3571,6 +3581,30 @@ endif;
         $post = get_post( $post );
 
         return $post && 'cp_recipe' === $post->post_type && self::membership_restricted( $post ) ? '' : $excerpt;
+    }
+
+    /**
+     * A step's image beside its text, as a link to the whole image. assets/js/cooked-gallery.js
+     * opens it over the page.
+     *
+     * @param string $image_html <img> HTML.
+     * @param int    $image_id   Attachment ID.
+     * @param string $step       Name of the step, such as "Step 2".
+     * @param string $text_html  The step's text.
+     * @return string
+     */
+    private static function direction_image_link( $image_html, $image_id, $step, $text_html ) {
+        $full = wp_get_attachment_image_src( $image_id, 'full' );
+        if ( ! is_array( $full ) || empty( $full[1] ) || empty( $full[2] ) ) {
+            return $image_html;
+        }
+
+        $caption = wp_trim_words( $text_html, 25 );
+        $caption = $step . ( $caption ? ': ' . $caption : '' );
+        /* translators: %s: name of a step, such as "Step 2". */
+        $label = sprintf( __( 'Enlarge photo: %s', 'cooked' ), $step );
+
+        return '<a class="cooked-dir-zoom" href="' . esc_url( $full[0] ) . '" aria-label="' . esc_attr( $label ) . '" data-pswp-width="' . absint( $full[1] ) . '" data-pswp-height="' . absint( $full[2] ) . '" data-caption="' . esc_attr( $caption ) . '">' . $image_html . '</a>';
     }
 
     /**

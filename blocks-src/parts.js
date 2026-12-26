@@ -15,9 +15,13 @@ import Notes from './recipe-form/notes';
 import Title from './recipe-form/title';
 import RecipeEdit from './recipe/edit';
 
-const { galleryRatios = [], moreDetails = [] } = window.cookedBlocks ?? {};
+const { galleryRatios = [], moreDetails = [], nutrients = [] } = window.cookedBlocks ?? {};
 
 const ShowHeading = toggle( 'showHeading', __( 'Show the heading', 'cooked' ) );
+const Look = choice( 'look', __( 'Look', 'cooked' ), [
+    { value: 'classic', label: __( 'Classic', 'cooked' ) },
+    { value: 'modern', label: __( 'Modern', 'cooked' ) },
+] );
 
 // In the order in which they are shown.
 const DETAILS = [
@@ -52,6 +56,22 @@ const DetailsOptions = ( { attributes: { details }, setAttributes } ) => (
         ) ) }
     </fieldset>
 );
+
+const KeyNumbers = ( { attributes: { tiles }, setAttributes } ) => (
+    <fieldset className="cooked-block-options">
+        <legend>{ __( 'Key numbers', 'cooked' ) }</legend>
+        { nutrients.map( ( { value, label } ) => (
+            <CheckboxControl
+                key={ value }
+                __nextHasNoMarginBottom
+                label={ label }
+                checked={ tiles.includes( value ) }
+                onChange={ ( isChecked ) => setAttributes( { tiles: isChecked ? [ ...tiles, value ] : tiles.filter( ( other ) => other !== value ) } ) }
+            />
+        ) ) }
+    </fieldset>
+);
+const TilesOptions = all( toggle( 'fullLabel', __( 'Show the button with the full label', 'cooked' ) ), KeyNumbers );
 
 const AS_IN_RECIPE = { value: '', label: __( 'As set in the recipe', 'cooked' ) };
 const YES_OR_NO = [ AS_IN_RECIPE, { value: 'true', label: __( 'Yes', 'cooked' ) }, { value: 'false', label: __( 'No', 'cooked' ) } ];
@@ -100,25 +120,37 @@ export default [
         RecipeIngredients,
         'editor-ul',
         __( 'Recipe Ingredients', 'cooked' ),
-        all( toggle( 'checkboxes', __( 'Show checkboxes', 'cooked' ) ), ShowHeading ),
+        all( Look, toggle( 'checkboxes', __( 'Show checkboxes', 'cooked' ) ), ShowHeading ),
         Ingredients
     ),
     part(
         RecipeDirections,
         'editor-ol',
         __( 'Recipe Directions', 'cooked' ),
-        all( toggle( 'numbers', __( 'Show step numbers', 'cooked' ) ), ShowHeading ),
+        all(
+            Look,
+            toggle( 'numbers', __( 'Show step numbers', 'cooked' ) ),
+            ShowHeading,
+            choice( 'media', __( 'Step photos and videos', 'cooked' ), [
+                { value: 'below', label: __( 'Below the text', 'cooked' ) },
+                { value: 'right', label: __( 'To the right of the text', 'cooked' ) },
+            ] ),
+            toggle( 'mediaToggle', __( 'Let visitors hide the step photos', 'cooked' ) )
+        ),
         Directions
     ),
-    part( RecipeDetails, 'info-outline', __( 'Recipe Details', 'cooked' ), DetailsOptions, Details ),
+    part( RecipeDetails, 'info-outline', __( 'Recipe Details', 'cooked' ), all( Look, DetailsOptions ), Details ),
     part(
         RecipeNutrition,
         'chart-pie',
         __( 'Nutrition Facts', 'cooked' ),
-        choice( 'display', __( 'Show as', 'cooked' ), [
-            { value: 'label', label: __( 'Label', 'cooked' ) },
-            { value: 'tiles', label: __( 'Tiles', 'cooked' ) },
-        ] )
+        all(
+            choice( 'display', __( 'Show as', 'cooked' ), [
+                { value: 'label', label: __( 'Label', 'cooked' ) },
+                { value: 'tiles', label: __( 'Tiles', 'cooked' ) },
+            ] ),
+            ( props ) => 'tiles' === props.attributes.display && <TilesOptions { ...props } />
+        )
     ),
     part( RecipeNotes, 'edit-page', __( 'Recipe Notes', 'cooked' ), ShowHeading, Notes ),
     part( RecipeGallery, 'format-gallery', __( 'Recipe Gallery', 'cooked' ), GalleryOptions ),

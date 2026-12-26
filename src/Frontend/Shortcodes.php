@@ -1775,10 +1775,14 @@ class Shortcodes {
     /**
      * [cooked-ingredients]: the ingredient list.
      *
+     * `style="modern"` shows it as a panel. Content between [cooked-ingredients] and
+     * [/cooked-ingredients], such as a [cooked-info], comes between the heading and the list.
+     *
      * @param array<int|string, mixed>|string $atts    Shortcode attributes.
+     * @param string|null                     $content Layout between the two tags.
      * @return string
      */
-    public function cooked_ingredients_shortcode( $atts ) {
+    public function cooked_ingredients_shortcode( $atts, $content = null ) {
         global $recipe_settings;
 
         // Shortcode Attributes.
@@ -1786,6 +1790,7 @@ class Shortcodes {
             [
 				'checkboxes'  => true,
 				'show_header' => false,
+				'style'       => 'classic',
 			],
             (array) $atts
         );
@@ -1800,10 +1805,11 @@ class Shortcodes {
         if ( isset( $recipe_settings['ingredients'] ) && ! empty( $recipe_settings['ingredients'] ) ) :
             $remember = $checkboxes && self::can_remember_progress();
 
-            echo '<div class="cooked-recipe-ingredients"' . ( $remember ? ' data-recipe-id="' . esc_attr( (string) $recipe_settings['id'] ) . '"' : '' ) . '>';
+            echo '<div class="cooked-recipe-ingredients' . ( 'modern' === $atts['style'] ? ' cooked-recipe-ingredients-modern' : '' ) . '"' . ( $remember ? ' data-recipe-id="' . esc_attr( (string) $recipe_settings['id'] ) . '"' : '' ) . '>';
             if ( rest_sanitize_boolean( $atts['show_header'] ) ) {
                 echo '<h2 class="cooked-block-title">' . esc_html__( 'Ingredients', 'cooked' ) . '</h2>';
             }
+            echo self::inner_content( (string) $content ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Part of the layout; its shortcodes escape their output.
 			foreach ( $recipe_settings['ingredients'] as $key => $ing ) :
 				\Cooked_Recipes::single_ingredient( $ing, $checkboxes, false, $remember ? (string) $key : '' );
                 endforeach;
@@ -1821,6 +1827,9 @@ class Shortcodes {
     /**
      * [cooked-directions]: the directions.
      *
+     * `media` puts a step's image and video `below` its text or to the `right` of it.
+     * `media_toggle` adds a switch that hides them.
+     *
      * @param array<int|string, mixed>|string $atts    Shortcode attributes.
      * @return string
      */
@@ -1832,8 +1841,11 @@ class Shortcodes {
             apply_filters(
                 'cooked_directions_shortcode_atts',
                 [
-					'numbers'     => true,
-					'show_header' => false,
+					'numbers'      => true,
+					'show_header'  => false,
+					'style'        => 'classic',
+					'media'        => 'below',
+					'media_toggle' => false,
 				]
             ),
             (array) $atts
@@ -1843,13 +1855,19 @@ class Shortcodes {
         $numbers = \Cooked_Functions::sanitize_text_field( $atts['numbers'] );
         $numbers = ! $numbers || 'false' === $numbers ? false : $numbers;
 
+        $amp       = rest_sanitize_boolean( (string) ( $atts['amp'] ?? '' ) );
         $checkable = $numbers
-            && ! rest_sanitize_boolean( (string) ( $atts['amp'] ?? '' ) )
+            && ! $amp
             && isset( $_cooked_settings['direction_checkboxes'] ) && is_array( $_cooked_settings['direction_checkboxes'] )
             && in_array( 'enabled', $_cooked_settings['direction_checkboxes'], true );
 
         $atts['checkable'] = $checkable;
         $remember          = $checkable && self::can_remember_progress();
+
+        // Both need the page's styles and script.
+        $has_page             = ! $amp && ! is_feed();
+        $atts['media']        = $has_page && 'right' === ( $atts['media'] ?? '' ) ? 'right' : 'below';
+        $atts['media_toggle'] = $has_page && rest_sanitize_boolean( (string) ( $atts['media_toggle'] ?? '' ) );
 
         ob_start();
 
@@ -1869,9 +1887,29 @@ class Shortcodes {
 			}
             $steps_html = (string) ob_get_clean();
 
-            echo '<div class="cooked-recipe-directions' . ( $checkable ? ' cooked-directions-checkable' : '' ) . '"' . ( $remember ? ' data-recipe-id="' . esc_attr( (string) $recipe_settings['id'] ) . '"' : '' ) . '>';
-            if ( rest_sanitize_boolean( (string) ( $atts['show_header'] ?? '' ) ) ) {
+            $is_modern  = 'modern' === ( $atts['style'] ?? '' );
+            $has_title  = rest_sanitize_boolean( (string) ( $atts['show_header'] ?? '' ) );
+            $has_toggle = $atts['media_toggle'] && false !== strpos( $steps_html, 'class="cooked-dir-media"' );
+            $has_head   = $has_toggle || ( $is_modern && ( $has_title || $checkable ) );
+            $classes    = 'cooked-recipe-directions'
+                . ( $is_modern ? ' cooked-recipe-directions-modern' : '' )
+                . ( $checkable ? ' cooked-directions-checkable' : '' )
+                . ( 'right' === $atts['media'] ? ' cooked-directions-media-right' : '' );
+
+            if ( false !== strpos( $steps_html, 'class="cooked-dir-zoom"' ) ) {
+                wp_enqueue_style( 'cooked-photoswipe' );
+                wp_enqueue_script( 'cooked-gallery' );
+            }
+
+            echo '<div class="' . esc_attr( $classes ) . '"' . ( $remember ? ' data-recipe-id="' . esc_attr( (string) $recipe_settings['id'] ) . '"' : '' ) . '>';
+            if ( $has_head ) {
+                echo '<div class="cooked-directions-head">';
+            }
+            if ( $has_title ) {
                 echo '<h2 class="cooked-block-title">' . esc_html__( 'Directions', 'cooked' ) . '</h2>';
+            }
+            if ( $has_toggle ) {
+                echo '<button type="button" class="cooked-step-photos has-background has-text-color" role="switch" aria-checked="true" hidden>' . esc_html__( 'Step photos', 'cooked' ) . '<span class="cooked-step-photos-track"></span></button>';
             }
             if ( $checkable ) {
                 $total = substr_count( $steps_html, 'class="cooked-direction-number"' );
@@ -1881,6 +1919,9 @@ class Shortcodes {
                     '<span class="cooked-directions-done-count">0</span>',
                     '<span class="cooked-directions-total-count">' . (int) $total . '</span>'
                 ) . '</div>';
+            }
+            if ( $has_head ) {
+                echo '</div>';
             }
             echo $steps_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in single_direction().
             if ( $remember ) {
@@ -1924,6 +1965,19 @@ class Shortcodes {
     }
 
     /**
+     * Content of a layout between two shortcode tags. The tags can split a paragraph, which leaves
+     * half of it and a line break on each side.
+     *
+     * @param string $text HTML with shortcodes.
+     * @return string
+     */
+    private static function inner_content( $text ) {
+        $text = (string) preg_replace( '#^(?:\s|</p>|<br\s*/?>)+|(?:\s|<p>|<br\s*/?>)+$#i', '', $text );
+
+        return '' === $text ? '' : trim( do_shortcode( shortcode_unautop( force_balance_tags( $text ) ) ) );
+    }
+
+    /**
      * [cooked-columns]...[/cooked-columns]: two columns side by side, one below the other where
      * there is no room. The first shortcode in it is the left column, the rest is the right one.
      *
@@ -1936,15 +1990,9 @@ class Shortcodes {
         $atts    = shortcode_atts( [ 'sticky' => '' ], (array) $atts );
         $content = (string) $content;
 
-        // The split can leave half a paragraph on each side, and a line break between them.
-        $column = function ( $text ) {
-            $text = (string) preg_replace( '#^(?:\s|</p>|<br\s*/?>)+|(?:\s|<p>|<br\s*/?>)+$#i', '', $text );
-            return trim( do_shortcode( shortcode_unautop( force_balance_tags( $text ) ) ) );
-        };
-
         $split = preg_match( '/' . get_shortcode_regex() . '/', $content, $first, PREG_OFFSET_CAPTURE ) ? $first[0][1] + strlen( $first[0][0] ) : 0;
-        $left  = $column( substr( $content, 0, $split ) );
-        $right = $column( substr( $content, $split ) );
+        $left  = self::inner_content( substr( $content, 0, $split ) );
+        $right = self::inner_content( substr( $content, $split ) );
 
         if ( '' === $left || '' === $right ) {
             return $left . $right;
@@ -1957,7 +2005,8 @@ class Shortcodes {
 
     /**
      * [cooked-nutrition]: the nutrition facts label, or with style="tiles" its key numbers with
-     * the label behind a button.
+     * the label behind a button. `show` lists the numbers, such as "calories,protein,sat_fat", and
+     * `full_label="false"` leaves the label out.
      *
      * @param array<int|string, mixed>|string $atts    Shortcode attributes.
      * @return string
@@ -1968,9 +2017,11 @@ class Shortcodes {
         // Shortcode Attributes.
         $atts = shortcode_atts(
             [
-				'id'    => false,
-				'float' => false,
-				'style' => '',
+				'id'         => false,
+				'float'      => false,
+				'style'      => '',
+				'show'       => '',
+				'full_label' => true,
 			],
             (array) $atts
         );
@@ -2006,7 +2057,13 @@ class Shortcodes {
 
         $template = isset( $_cooked_settings['nutrition_style'] ) && 'classic' === $_cooked_settings['nutrition_style'] ? 'nutrition-label-classic.php' : 'nutrition-label.php';
 
-        $nutrition_tiles = 'tiles' === $atts['style'] ? self::nutrition_tiles( $nutrition_label ) : [];
+        $show            = array_filter( array_map( 'trim', explode( ',', (string) $atts['show'] ) ) );
+        $nutrition_tiles = 'tiles' === $atts['style'] ? self::nutrition_tiles( $nutrition_label, $show ) : [];
+        $show_full_label = rest_sanitize_boolean( $atts['full_label'] );
+
+        if ( 'tiles' === $atts['style'] && ! $nutrition_tiles && ! $show_full_label ) {
+            return '';
+        }
 
         ob_start();
         if ( $nutrition_tiles ) {
@@ -2021,10 +2078,11 @@ class Shortcodes {
      * The key numbers of a Nutrition Facts label, rounded, without the ones the recipe has no value for.
      *
      * @since 2.0.0
-     * @param array<string, mixed> $nutrition_label Values from nutrition_label_data().
+     * @param array<string, mixed>     $nutrition_label Values from nutrition_label_data().
+     * @param array<int|string, mixed> $show            Nutrients to show, in this order. Empty for the usual ones.
      * @return array<string, array{name: string, value: string}> Name and value by nutrient.
      */
-    public static function nutrition_tiles( $nutrition_label ) {
+    public static function nutrition_tiles( $nutrition_label, $show = [] ) {
         global $_cooked_settings;
 
         $names = [
@@ -2036,16 +2094,20 @@ class Shortcodes {
             'sodium'   => __( 'Sodium', 'cooked' ),
         ];
 
+        $usual   = array_keys( $names );
         $amounts = array_column( $nutrition_label['headline'], 'value', 'slug' );
         $units   = [];
+        $names  += \Cooked_Measurements::nutrient_names();
         foreach ( $nutrition_label['groups'] as $group ) {
-            $amounts += array_column( $group, 'amount', 'slug' );
-            $units   += array_column( $group, 'unit', 'slug' );
+            foreach ( $group as $row ) {
+                $amounts[ $row['slug'] ] = $row['tile_amount'] ?? $row['amount'];
+                $units[ $row['slug'] ]   = $row['tile_unit'] ?? $row['unit'];
+            }
         }
 
         $tiles = [];
-        foreach ( $names as $slug => $name ) {
-            if ( ! isset( $amounts[ $slug ] ) ) {
+        foreach ( $show ? $show : $usual as $slug ) {
+            if ( ! is_string( $slug ) || ! isset( $amounts[ $slug ], $names[ $slug ] ) ) {
                 continue;
             }
 
@@ -2055,7 +2117,7 @@ class Shortcodes {
                 $amount = number_format_i18n( $number, floor( $number ) === $number ? 0 : 1 );
             }
             $tiles[ $slug ] = [
-                'name'  => $name,
+                'name'  => $names[ $slug ],
                 'value' => trim( $amount . ' ' . ( $units[ $slug ] ?? '' ) ),
             ];
         }
@@ -2146,9 +2208,11 @@ class Shortcodes {
                     $unit    = isset( $sub_field['measurement'] ) ? (string) $sub_field['measurement'] : '';
                     $sub_row = $row( $sub_slug, $sub_field, 2, sprintf( /* translators: 1: amount and unit, e.g. 10g, 2: nutrient name */ __( 'Includes %1$s %2$s', 'cooked' ), $value( $sub_slug ) . $unit, $sub_field['name'] ) );
 
-                    $sub_row['amount'] = '';
-                    $sub_row['unit']   = '';
-                    $main[]            = $sub_row;
+                    $sub_row['tile_amount'] = $sub_row['amount'];
+                    $sub_row['tile_unit']   = $sub_row['unit'];
+                    $sub_row['amount']      = '';
+                    $sub_row['unit']        = '';
+                    $main[]                 = $sub_row;
                 } else {
                     $main[] = $row( $sub_slug, $sub_field, 1 );
                 }

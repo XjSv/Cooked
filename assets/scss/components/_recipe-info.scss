@@ -244,6 +244,7 @@ $stat-text: var(--cooked-color-accent-text);
 
 @media screen and (max-width: 750px) {
     #{$bar} {
+        --cooked-info-button-margin: #{ck(-0.5)};
         column-gap: ck(1);
     }
 
@@ -254,11 +255,24 @@ $stat-text: var(--cooked-color-accent-text);
         margin-top: calc(-1 * $info-gap-y);
     }
 
+    #{$bar}:has(.cooked-print, .cooked-fsm-button)::after {
+        content: "";
+        order: 7;
+        flex-basis: 100%;
+        height: 0;
+        margin-top: calc(-1 * $info-gap-y);
+    }
+
     #{$bar} .cooked-print,
     #{$bar} .cooked-fsm-button {
         flex: 1 1 0;
+        align-self: stretch;
         min-width: 0;
-        margin-inline-start: ck(-0.5);
+        margin-inline-start: var(--cooked-info-button-margin);
+    }
+
+    #{$bar} :is(.cooked-print, .cooked-fsm-button):not(:is(.cooked-print, .cooked-fsm-button, .cooked-favorite, .cooked-info-action) ~ *) {
+        margin-inline-start: 0;
     }
 
     #{$bar} span.cooked-print > a,
@@ -274,6 +288,11 @@ $stat-text: var(--cooked-color-accent-text);
         text-align: center;
     }
 
+    #{$bar} span.cooked-print > a,
+    #{$bar} span.cooked-print > button {
+        height: 100%;
+    }
+
     #{$bar} span.cooked-print .cooked-icon,
     #{$bar} span.cooked-fsm-button .cooked-icon {
         font-size: ck(1.3);
@@ -281,6 +300,7 @@ $stat-text: var(--cooked-color-accent-text);
 
     // Two numbers to a row.
     #{$bar}:has(.cooked-time, .cooked-servings, .cooked-servings-toggle, .cooked-measurement-system) {
+        --cooked-info-button-margin: #{ck(-1.5)};
         column-gap: ck(2);
     }
 

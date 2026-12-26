@@ -7,6 +7,7 @@
  * - $nutrition_tiles array<string, array{name: string, value: string}>
  * - $nutrition_label, see templates/front/nutrition-label.php
  * - $template string File name of the label's template.
+ * - $show_full_label bool Whether the label comes with it.
  *
  * @package     Cooked
  * @subpackage  Templates
@@ -36,8 +37,10 @@ $nutrition_label['powered_by'] = false;
         <div class="cooked-nutrition-edamam"><?php do_action( 'cooked_nutrition_facts_powered_by_edamam' ); ?></div>
     <?php endif; ?>
 
-    <details class="cooked-nutrition-tiles-more">
-        <summary><?php esc_html_e( 'Full Nutrition Facts label', 'cooked' ); ?></summary>
-        <?php include \Cooked\System\TemplateLoader::locate( $template, COOKED_DIR . 'templates/front/' . $template ); ?>
-    </details>
+    <?php if ( $show_full_label ) : ?>
+        <details class="cooked-nutrition-tiles-more">
+            <summary><?php esc_html_e( 'Full Nutrition Facts label', 'cooked' ); ?></summary>
+            <?php include \Cooked\System\TemplateLoader::locate( $template, COOKED_DIR . 'templates/front/' . $template ); ?>
+        </details>
+    <?php endif; ?>
 </div>

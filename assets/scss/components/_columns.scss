@@ -55,6 +55,11 @@
     .cooked-columns-row {
         gap: 48px;
     }
+
+    .cooked-columns-sticky-left .cooked-column:first-child,
+    .cooked-columns-sticky-right .cooked-column:last-child {
+        padding: 24px;
+    }
 }
 
 @media print {

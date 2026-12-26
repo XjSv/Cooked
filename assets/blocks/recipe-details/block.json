@@ -31,6 +31,14 @@
         "taxonomies"
       ]
     },
+    "look": {
+      "type": "string",
+      "enum": [
+        "classic",
+        "modern"
+      ],
+      "default": "classic"
+    },
     "edits": {
       "type": "object",
       "role": "local"

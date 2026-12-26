@@ -128,6 +128,26 @@ class TemplatesTest extends FilterTestCase {
         $this->assertNull( Templates::get( '' ) );
     }
 
+    public function test_another_plugin_can_add_a_built_in_template() {
+        $names = $this->with_filter(
+            'cooked_built_in_templates',
+            function ( $templates ) {
+                return [ 'pro' => [ 'name' => 'Pro', 'content' => 'PRO' ] ];
+            },
+            function () {
+                $this->assertSame( 'PRO', Templates::get( 'pro' )['content'] );
+                $this->assertTrue( Templates::is_built_in( 'pro' ) );
+
+                return Templates::names();
+            }
+        );
+
+        // Cooked's own templates cannot be taken away: the site template falls back to one.
+        $this->assertSame( [ 'pro' => 'Pro', 'modern' => 'Modern', 'classic' => 'Classic' ], $names );
+        $this->assertNull( Templates::get( 'pro' ) );
+        $this->assertTrue( Templates::is_reserved_key( false, 'pro', Templates::POST_TYPE ) );
+    }
+
     public function test_a_new_site_uses_modern() {
         $this->assertSame( 'modern', Templates::site_template()['key'] );
 

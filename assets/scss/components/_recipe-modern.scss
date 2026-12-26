@@ -1,0 +1,298 @@
+@use '../abstracts/functions' as *;
+
+/* Modern ingredients and directions ([cooked-ingredients style="modern"],
+   [cooked-directions style="modern"]), and the options for step photos. */
+
+/* Ingredients: a panel. In a column that has a frame already, only the list. */
+.cooked-recipe-ingredients-modern {
+    box-sizing: border-box;
+    padding: 20px;
+    border: 1px solid var(--cooked-color-border-soft);
+    border-radius: var(--cooked-radius);
+    background-color: var(--cooked-color-tint);
+}
+
+@container cooked-columns (min-width: 600px) {
+    .cooked-columns-sticky-left .cooked-column:first-child .cooked-recipe-ingredients-modern,
+    .cooked-columns-sticky-right .cooked-column:last-child .cooked-recipe-ingredients-modern {
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+}
+
+.cooked-recipe-ingredients-modern .cooked-ingredient {
+    min-height: ck(2.75);
+    box-sizing: border-box;
+    padding: ck(0.6) 0 ck(0.6) ck(2);
+    border-top: 1px solid var(--cooked-color-border-soft);
+}
+
+.cooked-recipe-ingredients-modern > .cooked-heading:not(:first-child) {
+    margin: ck(1.25) 0 ck(0.5);
+}
+
+.cooked-recipe-ingredients-modern .cooked-ingredient > .cooked-ing-amount,
+.cooked-recipe-ingredients-modern .cooked-ingredient > .cooked-ing-measurement {
+    font-weight: 700;
+}
+
+.cooked-recipe-ingredients-modern .cooked-ingredient-checkbox {
+    box-sizing: border-box;
+    top: ck(0.75);
+    width: ck(1.25);
+    height: ck(1.25);
+    border-width: 2px;
+    border-radius: 4px;
+}
+
+.cooked-recipe-ingredients-modern .cooked-ingredient-checkbox.cooked-checked:after {
+    line-height: calc(#{ck(1.25)} - 4px);
+}
+
+/* The info bar in the panel: "Servings" with its control on one line, the other controls below. */
+$panel-bar: '.cooked-recipe-ingredients-modern .cooked-recipe-info-modern:not(.cooked-recipe-wrap .cooked-recipe-info)';
+
+#{$panel-bar} {
+    justify-content: space-between;
+    margin-bottom: ck(1);
+}
+
+#{$panel-bar}:has(.cooked-time, .cooked-servings, .cooked-servings-toggle, .cooked-measurement-system) {
+    gap: ck(0.75);
+    padding: 0;
+    border: 0;
+    overflow: visible;
+}
+
+#{$panel-bar} .cooked-servings {
+    display: flex;
+    flex: 1 0 100%;
+    justify-content: space-between;
+}
+
+#{$panel-bar} .cooked-measurement-system {
+    flex: 0 0 auto;
+}
+
+#{$panel-bar} .cooked-servings::before,
+#{$panel-bar} .cooked-measurement-system::before {
+    content: none;
+}
+
+#{$panel-bar} span.cooked-servings-icon,
+#{$panel-bar} span.cooked-measurement-system-icon {
+    display: none;
+}
+
+#{$panel-bar} .cooked-servings > strong {
+    margin: 0;
+    color: inherit;
+    font-size: inherit;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+#{$panel-bar} span.cooked-servings .cooked-servings-stepper {
+    margin-top: 0;
+}
+
+/* Directions: lines between the steps, numbers in a circle. */
+.cooked-recipe-directions-modern .cooked-direction {
+    padding: ck(1.25) 0;
+}
+
+.cooked-recipe-directions-modern .cooked-direction + .cooked-direction {
+    border-top: 1px solid var(--cooked-color-border-soft);
+}
+
+.cooked-recipe-directions-modern .cooked-heading:not(:first-child) {
+    margin-top: ck(1);
+}
+
+.cooked-recipe-directions-modern .cooked-direction.cooked-direction-has-number .cooked-dir-content {
+    min-height: ck(2.5);
+    padding-left: ck(3.6);
+}
+
+.cooked-recipe-directions-modern .cooked-direction.cooked-direction-has-number .cooked-direction-number {
+    top: ck(1.25);
+    box-sizing: border-box;
+    width: ck(2.5);
+    height: ck(2.5);
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    font-size: ck(1.25);
+    line-height: calc(#{ck(2.5)} - 4px);
+    text-align: center;
+}
+
+.cooked-recipe-directions-modern .cooked-dir-content > :last-child,
+.cooked-recipe-directions-modern .cooked-dir-text > :last-child {
+    margin-bottom: 0 !important; // Themes set it with an ID.
+}
+
+/* The heading, the "Step photos" switch and the counter on one line. */
+.cooked-directions-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: ck(0.5) ck(1.1);
+    margin: 0 0 ck(1);
+}
+
+.cooked-directions-head .cooked-block-title {
+    flex: 1 0 auto;
+    margin: 0 !important; // Themes set it with an ID.
+}
+
+.cooked-recipe-directions .cooked-directions-head .cooked-directions-progress {
+    margin: 0;
+}
+
+.cooked-recipe-directions-modern .cooked-directions-head {
+    margin-bottom: 0;
+}
+
+.cooked-recipe-directions-modern .cooked-directions-head .cooked-directions-progress {
+    padding: 0;
+    background: none !important; // Also in dark mode.
+    color: var(--cooked-color-text-soft);
+}
+
+// The !important values beat themes that paint every button.
+button.cooked-step-photos[type="button"].has-background.has-text-color {
+    display: inline-flex;
+    align-items: center;
+    gap: ck(0.5);
+    width: auto;
+    min-width: 0;
+    min-height: ck(1.5);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--cooked-radius-sm);
+    background: none !important;
+    box-shadow: none;
+    color: inherit !important;
+    font: inherit;
+    font-size: ck(0.875);
+    line-height: ck(1.5);
+    letter-spacing: normal;
+    text-transform: none;
+    cursor: pointer;
+}
+
+button.cooked-step-photos[type="button"].has-background.has-text-color:focus-visible {
+    outline: var(--cooked-focus-ring);
+    outline-offset: 2px;
+}
+
+button.cooked-step-photos[type="button"].has-background.has-text-color[hidden] {
+    display: none;
+}
+
+.cooked-step-photos-track {
+    position: relative;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 36px;
+    height: 20px;
+    border: 1px solid transparent; // Visible in high contrast mode.
+    border-radius: 10px;
+    background: color-mix(in srgb, currentColor 55%, transparent);
+    transition: background-color 0.15s;
+
+    &::after {
+        position: absolute;
+        top: 1px;
+        left: 1px;
+        box-sizing: border-box;
+        width: 16px;
+        height: 16px;
+        border: 8px solid #fff;
+        border-radius: 50%;
+        transition: transform 0.15s;
+        content: "";
+    }
+}
+
+[aria-checked="true"] > .cooked-step-photos-track {
+    background: var(--cooked-main-color, #128666);
+
+    &::after {
+        transform: translateX(16px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cooked-step-photos-track,
+    .cooked-step-photos-track::after {
+        transition: none;
+    }
+}
+
+.cooked-directions-media-hidden .cooked-dir-media {
+    display: none;
+}
+
+/* Photos and videos to the right of the text, or below it when a step is too narrow for both. */
+.cooked-directions-media-right .cooked-direction {
+    container: cooked-step / inline-size;
+}
+
+.cooked-dir-zoom {
+    display: block;
+    cursor: zoom-in;
+}
+
+.cooked-dir-zoom:focus-visible {
+    outline: var(--cooked-focus-ring);
+    outline-offset: 2px;
+}
+
+.cooked-directions-media-right .cooked-direction .cooked-dir-media img {
+    margin-bottom: 0;
+}
+
+@container cooked-step (min-width: 400px) {
+    .cooked-dir-content-has-media {
+        display: flex;
+        align-items: flex-start;
+        gap: clamp(#{ck(1)}, 3cqw, #{ck(1.4)});
+    }
+
+    .cooked-dir-text {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .cooked-dir-media {
+        display: grid;
+        flex: 0 0 clamp(#{ck(8)}, 30cqw, #{ck(13)});
+        gap: ck(0.75);
+        box-sizing: border-box;
+    }
+
+    .cooked-directions-media-right .cooked-direction .cooked-dir-media img,
+    .cooked-directions-media-right .cooked-direction .cooked-dir-media video.cooked-direction-video {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        margin: 0;
+        border-radius: var(--cooked-radius);
+        object-fit: cover;
+    }
+
+    .cooked-directions-media-right .cooked-direction .cooked-dir-media video.cooked-direction-video {
+        background: #000;
+        object-fit: contain;
+    }
+}
+
+@media print {
+    button.cooked-step-photos[type="button"].has-background.has-text-color {
+        display: none;
+    }
+}

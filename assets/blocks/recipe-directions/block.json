@@ -23,6 +23,26 @@
       "type": "boolean",
       "default": false
     },
+    "look": {
+      "type": "string",
+      "enum": [
+        "classic",
+        "modern"
+      ],
+      "default": "classic"
+    },
+    "media": {
+      "type": "string",
+      "enum": [
+        "below",
+        "right"
+      ],
+      "default": "below"
+    },
+    "mediaToggle": {
+      "type": "boolean",
+      "default": false
+    },
     "edits": {
       "type": "object",
       "role": "local"

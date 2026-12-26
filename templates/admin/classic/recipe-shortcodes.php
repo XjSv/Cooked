@@ -55,6 +55,12 @@ defined( 'ABSPATH' ) || exit;
                             </div>
                         </div>
 
+                        <p class="cooked-bm-5"><strong>"style"</strong></p>
+                        <p class="cooked-bm-10"><?php esc_html_e( 'The look: classic (the default) or modern.', 'cooked' ); ?></p>
+                        <div class="cooked-bm-20 cooked-block">
+                            <input class='cooked-shortcode-field' type='text' readonly value='style="modern"' />
+                        </div>
+
                     </div>
 
                     <div class="cooked-setting-column-13">
@@ -65,18 +71,20 @@ defined( 'ABSPATH' ) || exit;
                             $cooked_available_cooked_info_vars = apply_filters(
                                 'cooked_available_info_vars',
                                 [
-                                    'author'         => __( 'Author', 'cooked' ),
-                                    'prep_time'      => __( 'Prep Time', 'cooked' ),
-                                    'rest_time'      => __( 'Rest Time', 'cooked' ),
-                                    'cook_time'      => __( 'Cook Time', 'cooked' ),
-                                    'total_time'     => __( 'Total Time', 'cooked' ),
-                                    'difficulty'     => __( 'Difficulty', 'cooked' ),
-                                    'servings'       => __( 'Servings Switcher', 'cooked' ),
-                                    'units'          => __( 'Measurement System Toggle', 'cooked' ),
-                                    'units_dropdown' => __( 'Measurement System Dropdown', 'cooked' ),
-                                    'taxonomies'     => __( 'Category', 'cooked' ),
-                                    'print'          => esc_html__( 'Print Mode', 'cooked' ),
-                                    'cook_mode'      => __( 'Cook Mode', 'cooked' ),
+                                    'author'          => __( 'Author', 'cooked' ),
+                                    'prep_time'       => __( 'Prep Time', 'cooked' ),
+                                    'rest_time'       => __( 'Rest Time', 'cooked' ),
+                                    'cook_time'       => __( 'Cook Time', 'cooked' ),
+                                    'total_time'      => __( 'Total Time', 'cooked' ),
+                                    'difficulty'      => __( 'Difficulty', 'cooked' ),
+                                    'servings'        => __( 'Servings Switcher', 'cooked' ),
+                                    'servings_toggle' => __( 'Servings Toggle', 'cooked' ),
+                                    'units'           => __( 'Measurement System Toggle', 'cooked' ),
+                                    'units_dropdown'  => __( 'Measurement System Dropdown', 'cooked' ),
+                                    'taxonomies'      => __( 'Category', 'cooked' ),
+                                    'print'           => esc_html__( 'Print Mode', 'cooked' ),
+                                    'cook_mode'       => __( 'Cook Mode', 'cooked' ),
+                                    'fullscreen'      => __( 'Fullscreen (Cook Mode, as an icon)', 'cooked' ),
                                 ]
                             );
 
@@ -109,6 +117,12 @@ defined( 'ABSPATH' ) || exit;
                             <input class='cooked-shortcode-field' type='text' readonly value='checkboxes=false' />
                         </div>
 
+                        <p class="cooked-bm-5"><strong>"style"</strong></p>
+                        <p class="cooked-bm-10"><?php esc_html_e( 'The look: classic (the default) or modern.', 'cooked' ); ?></p>
+                        <div class="cooked-bm-20 cooked-block">
+                            <input class='cooked-shortcode-field' type='text' readonly value='style="modern"' />
+                        </div>
+
                     </div>
 
                     <div class="cooked-setting-column-13">
@@ -138,6 +152,24 @@ defined( 'ABSPATH' ) || exit;
                         <p class="cooked-bm-10"><?php esc_html_e( 'This will allow you to hide or show the numbers:', 'cooked' ); ?></p>
                         <div class="cooked-bm-20 cooked-block">
                             <input class='cooked-shortcode-field' type='text' readonly value='numbers=false' />
+                        </div>
+
+                        <p class="cooked-bm-5"><strong>"style"</strong></p>
+                        <p class="cooked-bm-10"><?php esc_html_e( 'The look: classic (the default) or modern.', 'cooked' ); ?></p>
+                        <div class="cooked-bm-20 cooked-block">
+                            <input class='cooked-shortcode-field' type='text' readonly value='style="modern"' />
+                        </div>
+
+                        <p class="cooked-bm-5"><strong>"media"</strong></p>
+                        <p class="cooked-bm-10"><?php esc_html_e( 'Where the photo and video of a step go: below its text (the default) or to the right of it.', 'cooked' ); ?></p>
+                        <div class="cooked-bm-20 cooked-block">
+                            <input class='cooked-shortcode-field' type='text' readonly value='media="right"' />
+                        </div>
+
+                        <p class="cooked-bm-5"><strong>"media_toggle"</strong></p>
+                        <p class="cooked-bm-10"><?php esc_html_e( 'A switch that lets visitors hide the photos and videos.', 'cooked' ); ?></p>
+                        <div class="cooked-bm-20 cooked-block">
+                            <input class='cooked-shortcode-field' type='text' readonly value='media_toggle=true' />
                         </div>
 
                     </div>
@@ -189,12 +221,34 @@ defined( 'ABSPATH' ) || exit;
                             <input class='cooked-shortcode-field' type='text' readonly value='[cooked-nutrition]' />
                         </div>
 
+                        <p class="cooked-bm-5"><strong>"style"</strong></p>
+                        <p class="cooked-bm-10"><?php esc_html_e( 'Show key numbers, with the label behind a button.', 'cooked' ); ?></p>
+                        <div class="cooked-bm-20 cooked-block">
+                            <input class='cooked-shortcode-field' type='text' readonly value='style="tiles"' />
+                        </div>
+
+                        <p class="cooked-bm-5"><strong>"show"</strong></p>
+                        <p class="cooked-bm-10"><?php esc_html_e( 'The key numbers, in this order. Without it, the usual six.', 'cooked' ); ?></p>
+                        <div class="cooked-bm-20 cooked-block">
+                            <input class='cooked-shortcode-field' type='text' readonly value='show="calories,protein,sugars"' />
+                        </div>
+
+                        <p class="cooked-bm-5"><strong>"full_label"</strong></p>
+                        <p class="cooked-bm-10"><?php esc_html_e( 'Set to false to leave out the button with the full label.', 'cooked' ); ?></p>
+                        <div class="cooked-bm-20 cooked-block">
+                            <input class='cooked-shortcode-field' type='text' readonly value='full_label=false' />
+                        </div>
+
                     </div>
 
                     <div class="cooked-setting-column-13">
                         <p class="cooked-bm-10 cooked-tm-10"><strong class="cooked-heading"><?php esc_html_e( 'Available Variables', 'cooked' ); ?></strong></p>
                         <p class="cooked-bm-10">
-                            <em><?php esc_html_e( 'None', 'cooked' ); ?></em>
+                            <?php
+                            foreach ( Cooked_Measurements::nutrient_names() as $cooked_var => $cooked_name ) :
+                                echo '<strong>' . esc_html( $cooked_var ) . '</strong> (' . esc_html( $cooked_name ) . ')<br>';
+                            endforeach;
+                            ?>
                         </p>
                     </div>
 

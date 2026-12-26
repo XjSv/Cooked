@@ -146,7 +146,7 @@ test.describe('Blocks for parts of a recipe', () => {
     await expect(amount).toHaveAttribute('data-decimal', '2');
     await page.goto(`/?p=${post}&servings=8`);
     await expect(amount).toHaveAttribute('data-decimal', '4');
-    await expect(page.locator('.cooked-recipe-details input[type="number"], .cooked-servings input').first()).toHaveValue('8');
+    await expect(page.locator('.cooked-servings .cooked-servings-changer').first()).toHaveValue('8');
   });
 
   test('the full recipe on the page leaves one schema', async ({ page }) => {

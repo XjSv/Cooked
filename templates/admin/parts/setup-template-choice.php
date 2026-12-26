@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
         $cooked_key = (string) $cooked_key;
         ?>
         <label class="cooked-templates-card">
-            <span class="cooked-templates-drawing<?php echo 'modern' === $cooked_key ? ' is-modern' : ''; ?>" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></span>
+            <span class="cooked-templates-drawing<?php echo in_array( $cooked_key, \Cooked\Recipe\Templates::WITH_COLUMNS, true ) ? ' is-modern' : ''; ?>" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></span>
             <span class="cooked-setup-template-name">
                 <input type="radio" name="cooked_setup_template" value="<?php echo esc_attr( $cooked_key ); ?>"<?php checked( $cooked_key, $site_key ); ?>>
                 <?php echo esc_html( $cooked_name ); ?>

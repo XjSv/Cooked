@@ -200,6 +200,30 @@ var cooked_loading = false;
             }
         });
 
+        // The "Step photos" switch ([cooked-directions media_toggle]). The choice counts for every recipe.
+        var stepPhotosKey = 'cooked:v1:' + cooked_functions_js_vars.blog_id + ':stepPhotos';
+
+        function show_cooked_step_photos( show ) {
+            $('.cooked-step-photos').prop('hidden', false).attr('aria-checked', show ? 'true' : 'false')
+                .closest('.cooked-recipe-directions').toggleClass('cooked-directions-media-hidden', !show);
+        }
+
+        if ($('.cooked-step-photos').length) {
+            var stepPhotos = null;
+            try {
+                stepPhotos = window.localStorage.getItem(stepPhotosKey);
+            } catch (err) {}
+            show_cooked_step_photos('off' !== stepPhotos);
+
+            $(document).on('click', '.cooked-step-photos', function() {
+                var show = 'true' !== $(this).attr('aria-checked');
+                show_cooked_step_photos(show);
+                try {
+                    window.localStorage.setItem(stepPhotosKey, show ? 'on' : 'off');
+                } catch (err) {}
+            });
+        }
+
         /****   4. Servings Switcher   ****/
 
         var servingsRestoreKey = 'cooked_servings_restore';

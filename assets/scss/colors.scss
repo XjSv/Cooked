@@ -263,7 +263,7 @@
 }
 
 @include cooked-dark('label.cooked-measurement-system-option') {
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.7);
 }
 
 @include cooked-dark('label.cooked-measurement-system-option:has(input:checked)') {
@@ -353,6 +353,7 @@ $classic-bar: '.cooked-recipe-info:where(:not(.cooked-recipe-info-modern, .cooke
 @include cooked-dark(
     '.cooked-columns-sticky-left .cooked-column:first-child',
     '.cooked-columns-sticky-right .cooked-column:last-child',
+    '.cooked-recipe-ingredients-modern',
     '.cooked-nutrition-tiles-list > div'
 ) {
     border-color: rgba(255, 255, 255, 0.14);

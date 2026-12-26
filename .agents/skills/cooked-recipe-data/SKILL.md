@@ -154,6 +154,10 @@ A layout is the text with shortcodes that builds a recipe page. A recipe follows
 
 The built-in templates `modern` and `classic` are code: `Cooked_Recipes::modern_content()` and `default_content()`, with the filters `cooked_modern_content` and `cooked_default_content`. Editing one saves a post with its key, which then wins. Deleting that post restores the original.
 
+Another plugin adds a built-in template with the filter `cooked_built_in_templates`. Cooked Pro adds `pro` (Cooked's Modern plus Pro's parts), which only exists while Pro is active. Without it, its recipes show their own `content` or the site template. The key `pro` is always reserved.
+
+`[cooked-info]`, `[cooked-ingredients]` and `[cooked-directions]` have two looks: `style="classic"` (the default, as before 2.0) and `style="modern"`. Handlers of `[cooked-info]` items get the style as their second argument.
+
 Which layout a recipe shows, in this order:
 
 1. `_cooked_template` names an existing template: that template.

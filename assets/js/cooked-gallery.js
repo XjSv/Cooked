@@ -1,6 +1,7 @@
 /**
  * Cooked recipe gallery: a scroll-snap slider with dots or thumbnails, and PhotoSwipe
  * to view images fullscreen. Markup comes from Cooked_Shortcodes::cooked_gallery_html().
+ * PhotoSwipe also shows the photos beside the steps, from Cooked_Recipes::single_direction().
  */
 ( function () {
     'use strict';
@@ -167,6 +168,25 @@
         root.classList.add( 'cooked-gallery-loaded' );
     }
 
+    /** Shows the link's data-caption below the image. */
+    function addCaption( lightbox ) {
+        lightbox.on( 'uiRegister', function () {
+            lightbox.pswp.ui.registerElement( {
+                name: 'cooked-caption',
+                order: 9,
+                isButton: false,
+                appendTo: 'root',
+                onInit: function ( el, pswp ) {
+                    pswp.on( 'change', function () {
+                        var link = pswp.currSlide.data.element;
+                        el.textContent = link ? link.getAttribute( 'data-caption' ) || '' : '';
+                        el.hidden = ! el.textContent;
+                    } );
+                }
+            } );
+        } );
+    }
+
     function initLightbox( root, slides, loop, onClose ) {
         var images = slides.filter( function ( slide ) {
             return slide.querySelector( '.cooked-gallery-image' );
@@ -193,21 +213,7 @@
             returnFocus: false
         } );
 
-        lightbox.on( 'uiRegister', function () {
-            lightbox.pswp.ui.registerElement( {
-                name: 'cooked-caption',
-                order: 9,
-                isButton: false,
-                appendTo: 'root',
-                onInit: function ( el, pswp ) {
-                    pswp.on( 'change', function () {
-                        var link = pswp.currSlide.data.element;
-                        el.textContent = link ? link.getAttribute( 'data-caption' ) || '' : '';
-                        el.hidden = ! el.textContent;
-                    } );
-                }
-            } );
-        } );
+        addCaption( lightbox );
 
         var closingIndex = 0;
 
@@ -222,8 +228,27 @@
         lightbox.init();
     }
 
+    /** The photos beside the steps ([cooked-directions media="right"]). */
+    function initStepPhotos( root ) {
+        root.classList.add( 'cooked-directions-loaded' );
+
+        if ( typeof window.PhotoSwipeLightbox === 'undefined' || ! root.querySelector( '.cooked-dir-zoom' ) ) {
+            return;
+        }
+
+        var lightbox = new window.PhotoSwipeLightbox( {
+            gallery: root,
+            children: '.cooked-dir-zoom',
+            pswpModule: window.PhotoSwipe
+        } );
+
+        addCaption( lightbox );
+        lightbox.init();
+    }
+
     function init() {
         Array.prototype.forEach.call( document.querySelectorAll( '.cooked-gallery:not(.cooked-gallery-loaded)' ), initGallery );
+        Array.prototype.forEach.call( document.querySelectorAll( '.cooked-directions-media-right:not(.cooked-directions-loaded)' ), initStepPhotos );
     }
 
     if ( document.readyState === 'loading' ) {

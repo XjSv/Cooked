@@ -346,6 +346,26 @@ class Measurements {
     }
 
     /**
+     * The names of the nutrients, without the servings and serving size.
+     *
+     * @since 2.0.0
+     * @return array<string, string> Names by slug.
+     */
+    public static function nutrient_names() {
+        $names = [];
+        foreach ( array_diff_key( self::nutrition_facts(), [ 'top' => true ] ) as $fields ) {
+            foreach ( (array) $fields as $slug => $field ) {
+                $names[ $slug ] = $field['name'];
+                foreach ( $field['subs'] ?? [] as $sub_slug => $sub_field ) {
+                    $names[ $sub_slug ] = $sub_field['name'];
+                }
+            }
+        }
+
+        return $names;
+    }
+
+    /**
      * The nutrition facts fields, grouped as on the label (filterable).
      *
      * @return array<string, mixed>

@@ -16,6 +16,11 @@
             "items": { "type": "string" },
             "default": [ "author", "difficulty", "servings", "prep_time", "rest_time", "cook_time", "total_time", "taxonomies" ]
         },
+        "look": {
+            "type": "string",
+            "enum": [ "classic", "modern" ],
+            "default": "classic"
+        },
         "edits": {
             "type": "object",
             "role": "local"

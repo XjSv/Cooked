@@ -222,6 +222,45 @@ class RecipeRenderingTest extends FilterTestCase {
         );
     }
 
+    public function test_nutrition_tiles_can_be_chosen() {
+        $GLOBALS['recipe_settings'] = [ 'nutrition' => [ 'calories' => '851', 'trans_fat' => '1.04', 'added_sugars' => '12.6', 'iron' => '' ] ];
+
+        $html = $this->shortcodes->cooked_nutrition_shortcode( [ 'style' => 'tiles', 'show' => 'added_sugars, unknown,iron,trans_fat,calories', 'full_label' => 'false' ] );
+        preg_match_all( '#<dt>(.*?)</dt><dd>(.*?)</dd>#', $html, $tiles );
+        $this->assertSame( [ 'Added Sugars', 'Trans Fat', 'Calories' ], $tiles[1] );
+        $this->assertSame( [ '13 g', '1 g', '851' ], $tiles[2] );
+        $this->assertStringNotContainsString( 'cooked-nutrition-label', $html );
+
+        $this->assertSame( '', $this->shortcodes->cooked_nutrition_shortcode( [ 'style' => 'tiles', 'show' => 'iron', 'full_label' => 'false' ] ) );
+    }
+
+    public function test_content_of_the_ingredients_is_shown_between_the_heading_and_the_list() {
+        $GLOBALS['recipe_settings'] = [ 'ingredients' => [ [ 'section_heading_name' => 'Dough' ] ] ];
+
+        $html = $this->shortcodes->cooked_ingredients_shortcode( [ 'show_header' => 'true', 'style' => 'modern' ], '</p><p>SERVINGS</p><p>' );
+        $this->assertMatchesRegularExpression( '#^<div class="cooked-recipe-ingredients cooked-recipe-ingredients-modern"[^>]*><h2 class="cooked-block-title">Ingredients</h2><p>SERVINGS</p>.*Dough#s', $html );
+        $this->assertStringStartsWith( '<div class="cooked-recipe-ingredients">', $this->shortcodes->cooked_ingredients_shortcode( [] ) );
+    }
+
+    public function test_step_photos_go_to_the_right_with_a_switch_only_when_asked() {
+        $GLOBALS['recipe_settings'] = [ 'directions' => [ [ 'content' => 'Mix', 'image' => 12 ], [ 'content' => 'Bake' ] ] ];
+
+        $default = $this->shortcodes->cooked_directions_shortcode( [] );
+        $this->assertStringStartsWith( '<div class="cooked-recipe-directions">', $default );
+        foreach ( [ 'cooked-dir-media', 'cooked-dir-text', 'cooked-step-photos', 'cooked-directions-head' ] as $class ) {
+            $this->assertStringNotContainsString( $class, $default );
+        }
+
+        $right = $this->shortcodes->cooked_directions_shortcode( [ 'media' => 'right', 'media_toggle' => 'true', 'style' => 'modern' ] );
+        $this->assertStringContainsString( 'cooked-recipe-directions cooked-recipe-directions-modern cooked-directions-media-right', $right );
+        $this->assertSame( 1, substr_count( $right, 'class="cooked-dir-media"' ) );
+        $this->assertSame( 1, substr_count( $right, 'role="switch"' ) );
+
+        // Nothing to hide, and no script in the AMP view.
+        $GLOBALS['recipe_settings']['directions'][0]['image'] = 0;
+        $this->assertStringNotContainsString( 'role="switch"', $this->shortcodes->cooked_directions_shortcode( [ 'media_toggle' => 'true' ] ) );
+    }
+
     public function test_nutrition_tiles_come_with_the_label() {
         $GLOBALS['recipe_settings'] = [ 'nutrition' => [ 'calories' => '851', 'protein' => '27.83' ] ];
 

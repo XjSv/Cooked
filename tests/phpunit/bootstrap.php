@@ -736,6 +736,8 @@ function wp_list_pluck( $list, $field, $index_key = null ) {
 }
 function wp_unique_id( $prefix = '' ) { static $id = 0; return $prefix . (string) ++$id; }
 function wp_strip_all_tags( $string, $remove_breaks = false ) { return strip_tags( $string ); }
+function wp_trim_words( $text, $num_words = 55 ) { return implode( ' ', array_slice( preg_split( '/\s+/', trim( strip_tags( $text ) ) ), 0, $num_words ) ); }
+function force_balance_tags( $text ) { return $text; }
 function wp_specialchars_decode( $string, $quote_style = ENT_QUOTES ) { return htmlspecialchars_decode( $string, $quote_style ); }
 function get_site_url() { return 'http://example.com/'; }
 function home_url( $path = '' ) { return 'http://example.com/' . ltrim( $path, '/' ); }

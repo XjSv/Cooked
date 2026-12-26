@@ -50,6 +50,10 @@ class LayoutEditor {
             'left'  => __( 'Left', 'cooked' ),
             'right' => __( 'Right', 'cooked' ),
         ];
+        $styles        = [
+            'classic' => __( 'Classic', 'cooked' ),
+            'modern'  => __( 'Modern', 'cooked' ),
+        ];
         $gallery_navs  = [
             'dots'   => __( 'Dots', 'cooked' ),
             'thumbs' => __( 'Thumbnails', 'cooked' ),
@@ -77,6 +81,7 @@ class LayoutEditor {
                 'taxonomies'      => __( 'Category', 'cooked' ),
                 'print'           => __( 'Print Mode', 'cooked' ),
                 'cook_mode'       => __( 'Cook Mode', 'cooked' ),
+                'fullscreen'      => __( 'Fullscreen (Cook Mode, as an icon)', 'cooked' ),
             ]
         );
 
@@ -91,6 +96,7 @@ class LayoutEditor {
                     'exclude' => [ __( 'Show every detail but these.', 'cooked' ), $info_names, true ], // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- A shortcode attribute, not a query argument.
                     'left'    => [ __( 'Details on the left of the row.', 'cooked' ), $info_names, true ],
                     'right'   => [ __( 'Details on the right of the row.', 'cooked' ), $info_names, true ],
+                    'style'   => [ __( 'The look. Classic by default.', 'cooked' ), $styles ],
                 ],
             ],
             'cooked-image'       => [
@@ -113,6 +119,7 @@ class LayoutEditor {
                 'options' => [
                     'checkboxes'  => [ __( 'Checkboxes to tick off each ingredient. Shown by default.', 'cooked' ), $yes_no ],
                     'show_header' => [ __( 'An "Ingredients" heading above them. Hidden by default.', 'cooked' ), $yes_no ],
+                    'style'       => [ __( 'The look. Classic by default.', 'cooked' ), $styles ],
                 ],
             ],
             'cooked-directions'  => [
@@ -121,8 +128,17 @@ class LayoutEditor {
                 'desc'    => __( 'The steps from the Directions tab.', 'cooked' ),
                 'code'    => '[cooked-directions]',
                 'options' => [
-                    'numbers'     => [ __( 'Step numbers. Shown by default.', 'cooked' ), $yes_no ],
-                    'show_header' => [ __( 'A "Directions" heading above them. Hidden by default.', 'cooked' ), $yes_no ],
+                    'numbers'      => [ __( 'Step numbers. Shown by default.', 'cooked' ), $yes_no ],
+                    'show_header'  => [ __( 'A "Directions" heading above them. Hidden by default.', 'cooked' ), $yes_no ],
+                    'style'        => [ __( 'The look. Classic by default.', 'cooked' ), $styles ],
+                    'media'        => [
+                        __( 'Where the photo and video of a step go. Below its text by default.', 'cooked' ),
+                        [
+                            'below' => __( 'Below the text', 'cooked' ),
+                            'right' => __( 'To the right of the text', 'cooked' ),
+                        ],
+                    ],
+                    'media_toggle' => [ __( 'A switch that lets visitors hide the photos and videos. Hidden by default.', 'cooked' ), $yes_no ],
                 ],
             ],
             'cooked-columns'     => [
@@ -149,8 +165,10 @@ class LayoutEditor {
                 'desc'    => __( 'The Nutrition Facts label, when the Nutrition tab has values.', 'cooked' ),
                 'code'    => '[cooked-nutrition]',
                 'options' => [
-                    'style' => [ __( 'The label, or its key numbers with the label behind a button.', 'cooked' ), [ 'tiles' => __( 'Key numbers', 'cooked' ) ] ],
-                    'float' => [ __( 'Float the label so text wraps beside it.', 'cooked' ), $sides ],
+                    'style'      => [ __( 'The label, or its key numbers with the label behind a button.', 'cooked' ), [ 'tiles' => __( 'Key numbers', 'cooked' ) ] ],
+                    'show'       => [ __( 'The key numbers, in this order. Without it, the usual six.', 'cooked' ), \Cooked_Measurements::nutrient_names(), true ],
+                    'full_label' => [ __( 'The button with the full label below the key numbers. Shown by default.', 'cooked' ), $yes_no ],
+                    'float'      => [ __( 'Float the label so text wraps beside it.', 'cooked' ), $sides ],
                 ],
             ],
             'cooked-gallery'     => [

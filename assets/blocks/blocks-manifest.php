@@ -291,6 +291,14 @@ return array(
 					'taxonomies'
 				)
 			),
+			'look' => array(
+				'type' => 'string',
+				'enum' => array(
+					'classic',
+					'modern'
+				),
+				'default' => 'classic'
+			),
 			'edits' => array(
 				'type' => 'object',
 				'role' => 'local'
@@ -327,6 +335,26 @@ return array(
 				'default' => true
 			),
 			'showHeading' => array(
+				'type' => 'boolean',
+				'default' => false
+			),
+			'look' => array(
+				'type' => 'string',
+				'enum' => array(
+					'classic',
+					'modern'
+				),
+				'default' => 'classic'
+			),
+			'media' => array(
+				'type' => 'string',
+				'enum' => array(
+					'below',
+					'right'
+				),
+				'default' => 'below'
+			),
+			'mediaToggle' => array(
 				'type' => 'boolean',
 				'default' => false
 			),
@@ -446,6 +474,14 @@ return array(
 			'showHeading' => array(
 				'type' => 'boolean',
 				'default' => false
+			),
+			'look' => array(
+				'type' => 'string',
+				'enum' => array(
+					'classic',
+					'modern'
+				),
+				'default' => 'classic'
 			),
 			'edits' => array(
 				'type' => 'object',
@@ -577,6 +613,24 @@ return array(
 					'tiles'
 				),
 				'default' => 'label'
+			),
+			'tiles' => array(
+				'type' => 'array',
+				'items' => array(
+					'type' => 'string'
+				),
+				'default' => array(
+					'calories',
+					'protein',
+					'carbs',
+					'fat',
+					'fiber',
+					'sodium'
+				)
+			),
+			'fullLabel' => array(
+				'type' => 'boolean',
+				'default' => true
 			),
 			'edits' => array(
 				'type' => 'object',

@@ -74,7 +74,7 @@ test('opening and saving keeps a layout exactly as it was', async ({ adminContex
   await showShortcodes(page, TEMPLATE_LAYOUT);
   await showBlocks(page);
   await page.locator('.cooked-layout-toggle').first().click();
-  await expect(page.locator('.cooked-layout-option .item')).toHaveText([/Author/, /Print Mode/, /fullscreen/, /rating/i]);
+  await expect(page.locator('.cooked-layout-option .item')).toHaveText([/Author/, /Print Mode/, /Fullscreen/, /rating/i]);
   await page.locator('.cooked-templates-form button[type="submit"]').click();
   await expect(page.locator('.cooked-templates-message')).toHaveText('Template saved.');
   expect(wpCliArgs(['post', 'get', template, '--field=post_content'])).toBe(layout);
@@ -151,7 +151,7 @@ test('hiding a block leaves the gaps of the others alone', async ({ adminContext
 });
 
 test('options change one attribute and keep the rest', async ({ adminContext }) => {
-  const page = await openNew(adminContext, '<p>[cooked-gallery ratio=\'2/1\' id=5 width="50%" nav="dots"]</p><p>[cooked-info left="fullscreen, author"]</p>');
+  const page = await openNew(adminContext, '<p>[cooked-gallery ratio=\'2/1\' id=5 width="50%" nav="dots"]</p><p>[cooked-info left="e2e-unknown, author"]</p>');
   const gallery = block(page, 'Gallery');
   await gallery.locator('.cooked-layout-toggle').click();
   const ratio = gallery.getByLabel('The shape of the slides.');
@@ -167,12 +167,12 @@ test('options change one attribute and keep the rest', async ({ adminContext }) 
   await expect(gallery.locator('.cooked-layout-options > code')).toContainText('ratio="16/9"');
 
   const info = block(page, 'Recipe information');
-  await expect(info.locator('.cooked-layout-desc')).toHaveText('fullscreen, Author');
+  await expect(info.locator('.cooked-layout-desc')).toHaveText('e2e-unknown, Author');
   await info.locator('.cooked-layout-toggle').click();
   await info.getByRole('combobox', { name: 'Details on the left of the row.' }).click();
   await page.locator('.cooked-layout-option .option:visible', { hasText: 'Difficulty' }).click();
-  await expect(info.locator('.cooked-layout-desc')).toHaveText('fullscreen, Author, Difficulty');
-  expect(await layoutOf(page)).toContain('<p>[cooked-info left="fullscreen,author,difficulty"]</p>');
+  await expect(info.locator('.cooked-layout-desc')).toHaveText('e2e-unknown, Author, Difficulty');
+  expect(await layoutOf(page)).toContain('<p>[cooked-info left="e2e-unknown,author,difficulty"]</p>');
 
   // The values are read back the same way.
   await setLayout(page, TEMPLATE_LAYOUT, `${await layoutOf(page)}<p>[cooked-image]</p>`);

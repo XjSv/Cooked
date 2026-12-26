@@ -171,6 +171,10 @@ class BlocksTest extends FilterTestCase {
 
     public static function part_blocks() {
         return [
+            'modern details'     => [ 'details', [ 'details' => [ 'servings' ], 'look' => 'modern' ], '[cooked-info include="servings" style="modern" id="41"]' ],
+            'step photos'        => [ 'directions', [ 'numbers' => true, 'media' => 'right', 'mediaToggle' => true, 'look' => 'modern' ], '[cooked-directions numbers="true" show_header="false" style="modern" media="right" media_toggle="true" id="41"]' ],
+            'chosen tiles'       => [ 'nutrition', [ 'display' => 'tiles', 'tiles' => [ 'calories', 'sugars"]' ], 'fullLabel' => false ], '[cooked-nutrition style="tiles" show="calories,sugars" full_label="false" id="41"]' ],
+            'no tiles'           => [ 'nutrition', [ 'display' => 'tiles', 'tiles' => [], 'fullLabel' => true ], '[cooked-nutrition style="tiles" show="none" id="41"]' ],
             'ingredients'   => [ 'ingredients', [ 'checkboxes' => true, 'showHeading' => false ], '[cooked-ingredients checkboxes="true" show_header="false" id="41"]' ],
             'directions'    => [ 'directions', [ 'numbers' => false, 'showHeading' => true ], '[cooked-directions numbers="false" show_header="true" id="41"]' ],
             'details'       => [ 'details', [ 'details' => [ 'servings', 'prep_time' ] ], '[cooked-info include="servings,prep_time" id="41"]' ],

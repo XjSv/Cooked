@@ -137,7 +137,7 @@ class TemplatesScreen {
      * @return bool
      */
     public static function shows_modern_notice() {
-        return 'modern' !== Templates::site_template()['key'] && ! get_option( self::NOTICE_OPTION ) && ! TemplateSwitch::last();
+        return ! in_array( Templates::site_template()['key'], Templates::WITH_COLUMNS, true ) && ! get_option( self::NOTICE_OPTION ) && ! TemplateSwitch::last();
     }
 
     /**

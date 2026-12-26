@@ -59,6 +59,16 @@ class Templates {
     const FALLBACK = 'modern';
 
     /**
+     * Key of the template that Cooked Pro adds.
+     */
+    const PRO = 'pro';
+
+    /**
+     * Built-in templates with the ingredients beside the directions, for the drawings of a template.
+     */
+    const WITH_COLUMNS = [ self::FALLBACK, self::PRO ];
+
+    /**
      * Registers the template hooks.
      */
     public function __construct() {
@@ -95,7 +105,7 @@ class Templates {
     }
 
     /**
-     * The templates that come with Cooked.
+     * The templates that come with Cooked, and the one of Cooked Pro while it is active.
      *
      * @return array<string, array{name: string, content: string}> Templates by key.
      */
@@ -110,6 +120,15 @@ class Templates {
                 'content' => \Cooked_Recipes::default_content(),
             ],
         ];
+
+        /**
+         * Filters the built-in recipe templates. One that is no longer added keeps its recipes: they
+         * show their own layout, or the site template, until it is back.
+         *
+         * @since 2.0.0
+         * @param array<string, array{name: string, content: string}> $templates Templates by key.
+         */
+        $templates = (array) apply_filters( 'cooked_built_in_templates', $templates ) + $templates;
 
         if ( get_option( self::UNITS_OPTION ) ) {
             foreach ( $templates as $key => $template ) {
@@ -148,7 +167,8 @@ class Templates {
                 }
 
                 array_splice( $items, $position + 1, 0, 'units_dropdown' );
-                return '[cooked-info include="' . implode( ',', $items ) . '"]';
+                $style = shortcode_parse_atts( $shortcode[1] )['style'] ?? '';
+                return '[cooked-info' . ( 'modern' === $style ? ' style="modern"' : '' ) . ' include="' . implode( ',', $items ) . '"]';
             },
             $layout
         );
@@ -244,7 +264,8 @@ class Templates {
     }
 
     /**
-     * Keeps a new template from getting the key of a built-in one, or the value for customized recipes.
+     * Keeps a new template from getting the key of a built-in one, also of Cooked Pro's while that is
+     * off, or the value for customized recipes.
      *
      * @param bool   $is_reserved Whether the key cannot be used.
      * @param string $key         Template key.
@@ -252,7 +273,7 @@ class Templates {
      * @return bool
      */
     public static function is_reserved_key( $is_reserved, $key, $post_type ) {
-        return $is_reserved || ( self::POST_TYPE === $post_type && ( self::CUSTOM === $key || self::is_built_in( $key ) ) );
+        return $is_reserved || ( self::POST_TYPE === $post_type && ( in_array( $key, [ self::CUSTOM, self::PRO ], true ) || self::is_built_in( $key ) ) );
     }
 
     /**

@@ -23,6 +23,24 @@
       ],
       "default": "label"
     },
+    "tiles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "calories",
+        "protein",
+        "carbs",
+        "fat",
+        "fiber",
+        "sodium"
+      ]
+    },
+    "fullLabel": {
+      "type": "boolean",
+      "default": true
+    },
     "edits": {
       "type": "object",
       "role": "local"

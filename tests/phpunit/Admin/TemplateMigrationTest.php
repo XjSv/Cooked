@@ -313,6 +313,7 @@ class TemplateMigrationTest extends FilterTestCase {
             'other items'      => [ '[cooked-info left="servings_toggle"]', '[cooked-info left="servings_toggle"]' ],
             'excluded'         => [ '[cooked-info exclude="servings"]', '[cooked-info exclude="servings"]' ],
             'no list'          => [ '<p>[cooked-info]</p>', '<p>[cooked-info include="author,difficulty,servings,units_dropdown,prep_time,rest_time,cook_time,total_time,taxonomies"]</p>' ],
+            'modern'           => [ '[cooked-info style="modern" exclude="author,difficulty,taxonomies,prep_time,rest_time,cook_time"]', '[cooked-info style="modern" include="servings,units_dropdown,total_time"]' ],
             'without author'   => [ '[cooked-info exclude="author, taxonomies"]', '[cooked-info include="difficulty,servings,units_dropdown,prep_time,rest_time,cook_time,total_time"]' ],
             'other text'       => [ 'left="servings" [cooked-notes]', 'left="servings" [cooked-notes]' ],
         ];
@@ -341,7 +342,8 @@ class TemplateMigrationTest extends FilterTestCase {
 
         $this->assertSame( 'classic', Templates::site_template()['key'] );
         $this->assertStringContainsString( 'servings,units_dropdown', Templates::site_template()['content'] );
-        $this->assertStringContainsString( 'servings,units_dropdown', Templates::get( 'modern' )['content'] );
+        // It has the units buttons already.
+        $this->assertStringNotContainsString( 'units_dropdown', Templates::get( 'modern' )['content'] );
         $this->assertSame( [], $this->saved_layouts() );
 
         // Cooked Pro is updated after Cooked and brings its own layout.

@@ -46,6 +46,13 @@ class Templates {
     const SITE_OPTION = 'cooked_site_template';
 
     /**
+     * Option of sites that had the "Measurement System Switcher" setting on before 2.0: the built-in
+     * templates show the units dropdown there. Not saved as templates of the site, or those would
+     * no longer change with Cooked, or when Cooked Pro is updated or turned on later.
+     */
+    const UNITS_OPTION = 'cooked_units_dropdown';
+
+    /**
      * Template used when the site has not chosen one: a new site. The update to 2.0.0 chooses one
      * for every site that has recipes.
      */
@@ -93,7 +100,7 @@ class Templates {
      * @return array<string, array{name: string, content: string}> Templates by key.
      */
     private static function built_in() {
-        return [
+        $templates = [
             'modern'  => [
                 'name'    => __( 'Modern', 'cooked' ),
                 'content' => \Cooked_Recipes::modern_content(),
@@ -103,6 +110,48 @@ class Templates {
                 'content' => \Cooked_Recipes::default_content(),
             ],
         ];
+
+        if ( get_option( self::UNITS_OPTION ) ) {
+            foreach ( $templates as $key => $template ) {
+                $templates[ $key ]['content'] = self::with_units_dropdown( $template['content'] );
+            }
+        }
+
+        return $templates;
+    }
+
+    /**
+     * Adds the units dropdown after the servings of a layout that has no units item yet.
+     *
+     * @param string $layout Layout.
+     * @return string
+     */
+    public static function with_units_dropdown( $layout ) {
+        if ( preg_match( '/\[cooked-info\b[^\]]*(?<![\w-])units(?:_dropdown)?(?![\w-])/', $layout ) ) {
+            return $layout;
+        }
+
+        return (string) preg_replace_callback(
+            '/\[cooked-info(?![\w-])([^\]]*)\]/',
+            static function ( $shortcode ) {
+                if ( preg_match( '/\b(?:left|right|include)\s*=/', $shortcode[1] ) ) {
+                    return (string) preg_replace( '/\b((?:left|right|include)\s*=\s*["\']?[^"\']*(?<![\w-]))servings(?![\w-])/', '$1servings,units_dropdown', $shortcode[0] );
+                }
+
+                // Without a list, [cooked-info] shows its default items, except the excluded ones.
+                $excluded = shortcode_parse_atts( $shortcode[1] )['exclude'] ?? '';
+                $defaults = apply_filters( 'cooked_default_info_array', array_fill_keys( [ 'author', 'difficulty', 'servings', 'prep_time', 'rest_time', 'cook_time', 'total_time', 'taxonomies' ], '' ) );
+                $items    = array_values( array_diff( array_keys( $defaults ), array_map( 'trim', explode( ',', $excluded ) ) ) );
+                $position = array_search( 'servings', $items, true );
+                if ( false === $position ) {
+                    return $shortcode[0];
+                }
+
+                array_splice( $items, $position + 1, 0, 'units_dropdown' );
+                return '[cooked-info include="' . implode( ',', $items ) . '"]';
+            },
+            $layout
+        );
     }
 
     /**

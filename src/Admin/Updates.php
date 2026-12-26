@@ -1029,7 +1029,8 @@ class Updates {
 
     /**
      * Keep the units dropdown on sites that had the "Measurement System Switcher" setting on. The
-     * servings item of [cooked-info] printed it before 2.0; now it is an item of its own.
+     * servings item of [cooked-info] printed it before 2.0, unless servings were hidden on the whole
+     * site; now it is an item of its own.
      *
      * @since 2.0.0
      * @throws \RuntimeException When a template or a recipe could not be saved.
@@ -1041,6 +1042,11 @@ class Updates {
             return;
         }
 
+        $shown = $settings['recipe_info_display_options'] ?? null;
+        if ( is_array( $shown ) && ! in_array( 'servings', $shown, true ) ) {
+            return;
+        }
+
         // Every layout has to be a template first. Does nothing when that update is done.
         self::move_recipe_layouts_to_templates();
 
@@ -1048,7 +1054,7 @@ class Updates {
         foreach ( Templates::names() as $key => $name ) {
             $key      = (string) $key;
             $template = Templates::is_saved( $key ) ? Templates::get( $key ) : null;
-            $layout   = $template ? self::with_units_dropdown( $template['content'] ) : '';
+            $layout   = $template ? Templates::with_units_dropdown( $template['content'] ) : '';
             if ( $template && $layout !== $template['content'] && false === Templates::save( $name, $layout, $key ) ) {
                 ++$failed_count;
             }
@@ -1060,7 +1066,7 @@ class Updates {
                 continue;
             }
 
-            $layout = self::with_units_dropdown( $recipe_settings['content'] );
+            $layout = Templates::with_units_dropdown( $recipe_settings['content'] );
             if ( $layout !== $recipe_settings['content'] ) {
                 $recipe_settings['content'] = $layout;
                 if ( ! update_post_meta( (int) $recipe_id, '_recipe_settings', wp_slash( $recipe_settings ) ) ) {
@@ -1073,27 +1079,10 @@ class Updates {
         if ( $failed_count > 0 ) {
             throw new \RuntimeException( sprintf( 'Could not save %d layout(s).', (int) $failed_count ) );
         }
-    }
 
-    /**
-     * Add the units dropdown after the servings of a layout that has no units item yet.
-     *
-     * @since 2.0.0
-     * @param string $layout Layout.
-     * @return string
-     */
-    private static function with_units_dropdown( $layout ) {
-        if ( preg_match( '/\[cooked-info\b[^\]]*(?<![\w-])units(?:_dropdown)?(?![\w-])/', $layout ) ) {
-            return $layout;
+        if ( ! get_option( Templates::UNITS_OPTION ) && ! update_option( Templates::UNITS_OPTION, '1' ) ) {
+            throw new \RuntimeException( 'Could not save the units dropdown option.' );
         }
-
-        return (string) preg_replace_callback(
-            '/\[cooked-info\b[^\]]*\]/',
-            static function ( $shortcode ) {
-                return (string) preg_replace( '/\b((?:left|right|include)\s*=\s*["\']?[^"\']*(?<![\w-]))servings(?![\w-])/', '$1servings,units_dropdown', $shortcode[0] );
-            },
-            $layout
-        );
     }
 
     /**

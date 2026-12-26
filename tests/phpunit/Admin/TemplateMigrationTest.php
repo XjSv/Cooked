@@ -119,6 +119,30 @@ class TemplateMigrationTest extends FilterTestCase {
     }
 
     /**
+     * @dataProvider defaults_before_2_0
+     */
+    public function test_recipes_with_the_default_layout_of_an_older_version_get_their_own_template( $layout ) {
+        $this->add_recipes( [ 1 => $layout, 2 => $layout, 3 => '[cooked-image]' ] );
+
+        $this->update_from_1_x( [] );
+
+        $this->assertSame( [ 1 => 'layout-1', 2 => 'layout-1', 3 => 'recipe-3' ], $this->followed() );
+        $this->assertSame( [ 'layout-1' => $layout, 'recipe-3' => '[cooked-image]' ], $this->saved_layouts() );
+        $this->assertSame( 'classic', get_option( Templates::SITE_OPTION ) );
+    }
+
+    public function defaults_before_2_0() {
+        $start = '<p>[cooked-info left="author,taxonomies,difficulty" right="print,fullscreen"]</p><p>[cooked-excerpt]</p><p>[cooked-image]</p><p>[cooked-info left="servings" right="prep_time,cook_time,total_time"]</p>';
+
+        return [
+            '1.7'  => [ $start . '<p>[cooked-ingredients]</p><p>[cooked-directions]</p><p>[cooked-gallery]</p>' ],
+            '1.8'  => [ $start . '<p>[cooked-ingredients]</p><p>[cooked-directions]</p><p>[cooked-notes show_header=true]</p><p>[cooked-gallery]</p>' ],
+            '1.18' => [ $start . '<p>[cooked-info left="allergens"]</p><p>[cooked-ingredients]</p><p>[cooked-directions]</p><p>[cooked-notes show_header=true]</p><p>[cooked-gallery]</p>' ],
+            'Pro'  => [ '<p>[cooked-info left="author,print,fullscreen" right="rating,difficulty,favorite"]</p><p>[cooked-excerpt]</p><p>[cooked-sharing]</p><p>[cooked-image]</p><p>[cooked-info left="servings" right="prep_time,cook_time,total_time"]</p><p>[cooked-info left="allergens"]</p><p>[cooked-ingredients]</p><p>[cooked-directions]</p><p>[cooked-notes show_header=true]</p><p>[cooked-gallery]</p><p>[cooked-info include="taxonomies"]</p>' ],
+        ];
+    }
+
+    /**
      * @dataProvider layout_pairs
      */
     public function test_which_layouts_are_the_same( $first, $second, $same ) {
@@ -261,9 +285,9 @@ class TemplateMigrationTest extends FilterTestCase {
         $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
     }
 
-    private function update_from_1_x( $advanced ) {
+    private function update_from_1_x( $advanced, $settings = [] ) {
         $GLOBALS['_cooked_test_options']['cooked_settings_version'] = '1.15.0';
-        $GLOBALS['_cooked_test_options']['cooked_settings']         = [ 'advanced' => $advanced ];
+        $GLOBALS['_cooked_test_options']['cooked_settings']         = [ 'advanced' => $advanced ] + $settings;
 
         Cooked_Updates::init();
     }
@@ -288,6 +312,8 @@ class TemplateMigrationTest extends FilterTestCase {
             'units are there'  => [ '[cooked-info left="servings" right="units"]', '[cooked-info left="servings" right="units"]' ],
             'other items'      => [ '[cooked-info left="servings_toggle"]', '[cooked-info left="servings_toggle"]' ],
             'excluded'         => [ '[cooked-info exclude="servings"]', '[cooked-info exclude="servings"]' ],
+            'no list'          => [ '<p>[cooked-info]</p>', '<p>[cooked-info include="author,difficulty,servings,units_dropdown,prep_time,rest_time,cook_time,total_time,taxonomies"]</p>' ],
+            'without author'   => [ '[cooked-info exclude="author, taxonomies"]', '[cooked-info include="difficulty,servings,units_dropdown,prep_time,rest_time,cook_time,total_time"]' ],
             'other text'       => [ 'left="servings" [cooked-notes]', 'left="servings" [cooked-notes]' ],
         ];
     }
@@ -298,6 +324,45 @@ class TemplateMigrationTest extends FilterTestCase {
         $this->update_from_1_x( [ 'disable_meta_tags' ] );
 
         $this->assertSame( [ 'recipe-1' => '[cooked-info left="servings"]' ], $this->saved_layouts() );
+        $this->assertStringNotContainsString( 'units', Templates::site_template()['content'] );
+    }
+
+    public function test_layouts_stay_the_same_where_servings_were_hidden() {
+        $this->add_recipes( [ 1 => '[cooked-info left="servings"]' ] );
+
+        $this->update_from_1_x( [ 'enable_measurement_switcher' ], [ 'recipe_info_display_options' => [ 'author' ] ] );
+
+        $this->assertSame( [ 'recipe-1' => '[cooked-info left="servings"]' ], $this->saved_layouts() );
+        $this->assertStringNotContainsString( 'units', Templates::site_template()['content'] );
+    }
+
+    public function test_the_built_in_templates_keep_the_units_dropdown_and_still_change_with_the_plugins() {
+        $this->update_from_1_x( [ 'enable_measurement_switcher' ], [ 'recipe_info_display_options' => [ 'author', 'servings' ] ] );
+
+        $this->assertSame( 'classic', Templates::site_template()['key'] );
+        $this->assertStringContainsString( 'servings,units_dropdown', Templates::site_template()['content'] );
+        $this->assertStringContainsString( 'servings,units_dropdown', Templates::get( 'modern' )['content'] );
+        $this->assertSame( [], $this->saved_layouts() );
+
+        // Cooked Pro is updated after Cooked and brings its own layout.
+        $content = $this->with_filter(
+            'cooked_default_content',
+            function () {
+                return '[cooked-info left="servings" right="favorite"]';
+            },
+            function () {
+                return Templates::site_template()['content'];
+            }
+        );
+        $this->assertSame( '[cooked-info left="servings,units_dropdown" right="favorite"]', $content );
+    }
+
+    public function test_the_update_is_repeated_when_the_units_option_was_not_saved() {
+        $GLOBALS['_cooked_test_locked_options'] = [ Templates::UNITS_OPTION ];
+
+        $this->update_from_1_x( [ 'enable_measurement_switcher' ] );
+
+        $this->assertSame( '1.15.0', get_option( 'cooked_settings_version' ) );
     }
 
     public function test_a_recipe_with_its_own_layout_keeps_the_units_dropdown() {

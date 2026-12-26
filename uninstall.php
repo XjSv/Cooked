@@ -51,6 +51,7 @@ $cooked_uninstall_site = static function () use ( &$cooked_shared_user_meta_need
 		'cooked_version',
 		'cooked_settings_version',
 		'cooked_site_template',
+		'cooked_units_dropdown',
 		'cooked_template_switch',
 		'cooked_modern_notice',
 		'cooked_setup_wizard',

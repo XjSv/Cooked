@@ -149,6 +149,7 @@ A layout is the text with shortcodes that builds a recipe page. A recipe follows
 | Post type `cp_recipe_template` | A saved template: the title is its name, `post_content` the layout, `post_name` the key |
 | Post meta `_cooked_template` | On a recipe: the key of its template, or `custom` for its own layout |
 | Option `cooked_site_template` | Key of the site template, which new and imported recipes start with |
+| Option `cooked_units_dropdown` | Set by the 2.0.0 update on sites that had the units dropdown: the built-in templates then have `units_dropdown` after `servings` |
 | Option `cooked_template_switch` | What the last switch changed, for Undo (`Cooked\Recipe\TemplateSwitch`) |
 
 The built-in templates `modern` and `classic` are code: `Cooked_Recipes::modern_content()` and `default_content()`, with the filters `cooked_modern_content` and `cooked_default_content`. Editing one saves a post with its key, which then wins. Deleting that post restores the original.

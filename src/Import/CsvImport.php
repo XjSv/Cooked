@@ -55,6 +55,11 @@ class CsvImport {
             return $results;
         }
 
+        // Skip the byte-order mark that Excel writes in "CSV UTF-8" files.
+        if ( "\xEF\xBB\xBF" !== fread( $handle, 3 ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread -- CSV row streaming.
+            rewind( $handle );
+        }
+
         /**
          * Read header row
          */

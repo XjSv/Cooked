@@ -248,4 +248,37 @@ class RecipeImportersTest extends TestCase {
             'no unit'          => [ [ 'prepTime' => '20', 'cookTime' => '' ], [ 20, 0, 0, 20 ] ],
         ];
     }
+
+    /**
+     * @dataProvider wprm_times
+     */
+    public function test_wprm_custom_and_total_times_are_imported( $times, $expected ) {
+        $GLOBALS['_cooked_test_post_meta'][50] = $times;
+
+        try {
+            Cooked_Recipe_Maker_Recipes::import_recipe( 50 );
+            $saved = $GLOBALS['_cooked_test_post_meta'][1]['_recipe_settings'];
+        } finally {
+            unset( $GLOBALS['_cooked_test_post_meta'][50], $GLOBALS['_cooked_test_post_meta'][1] );
+        }
+
+        $this->assertSame( $expected, [ $saved['prep_time'], $saved['cook_time'], $saved['rest_time'], $saved['total_time'] ] );
+    }
+
+    public function wprm_times() {
+        $list = serialize(
+            [
+                [ 'label' => 'Marinate', 'time' => 60, 'zero' => false ],
+                [ 'label' => 'Rest', 'time' => 15, 'zero' => false ],
+            ]
+        );
+
+        return [
+            'custom time and total' => [ [ 'wprm_prep_time' => '10', 'wprm_cook_time' => '20', 'wprm_custom_time' => '60', 'wprm_total_time' => '90' ], [ 10, 20, 60, 90 ] ],
+            'total of its own'      => [ [ 'wprm_prep_time' => '10', 'wprm_cook_time' => '20', 'wprm_total_time' => '45' ], [ 10, 20, 0, 45 ] ],
+            'no total'              => [ [ 'wprm_prep_time' => '10', 'wprm_cook_time' => '20', 'wprm_custom_time' => '60', 'wprm_total_time' => '0' ], [ 10, 20, 60, 90 ] ],
+            'several custom times'  => [ [ 'wprm_prep_time' => '10', 'wprm_custom_time' => '60', 'wprm_custom_times' => $list ], [ 10, 0, 75, 85 ] ],
+            'empty list'            => [ [ 'wprm_prep_time' => '10', 'wprm_custom_time' => '0', 'wprm_custom_times' => serialize( [] ) ], [ 10, 0, 0, 10 ] ],
+        ];
+    }
 }

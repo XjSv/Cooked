@@ -272,4 +272,31 @@ class CSVImportTest extends TestCase {
         $this->assertSame( [ 'Row 3: Soup & Bread: 2-3 garlic, 1–2 Cream' ], $results['warnings'] );
         $this->assertSame( '2-3', reset( $saved )['amount'] );
     }
+
+    /**
+     * @dataProvider files_with_a_byte_order_mark
+     */
+    public function test_import_reads_a_file_with_a_byte_order_mark( $header ) {
+        $path = tempnam( sys_get_temp_dir(), 'cooked' );
+        file_put_contents( $path, "\xEF\xBB\xBF" . $header . "\nCrème brûlée,Sweet\n" );
+        $GLOBALS['_cooked_test_inserted_posts'] = [];
+
+        try {
+            $results = Cooked_CSV_Import::import_from_file( $path );
+        } finally {
+            unlink( $path );
+            unset( $GLOBALS['_cooked_test_post_meta'][1] );
+        }
+
+        $this->assertSame( [], $results['errors'] );
+        $this->assertSame( 1, $results['success'] );
+        $this->assertSame( 'Crème brûlée', $GLOBALS['_cooked_test_inserted_posts'][0]['post_title'] );
+    }
+
+    public function files_with_a_byte_order_mark() {
+        return [
+            'plain header'  => [ 'title,excerpt' ],
+            'quoted header' => [ '"title","excerpt"' ],
+        ];
+    }
 }

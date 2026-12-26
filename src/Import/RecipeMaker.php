@@ -140,7 +140,11 @@ class RecipeMaker {
         $new_cp_recipe_meta['difficulty_level'] = 1;
         $new_cp_recipe_meta['prep_time']        = isset( $post_meta['wprm_prep_time'][0] ) ? (int) $post_meta['wprm_prep_time'][0] : 0;
         $new_cp_recipe_meta['cook_time']        = isset( $post_meta['wprm_cook_time'][0] ) ? (int) $post_meta['wprm_cook_time'][0] : 0;
-        $new_cp_recipe_meta['total_time']       = $new_cp_recipe_meta['prep_time'] + $new_cp_recipe_meta['cook_time'];
+        $new_cp_recipe_meta['rest_time']        = self::custom_minutes( $post_meta );
+        $new_cp_recipe_meta['total_time']       = isset( $post_meta['wprm_total_time'][0] ) ? max( 0, (int) $post_meta['wprm_total_time'][0] ) : 0;
+        if ( ! $new_cp_recipe_meta['total_time'] ) {
+            $new_cp_recipe_meta['total_time'] = $new_cp_recipe_meta['prep_time'] + $new_cp_recipe_meta['rest_time'] + $new_cp_recipe_meta['cook_time'];
+        }
 
         // Recipe Ingredients.
         $recipeIngredients                 = isset( $post_meta['wprm_ingredients'][0] ) ? \Cooked_Functions::safe_unserialize( $post_meta['wprm_ingredients'][0] ) : [];
@@ -319,5 +323,22 @@ class RecipeMaker {
             'message' => '',
             'ranges'  => \Cooked_Measurements::range_report( isset( $post->post_title ) ? $post->post_title : '', $new_cp_recipe_meta['ingredients'] ),
         ];
+    }
+
+    /**
+     * Adds up the custom times of a recipe, such as resting or marinating.
+     *
+     * @since 2.0.0
+     * @param array<string[]>|false $post_meta Meta of the source recipe.
+     * @return int Minutes.
+     */
+    private static function custom_minutes( $post_meta ) {
+        // A list since WP Recipe Maker 20, which also keeps the first one in the older field.
+        $times = isset( $post_meta['wprm_custom_times'][0] ) ? \Cooked_Functions::safe_unserialize( $post_meta['wprm_custom_times'][0] ) : [];
+        if ( is_array( $times ) && $times ) {
+            return (int) array_sum( array_map( 'intval', array_column( $times, 'time' ) ) );
+        }
+
+        return isset( $post_meta['wprm_custom_time'][0] ) ? max( 0, (int) $post_meta['wprm_custom_time'][0] ) : 0;
     }
 }

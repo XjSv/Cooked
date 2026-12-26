@@ -207,6 +207,7 @@ class Recipes {
             $args['no_found_rows']          = true;
         }
 
+        $previous_post   = $GLOBALS['post'] ?? null;
         $recipes_results = new \WP_Query( $args );
 
         if ( $recipes_results->have_posts() ) {
@@ -243,7 +244,6 @@ class Recipes {
                 }
             }
         } else {
-            wp_reset_postdata();
             return;
         }
 
@@ -253,9 +253,25 @@ class Recipes {
             $recipes = $recipes[0];
         endif;
 
-        wp_reset_postdata();
+        self::restore_post( $previous_post );
 
         return $recipes;
+    }
+
+    /**
+     * Puts back the current post after a loop or a template. wp_reset_postdata() goes to the main
+     * query's post, also inside another loop.
+     *
+     * @since 2.0.0
+     * @param \WP_Post|null $post The post to go back to.
+     * @return void
+     */
+    public static function restore_post( $post ) {
+        $GLOBALS['post'] = $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Puts back the post from before the loop.
+
+        if ( $post instanceof \WP_Post && ( $GLOBALS['id'] ?? 0 ) !== $post->ID ) {
+            setup_postdata( $post );
+        }
     }
 
     /**
@@ -1614,6 +1630,7 @@ endif;
         // Each card replaces these globals; the recipe around the list still needs them.
         $previous_recipe          = $recipe;
         $previous_recipe_settings = $recipe_settings;
+        $previous_post            = $GLOBALS['post'] ?? null;
 
         $excerpt_filter = self::hide_private_excerpts();
 
@@ -1621,7 +1638,6 @@ endif;
             ob_start();
             $recipes = \Cooked_Recipes::get( $recipe_args );
             load_template( TemplateLoader::locate( 'recipe-list.php', COOKED_DIR . 'templates/front/recipe-list.php' ), false );
-            wp_reset_postdata();
             \Cooked_Settings::reset();
 
             return ob_get_clean();
@@ -1630,6 +1646,7 @@ endif;
             if ( $suspend_cache ) {
                 wp_suspend_cache_addition( $cache_suspended );
             }
+            self::restore_post( $previous_post );
             $recipe          = $previous_recipe;
             $recipe_settings = $previous_recipe_settings;
         // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound

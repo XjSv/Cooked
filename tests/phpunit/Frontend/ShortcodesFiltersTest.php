@@ -721,6 +721,49 @@ class ShortcodesFiltersTest extends FilterTestCase {
         $this->assertSame( 1, $GLOBALS['recipe']->ID );
     }
 
+    /**
+     * @dataProvider shortcodes_in_a_loop
+     */
+    public function test_a_shortcode_leaves_the_post_of_the_loop_around_it( $run ) {
+        $this->seed_related_recipe( 1 );
+        $this->seed_related_recipe( 41 );
+        $GLOBALS['_cooked_test_object_terms']['41:cp_recipe_category'] = [ 3 ];
+        $GLOBALS['_cooked_test_query_posts']                           = [ $GLOBALS['_cooked_test_posts'][41] ];
+
+        $main     = new WP_Post();
+        $main->ID = 7;
+        $item     = new WP_Post();
+        $item->ID = 8;
+
+        $GLOBALS['wp_query']       = new WP_Query();
+        $GLOBALS['wp_query']->post = $main;
+        $GLOBALS['post']           = $item;
+        $GLOBALS['id']             = 8;
+
+        try {
+            $this->capture_output(
+                function () use ( $run ) {
+                    $run( $this->shortcodes );
+                }
+            );
+            $this->assertSame( $item, $GLOBALS['post'] );
+            $this->assertSame( 8, $GLOBALS['id'] );
+        } finally {
+            unset( $GLOBALS['post'], $GLOBALS['id'] );
+        }
+    }
+
+    public static function shortcodes_in_a_loop() {
+        return [
+            'image'           => [ fn( $shortcodes ) => $shortcodes->cooked_image_shortcode() ],
+            'author'          => [ fn() => Cooked_Shortcodes::cooked_info_author() ],
+            'nutrition'       => [ fn( $shortcodes ) => $shortcodes->cooked_nutrition_shortcode( [ 'id' => 41 ] ) ],
+            'related recipes' => [ fn( $shortcodes ) => $shortcodes->cooked_related_recipes_shortcode( [ 'id' => 41 ] ) ],
+            'browse'          => [ fn( $shortcodes ) => $shortcodes->cooked_browse_shortcode( [ 'search' => 'false', 'pagination' => 'false' ] ) ],
+            'no recipes'      => [ fn() => Cooked_Recipes::get( [ 'post_type' => 'cp_recipe', 'post__in' => [ 999 ] ] ) ],
+        ];
+    }
+
     public function test_cooked_related_recipes_display_ids_and_output() {
         $GLOBALS['_cooked_test_object_terms']['1:cp_recipe_category'] = [ 3 ];
         $this->seed_related_recipe( 1 );

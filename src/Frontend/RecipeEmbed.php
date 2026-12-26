@@ -84,7 +84,6 @@ class RecipeEmbed {
         $previous_post     = $GLOBALS['post'] ?? null;
         $status            = $preview ? self::preview_status( $recipe_id ) : 'publish';
         $embedded_settings = \Cooked_Recipes::get( $recipe_id, true, false, false, false, $status );
-        self::restore_post( $previous_post );
         if ( empty( $embedded_settings ) ) {
             $output = wpautop( '<strong>' . self::shortcode_text( $recipe_id ) . '</strong><br><em>' . __( '(recipe not found or in draft status)', 'cooked' ) . '</em>' );
 
@@ -121,7 +120,7 @@ class RecipeEmbed {
                 remove_filter( 'cooked_single_recipe_settings', $filter, 5 );
             }
             array_pop( self::$stack );
-            self::restore_post( $previous_post );
+            \Cooked_Recipes::restore_post( $previous_post );
             self::$previewing = $previous_previewing;
             $recipe           = $previous_recipe; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
             $recipe_settings  = $previous_recipe_settings; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
@@ -167,26 +166,11 @@ class RecipeEmbed {
         try {
             $output = do_shortcode( $shortcode . ']' );
         } finally {
-            self::restore_post( $previous_post );
+            \Cooked_Recipes::restore_post( $previous_post );
             $recipe_settings = $previous_settings; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
         }
 
         return $output;
-    }
-
-    /**
-     * Puts back the post of the loop around an embed. The recipe's queries and shortcodes reset it to
-     * the main query's post.
-     *
-     * @param \WP_Post|null $post The post before the embed.
-     * @return void
-     */
-    private static function restore_post( $post ) {
-        $GLOBALS['post'] = $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Puts back the post the embed started with.
-
-        if ( $post instanceof \WP_Post && ( $GLOBALS['id'] ?? 0 ) !== $post->ID ) {
-            setup_postdata( $post );
-        }
     }
 
     /**

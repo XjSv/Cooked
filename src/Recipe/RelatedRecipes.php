@@ -136,7 +136,6 @@ class RelatedRecipes {
 
                 $query       = new \WP_Query( $query_args );
                 $related_ids = ! empty( $query->posts ) ? $query->posts : [];
-                wp_reset_postdata();
             }
         }
 

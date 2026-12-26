@@ -217,10 +217,7 @@ class Shortcodes {
      * @return array<string, mixed>|null
      */
     private static function sample_recipe() {
-        global $post;
-
-        $current_post = $post;
-        $sample       = \Cooked_Recipes::get(
+        $sample = \Cooked_Recipes::get(
             [
                 'post_type'      => 'cp_recipe',
                 'post_status'    => 'publish',
@@ -231,7 +228,6 @@ class Shortcodes {
             ],
             true
         );
-        $post         = $current_post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The query resets it to the main query's post.
 
         return $sample ? $sample : null;
     }
@@ -1369,8 +1365,6 @@ class Shortcodes {
                 echo ! $hide_avatars ? '<span class="cooked-author-avatar">' . ( ! empty( $author ) ? wp_kses_post( $author['profile_photo'] ) : '' ) . '</span>' : '';
                 echo '<strong class="cooked-meta-title">' . esc_html__( 'Author', 'cooked' ) . '</strong>' . ( $clickable && $permalink ? '<a href="' . esc_url( $permalink ) . '">' : '' ) . ( ! empty( $author ) ? esc_html( $author['name'] ) : '' ) . ( $clickable && $permalink ? '</a>' : '' );
             echo '</span>';
-
-            wp_reset_postdata();
         }
     }
 
@@ -1759,7 +1753,6 @@ class Shortcodes {
         endif;
 
         $recipe = get_post( $recipe_settings['id'] );
-        wp_reset_postdata();
 
         ob_start();
 

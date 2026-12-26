@@ -698,11 +698,13 @@ class WP_Query {
         $this->in_the_loop = true;
         $this->post = $this->posts[ $this->current_post ];
         $GLOBALS['post'] = is_object( $this->post ) ? $this->post : (object) [ 'ID' => $this->post ];
+        $GLOBALS['id']   = (int) $GLOBALS['post']->ID;
     }
 
     public function reset_postdata() {
         if ( ! empty( $this->post ) ) {
             $GLOBALS['post'] = is_object( $this->post ) ? $this->post : (object) [ 'ID' => $this->post ];
+            $GLOBALS['id']   = (int) $GLOBALS['post']->ID;
         }
     }
 }

@@ -201,19 +201,20 @@ class SetupWizard {
 
     /**
      * Asks a site that has finished with the wizard, or never needed it, to go through the steps
-     * that were added since. Used when Cooked Pro is activated, before its own steps are registered.
+     * that were added since. An unfinished wizard only opens the changed steps again. Used when
+     * Cooked Pro is activated, before its own steps are registered.
      *
      * @param string[] $changed Existing steps to go through again, because they get new settings.
      * @return void
      */
     public static function reopen( $changed = [] ) {
         $state = self::state();
-        if ( 'pending' === $state['status'] ) {
-            return;
+        $steps = $state['steps'];
+        if ( 'pending' !== $state['status'] ) {
+            $known  = array_diff_key( self::get_steps(), [ self::LAST_STEP => true ] );
+            $steps += array_fill_keys( array_keys( $known ), 'skipped' );
         }
 
-        $steps = array_diff_key( self::get_steps(), [ self::LAST_STEP => true ] );
-        $steps = $state['steps'] + array_fill_keys( array_keys( $steps ), 'skipped' );
         self::save_state( 'pending', array_diff_key( $steps, array_flip( $changed ) ) );
     }
 

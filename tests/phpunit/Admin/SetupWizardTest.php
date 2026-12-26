@@ -326,13 +326,16 @@ class SetupWizardTest extends FilterTestCase {
         ];
     }
 
-    public function test_reopening_leaves_an_open_wizard_alone() {
+    public function test_reopening_an_open_wizard_only_opens_the_changed_steps() {
         SetupWizard::activation();
         SetupWizard::advance( 'welcome', 'done' );
-        $state = $this->state();
-        SetupWizard::reopen();
+        SetupWizard::advance( 'recipes_page', 'done' );
+        SetupWizard::advance( 'display', 'skipped' );
+        SetupWizard::reopen( [ 'recipes_page', 'design' ] );
 
-        $this->assertSame( $state, $this->state() );
+        $this->assertSame( [ 'status' => 'pending', 'steps' => [ 'welcome' => 'done', 'display' => 'skipped' ] ], $this->state() );
+        $this->assertSame( 'recipes_page', SetupWizard::current_step() );
+        $this->assertStringEndsWith( 'step=template', SetupWizard::advance( 'recipes_page', 'done' ) );
     }
 
     public function test_the_notice_shows_on_cooked_screens_while_the_wizard_is_open() {

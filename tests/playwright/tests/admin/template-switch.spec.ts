@@ -62,7 +62,7 @@ test.afterAll(() => {
     wpCliArgs(['option', 'update', 'cooked_site_template', originalSiteTemplate]);
   }
   if (originalNotice !== '""') {
-    wpCliArgs(['option', 'update', 'cooked_modern_notice', 'hidden']);
+    wpCliArgs(['option', 'update', 'cooked_modern_notice', JSON.parse(originalNotice)]);
   }
   posts.forEach((id) => deletePost(id));
 });

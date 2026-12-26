@@ -483,5 +483,10 @@ class Templates {
         }
 
         update_post_meta( $recipe_id, self::META_KEY, $key );
+
+        // Keeps the site template when Cooked Pro is turned on later. Sites from before 2.0 get theirs from the update.
+        if ( false === get_option( self::SITE_OPTION ) && version_compare( get_option( 'cooked_settings_version', '1.0.0' ), '2.0.0', '>=' ) ) {
+            update_option( self::SITE_OPTION, self::site_template()['key'] );
+        }
     }
 }

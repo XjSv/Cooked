@@ -44,7 +44,7 @@ class TemplatesScreen {
     const ACTION = 'cooked_template';
 
     /**
-     * Option that hides the notice about the new layout.
+     * Option with the key of the template whose notice was hidden with "Not now".
      */
     const NOTICE_OPTION = 'cooked_modern_notice';
 
@@ -137,7 +137,9 @@ class TemplatesScreen {
      * @return bool
      */
     public static function shows_modern_notice() {
-        return Templates::recommended_key() !== Templates::site_template()['key'] && ! get_option( self::NOTICE_OPTION ) && ! TemplateSwitch::last();
+        $key = Templates::recommended_key();
+
+        return Templates::site_template()['key'] !== $key && get_option( self::NOTICE_OPTION ) !== $key && ! TemplateSwitch::last();
     }
 
     /**
@@ -267,7 +269,7 @@ class TemplatesScreen {
                 return [ 'message' => TemplateSwitch::undo() ? 'undone' : 'failed' ];
 
             case 'dismiss':
-                update_option( self::NOTICE_OPTION, 'hidden', false );
+                update_option( self::NOTICE_OPTION, $key, false );
                 return [];
         }
 

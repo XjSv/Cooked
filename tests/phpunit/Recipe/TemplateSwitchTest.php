@@ -170,6 +170,23 @@ class TemplateSwitchTest extends FilterTestCase {
         $this->assertFalse( TemplatesScreen::shows_modern_notice() );
     }
 
+    public function test_hiding_the_modern_notice_keeps_the_offer_of_the_pro_template() {
+        TemplatesScreen::process( [ 'do' => 'dismiss', 'template' => 'modern' ] );
+
+        $this->with_filter(
+            'cooked_built_in_templates',
+            function ( $templates ) {
+                return $templates + [ 'pro' => [ 'name' => 'Pro', 'content' => 'PRO' ] ];
+            },
+            function () {
+                $this->assertTrue( TemplatesScreen::shows_modern_notice() );
+
+                TemplatesScreen::process( [ 'do' => 'dismiss', 'template' => 'pro' ] );
+                $this->assertFalse( TemplatesScreen::shows_modern_notice() );
+            }
+        );
+    }
+
     public function test_the_last_switch_in_words() {
         $this->assertSame( 'New recipes now start with Modern.', TemplatesScreen::switch_text( [ 'to' => 'modern', 'count' => 0 ] ) );
         $this->assertSame( '1 recipe now uses Modern, and so do new ones.', TemplatesScreen::switch_text( [ 'to' => 'modern', 'count' => 1 ] ) );

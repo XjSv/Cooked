@@ -15,6 +15,7 @@ class TemplatesTest extends FilterTestCase {
             $GLOBALS['_cooked_test_posts'],
             $GLOBALS['_cooked_test_post_meta'][5],
             $GLOBALS['_cooked_test_options'][ Templates::SITE_OPTION ],
+            $GLOBALS['_cooked_test_options']['cooked_settings_version'],
             $GLOBALS['_cooked_test_registered_post_types'][ Templates::POST_TYPE ],
             $GLOBALS['_cooked_test_is_singular'],
             $GLOBALS['recipe_settings'],
@@ -179,6 +180,31 @@ class TemplatesTest extends FilterTestCase {
         unset( $GLOBALS['_cooked_test_options'][ Templates::SITE_OPTION ] );
         $this->save_template( 'pro', '[cooked-image]' );
         $this->assertSame( 'modern', Templates::site_template()['key'] );
+    }
+
+    public function test_a_new_site_keeps_its_template_when_cooked_pro_is_turned_on() {
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = '2.0.0';
+        Templates::set_for_recipe( 5, 'gone' );
+        $this->assertFalse( get_option( Templates::SITE_OPTION ) );
+
+        Templates::set_for_recipe( 5, 'classic' );
+
+        $this->with_filter(
+            'cooked_built_in_templates',
+            function ( $templates ) {
+                return $templates + [ 'pro' => [ 'name' => 'Pro', 'content' => 'PRO' ] ];
+            },
+            function () {
+                $this->assertSame( 'modern', Templates::site_template()['key'] );
+            }
+        );
+    }
+
+    public function test_a_recipe_does_not_choose_the_site_template_before_the_update_does() {
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = '1.18.1';
+        Templates::set_for_recipe( 5, 'modern' );
+
+        $this->assertFalse( get_option( Templates::SITE_OPTION ) );
     }
 
     public function test_a_new_site_uses_its_own_version_of_modern() {

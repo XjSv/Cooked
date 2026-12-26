@@ -12,7 +12,7 @@
 * **NEW:** What's New shows color-coded changelog entries and the full changelog in a modal.
 * **NEW:** Greek translation. The French translation is complete.
 * **TWEAK:** The Nutrition Facts label is rebuilt as an accessible table, with dark mode and a black-and-white print version.
-* **TWEAK:** Redesigned recipe info bar: the byline comes first, Print and Full screen are labelled buttons, times and servings are shown as large numbers and allergens as chips. Bars inside recipe cards keep their compact layout.
+* **NEW:** Modern look for the recipe info bar, with `[cooked-info style="modern"]`: Print, Full Screen and Cook Mode are labelled buttons, times and servings are shown as large numbers. Existing recipes keep the classic look.
 * **TWEAK:** The recipe image is 3:2 with rounded corners, step images are capped in size, notes are shown as a callout and timers as underlined text with a clock.
 * **TWEAK:** Main colors are darkened only as far as needed to meet WCAG AA contrast. Colors that already pass are used as chosen.
 * **TWEAK:** Cooked's PHP classes moved from includes/ to a namespaced src/ folder. The old class names (such as Cooked_Recipes), hooks, options, shortcodes and template overrides keep working, and the old includes/ files stay as deprecated placeholders.
@@ -35,7 +35,7 @@
 * **FIX:** Recipe settings are saved only for recipe posts the user can edit and only for known fields (add-ons can register theirs with the `cooked_recipe_settings_keys` filter), and double-encoded HTML is stripped for users outside the HTML editor roles.
 * **FIX:** Settings are sanitized by field type, inline script data is escaped JSON, and loading the default template checks a nonce.
 * **NEW:** Added a Rest Time field next to Prep Time and Cook Time for time a dish spends cooling, chilling, or resting. It shows with the other recipe times, including the rest_time variable in the [cooked-info] shortcode, hides when empty, and counts toward the calculated Total Time and the totalTime in recipe structured data. Turn it on under Global Recipe Toggles.
-* **NEW:** Readers can now set any number of servings on a recipe. The servings dropdown is replaced by − and + buttons and a number field, so a recipe can be made for 3 or 7 servings, not only a quarter, half, double, or triple. Ingredient amounts, the nutrition label, and the print link update to match. The cooked_servings_switcher_options filter no longer has any effect and is deprecated.
+* **NEW:** In the modern look, readers can set any number of servings with − and + buttons and a number field, so a recipe can be made for 3 or 7 servings. Ingredient amounts, the nutrition label, and the print link update to match. The classic look keeps the servings dropdown and its cooked_servings_switcher_options filter.
 * **NEW:** On WordPress 6.9 or later, AI agents can search, read, scale and make shopping lists from your recipes through the MCP Adapter plugin, seeing only what their WordPress user can see. To also let them create and edit draft recipes, turn on Settings > General > AI Agents (off by default).
 
 = 1.18.1 =

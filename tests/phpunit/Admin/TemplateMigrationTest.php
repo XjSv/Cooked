@@ -275,6 +275,21 @@ class TemplateMigrationTest extends FilterTestCase {
         $this->assertSame( [ 'without-rest' => $layout ], $this->saved_layouts() );
     }
 
+    public function test_recipes_imported_after_the_update_keep_the_units_dropdown() {
+        $layout  = '[cooked-info left="servings" right="prep_time,cook_time"]';
+        $updated = '[cooked-info left="servings,units_dropdown" right="prep_time,rest_time,cook_time"]';
+        $this->add_recipes( [ 1 => $layout, 2 => $layout ] );
+        $this->update_from_1_x( [ 'enable_measurement_switcher' ] );
+        $this->assertSame( [ 'layout-1' => $updated ], $this->saved_layouts() );
+
+        new Cooked_Updates();
+        $this->add_recipes( [ 3 => $layout, 4 => '[cooked-info left="servings"]' ] );
+        do_action( 'import_end' );
+
+        $this->assertSame( [ 1 => 'layout-1', 2 => 'layout-1', 3 => 'layout-1', 4 => 'recipe-4' ], $this->followed() );
+        $this->assertSame( [ 'layout-1' => $updated, 'recipe-4' => '[cooked-info left="servings,units_dropdown"]' ], $this->saved_layouts() );
+    }
+
     /**
      * @dataProvider failures
      */

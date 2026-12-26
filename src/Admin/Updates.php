@@ -988,8 +988,9 @@ class Updates {
     /**
      * Let every recipe that has only its own layout follow a template with that layout.
      *
-     * The layout stays stored with the recipe, and a new template also shows the rest time. Recipes that
-     * already have a template, or were customized, are left alone.
+     * The layout stays stored with the recipe. A new template also shows the rest time, and the units
+     * dropdown on a site that keeps it. Recipes that already have a template, or were customized, are
+     * left alone.
      *
      * @since 2.0.0
      * @throws \RuntimeException When a template or a recipe could not be saved.
@@ -1007,16 +1008,19 @@ class Updates {
         $names  = Templates::names();
         $number = 0;
         foreach ( $layouts as $comparable => $layout ) {
-            $content        = Templates::with_rest_time( $layout['content'] );
-            $with_rest_time = self::comparable_layout( $content );
+            $content = Templates::with_rest_time( $layout['content'] );
+            if ( get_option( Templates::UNITS_OPTION ) ) {
+                $content = Templates::with_units_dropdown( $content );
+            }
+            $updated = self::comparable_layout( $content );
 
             if ( '' === (string) $comparable ) {
                 // An empty layout shows nothing, and following a template would change that.
                 $key = Templates::CUSTOM;
             } elseif ( isset( $templates[ $comparable ] ) ) {
                 $key = $templates[ $comparable ];
-            } elseif ( isset( $saved[ $with_rest_time ] ) ) {
-                $key = $saved[ $with_rest_time ];
+            } elseif ( isset( $saved[ $updated ] ) ) {
+                $key = $saved[ $updated ];
             } else {
                 if ( 1 === count( $layout['recipes'] ) ) {
                     $name = TemplatesScreen::clean_name( get_post_field( 'post_title', $layout['recipes'][0], 'raw' ) );

@@ -168,6 +168,13 @@ class RecipeRenderingTest extends FilterTestCase {
         $this->assertSame( '12 Eggs', Cooked_Recipes::single_ingredient( [ 'amount' => '6', 'name' => 'Eggs' ], false, true ) );
     }
 
+    public function test_servings_below_zero_in_the_address_keep_the_amounts() {
+        $GLOBALS['recipe_settings']         = [ 'nutrition' => [ 'servings' => 4 ] ];
+        $GLOBALS['_cooked_test_query_vars'] = [ 'servings' => '-2' ];
+
+        $this->assertSame( '6 Eggs', Cooked_Recipes::single_ingredient( [ 'amount' => '6', 'name' => 'Eggs' ], false, true ) );
+    }
+
     public function test_csv_import_stores_servings_as_a_number() {
         foreach ( [ 'Serves 4' => '4', '6' => '6', 'a few' => null ] as $servings => $expected ) {
             $GLOBALS['_cooked_test_post_meta'] = [];

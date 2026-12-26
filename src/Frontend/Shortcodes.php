@@ -1477,7 +1477,7 @@ class Shortcodes {
 
         $servings   = (float) esc_html( get_query_var( 'servings', false ) );
         $query_args = [
-            'servings' => ! empty( $servings ) ? $servings : false,
+            'servings' => $servings > 0 ? $servings : false,
         ];
 
         $measurement_system = get_query_var( 'measurement_system', '' );

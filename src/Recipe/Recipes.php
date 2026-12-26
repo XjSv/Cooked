@@ -2439,7 +2439,7 @@ endif;
 
         if ( ! $text_only ) :
             $servings = (float) esc_html( (string) get_query_var( 'servings', $servings ) );
-            $servings = ( ! $servings ? $default : $servings );
+            $servings = ( $servings > 0 ? $servings : $default );
         endif;
 
         echo '<span class="cooked-servings"><span class="cooked-servings-icon"><i class="cooked-icon ' . ( 'modern' === $style ? 'cooked-icon-people' : 'cooked-icon-recipe-icon' ) . '"></i></span>';
@@ -2716,7 +2716,7 @@ endif;
 
         $default_serving_size = \Cooked_Measurements::servings_number( $recipe_settings['nutrition']['servings'] ?? 1 );
         $servings             = (float) esc_html( get_query_var( 'servings', $default_serving_size ) );
-        $multiplier           = $servings ? $servings / (float) $default_serving_size : 1.0;
+        $multiplier           = $servings > 0 ? $servings / (float) $default_serving_size : 1.0;
 
         $amount  = (string) $Cooked_Measurements->cleanup_amount( ! empty( $item['amount'] ) ? esc_html( $item['amount'] ) : '' );
         $format  = false === strpos( $amount, '/' ) && false !== strpbrk( $amount, '.,' ) ? 'decimal' : 'fraction';

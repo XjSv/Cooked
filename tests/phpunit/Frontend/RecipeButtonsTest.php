@@ -83,6 +83,14 @@ class RecipeButtonsTest extends FilterTestCase {
         $this->assertStringContainsString( '&lt;b&gt;Go', $this->print_button( $content, [ 'text' => '<b>Go' ] ) );
     }
 
+    public function test_print_passes_on_only_servings_above_zero() {
+        $GLOBALS['_cooked_test_query_vars'] = [ 'servings' => '8' ];
+        $this->assertStringContainsString( 'servings=8', $this->print_button( '[cooked-recipe id="41"]' ) );
+
+        $GLOBALS['_cooked_test_query_vars'] = [ 'servings' => '-2' ];
+        $this->assertStringNotContainsString( 'servings=-2', $this->print_button( '[cooked-recipe id="41"]' ) );
+    }
+
     public function test_print_uses_the_id_then_the_current_recipe_then_the_first_in_the_post() {
         $content = '[cooked-recipe id="41"]';
 

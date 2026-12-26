@@ -248,6 +248,21 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertSame( 1, substr_count( $html, ' selected' ) );
     }
 
+    public function test_servings_below_zero_in_the_address_show_the_default() {
+        $GLOBALS['_cooked_test_query_vars']['servings'] = '-2';
+
+        foreach ( [ 'classic' => '<option value="4" selected>Default (4 Servings)</option>', 'modern' => 'value="4" min="1"' ] as $style => $expected ) {
+            $html = $this->capture_output(
+                function () use ( $style ) {
+                    Cooked_Recipes::serving_size_switcher( 4, $style );
+                }
+            );
+
+            $this->assertStringContainsString( $expected, $html );
+            $this->assertStringNotContainsString( '-2 Serving', $html );
+        }
+    }
+
     public function test_servings_stepper_uses_servings_query_var() {
         $GLOBALS['_cooked_test_query_vars']['servings'] = '7';
 

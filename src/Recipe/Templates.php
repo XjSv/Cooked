@@ -53,8 +53,8 @@ class Templates {
     const UNITS_OPTION = 'cooked_units_dropdown';
 
     /**
-     * Template used when the site has not chosen one: a new site. The update to 2.0.0 chooses one
-     * for every site that has recipes.
+     * Template used when the site has not chosen one and Cooked Pro is off: a new site. The update
+     * to 2.0.0 chooses one for every site that has recipes.
      */
     const FALLBACK = 'modern';
 
@@ -406,14 +406,32 @@ class Templates {
     }
 
     /**
+     * Key of the template for sites that have not chosen one, also offered to the others: Cooked
+     * Pro's while it is active, because Modern has none of Pro's parts.
+     *
+     * @return string
+     */
+    public static function recommended_key() {
+        return self::is_built_in( self::PRO ) ? self::PRO : self::FALLBACK;
+    }
+
+    /**
      * The site template: new recipes follow it, and so do recipes without a layout.
      *
      * @return array{key: string, name: string, content: string}
      */
     public static function site_template() {
         $template = self::get( (string) get_option( self::SITE_OPTION, '' ) );
+        if ( ! $template ) {
+            /**
+             * A built-in template always exists.
+             *
+             * @var array{key: string, name: string, content: string} $template
+             */
+            $template = self::get( self::recommended_key() );
+        }
 
-        return $template ? $template : [ 'key' => self::FALLBACK ] + self::built_in()[ self::FALLBACK ];
+        return $template;
     }
 
     /**

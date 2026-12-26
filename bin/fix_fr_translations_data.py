@@ -622,7 +622,7 @@ CORE_SINGULAR = {
     'The other templates are kept, so you can switch back here at any time.': 'Les autres modèles sont conservés, vous pouvez donc revenir en arrière ici à tout moment.',
     'Undo': 'Annuler',
     'Keep it': 'Conserver',
-    'The new Modern layout is ready': 'La nouvelle mise en page Moderne est prête',
+    'The new %s layout is ready': 'La nouvelle mise en page %s est prête',
     'Try it on one of your recipes first. Nothing changes until you choose which recipes to switch.': "Essayez-la d'abord sur l'une de vos recettes. Rien ne change tant que vous n'avez pas choisi les recettes concernées.",
     'Preview and switch': 'Prévisualiser et changer',
     'Not now': 'Pas maintenant',

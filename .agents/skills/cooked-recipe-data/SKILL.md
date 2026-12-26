@@ -162,7 +162,7 @@ Which layout a recipe shows, in this order:
 
 1. `_cooked_template` names an existing template: that template.
 2. The recipe's own `content`, if it has one.
-3. The site template. If the option is not set, that is `modern`.
+3. The site template. If the option is not set, that is `Templates::recommended_key()`: `pro` while Cooked Pro is active, otherwise `modern`.
 
 `Cooked_Recipes::get_settings()` puts the followed template's layout in `content`. So never save its result as `_recipe_settings`: read the meta itself, or the template's layout is copied into the recipe.
 

@@ -373,7 +373,7 @@ CORE_SINGULAR = {
     'The other templates are kept, so you can switch back here at any time.': 'Τα άλλα πρότυπα διατηρούνται, οπότε μπορείτε να επιστρέψετε σε αυτά από εδώ οποιαδήποτε στιγμή.',
     'Undo': 'Αναίρεση',
     'Keep it': 'Διατήρηση',
-    'The new Modern layout is ready': 'Η νέα μοντέρνα διάταξη είναι έτοιμη',
+    'The new %s layout is ready': 'Η νέα διάταξη %s είναι έτοιμη',
     'Try it on one of your recipes first. Nothing changes until you choose which recipes to switch.': 'Δοκιμάστε την πρώτα σε μία από τις συνταγές σας. Τίποτα δεν αλλάζει μέχρι να επιλέξετε ποιες συνταγές θα αλλάξουν.',
     'Preview and switch': 'Προεπισκόπηση και αλλαγή',
     'Not now': 'Όχι τώρα',

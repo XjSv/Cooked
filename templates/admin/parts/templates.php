@@ -19,6 +19,7 @@ use Cooked\Recipe\TemplateSwitch;
 $cooked_names    = Templates::names();
 $cooked_usage    = Templates::usage();
 $cooked_site_key = Templates::site_template()['key'];
+$cooked_new_key  = Templates::recommended_key();
 $cooked_edited   = TemplatesScreen::edited_template();
 $cooked_message  = TemplatesScreen::message();
 
@@ -153,12 +154,13 @@ $cooked_form_fields = function ( $action, $key ) {
         <?php elseif ( TemplatesScreen::shows_modern_notice() ) : ?>
             <div class="cooked-templates-notice">
                 <div>
-                    <strong><?php esc_html_e( 'The new Modern layout is ready', 'cooked' ); ?></strong>
+                    <?php /* translators: %s: name of a recipe template. */ ?>
+                    <strong><?php echo esc_html( sprintf( __( 'The new %s layout is ready', 'cooked' ), $cooked_names[ $cooked_new_key ] ) ); ?></strong>
                     <p><?php esc_html_e( 'Try it on one of your recipes first. Nothing changes until you choose which recipes to switch.', 'cooked' ); ?></p>
                 </div>
-                <button type="button" class="button button-primary cooked-template-preview" data-template="modern" data-name="<?php echo esc_attr( $cooked_names['modern'] ); ?>" aria-haspopup="dialog"><?php esc_html_e( 'Preview and switch', 'cooked' ); ?></button>
+                <button type="button" class="button button-primary cooked-template-preview" data-template="<?php echo esc_attr( $cooked_new_key ); ?>" data-name="<?php echo esc_attr( $cooked_names[ $cooked_new_key ] ); ?>" aria-haspopup="dialog"><?php esc_html_e( 'Preview and switch', 'cooked' ); ?></button>
                 <form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
-                    <?php $cooked_form_fields( 'dismiss', 'modern' ); ?>
+                    <?php $cooked_form_fields( 'dismiss', $cooked_new_key ); ?>
                     <button type="submit" class="button-link"><?php esc_html_e( 'Not now', 'cooked' ); ?></button>
                 </form>
             </div>

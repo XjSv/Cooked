@@ -214,6 +214,29 @@ class TemplatesScreenTest extends FilterTestCase {
         $this->assertStringNotContainsString( $new, $this->screen() );
     }
 
+    public function test_the_notice_offers_the_template_of_cooked_pro_while_it_is_active() {
+        $offer = '/<strong>The new (.+?) layout is ready<\/strong>.*?data-template="(.+?)" data-name="(.+?)".*?name="do" value="dismiss"><input type="hidden" name="template" value="(.+?)"/s';
+        $this->assertSame( 1, preg_match( $offer, $this->screen(), $offered ) );
+        $this->assertSame( [ 'Modern', 'modern', 'Modern', 'modern' ], array_slice( $offered, 1 ) );
+
+        $this->with_filter(
+            'cooked_built_in_templates',
+            function ( $templates ) {
+                return $templates + [ 'pro' => [ 'name' => 'Pro', 'content' => 'PRO' ] ];
+            },
+            function () use ( $offer ) {
+                foreach ( [ 'classic', 'modern' ] as $key ) {
+                    update_option( Templates::SITE_OPTION, $key );
+                    $this->assertSame( 1, preg_match( $offer, $this->screen(), $offered ) );
+                    $this->assertSame( [ 'Pro', 'pro', 'Pro', 'pro' ], array_slice( $offered, 1 ) );
+                }
+
+                update_option( Templates::SITE_OPTION, 'pro' );
+                $this->assertStringNotContainsString( 'layout is ready', $this->screen() );
+            }
+        );
+    }
+
     public function test_the_editor_only_offers_what_is_possible() {
         $this->add_template( 'holiday' );
 

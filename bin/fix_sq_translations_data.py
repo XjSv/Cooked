@@ -1221,7 +1221,7 @@ CORE_SINGULAR = {
     'The other templates are kept, so you can switch back here at any time.': 'Gjedhet e tjera ruhen, ndaj mund të ktheheni tek ato këtu në çdo kohë.',
     'Undo': 'Zhbëje',
     'Keep it': 'Mbaje',
-    'The new Modern layout is ready': 'Skema e re Moderne është gati',
+    'The new %s layout is ready': 'Skema e re %s është gati',
     'Try it on one of your recipes first. Nothing changes until you choose which recipes to switch.': 'Provojeni së pari me një nga recetat tuaja. Nuk ndryshon asgjë derisa të zgjidhni cilat receta të ndërrohen.',
     'Preview and switch': 'Parashihni dhe ndërroni',
     'Not now': 'Jo tani',

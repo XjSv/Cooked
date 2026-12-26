@@ -161,6 +161,32 @@ class TemplatesTest extends FilterTestCase {
         $this->assertSame( 'holiday', Templates::site_template()['key'] );
     }
 
+    public function test_a_new_site_with_cooked_pro_uses_its_template() {
+        $this->with_filter(
+            'cooked_built_in_templates',
+            function ( $templates ) {
+                return $templates + [ 'pro' => [ 'name' => 'Pro', 'content' => 'PRO' ] ];
+            },
+            function () {
+                $this->assertSame( [ 'key' => 'pro', 'name' => 'Pro', 'content' => 'PRO' ], Templates::site_template() );
+
+                update_option( Templates::SITE_OPTION, 'modern' );
+                $this->assertSame( 'modern', Templates::site_template()['key'] );
+            }
+        );
+
+        // Edited while Cooked Pro was active.
+        unset( $GLOBALS['_cooked_test_options'][ Templates::SITE_OPTION ] );
+        $this->save_template( 'pro', '[cooked-image]' );
+        $this->assertSame( 'modern', Templates::site_template()['key'] );
+    }
+
+    public function test_a_new_site_uses_its_own_version_of_modern() {
+        $this->save_template( 'modern', '[cooked-image]' );
+
+        $this->assertSame( [ 'key' => 'modern', 'name' => 'Saved modern', 'content' => '[cooked-image]' ], Templates::site_template() );
+    }
+
     /**
      * @dataProvider recipe_layouts
      */

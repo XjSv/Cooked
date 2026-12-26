@@ -44,7 +44,7 @@ class TemplatesScreen {
     const ACTION = 'cooked_template';
 
     /**
-     * Option that hides the notice about the Modern template.
+     * Option that hides the notice about the new layout.
      */
     const NOTICE_OPTION = 'cooked_modern_notice';
 
@@ -132,12 +132,12 @@ class TemplatesScreen {
     }
 
     /**
-     * Whether to point out the Modern template: until the site uses it, or "Not now" was chosen.
+     * Whether to point out the new layout, Modern or Cooked Pro's: until the site uses it, or "Not now" was chosen.
      *
      * @return bool
      */
     public static function shows_modern_notice() {
-        return ! in_array( Templates::site_template()['key'], Templates::WITH_COLUMNS, true ) && ! get_option( self::NOTICE_OPTION ) && ! TemplateSwitch::last();
+        return Templates::recommended_key() !== Templates::site_template()['key'] && ! get_option( self::NOTICE_OPTION ) && ! TemplateSwitch::last();
     }
 
     /**

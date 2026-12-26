@@ -166,12 +166,15 @@ test('keeping a switch', async ({ adminContext }) => {
   await expect(group(page, 'e2e-new')).toBeHidden();
 });
 
-test('the notice about Modern opens the dialog and can be hidden', async ({ adminContext }) => {
+test('the notice about the new layout opens the dialog and can be hidden', async ({ adminContext }) => {
+  // Modern, or the template of Cooked Pro while that is active.
+  const name = wpCliArgs(['eval', "echo defined( 'COOKED_PRO_DIR' ) ? 'Pro' : 'Modern';"]);
   const page = await open(adminContext);
+  await expect(page.getByText(`The new ${name} layout is ready`)).toBeVisible();
   await page.getByRole('button', { name: 'Preview and switch' }).click();
-  await expect(page.locator('#cooked-template-switch h2')).toHaveText('Switch to the Modern layout');
+  await expect(page.locator('#cooked-template-switch h2')).toHaveText(`Switch to the ${name} layout`);
   await page.locator('.cooked-template-switch-cancel').click();
   await submit(page, page.getByRole('button', { name: 'Not now' }));
-  await expect(page.getByText('The new Modern layout is ready')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Preview Modern' })).toBeVisible();
+  await expect(page.getByText(`The new ${name} layout is ready`)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: `Preview ${name}` })).toBeVisible();
 });

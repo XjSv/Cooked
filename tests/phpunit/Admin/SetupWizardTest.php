@@ -273,6 +273,24 @@ class SetupWizardTest extends FilterTestCase {
         $this->assertSame( [], $GLOBALS['_cooked_test_inserted_posts'] );
     }
 
+    public function test_the_template_of_cooked_pro_is_preselected_on_a_new_site() {
+        $choice = static function () {
+            ob_start();
+            SetupWizard::template_choice();
+            return ob_get_clean();
+        };
+        $this->assertMatchesRegularExpression( '/value="modern"\s+checked/', $choice() );
+
+        $html = $this->with_filter(
+            'cooked_built_in_templates',
+            static function ( $templates ) {
+                return $templates + [ 'pro' => [ 'name' => 'Pro', 'content' => 'PRO' ] ];
+            },
+            $choice
+        );
+        $this->assertMatchesRegularExpression( '/value="pro"\s+checked/', $html );
+    }
+
     public function test_the_site_template_is_saved() {
         SetupWizard::process( 'template', [ 'cooked_setup_template' => 'classic' ] );
         $this->assertSame( 'classic', get_option( Templates::SITE_OPTION ) );

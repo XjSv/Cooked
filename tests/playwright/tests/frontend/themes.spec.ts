@@ -229,7 +229,7 @@ test.describe('Text sizes and spacing', () => {
   for (const [name, preview, unit] of cases) {
     test(name, async ({ page, context, baseURL }) => {
       skipMissing(preview);
-      await previewTheme(context, baseURL!, { ...preview, layout: 'classic', withoutPro: true, settings: DEFAULTS });
+      await previewTheme(context, baseURL!, { ...preview, layout: 'modern', withoutPro: true, settings: DEFAULTS });
       await recipe(page);
       const sizes = await page.evaluate(() => {
         const size = (selector: string) => parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize);

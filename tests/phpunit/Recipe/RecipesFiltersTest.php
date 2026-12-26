@@ -203,7 +203,7 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertSame( 10, (int) $GLOBALS['post']->ID );
     }
 
-    public function test_deprecated_servings_switcher_options_filter_adds_nothing() {
+    public function test_servings_switcher_options_filter_adds_to_the_dropdown() {
         $html = $this->with_filter(
             'cooked_servings_switcher_options',
             function ( $value ) {
@@ -219,8 +219,33 @@ class RecipesFiltersTest extends FilterTestCase {
             }
         );
 
-        $this->assertStringNotContainsString( 'Dozen Servings', $html );
-        $this->assertStringNotContainsString( '<select', $html );
+        $this->assertStringContainsString( '<option value="12">Dozen Servings</option>', $html );
+    }
+
+    public function test_servings_dropdown_is_the_default_and_selects_the_current_servings() {
+        $html = $this->capture_output(
+            function () {
+                Cooked_Recipes::serving_size_switcher( 4 );
+            }
+        );
+
+        $this->assertStringNotContainsString( 'cooked-servings-stepper', $html );
+        $this->assertMatchesRegularExpression( '/<select id="cooked-servings-changer(?:-\d+)?" name="servings" class="cooked-servings-changer">/', $html );
+        $this->assertSame( 5, substr_count( $html, '<option ' ) );
+        $this->assertStringContainsString( '<option value="4" selected>Default (4 Servings)</option>', $html );
+    }
+
+    public function test_servings_dropdown_lists_other_servings_from_the_address() {
+        $GLOBALS['_cooked_test_query_vars']['servings'] = '7';
+
+        $html = $this->capture_output(
+            function () {
+                Cooked_Recipes::serving_size_switcher( 4 );
+            }
+        );
+
+        $this->assertStringContainsString( '<option value="7" selected>7 Servings</option>', $html );
+        $this->assertSame( 1, substr_count( $html, ' selected' ) );
     }
 
     public function test_servings_stepper_uses_servings_query_var() {
@@ -228,7 +253,7 @@ class RecipesFiltersTest extends FilterTestCase {
 
         $html = $this->capture_output(
             function () {
-                Cooked_Recipes::serving_size_switcher( 4 );
+                Cooked_Recipes::serving_size_switcher( 4, 'modern' );
             }
         );
 
@@ -243,7 +268,7 @@ class RecipesFiltersTest extends FilterTestCase {
     public function test_servings_stepper_disables_decrease_at_one() {
         $html = $this->capture_output(
             function () {
-                Cooked_Recipes::serving_size_switcher( 1 );
+                Cooked_Recipes::serving_size_switcher( 1, 'modern' );
             }
         );
 
@@ -256,7 +281,7 @@ class RecipesFiltersTest extends FilterTestCase {
 
         $html = $this->capture_output(
             function () {
-                Cooked_Recipes::serving_size_switcher( 4 );
+                Cooked_Recipes::serving_size_switcher( 4, 'modern' );
             }
         );
 
@@ -264,10 +289,10 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertStringContainsString( '<span>4 Servings</span>', $html );
     }
 
-    public function test_servings_switcher_uses_people_icon() {
+    public function test_modern_servings_use_the_people_icon() {
         $html = $this->capture_output(
             function () {
-                Cooked_Recipes::serving_size_switcher( 4 );
+                Cooked_Recipes::serving_size_switcher( 4, 'modern' );
             }
         );
 

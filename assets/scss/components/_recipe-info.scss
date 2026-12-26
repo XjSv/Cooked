@@ -1,6 +1,7 @@
 @use '../abstracts/functions' as *;
 
-// The recipe info bar ([cooked-info]). `order` groups the items by kind: the byline (author,
+// The modern recipe info bar ([cooked-info style="modern"]). The classic one, which is the default,
+// is in components/_recipe-info-classic.scss. `order` groups the items by kind: the byline (author,
 // difficulty; Pro's rating) first, then the action buttons (print, full screen; Pro's favorite and
 // nutrition), the facts (categories; Pro's taxonomies and tags) on a line of their own, the times and
 // servings as large numbers, and the allergens. On wide screens the items are grouped inside their
@@ -11,7 +12,7 @@
 // keep the compact rules in layout/_recipe.scss and layout/_recipe-meta.scss. The :not() also
 // makes these rules win over those.
 
-$bar: '.cooked-recipe-info:not(.cooked-recipe-wrap .cooked-recipe-info)';
+$bar: '.cooked-recipe-info-modern:not(.cooked-recipe-wrap .cooked-recipe-info)';
 $info-gap-x: ck(1.5);
 $info-gap-y: ck(0.75);
 $stats-gap-x: ck(2);

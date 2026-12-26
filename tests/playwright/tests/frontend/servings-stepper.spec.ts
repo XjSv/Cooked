@@ -30,7 +30,7 @@ function setSwitcherDisabled(disabled: boolean): void {
   setCookedSettings({ ...originalSettings, advanced, recipe_info_display_options: options });
 }
 
-const DEFAULT_CONTENT = '<div style="height:1500px"></div><p>[cooked-info left="servings"]</p><p>[cooked-ingredients]</p><div style="height:1500px"></div>';
+const DEFAULT_CONTENT = '<div style="height:1500px"></div><p>[cooked-info style="modern" left="servings"]</p><p>[cooked-ingredients]</p><div style="height:1500px"></div>';
 
 function createRecipe(title = recipeTitle, slug = recipeSlug, content = DEFAULT_CONTENT): number {
   const php = `
@@ -90,6 +90,28 @@ test.afterAll(() => {
   }
 });
 
+test('the classic dropdown reloads with the chosen servings and keeps its place', async ({ page }) => {
+  setSwitcherDisabled(false);
+  const classicId = createRecipe(`${recipeTitle} Classic`, `${recipeSlug}-classic`, DEFAULT_CONTENT.replace(' style="modern"', ''));
+
+  try {
+    await page.goto(new URL(wpCliArgs(['post', 'get', String(classicId), '--field=url'])).pathname, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.cooked-servings-stepper')).toHaveCount(0);
+    const servings = page.getByLabel('Servings', { exact: true });
+    await expect(servings).toHaveValue('4');
+    await servings.scrollIntoViewIfNeeded();
+
+    await servings.selectOption('Double (8 Servings)');
+    await page.waitForURL(/[?&]servings=8\b/);
+    await expect(servings).toHaveValue('8');
+    await expect(servings).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
+    await expect(amount(page)).toHaveAttribute('data-decimal', '4');
+  } finally {
+    deletePost(classicId);
+  }
+});
+
 test.describe('Servings stepper', () => {
   test('quick clicks on + reload once with the final servings', async ({ page }) => {
     setSwitcherDisabled(false);
@@ -134,7 +156,7 @@ test.describe('Servings stepper', () => {
 
   test('restores focus on the stepper that was used when the page has several', async ({ page }) => {
     setSwitcherDisabled(false);
-    const twoStepperId = createRecipe(`${recipeTitle} Two`, `${recipeSlug}-two`, '<p>[cooked-info left="servings"]</p><div style="height:1500px"></div><p>[cooked-info left="servings"]</p><div style="height:1500px"></div>');
+    const twoStepperId = createRecipe(`${recipeTitle} Two`, `${recipeSlug}-two`, '<p>[cooked-info style="modern" left="servings"]</p><div style="height:1500px"></div><p>[cooked-info style="modern" left="servings"]</p><div style="height:1500px"></div>');
 
     try {
       await page.goto(new URL(wpCliArgs(['post', 'get', String(twoStepperId), '--field=url'])).pathname, { waitUntil: 'domcontentloaded' });

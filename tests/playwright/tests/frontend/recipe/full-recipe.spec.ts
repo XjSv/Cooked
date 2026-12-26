@@ -76,9 +76,7 @@ test.describe('Full recipe (anonymous user)', () => {
     const flour = page.locator('.cooked-recipe-ingredients .cooked-ing-amount').first();
     await expect(flour).toHaveAttribute('data-decimal', '2');
 
-    const servings = page.locator('.cooked-recipe-info .cooked-servings-stepper .cooked-servings-changer').first();
-    await servings.fill(String(FULL_RECIPE.servings * 2));
-    await servings.press('Enter');
+    await page.locator('.cooked-recipe-info select.cooked-servings-changer').first().selectOption(String(FULL_RECIPE.servings * 2));
     await page.waitForURL(/servings=8/);
     await expect(page.locator('.cooked-recipe-ingredients .cooked-ing-amount').first()).toHaveAttribute('data-decimal', '4');
   });

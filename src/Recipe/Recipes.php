@@ -1986,7 +1986,7 @@ endif;
          * @since 2.0.0
          * @param string $content Layout.
          */
-        return apply_filters( 'cooked_modern_content', '<p>[cooked-info left="author,taxonomies,difficulty" right="print,cook_mode"]</p><p>[cooked-excerpt]</p><p>[cooked-image]</p><p>[cooked-info left="servings" right="prep_time,rest_time,cook_time,total_time"]</p><p>[cooked-info left="allergens"]</p><p>[cooked-columns sticky="left"][cooked-ingredients show_header=true][cooked-directions show_header=true][/cooked-columns]</p><p>[cooked-notes show_header=true]</p><p>[cooked-nutrition style="tiles"]</p><p>[cooked-gallery]</p>' );
+        return apply_filters( 'cooked_modern_content', '<p>[cooked-info style="modern" left="author,taxonomies,difficulty" right="print,cook_mode"]</p><p>[cooked-excerpt]</p><p>[cooked-image]</p><p>[cooked-info style="modern" left="servings" right="prep_time,rest_time,cook_time,total_time"]</p><p>[cooked-info style="modern" left="allergens"]</p><p>[cooked-columns sticky="left"][cooked-ingredients show_header=true][cooked-directions show_header=true][/cooked-columns]</p><p>[cooked-notes show_header=true]</p><p>[cooked-nutrition style="tiles"]</p><p>[cooked-gallery]</p>' );
     }
 
     /**
@@ -2424,47 +2424,156 @@ endif;
     }
 
     /**
-     * Outputs the servings switcher.
+     * Outputs the servings switcher: a dropdown, or in the modern style a stepper.
      *
      * @param float|int|string $servings Default servings.
+     * @param string           $style    `classic` or `modern`.
      * @return void
      */
-    public static function serving_size_switcher( $servings ) {
-        global $_cooked_settings, $post;
-        static $instance = 0;
+    public static function serving_size_switcher( $servings, $style = 'classic' ) {
+        global $_cooked_settings;
 
         $switcher_disabled = ( isset( $_cooked_settings['advanced'] ) && in_array( 'disable_servings_switcher', $_cooked_settings['advanced'], true ) ? true : false );
-        $printing          = self::is_print_request();
+        $text_only         = $switcher_disabled || self::is_print_request();
+        $default           = (float) $servings;
 
-        if ( ! $printing && ! $switcher_disabled ) :
-            $default  = (float) $servings;
+        if ( ! $text_only ) :
             $servings = (float) esc_html( (string) get_query_var( 'servings', $servings ) );
             $servings = ( ! $servings ? $default : $servings );
-
-            apply_filters_deprecated( 'cooked_servings_switcher_options', [ [], $default / 4, $default / 2, $default, $default * 2, $default * 3 ], '2.0.0' );
         endif;
 
-        echo '<span class="cooked-servings"><span class="cooked-servings-icon"><i class="cooked-icon cooked-icon-people"></i></span>';
+        echo '<span class="cooked-servings"><span class="cooked-servings-icon"><i class="cooked-icon ' . ( 'modern' === $style ? 'cooked-icon-people' : 'cooked-icon-recipe-icon' ) . '"></i></span>';
         echo '<strong class="cooked-meta-title">' . esc_html__( 'Yields', 'cooked' ) . '</strong>';
-        if ( ! $printing && ! $switcher_disabled ) :
-
-            ++$instance;
-            $input = '<input type="number" id="cooked-servings-changer' . ( $instance > 1 ? '-' . $instance : '' ) . '" name="servings" class="cooked-servings-changer" value="' . esc_attr( (string) $servings ) . '" min="1" step="1" inputmode="numeric" aria-label="' . esc_attr__( 'Servings', 'cooked' ) . '">';
-
-            echo '<span class="cooked-servings-stepper">';
-                echo '<button type="button" class="cooked-servings-step" data-step="-1" aria-label="' . esc_attr__( 'Decrease servings', 'cooked' ) . '"' . ( $servings <= 1 ? ' disabled' : '' ) . '>&minus;</button>';
-                echo '<span class="cooked-servings-value">';
-                // Fractional servings round up for the plural form, so 1.5 reads "Servings".
-                /* translators: singular and plural "serving" sizes */
-                printf( esc_html( _n( '%s Serving', '%s Servings', (int) ceil( (float) $servings ), 'cooked' ) ), $input ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $input is built from escaped parts.
-                echo '</span>';
-                echo '<button type="button" class="cooked-servings-step" data-step="1" aria-label="' . esc_attr__( 'Increase servings', 'cooked' ) . '">+</button>';
-            echo '</span>';
+        if ( $text_only ) :
+            echo '<span>' . esc_html( self::servings_text( $servings ) ) . '</span>';
+        elseif ( 'modern' === $style ) :
+            self::servings_stepper( $servings );
         else :
-            /* translators: singular and plural "serving" sizes */
-            echo '<span>' . esc_html( sprintf( _n( '%s Serving', '%s Servings', (int) ceil( (float) $servings ), 'cooked' ), $servings ) ) . '</span>';
+            self::servings_dropdown( $servings, $default );
         endif;
         echo '</span>';
+    }
+
+    /**
+     * A number of servings as text, such as "4 Servings".
+     *
+     * @param float|int|string $servings Servings.
+     * @return string
+     */
+    private static function servings_text( $servings ) {
+        // Fractional servings round up for the plural form, so 1.5 reads "Servings".
+        /* translators: singular and plural "serving" sizes */
+        return sprintf( _n( '%s Serving', '%s Servings', (int) ceil( (float) $servings ), 'cooked' ), $servings );
+    }
+
+    /**
+     * A unique ID for each servings control on the page.
+     *
+     * @return string
+     */
+    private static function servings_changer_id() {
+        static $instance = 0;
+        ++$instance;
+
+        return 'cooked-servings-changer' . ( $instance > 1 ? '-' . $instance : '' );
+    }
+
+    /**
+     * Prints the − and + buttons with a number field between them.
+     *
+     * @param float $servings Current servings.
+     * @return void
+     */
+    private static function servings_stepper( $servings ) {
+        $input = '<input type="number" id="' . esc_attr( self::servings_changer_id() ) . '" name="servings" class="cooked-servings-changer" value="' . esc_attr( (string) $servings ) . '" min="1" step="1" inputmode="numeric" aria-label="' . esc_attr__( 'Servings', 'cooked' ) . '">';
+
+        echo '<span class="cooked-servings-stepper">';
+            echo '<button type="button" class="cooked-servings-step" data-step="-1" aria-label="' . esc_attr__( 'Decrease servings', 'cooked' ) . '"' . ( $servings <= 1 ? ' disabled' : '' ) . '>&minus;</button>';
+            echo '<span class="cooked-servings-value">';
+            /* translators: singular and plural "serving" sizes */
+            printf( esc_html( _n( '%s Serving', '%s Servings', (int) ceil( $servings ), 'cooked' ) ), $input ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $input is built from escaped parts.
+            echo '</span>';
+            echo '<button type="button" class="cooked-servings-step" data-step="1" aria-label="' . esc_attr__( 'Increase servings', 'cooked' ) . '">+</button>';
+        echo '</span>';
+    }
+
+    /**
+     * Prints the servings dropdown: a quarter, half, the default, double and triple.
+     *
+     * @param float $servings Current servings.
+     * @param float $default_servings Default servings.
+     * @return void
+     */
+    private static function servings_dropdown( $servings, $default_servings ) {
+        $quarter = $default_servings / 4;
+        $half    = $default_servings / 2;
+        $double  = $default_servings * 2;
+        $triple  = $default_servings * 3;
+
+        /**
+         * Filters the options of the classic servings dropdown.
+         *
+         * @param array<string, array{name: string, value: float}> $options Options.
+         * @param float $quarter          A quarter of the default servings.
+         * @param float $half             Half of the default servings.
+         * @param float $default_servings Default servings.
+         * @param float $double           Twice the default servings.
+         * @param float $triple           Three times the default servings.
+         */
+        $options = apply_filters(
+            'cooked_servings_switcher_options',
+            [
+                'quarter' => [
+                    /* translators: singular and plural quarter "serving" size */
+                    'name'  => sprintf( _n( 'Quarter (%s Serving)', 'Quarter (%s Servings)', (int) ceil( $quarter ), 'cooked' ), $quarter ),
+                    'value' => $quarter,
+                ],
+                'half'    => [
+                    /* translators: singular and plural half "serving" size */
+                    'name'  => sprintf( _n( 'Half (%s Serving)', 'Half (%s Servings)', (int) ceil( $half ), 'cooked' ), $half ),
+                    'value' => $half,
+                ],
+                'default' => [
+                    /* translators: singular and plural default "serving" size */
+                    'name'  => sprintf( _n( 'Default (%s Serving)', 'Default (%s Servings)', (int) ceil( $default_servings ), 'cooked' ), $default_servings ),
+                    'value' => $default_servings,
+                ],
+                'double'  => [
+                    /* translators: double "serving" size */
+                    'name'  => sprintf( __( 'Double (%s Servings)', 'cooked' ), $double ),
+                    'value' => $double,
+                ],
+                'triple'  => [
+                    /* translators: triple "serving" size */
+                    'name'  => sprintf( __( 'Triple (%s Servings)', 'cooked' ), $triple ),
+                    'value' => $triple,
+                ],
+            ],
+            $quarter,
+            $half,
+            $default_servings,
+            $double,
+            $triple
+        );
+
+        // A link can ask for any number of servings.
+        if ( ! in_array( $servings, array_map( 'floatval', array_column( $options, 'value' ) ), true ) ) {
+            $options[] = [
+                'name'  => self::servings_text( $servings ),
+                'value' => $servings,
+            ];
+        }
+
+        $id = self::servings_changer_id();
+
+        // No href: the select on top of this text is the control.
+        echo '<a aria-hidden="true">' . esc_html( self::servings_text( $servings ) ) . '</a>';
+        echo '<label for="' . esc_attr( $id ) . '" class="screen-reader-text">' . esc_html__( 'Servings', 'cooked' ) . '</label>';
+        echo '<select id="' . esc_attr( $id ) . '" name="servings" class="cooked-servings-changer">';
+        foreach ( $options as $option ) {
+            echo '<option value="' . esc_attr( (string) $option['value'] ) . '"' . ( (float) $option['value'] === $servings ? ' selected' : '' ) . '>' . esc_html( $option['name'] ) . '</option>';
+        }
+        echo '</select>';
     }
 
     /**

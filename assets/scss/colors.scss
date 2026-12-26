@@ -277,6 +277,22 @@
     opacity: 1;
 }
 
+// The classic info bar (components/_recipe-info-classic.scss) keeps its icons soft.
+$classic-bar: '.cooked-recipe-info:where(:not(.cooked-recipe-info-modern, .cooked-recipe-wrap .cooked-recipe-info))';
+
+@include cooked-dark('#{$classic-bar} span.cooked-print > a', '#{$classic-bar} span.cooked-print > button') {
+    color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+@include cooked-dark('#{$classic-bar} span.cooked-print > a:hover', '#{$classic-bar} span.cooked-print > button:hover') {
+    color: color-mix(in srgb, currentColor 75%, transparent);
+}
+
+@include cooked-dark('#{$classic-bar} span.cooked-time-icon', '#{$classic-bar} span.cooked-servings-icon', '#{$classic-bar} span.cooked-measurement-system-icon') {
+    color: inherit;
+    opacity: 0.5;
+}
+
 @include cooked-dark('.single-cp_recipe .cooked-recipe-ingredients') {
     border-color: rgba(255, 255, 255, 0.25);
 }

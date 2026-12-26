@@ -235,6 +235,26 @@ var cooked_loading = false;
             servingsRestore = null;
         }
 
+        var $servingsSelects = $('select.cooked-servings-changer');
+
+        $servingsSelects.on('change', function() {
+            try {
+                window.sessionStorage.setItem(servingsRestoreKey, JSON.stringify({ y: window.scrollY, focus: 'select', index: $servingsSelects.index(this) }));
+            } catch (err) {}
+            var url = new URL(window.location.href);
+            url.searchParams.set('servings', $(this).val());
+            window.location.href = url.toString();
+        });
+
+        if (servingsRestore && servingsRestore.focus === 'select') {
+            window.scrollTo(0, servingsRestore.y || 0);
+            var $servingsSelect = $servingsSelects.eq(servingsRestore.index || 0);
+            if ($servingsSelect.length) {
+                $servingsSelect[0].focus({ preventScroll: true });
+            }
+            servingsRestore = null;
+        }
+
         $('.cooked-servings-stepper').each(function(stepperIndex) {
             var $stepper = $(this);
             var $input = $stepper.find('.cooked-servings-changer');

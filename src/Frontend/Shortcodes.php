@@ -1123,6 +1123,8 @@ class Shortcodes {
     /**
      * [cooked-info]: the recipe info bar (author, times, servings, ...).
      *
+     * `style` is `classic` (the look before 2.0.0, the default) or `modern`.
+     *
      * @param array<int|string, mixed>|string $atts    Shortcode attributes.
      * @return string
      */
@@ -1143,10 +1145,12 @@ class Shortcodes {
 				'right'   => false,
 				'include' => false,
 				'exclude' => false, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- A shortcode attribute, not a query argument.
+				'style'   => 'classic',
 			],
             (array) $atts
         );
 
+        $style   = 'modern' === $atts['style'] ? 'modern' : 'classic';
         $left    = $atts['left'] ? array_map( 'trim', explode( ',', \Cooked_Functions::sanitize_text_field( $atts['left'] ) ) ) : false;
         $right   = $atts['right'] ? array_map( 'trim', explode( ',', \Cooked_Functions::sanitize_text_field( $atts['right'] ) ) ) : false;
         $include = $atts['include'] ? array_map( 'trim', explode( ',', \Cooked_Functions::sanitize_text_field( $atts['include'] ) ) ) : false;
@@ -1228,7 +1232,7 @@ class Shortcodes {
 					if ( array_key_exists( $function, $available_methods ) ) :
 						$class = ( 'Cooked_Recipes' === $available_methods[ $function ] ? $this : $available_methods[ $function ] );
 						if ( method_exists( $class, $function ) ) :
-							$class::$function( $recipe_settings );
+							$class::$function( $recipe_settings, $style );
                             endif;
                         endif;
                     endforeach;
@@ -1241,7 +1245,7 @@ class Shortcodes {
 						if ( array_key_exists( $function, $available_methods ) ) :
 							$class = ( 'Cooked_Recipes' === $available_methods[ $function ] ? $this : $available_methods[ $function ] );
 							if ( method_exists( $class, $function ) ) :
-								$class::$function( $recipe_settings );
+								$class::$function( $recipe_settings, $style );
                                 endif;
                             endif;
                         endforeach;
@@ -1256,7 +1260,7 @@ class Shortcodes {
 					if ( array_key_exists( $function, $available_methods ) ) :
 						$class = ( 'Cooked_Recipes' === $available_methods[ $function ] ? $this : $available_methods[ $function ] );
 						if ( method_exists( $class, $function ) ) :
-							$class::$function( $recipe_settings );
+							$class::$function( $recipe_settings, $style );
                             endif;
                         endif;
                     endforeach;
@@ -1269,7 +1273,7 @@ class Shortcodes {
                     if ( array_key_exists( $function, $available_methods ) ) :
                         $class = ( 'Cooked_Recipes' === $available_methods[ $function ] ? $this : $available_methods[ $function ] );
                         if ( method_exists( $class, $function ) ) :
-                            $class::$function( $recipe_settings );
+                            $class::$function( $recipe_settings, $style );
                         endif;
                     endif;
                 endforeach;
@@ -1284,7 +1288,7 @@ class Shortcodes {
             // Allow the servings switcher's <select> for this one call only; left in place it
             // would loosen every later KSES call.
             add_filter( 'wp_kses_allowed_html', [ $this, 'cooked_kses_servings_switcher' ] );
-            $cooked_info_html = '<div class="cooked-recipe-info cooked-clearfix">' . wp_kses_post( $cooked_info_html ) . '</div>';
+            $cooked_info_html = '<div class="cooked-recipe-info' . ( 'modern' === $style ? ' cooked-recipe-info-modern' : '' ) . ' cooked-clearfix">' . wp_kses_post( $cooked_info_html ) . '</div>';
             remove_filter( 'wp_kses_allowed_html', [ $this, 'cooked_kses_servings_switcher' ] );
             $cooked_info_html = apply_filters( 'cooked_info_shortcode_output', $cooked_info_html, $recipe_settings );
             return $cooked_info_html;
@@ -1389,14 +1393,15 @@ class Shortcodes {
      * Outputs the servings switcher for [cooked-info].
      *
      * @param array<string, mixed> $recipe Recipe settings.
+     * @param string               $style  `classic` or `modern`.
      * @return void
      */
-    public static function cooked_info_servings( $recipe ) {
+    public static function cooked_info_servings( $recipe, $style = 'classic' ) {
         global $_cooked_settings;
 
         if ( in_array( 'servings', $_cooked_settings['recipe_info_display_options'], true ) ) {
             $servings = \Cooked_Measurements::servings_number( $recipe['nutrition']['servings'] ?? 1 );
-            \Cooked_Recipes::serving_size_switcher( $servings );
+            \Cooked_Recipes::serving_size_switcher( $servings, $style );
         }
     }
 
@@ -1501,9 +1506,21 @@ class Shortcodes {
      * @return void
      */
     public static function cooked_info_cook_mode() {
+        self::cook_mode_button( 'cooked-fsm-button', 'cooked-icon-cooked-icon', __( 'Cook Mode', 'cooked' ) );
+    }
+
+    /**
+     * Prints a button that opens the Cook Mode view.
+     *
+     * @param string $button_class Class of the button.
+     * @param string $icon         Class of the icon.
+     * @param string $label        Button text.
+     * @return void
+     */
+    private static function cook_mode_button( $button_class, $icon, $label ) {
         global $recipe_settings;
 
-        echo '<span role="button" tabindex="0" class="cooked-fsm-button" data-recipe-id="' . esc_attr( $recipe_settings['id'] ) . '"><i class="cooked-icon cooked-icon-cooked-icon" aria-hidden="true"></i><span class="cooked-action-label">' . esc_html__( 'Cook Mode', 'cooked' ) . '</span></span>';
+        echo '<span role="button" tabindex="0" class="' . esc_attr( $button_class ) . '" data-recipe-id="' . esc_attr( $recipe_settings['id'] ) . '"><i class="cooked-icon ' . esc_attr( $icon ) . '" aria-hidden="true"></i><span class="cooked-action-label">' . esc_html( $label ) . '</span></span>';
         wp_enqueue_script( 'cooked-nosleep' );
 
         $recipe_id                             = (int) $recipe_settings['id'];
@@ -1535,12 +1552,12 @@ class Shortcodes {
     }
 
     /**
-     * Legacy [cooked-info] name for the Cook Mode button.
+     * Outputs the full-screen button for [cooked-info]. It opens the same view as Cook Mode.
      *
      * @return void
      */
     public static function cooked_info_fullscreen() {
-        self::cooked_info_cook_mode();
+        self::cook_mode_button( 'cooked-fsm-button cooked-fullscreen-button', 'cooked-icon-fullscreen', __( 'Fullscreen', 'cooked' ) );
     }
 
     /**

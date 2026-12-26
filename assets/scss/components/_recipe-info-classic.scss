@@ -1,0 +1,182 @@
+@use '../abstracts/functions' as *;
+
+// The classic recipe info bar: the look of [cooked-info] before 2.0.0, and still its default.
+//
+// The :where() keeps each selector as weak as it was in 1.18.1, so the CSS that sites wrote for the
+// bar still wins. That also means this file has to come after the base and responsive rules.
+// Not for list cards (inside .cooked-recipe-wrap), which have their own look.
+
+$classic: ':where(:not(.cooked-recipe-info-modern, .cooked-recipe-wrap .cooked-recipe-info))';
+$bar: '.cooked-recipe-info#{$classic}';
+$in-bar: ':where(#{$bar})';
+$two-sides: '#{$bar}:has(> .cooked-left):has(> .cooked-right)';
+$icon: color-mix(in srgb, currentColor 55%, transparent);
+$icon-hover: color-mix(in srgb, currentColor 75%, transparent);
+
+#{$bar} {
+    display: block;
+    margin: 0 0 ck(1);
+}
+
+#{$bar} > section.cooked-left,
+#{$bar} > section.cooked-right {
+    display: inline-block;
+    margin: 0;
+}
+
+#{$bar} > section.cooked-left {
+    float: left;
+}
+
+#{$bar} > section.cooked-right {
+    float: right;
+}
+
+#{$bar} > span,
+#{$bar} > section.cooked-left > span {
+    margin: 0 ck(2) ck(1) 0;
+    line-height: ck(1.25);
+}
+
+#{$bar} > section.cooked-right > span {
+    margin: 0 0 ck(1) ck(2);
+}
+
+#{$bar} > span:last-child,
+#{$bar} > section.cooked-left > span:last-child {
+    margin-right: 0;
+}
+
+#{$bar} > section.cooked-right > span:first-child {
+    margin-left: 0;
+}
+
+// Print, full screen and Cook Mode: plain icons. The label is still read out.
+#{$in-bar} span.cooked-print,
+#{$in-bar} span.cooked-print > a,
+#{$in-bar} span.cooked-print > button,
+#{$bar} span.cooked-fsm-button {
+    display: inline-block;
+    height: ck(2);
+    min-height: 0;
+}
+
+#{$in-bar} span.cooked-print > a,
+#{$in-bar} span.cooked-print > button,
+#{$bar} span.cooked-fsm-button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $icon;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+#{$in-bar} span.cooked-print > a:hover,
+#{$in-bar} span.cooked-print > button:hover,
+#{$bar} span.cooked-fsm-button:hover {
+    background: transparent;
+    color: $icon-hover;
+}
+
+#{$in-bar} span.cooked-print .cooked-icon,
+#{$bar} span.cooked-fsm-button .cooked-icon {
+    font-size: ck(2.25);
+    line-height: ck(2.5);
+}
+
+#{$bar} .cooked-action-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+// The invisible select lies on top of the text that shows the current servings.
+#{$bar} span.cooked-servings select.cooked-servings-changer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    opacity: 0;
+    appearance: none;
+    cursor: pointer;
+}
+
+#{$bar} span.cooked-servings:has(select:focus-visible) > a {
+    outline: var(--cooked-focus-ring);
+    outline-offset: 2px;
+}
+
+// Both sides stay on one line beside a narrow content column.
+#{$two-sides} {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0 ck(0.75);
+    container: cooked-info / inline-size;
+}
+
+// The clearfix would be a flex item and add a gap at the right edge.
+#{$two-sides}::after {
+    content: none;
+}
+
+#{$two-sides} > section.cooked-left,
+#{$two-sides} > section.cooked-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    float: none;
+    width: auto;
+    max-width: 100%;
+    gap: 0 clamp(#{ck(0.75)}, 2.5cqi, #{ck(2)});
+}
+
+#{$two-sides} > section.cooked-left > span,
+#{$two-sides} > section.cooked-right > span {
+    flex: 0 0 auto;
+    margin-left: 0;
+    margin-right: 0;
+    white-space: nowrap;
+}
+
+#{$two-sides} > section.cooked-right {
+    margin-left: auto;
+}
+
+@media screen and (max-width: 750px) {
+    #{$bar} > section.cooked-left,
+    #{$bar} > section.cooked-right,
+    #{$two-sides} > section.cooked-left,
+    #{$two-sides} > section.cooked-right {
+        display: block;
+        float: none;
+        width: auto;
+        margin-left: 0;
+        text-align: center;
+    }
+
+    #{$bar} > section.cooked-left > span,
+    #{$bar} > section.cooked-right > span,
+    #{$two-sides} > section.cooked-left > span,
+    #{$two-sides} > section.cooked-right > span {
+        margin: ck(0.5) ck(1) ck(1);
+        white-space: normal;
+    }
+
+    #{$bar} > span:last-child {
+        margin-right: ck(1);
+    }
+
+    #{$two-sides} {
+        display: block;
+    }
+}

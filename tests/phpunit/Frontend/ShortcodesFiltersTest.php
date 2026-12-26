@@ -317,10 +317,58 @@ class ShortcodesFiltersTest extends FilterTestCase {
         $this->assertStringNotContainsString( 'cooked-servings', $dropdown );
     }
 
-    public function test_cooked_info_shortcode_removes_kses_allowlist_filter() {
-        $html = $this->shortcodes->cooked_info_shortcode( [ 'include' => 'servings' ] );
+    public function test_cooked_info_style_is_classic_unless_modern_is_asked_for() {
+        $GLOBALS['recipe_settings'] = [ 'id' => 41, 'nutrition' => [ 'servings' => 4 ] ];
 
-        $this->assertStringContainsString( '<input type="number"', $html );
+        foreach ( [ [], [ 'style' => 'classic' ], [ 'style' => 'other' ] ] as $atts ) {
+            $html = $this->shortcodes->cooked_info_shortcode( [ 'left' => 'servings', 'right' => 'fullscreen' ] + $atts );
+            $this->assertStringStartsWith( '<div class="cooked-recipe-info cooked-clearfix">', $html );
+            $this->assertStringContainsString( '<select', $html );
+        }
+
+        $html = $this->shortcodes->cooked_info_shortcode( [ 'left' => 'servings', 'right' => 'fullscreen', 'style' => 'modern' ] );
+        $this->assertStringStartsWith( '<div class="cooked-recipe-info cooked-recipe-info-modern cooked-clearfix">', $html );
+        $this->assertStringContainsString( 'cooked-servings-stepper', $html );
+    }
+
+    public function test_fullscreen_and_cook_mode_have_their_own_icon_and_name() {
+        $GLOBALS['recipe_settings'] = [ 'id' => 41 ];
+
+        $fullscreen = $this->shortcodes->cooked_info_shortcode( [ 'include' => 'fullscreen' ] );
+        $cook_mode  = $this->shortcodes->cooked_info_shortcode( [ 'include' => 'cook_mode' ] );
+
+        $this->assertStringContainsString( 'cooked-icon-fullscreen', $fullscreen );
+        $this->assertStringContainsString( '>Fullscreen</span>', $fullscreen );
+        $this->assertStringContainsString( 'cooked-icon-cooked-icon', $cook_mode );
+        $this->assertStringContainsString( '>Cook Mode</span>', $cook_mode );
+    }
+
+    public function test_info_items_of_other_plugins_get_the_style() {
+        $handler = new class() {
+            public static $style = '';
+
+            public static function cooked_info_sentinel( $recipe, $style = '' ) {
+                self::$style = $style;
+                echo '<span>sentinel</span>';
+            }
+        };
+
+        $this->with_filter(
+            'cooked_available_info_shortcode_methods',
+            function ( $methods ) use ( $handler ) {
+                return $methods + [ 'cooked_info_sentinel' => get_class( $handler ) ];
+            },
+            function () {
+                return $this->shortcodes->cooked_info_shortcode( [ 'include' => 'sentinel', 'style' => 'modern' ] );
+            }
+        );
+
+        $this->assertSame( 'modern', $handler::$style );
+    }
+
+    public function test_cooked_info_shortcode_removes_kses_allowlist_filter() {
+        $this->assertStringContainsString( '<select', $this->shortcodes->cooked_info_shortcode( [ 'include' => 'servings' ] ) );
+        $this->assertStringContainsString( '<input type="number"', $this->shortcodes->cooked_info_shortcode( [ 'include' => 'servings', 'style' => 'modern' ] ) );
 
         $callbacks = [];
         if ( ! empty( $GLOBALS['_cooked_test_filters']['wp_kses_allowed_html'] ) ) {

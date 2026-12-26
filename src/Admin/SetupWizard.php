@@ -211,7 +211,7 @@ class SetupWizard {
         $state = self::state();
         $steps = $state['steps'];
         if ( 'pending' !== $state['status'] ) {
-            $known  = array_diff_key( self::get_steps(), [ self::LAST_STEP => true ] );
+            $known  = array_diff_key( self::all_steps(), [ self::LAST_STEP => true ] );
             $steps += array_fill_keys( array_keys( $known ), 'skipped' );
         }
 
@@ -220,6 +220,28 @@ class SetupWizard {
 
     /**
      * The steps the current user can take, in order.
+     *
+     * @return array<string, array<string, mixed>> Steps by ID.
+     */
+    public static function get_steps() {
+        $steps = array_filter(
+            self::all_steps(),
+            static function ( $step ) {
+                return empty( $step['capability'] ) || current_user_can( $step['capability'] );
+            }
+        );
+        uasort(
+            $steps,
+            static function ( $a, $b ) {
+                return $a['priority'] <=> $b['priority'];
+            }
+        );
+
+        return $steps;
+    }
+
+    /**
+     * The steps for all users, unordered.
      *
      * A step has a 'name', a 'priority' and a 'desc', and optionally:
      * - 'fields': keys of existing settings to show and save;
@@ -230,7 +252,7 @@ class SetupWizard {
      *
      * @return array<string, array<string, mixed>> Steps by ID.
      */
-    public static function get_steps() {
+    private static function all_steps() {
         $steps = [
             self::FIRST_STEP => [
                 'name'     => __( 'Welcome', 'cooked' ),
@@ -287,27 +309,12 @@ class SetupWizard {
         ];
 
         /**
-         * Filters the steps of the setup wizard. See Cooked\Admin\SetupWizard::get_steps() for their format.
+         * Filters the steps of the setup wizard. See Cooked\Admin\SetupWizard::all_steps() for their format.
          *
          * @since 2.0.0
          * @param array<string, array<string, mixed>> $steps Steps by ID.
          */
-        $steps = (array) apply_filters( 'cooked_setup_wizard_steps', $steps );
-
-        $steps = array_filter(
-            $steps,
-            static function ( $step ) {
-                return empty( $step['capability'] ) || current_user_can( $step['capability'] );
-            }
-        );
-        uasort(
-            $steps,
-            static function ( $a, $b ) {
-                return $a['priority'] <=> $b['priority'];
-            }
-        );
-
-        return $steps;
+        return (array) apply_filters( 'cooked_setup_wizard_steps', $steps );
     }
 
     /**

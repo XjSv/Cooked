@@ -1,6 +1,7 @@
 <?php
 
 use Cooked\Admin\SetupWizard;
+use Cooked\Admin\TemplatesScreen;
 use Cooked\Recipe\Templates;
 use Cooked\System\Telemetry;
 
@@ -342,6 +343,22 @@ class SetupWizardTest extends FilterTestCase {
             'dismissed'    => [ [ 'status' => 'dismissed', 'steps' => [ 'welcome' => 'done' ] ] ],
             'completed'    => [ [ 'status' => 'completed', 'steps' => array_fill_keys( [ 'welcome', 'recipes_page', 'display', 'template', 'design', 'usage_data' ], 'done' ) ] ],
         ];
+    }
+
+    /** @dataProvider finished_states */
+    public function test_reopening_does_not_ask_for_steps_the_current_user_cannot_take( $state ) {
+        if ( $state ) {
+            update_option( SetupWizard::OPTION, $state );
+        }
+        $GLOBALS['_cooked_test_current_user_can'] = static function ( $capability ) {
+            return TemplatesScreen::CAPABILITY !== $capability;
+        };
+        SetupWizard::reopen( [ 'design' ] );
+        unset( $GLOBALS['_cooked_test_current_user_can'] );
+
+        $this->assertArrayHasKey( 'template', SetupWizard::get_steps() );
+        $this->assertArrayHasKey( 'template', $this->state()['steps'] );
+        $this->assertSame( 'design', SetupWizard::current_step() );
     }
 
     public function test_reopening_an_open_wizard_only_opens_the_changed_steps() {

@@ -168,7 +168,7 @@ class RecipeReader {
         }
 
         $ids       = array_map( 'intval', (array) \Cooked_Recipes::get( $query_args, false, true ) );
-        $opens_all = $edits_all && current_user_can( 'edit_published_posts' ) && current_user_can( 'edit_private_posts' );
+        $opens_all = $edits_all && current_user_can( 'edit_published_posts' ) && current_user_can( 'edit_private_posts' ) && current_user_can( 'read_private_posts' );
         if ( ! $opens_all && ( $edits_all || $only_mine || \Cooked_Recipes::search_needs_membership_checks() ) ) {
             $ids = self::only_readable( $ids );
         }

@@ -202,9 +202,11 @@ test('a recipe that an agent reads can be sent back', () => {
 
   const recipe = read();
   expect(recipe.directions).toHaveLength(2);
-  const { title, servings, prep_time, rest_time, cook_time, total_time, difficulty, ingredients, directions, nutrition } = recipe;
-  const fields = { title, servings, prep_time, rest_time, cook_time, total_time, difficulty, ingredients, directions, nutrition };
-  expect(run(CONTRIB_USER.user, [['update-recipe', { id, ...fields }]])[0].error).toBeUndefined();
+  const description = wpCliArgs(['eval', "echo wp_get_ability('cooked/update-recipe')->get_description();"]);
+  const refused = description.match(/refused here: ([^.]+)\./)![1].split(', ');
+  const fields = Object.fromEntries(Object.entries(recipe).filter(([name]) => !refused.includes(name)));
+  expect(run(CONTRIB_USER.user, [['update-recipe', recipe]])[0].error).toBe('ability_invalid_input');
+  expect(run(CONTRIB_USER.user, [['update-recipe', fields]])[0].error).toBeUndefined();
   // WordPress moves the date of a draft with every save.
   expect(read()).toEqual({ ...recipe, date: expect.any(String) });
 

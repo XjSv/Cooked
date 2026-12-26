@@ -371,7 +371,7 @@ class Abilities {
             ],
             'cooked/update-recipe'       => $shared + [
                 'label'            => __( 'Update Recipe Draft', 'cooked' ),
-                'description'      => __( 'Changes a recipe that is a draft or waiting for review; it is a draft afterwards. Published, scheduled and private recipes are refused. Fields that are left out stay as they are. Ingredients and directions replace the whole list, so read the recipe with cooked/get-recipe first and send every item back with its key.', 'cooked' ),
+                'description'      => __( 'Changes a recipe that is a draft or waiting for review; it is a draft afterwards. Published, scheduled and private recipes are refused. Fields that are left out stay as they are. Ingredients and directions replace the whole list, so read the recipe with cooked/get-recipe first and send every item back with its key.', 'cooked' ) . ' ' . __( 'Leave out these fields of cooked/get-recipe, they are refused here: status, url, can_edit, date, image, author, difficulty_label, terms, edit_url. To change the terms, send term_ids.', 'cooked' ),
                 'execute_callback' => [ RecipeWriter::class, 'update' ],
                 'input_schema'     => self::object_schema(
                     [

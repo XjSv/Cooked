@@ -1,6 +1,7 @@
 <?php
 
 use Cooked\Abilities\Abilities;
+use Cooked\Abilities\RecipeReader;
 
 class AbilitiesTest extends FilterTestCase {
 
@@ -11,6 +12,11 @@ class AbilitiesTest extends FilterTestCase {
         parent::setUp();
         $GLOBALS['_cooked_test_abilities'] = [];
         $GLOBALS['_cooked_test_logged_in'] = true;
+    }
+
+    protected function tearDown(): void {
+        unset( $GLOBALS['wp_query'] );
+        parent::tearDown();
     }
 
     private function registered( $setting ) {
@@ -101,6 +107,28 @@ class AbilitiesTest extends FilterTestCase {
         $this->assertArrayHasKey( 'image', $fields['directions']['items']['properties'] );
         $this->assertArrayHasKey( 'video', $fields['directions']['items']['properties'] );
         $this->assertSame( 20, $abilities['cooked/search-recipes']['input_schema']['properties']['term_ids']['maxItems'] );
+    }
+
+    public function test_update_names_every_field_of_a_recipe_that_it_refuses() {
+        $GLOBALS['wp_query'] = (object) [ 'query_vars' => [] ];
+        $GLOBALS['_cooked_test_posts'][701] = (object) [
+            'ID'            => 701,
+            'post_title'    => 'Soup',
+            'post_name'     => 'soup',
+            'post_type'     => 'cp_recipe',
+            'post_status'   => 'draft',
+            'post_author'   => 1,
+            'post_date'     => '2024-01-15 10:00:00',
+            'post_excerpt'  => '',
+            'post_content'  => '',
+            'post_password' => '',
+        ];
+        $GLOBALS['_cooked_test_post_meta'][701]['_recipe_settings'] = [ 'cooked_version' => '2.0.0' ];
+
+        $update  = $this->registered( [ 'draft_write' ] )['cooked/update-recipe'];
+        $refused = array_keys( array_diff_key( RecipeReader::get( [ 'id' => 701 ] ), $update['input_schema']['properties'] ) );
+
+        $this->assertStringContainsString( 'refused here: ' . implode( ', ', $refused ) . '.', $update['description'] );
     }
 
     public function test_the_setting_is_off_by_default_and_follows_unit_conversion() {

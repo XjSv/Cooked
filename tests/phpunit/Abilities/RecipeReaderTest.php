@@ -223,6 +223,18 @@ class RecipeReaderTest extends FilterTestCase {
         $this->assertSame( [ 1, 1 ], [ $result['total'], $result['total_pages'] ] );
     }
 
+    public function test_search_leaves_out_private_recipes_the_user_can_edit_but_not_read() {
+        $this->recipe( 705, [], [], [ 'post_status' => 'private' ] );
+        $GLOBALS['_cooked_test_query_posts']      = [ $GLOBALS['_cooked_test_posts'][705] ];
+        $GLOBALS['_cooked_test_current_user_can'] = function ( $capability ) {
+            return ! in_array( $capability, [ 'read_post', 'read_private_posts' ], true );
+        };
+
+        $result = RecipeReader::search( [ 'status' => 'private' ] );
+
+        $this->assertSame( [ [], 0 ], [ $result['recipes'], $result['total'] ] );
+    }
+
     public function test_search_refuses_terms_of_other_taxonomies() {
         $this->assertSame( 'cooked_term_not_found', RecipeReader::search( [ 'term_ids' => [ 999 ] ] )->get_error_code() );
     }

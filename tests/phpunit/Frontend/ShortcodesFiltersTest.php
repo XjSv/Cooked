@@ -753,6 +753,41 @@ class ShortcodesFiltersTest extends FilterTestCase {
         }
     }
 
+    /**
+     * @dataProvider recipes_without_a_post
+     */
+    public function test_recipes_keep_the_author_of_an_archive_without_posts( $run ) {
+        $this->seed_related_recipe( 41 );
+        $GLOBALS['_cooked_test_query_posts'] = [ $GLOBALS['_cooked_test_posts'][41] ];
+
+        $author = (object) [ 'ID' => 5 ];
+
+        $GLOBALS['wp_query']   = new WP_Query();
+        $GLOBALS['authordata'] = $author;
+        unset( $GLOBALS['post'], $GLOBALS['id'] );
+
+        try {
+            $this->capture_output(
+                function () use ( $run ) {
+                    $run( $this->shortcodes );
+                }
+            );
+            $this->assertNull( $GLOBALS['post'] );
+            $this->assertNull( $GLOBALS['id'] );
+            $this->assertSame( $author, $GLOBALS['authordata'] );
+        } finally {
+            unset( $GLOBALS['post'], $GLOBALS['id'], $GLOBALS['authordata'] );
+        }
+    }
+
+    public static function recipes_without_a_post() {
+        return [
+            'browse' => [ fn( $shortcodes ) => $shortcodes->cooked_browse_shortcode( [ 'search' => 'false', 'pagination' => 'false' ] ) ],
+            'query'  => [ fn() => Cooked_Recipes::get( [ 'post_type' => 'cp_recipe' ] ) ],
+            'embed'  => [ fn() => \Cooked\Frontend\RecipeEmbed::render( 41 ) ],
+        ];
+    }
+
     public static function shortcodes_in_a_loop() {
         return [
             'image'           => [ fn( $shortcodes ) => $shortcodes->cooked_image_shortcode() ],

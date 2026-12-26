@@ -81,7 +81,7 @@ class RecipeEmbed {
             return self::wrap( \Cooked_Recipes::membership_message( $recipe_id ), $recipe_id );
         }
 
-        $previous_post     = $GLOBALS['post'] ?? null;
+        $previous_post     = \Cooked_Recipes::current_post();
         $status            = $preview ? self::preview_status( $recipe_id ) : 'publish';
         $embedded_settings = \Cooked_Recipes::get( $recipe_id, true, false, false, false, $status );
         if ( empty( $embedded_settings ) ) {
@@ -145,7 +145,7 @@ class RecipeEmbed {
             return '';
         }
 
-        $previous_post     = $GLOBALS['post'] ?? null;
+        $previous_post     = \Cooked_Recipes::current_post();
         $previous_settings = $recipe_settings;
         if ( $preview ) {
             if ( get_post_status( $recipe_id ) !== self::preview_status( $recipe_id ) ) {

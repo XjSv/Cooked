@@ -699,6 +699,8 @@ class WP_Query {
         $this->post = $this->posts[ $this->current_post ];
         $GLOBALS['post'] = is_object( $this->post ) ? $this->post : (object) [ 'ID' => $this->post ];
         $GLOBALS['id']   = (int) $GLOBALS['post']->ID;
+
+        $GLOBALS['authordata'] = get_userdata( (int) ( $GLOBALS['post']->post_author ?? 0 ) );
     }
 
     public function reset_postdata() {

@@ -207,7 +207,7 @@ class Recipes {
             $args['no_found_rows']          = true;
         }
 
-        $previous_post   = $GLOBALS['post'] ?? null;
+        $previous_post   = self::current_post();
         $recipes_results = new \WP_Query( $args );
 
         if ( $recipes_results->have_posts() ) {
@@ -259,19 +259,39 @@ class Recipes {
     }
 
     /**
+     * The current post with its ID and author, for restore_post().
+     *
+     * @since 2.0.0
+     * @return array{post: \WP_Post|null, id: int|null, authordata: \WP_User|false|null}
+     */
+    public static function current_post() {
+        return [
+            'post'       => $GLOBALS['post'] ?? null,
+            'id'         => $GLOBALS['id'] ?? null,
+            'authordata' => $GLOBALS['authordata'] ?? null,
+        ];
+    }
+
+    /**
      * Puts back the current post after a loop or a template. wp_reset_postdata() goes to the main
      * query's post, also inside another loop.
      *
      * @since 2.0.0
-     * @param \WP_Post|null $post The post to go back to.
+     * @param array{post: \WP_Post|null, id: int|null, authordata: \WP_User|false|null} $previous From current_post().
      * @return void
      */
-    public static function restore_post( $post ) {
-        $GLOBALS['post'] = $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Puts back the post from before the loop.
+    public static function restore_post( $previous ) {
+        // phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- Puts back the values from before the loop.
+        $GLOBALS['post'] = $previous['post'];
 
-        if ( $post instanceof \WP_Post && ( $GLOBALS['id'] ?? 0 ) !== $post->ID ) {
-            setup_postdata( $post );
+        if ( ! $previous['post'] instanceof \WP_Post ) {
+            // An author archive without posts still has its author.
+            $GLOBALS['id']         = $previous['id'];
+            $GLOBALS['authordata'] = $previous['authordata'];
+        } elseif ( ( $GLOBALS['id'] ?? 0 ) !== $previous['post']->ID ) {
+            setup_postdata( $previous['post'] );
         }
+        // phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
     }
 
     /**
@@ -1630,7 +1650,7 @@ endif;
         // Each card replaces these globals; the recipe around the list still needs them.
         $previous_recipe          = $recipe;
         $previous_recipe_settings = $recipe_settings;
-        $previous_post            = $GLOBALS['post'] ?? null;
+        $previous_post            = self::current_post();
 
         $excerpt_filter = self::hide_private_excerpts();
 

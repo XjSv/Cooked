@@ -246,6 +246,35 @@ class TemplateMigrationTest extends FilterTestCase {
         $this->assertFalse( get_option( Templates::SITE_OPTION ) );
     }
 
+    public function test_imported_layouts_get_the_rest_time_and_share_one_template() {
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = '2.0.0';
+        // With the rest time, this layout is the same as Classic.
+        $before = str_replace( 'rest_time,', '', Cooked_Recipes::default_content() );
+        $this->assertNotSame( Cooked_Recipes::default_content(), $before );
+        new Cooked_Updates();
+
+        $this->add_recipes( [ 1 => $before, 2 => $before ] );
+        do_action( 'import_end' );
+        $this->add_recipes( [ 3 => $before ] );
+        do_action( 'import_end' );
+
+        $this->assertSame( [ 1 => 'layout-1', 2 => 'layout-1', 3 => 'layout-1' ], $this->followed() );
+        $this->assertSame( [ 'layout-1' => Cooked_Recipes::default_content() ], $this->saved_layouts() );
+    }
+
+    public function test_imported_recipes_follow_a_template_without_the_rest_time_that_has_their_layout() {
+        $GLOBALS['_cooked_test_options']['cooked_settings_version'] = '2.0.0';
+        $layout = '[cooked-info left="prep_time,cook_time"]';
+        $this->add_post( 900, Templates::POST_TYPE, 'Without rest', $layout );
+        $this->add_recipes( [ 1 => $layout ] );
+
+        new Cooked_Updates();
+        do_action( 'import_end' );
+
+        $this->assertSame( [ 1 => 'without-rest' ], $this->followed() );
+        $this->assertSame( [ 'without-rest' => $layout ], $this->saved_layouts() );
+    }
+
     /**
      * @dataProvider failures
      */

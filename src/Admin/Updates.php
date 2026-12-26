@@ -988,8 +988,8 @@ class Updates {
     /**
      * Let every recipe that has only its own layout follow a template with that layout.
      *
-     * The layout stays stored with the recipe. Recipes that already have a template, or were
-     * customized, are left alone.
+     * The layout stays stored with the recipe, and a new template also shows the rest time. Recipes that
+     * already have a template, or were customized, are left alone.
      *
      * @since 2.0.0
      * @throws \RuntimeException When a template or a recipe could not be saved.
@@ -1002,14 +1002,21 @@ class Updates {
         list( $layouts, $without_layout ) = self::recipes_by_layout();
         $failed_count                     = self::set_recipe_template( $without_layout, Templates::site_template()['key'] );
 
+        // The built-in templates are left out: recipes from before 2.0 get templates of their own.
+        $saved  = self::templates_by_layout( true );
         $names  = Templates::names();
         $number = 0;
         foreach ( $layouts as $comparable => $layout ) {
+            $content        = Templates::with_rest_time( $layout['content'] );
+            $with_rest_time = self::comparable_layout( $content );
+
             if ( '' === (string) $comparable ) {
                 // An empty layout shows nothing, and following a template would change that.
                 $key = Templates::CUSTOM;
             } elseif ( isset( $templates[ $comparable ] ) ) {
                 $key = $templates[ $comparable ];
+            } elseif ( isset( $saved[ $with_rest_time ] ) ) {
+                $key = $saved[ $with_rest_time ];
             } else {
                 if ( 1 === count( $layout['recipes'] ) ) {
                     $name = TemplatesScreen::clean_name( get_post_field( 'post_title', $layout['recipes'][0], 'raw' ) );
@@ -1019,7 +1026,7 @@ class Updates {
                         $name = sprintf( __( 'Layout %d', 'cooked' ), ++$number );
                     } while ( in_array( $name, $names, true ) );
                 }
-                $key = self::add_template( $name, $layout['content'] );
+                $key = self::add_template( $name, $content );
             }
 
             $failed_count += self::set_recipe_template( $layout['recipes'], $key );
@@ -1158,11 +1165,16 @@ class Updates {
      * Get the existing templates by layout. The first of several with the same layout wins, so the built-in ones come first.
      *
      * @since 2.0.0
+     * @param bool $saved_only Leave out the built-in templates.
      * @return array<string|int, string> Template keys by comparable layout.
      */
-    private static function templates_by_layout() {
+    private static function templates_by_layout( $saved_only = false ) {
         $templates = [];
         foreach ( array_keys( Templates::names() ) as $key ) {
+            if ( $saved_only && ! Templates::is_saved( (string) $key ) ) {
+                continue;
+            }
+
             $template = Templates::get( (string) $key );
             if ( $template ) {
                 $templates += [ self::comparable_layout( $template['content'] ) => $template['key'] ];

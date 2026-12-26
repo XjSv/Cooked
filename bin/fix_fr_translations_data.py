@@ -839,6 +839,8 @@ CORE_SINGULAR = {
     'Set to false to leave out the button with the full label.': 'Mettez false pour retirer le bouton avec l’étiquette complète.',
     'Double (%s Servings)': 'Double (%s portions)',
     'Triple (%s Servings)': 'Triple (%s portions)',
+    'Leave out these fields of cooked/get-recipe, they are refused here: status, url, can_edit, date, image, author, difficulty_label, terms, edit_url. To change the terms, send term_ids.': "Ne renvoyez pas ces champs de cooked/get-recipe, ils sont refusés ici : status, url, can_edit, date, image, author, difficulty_label, terms, edit_url. Pour modifier les termes, envoyez term_ids.",
+    'This site is not live (its environment type is "%s"), so nothing is sent from it now.': "Ce site n'est pas en production (son type d'environnement est « %s ») ; rien n'est donc envoyé pour le moment.",
 }
 
 CORE_PLURALS = {

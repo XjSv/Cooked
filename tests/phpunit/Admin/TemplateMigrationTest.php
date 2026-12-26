@@ -127,7 +127,8 @@ class TemplateMigrationTest extends FilterTestCase {
         $this->update_from_1_x( [] );
 
         $this->assertSame( [ 1 => 'layout-1', 2 => 'layout-1', 3 => 'recipe-3' ], $this->followed() );
-        $this->assertSame( [ 'layout-1' => $layout, 'recipe-3' => '[cooked-image]' ], $this->saved_layouts() );
+        $with_rest_time = str_replace( 'prep_time,cook_time', 'prep_time,rest_time,cook_time', $layout );
+        $this->assertSame( [ 'layout-1' => $with_rest_time, 'recipe-3' => '[cooked-image]' ], $this->saved_layouts() );
         $this->assertSame( 'classic', get_option( Templates::SITE_OPTION ) );
     }
 
@@ -306,7 +307,7 @@ class TemplateMigrationTest extends FilterTestCase {
 
     public function layouts_with_servings() {
         return [
-            'left and right'   => [ '<p>[cooked-info left="servings" right="prep_time"]</p>', '<p>[cooked-info left="servings,units_dropdown" right="prep_time"]</p>' ],
+            'left and right'   => [ '<p>[cooked-info left="servings" right="author"]</p>', '<p>[cooked-info left="servings,units_dropdown" right="author"]</p>' ],
             'in a list'        => [ "[cooked-info include='author, servings, print']", "[cooked-info include='author, servings,units_dropdown, print']" ],
             'without quotes'   => [ '[cooked-info right=servings]', '[cooked-info right=servings,units_dropdown]' ],
             'units are there'  => [ '[cooked-info left="servings" right="units"]', '[cooked-info left="servings" right="units"]' ],
@@ -378,5 +379,71 @@ class TemplateMigrationTest extends FilterTestCase {
 
         $this->assertSame( '[cooked-info left="servings,units_dropdown"]', get_post_meta( 1, '_recipe_settings', true )['content'] );
         $this->assertSame( [], $this->saved_layouts() );
+    }
+
+    /**
+     * @dataProvider layouts_with_times
+     */
+    public function test_the_rest_time_is_added_next_to_the_other_times( $before, $after ) {
+        $this->add_recipes( [ 1 => $before ] );
+
+        $this->update_from_1_x( [] );
+
+        $this->assertSame( [ 'recipe-1' => $after ], $this->saved_layouts() );
+    }
+
+    public function layouts_with_times() {
+        return [
+            'all times'      => [ '[cooked-info left="servings" right="prep_time,cook_time,total_time"]', '[cooked-info left="servings" right="prep_time,rest_time,cook_time,total_time"]' ],
+            'two lists'      => [ '[cooked-info left="prep_time, author" right="cook_time"]', '[cooked-info left="prep_time,rest_time, author" right="cook_time"]' ],
+            'two shortcodes' => [ '[cooked-info left="author"][cooked-info include=prep_time][cooked-info include=cook_time]', '[cooked-info left="author"][cooked-info include=prep_time,rest_time][cooked-info include=cook_time]' ],
+            'cook time only' => [ "[cooked-info include='author, cook_time']", "[cooked-info include='author, rest_time,cook_time']" ],
+            'total only'     => [ '[cooked-info left="total_time"]', '[cooked-info left="total_time"]' ],
+            'no list'        => [ '[cooked-info]', '[cooked-info]' ],
+            'excluded'       => [ '[cooked-info exclude="prep_time"]', '[cooked-info exclude="prep_time"]' ],
+            'other text'     => [ 'left="prep_time" [cooked-info-other left="prep_time"]', 'left="prep_time" [cooked-info-other left="prep_time"]' ],
+        ];
+    }
+
+    public function test_a_layout_that_was_edited_to_show_the_rest_time_stays_the_same() {
+        $layout = '[cooked-info left="rest_time" right="prep_time,cook_time"]';
+
+        $this->assertSame( $layout, Templates::with_rest_time( $layout ) );
+    }
+
+    /**
+     * @dataProvider saved_toggles
+     */
+    public function test_the_rest_time_toggle_after_the_update( $shown, $expected ) {
+        $this->update_from_1_x( [], [ 'recipe_info_display_options' => $shown ] );
+
+        $this->assertSame( $expected, get_option( 'cooked_settings' )['recipe_info_display_options'] );
+        $this->assertSame( COOKED_VERSION, get_option( 'cooked_settings_version' ) );
+    }
+
+    public function saved_toggles() {
+        return [
+            // Rating belongs to Cooked Pro, which is paused while an older version is active.
+            'times are shown'      => [ [ 'author', 'timing_prep', 'timing_cook', 'rating' ], [ 'author', 'timing_prep', 'timing_cook', 'rating', 'timing_rest' ] ],
+            'only the cook time'   => [ [ 'timing_cook' ], [ 'timing_cook', 'timing_rest' ] ],
+            'both are hidden'      => [ [ 'author', 'timing_total' ], [ 'author', 'timing_total' ] ],
+            'everything is hidden' => [ [], [] ],
+            'already there'        => [ [ 'timing_rest', 'timing_prep' ], [ 'timing_rest', 'timing_prep' ] ],
+        ];
+    }
+
+    public function test_settings_without_saved_toggles_keep_the_defaults() {
+        $this->update_from_1_x( [] );
+
+        $this->assertArrayNotHasKey( 'recipe_info_display_options', get_option( 'cooked_settings' ) );
+        $this->assertContains( 'timing_rest', Cooked_Settings::build_settings()['recipe_info_display_options'] );
+    }
+
+    public function test_the_update_is_repeated_when_the_rest_time_toggle_was_not_saved() {
+        $GLOBALS['_cooked_test_locked_options'] = [ 'cooked_settings' ];
+
+        $this->update_from_1_x( [], [ 'recipe_info_display_options' => [ 'timing_prep' ] ] );
+
+        $this->assertSame( '1.15.0', get_option( 'cooked_settings_version' ) );
     }
 }

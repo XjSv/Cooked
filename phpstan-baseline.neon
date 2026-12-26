@@ -25,6 +25,12 @@ parameters:
 			path: src/Admin/Updates.php
 
 		-
+			message: '#^Static method Cooked\\Admin\\Updates\:\:show_rest_time\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Admin/Updates.php
+
+		-
 			message: '#^Static method Cooked\\Admin\\Updates\:\:fix_recipe_line_endings\(\) is unused\.$#'
 			identifier: method.unused
 			count: 1

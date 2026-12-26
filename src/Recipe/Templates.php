@@ -175,6 +175,31 @@ class Templates {
     }
 
     /**
+     * Adds the rest time after the prep time, or before the cook time, of a layout that has no rest time yet.
+     *
+     * @param string $layout Layout.
+     * @return string
+     */
+    public static function with_rest_time( $layout ) {
+        if ( preg_match( '/\[cooked-info\b[^\]]*(?<![\w-])rest_time(?![\w-])/', $layout ) ) {
+            return $layout;
+        }
+
+        $replacements = [
+            'prep_time' => 'prep_time,rest_time',
+            'cook_time' => 'rest_time,cook_time',
+        ];
+        foreach ( $replacements as $item => $items ) {
+            $changed = preg_replace( '/(\[cooked-info(?![\w-])[^\]]*\b(?:left|right|include)\s*=\s*["\']?[^"\'\]]*(?<![\w-]))' . $item . '(?![\w-])/', '$1' . $items, $layout );
+            if ( is_string( $changed ) && $changed !== $layout ) {
+                return $changed;
+            }
+        }
+
+        return $layout;
+    }
+
+    /**
      * The post of a saved template.
      *
      * @param string $key Template key.

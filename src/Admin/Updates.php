@@ -543,6 +543,8 @@ class Updates {
         unset( $tool_methods['copy_shared_user_meta_to_site'] );
         // This one could bring back a dropdown that was removed since.
         unset( $tool_methods['add_units_dropdown_to_layouts'] );
+        // This one could bring back a rest time that was hidden since.
+        unset( $tool_methods['show_rest_time'] );
 
         return array_values( $tool_methods );
     }
@@ -638,6 +640,7 @@ class Updates {
 					'copy_shared_user_meta_to_site',
 					'move_recipe_layouts_to_templates',
 					'add_units_dropdown_to_layouts',
+					'show_rest_time',
 					'restore_recipe_editor_caps',
 				],
 			]
@@ -1047,6 +1050,46 @@ class Updates {
             return;
         }
 
+        self::change_layouts( [ Templates::class, 'with_units_dropdown' ] );
+
+        if ( ! get_option( Templates::UNITS_OPTION ) && ! update_option( Templates::UNITS_OPTION, '1' ) ) {
+            throw new \RuntimeException( 'Could not save the units dropdown option.' );
+        }
+    }
+
+    /**
+     * Show the rest time, which is new in 2.0, next to the prep and cook time. Layouts from before 2.0
+     * list their times one by one, and saved settings have no toggle for it yet.
+     *
+     * @since 2.0.0
+     * @throws \RuntimeException When a template, a recipe or the settings could not be saved.
+     * @return void
+     */
+    private static function show_rest_time() {
+        self::change_layouts( [ Templates::class, 'with_rest_time' ] );
+
+        $settings = get_option( 'cooked_settings' );
+        $shown    = is_array( $settings ) ? $settings['recipe_info_display_options'] ?? null : null;
+        // Without a saved list, the defaults apply. A site that hides both other times hides this one too.
+        if ( ! is_array( $shown ) || in_array( 'timing_rest', $shown, true ) || ! array_intersect( [ 'timing_prep', 'timing_cook' ], $shown ) ) {
+            return;
+        }
+
+        $settings['recipe_info_display_options'][] = 'timing_rest';
+        if ( ! update_option( 'cooked_settings', $settings ) ) {
+            throw new \RuntimeException( 'Could not save the rest time toggle.' );
+        }
+    }
+
+    /**
+     * Change the layout of every saved template and of every recipe with its own layout.
+     *
+     * @since 2.0.0
+     * @param callable(string): string $change Returns the new layout.
+     * @throws \RuntimeException When a template or a recipe could not be saved.
+     * @return void
+     */
+    private static function change_layouts( $change ) {
         // Every layout has to be a template first. Does nothing when that update is done.
         self::move_recipe_layouts_to_templates();
 
@@ -1054,7 +1097,7 @@ class Updates {
         foreach ( Templates::names() as $key => $name ) {
             $key      = (string) $key;
             $template = Templates::is_saved( $key ) ? Templates::get( $key ) : null;
-            $layout   = $template ? Templates::with_units_dropdown( $template['content'] ) : '';
+            $layout   = $template ? $change( $template['content'] ) : '';
             if ( $template && $layout !== $template['content'] && false === Templates::save( $name, $layout, $key ) ) {
                 ++$failed_count;
             }
@@ -1066,7 +1109,7 @@ class Updates {
                 continue;
             }
 
-            $layout = Templates::with_units_dropdown( $recipe_settings['content'] );
+            $layout = $change( $recipe_settings['content'] );
             if ( $layout !== $recipe_settings['content'] ) {
                 $recipe_settings['content'] = $layout;
                 if ( ! update_post_meta( (int) $recipe_id, '_recipe_settings', wp_slash( $recipe_settings ) ) ) {
@@ -1078,10 +1121,6 @@ class Updates {
 
         if ( $failed_count > 0 ) {
             throw new \RuntimeException( sprintf( 'Could not save %d layout(s).', (int) $failed_count ) );
-        }
-
-        if ( ! get_option( Templates::UNITS_OPTION ) && ! update_option( Templates::UNITS_OPTION, '1' ) ) {
-            throw new \RuntimeException( 'Could not save the units dropdown option.' );
         }
     }
 

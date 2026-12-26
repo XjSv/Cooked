@@ -34,6 +34,11 @@ class PostRecipes {
     const META_KEY = '_cooked_parent_post';
 
     /**
+     * Cron event that publishes the recipes of a post on a site with a membership plugin.
+     */
+    const PUBLISH_EVENT = 'cooked_publish_post_recipes';
+
+    /**
      * Registers the routes that create a recipe and list the posts it is in.
      *
      * @return void
@@ -438,7 +443,8 @@ class PostRecipes {
 
     /**
      * Whether the current post shows a draft to everyone who can read the post: a recipe that was
-     * created in it and has never been published.
+     * created in it and has never been published. In a list of posts, the recipe has to be in the post's
+     * own content, because the block can belong to the page with the list.
      *
      * @param int $recipe_id Recipe ID.
      * @return bool
@@ -447,6 +453,11 @@ class PostRecipes {
         $post_id = (int) get_post_meta( $recipe_id, self::META_KEY, true );
         $post    = get_post();
         if ( ! $post_id || ! $post || (int) $post->ID !== $post_id ) {
+            return false;
+        }
+
+        $is_own_page = is_singular() && get_queried_object_id() === $post_id;
+        if ( ! $is_own_page && ! in_array( (int) $recipe_id, \Cooked_Recipes::shown_recipe_ids( $post->post_content ), true ) ) {
             return false;
         }
 
@@ -480,6 +491,23 @@ class PostRecipes {
     }
 
     /**
+     * The draft recipes that were created in a post and that it shows.
+     *
+     * @param \WP_Post $post Post.
+     * @return int[]
+     */
+    private static function own_drafts( $post ) {
+        return array_filter(
+            self::visible_recipe_ids( $post->post_content ),
+            static function ( $recipe_id ) use ( $post ) {
+                // Anyone can put any recipe in a post, so only the post it was created in counts.
+                return (int) get_post_meta( $recipe_id, self::META_KEY, true ) === (int) $post->ID
+                    && 'cp_recipe' === get_post_type( $recipe_id ) && 'draft' === get_post_status( $recipe_id );
+            }
+        );
+    }
+
+    /**
      * Publishes the draft recipes that were created in a post and are still in it, when the post
      * is published. An update of a published post only publishes recipes that are new.
      *
@@ -489,29 +517,48 @@ class PostRecipes {
      * @return void
      */
     public static function publish_with_post( $new_status, $old_status, $post ) {
-        if ( 'publish' !== $new_status || 'cp_recipe' === $post->post_type || ! self::is_open( $post ) ) {
+        if ( 'publish' !== $new_status || 'cp_recipe' === $post->post_type ) {
             return;
         }
 
-        foreach ( self::visible_recipe_ids( $post->post_content ) as $recipe_id ) {
-            // Anyone can put any recipe in a post, so only the post it was created in counts.
-            if ( (int) get_post_meta( $recipe_id, self::META_KEY, true ) !== (int) $post->ID ) {
-                continue;
-            }
-
+        $recipe_ids = self::own_drafts( $post );
+        if ( 'publish' === $old_status ) {
             // A recipe that someone unpublished stays that way when the post is updated.
-            if ( 'publish' === $old_status && ! ( self::is_new( get_post( $recipe_id ) ) && current_user_can( 'publish_post', $recipe_id ) ) ) {
-                continue;
-            }
+            $recipe_ids = array_filter( $recipe_ids, static fn( $recipe_id ) => self::is_new( get_post( $recipe_id ) ) && current_user_can( 'publish_post', $recipe_id ) );
+        }
+        if ( ! $recipe_ids ) {
+            return;
+        }
 
-            if ( 'cp_recipe' === get_post_type( $recipe_id ) && 'draft' === get_post_status( $recipe_id ) ) {
-                wp_update_post(
-                    [
-                        'ID'          => $recipe_id,
-                        'post_status' => 'publish',
-                    ]
-                );
-            }
+        // Categories and membership rules are saved after the post, some of them in another request.
+        if ( \Cooked_Recipes::has_membership_checks() ) {
+            wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::PUBLISH_EVENT, [ $post->ID, array_values( $recipe_ids ) ] );
+            return;
+        }
+
+        self::publish_drafts( $post->ID, $recipe_ids );
+    }
+
+    /**
+     * Publishes draft recipes of a post, when everyone can read that post.
+     *
+     * @param int   $post_id    Post ID.
+     * @param int[] $recipe_ids Recipe IDs.
+     * @return void
+     */
+    public static function publish_drafts( $post_id, $recipe_ids ) {
+        $post = get_post( $post_id );
+        if ( ! $post || ! self::is_open( $post ) ) {
+            return;
+        }
+
+        foreach ( array_intersect( self::own_drafts( $post ), $recipe_ids ) as $recipe_id ) {
+            wp_update_post(
+                [
+                    'ID'          => $recipe_id,
+                    'post_status' => 'publish',
+                ]
+            );
         }
     }
 }

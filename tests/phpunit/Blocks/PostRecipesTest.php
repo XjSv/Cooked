@@ -7,7 +7,7 @@ require_once dirname( __DIR__ ) . '/framework/rest-api.php';
 class PostRecipesTest extends FilterTestCase {
 
     protected function tearDown(): void {
-        unset( $GLOBALS['post'], $GLOBALS['_cooked_test_password_required'], $GLOBALS['_cooked_test_is_singular'], $GLOBALS['_cooked_test_queried_object_id'] );
+        unset( $GLOBALS['post'], $GLOBALS['_cooked_test_password_required'], $GLOBALS['_cooked_test_is_singular'], $GLOBALS['_cooked_test_queried_object_id'], $GLOBALS['_cooked_test_single_events'] );
         parent::tearDown();
     }
 
@@ -24,6 +24,14 @@ class PostRecipesTest extends FilterTestCase {
         }
 
         return $GLOBALS['_cooked_test_posts'][ $id ];
+    }
+
+    /** The test functions of WooCommerce Memberships always exist, so recipes are published by an event. */
+    private function change_status( $new_status, $old_status, $post ) {
+        PostRecipes::publish_with_post( $new_status, $old_status, $post );
+        foreach ( $GLOBALS['_cooked_test_single_events'] ?? [] as list( , $args ) ) {
+            PostRecipes::publish_drafts( ...$args );
+        }
     }
 
     /** @dataProvider needed_capabilities */
@@ -139,35 +147,22 @@ class PostRecipesTest extends FilterTestCase {
         foreach ( [ 11, 12, 13, 14, 15 ] as $id ) {
             $content .= '<!-- wp:cooked/recipe {"id":' . $id . '} /-->';
         }
-        PostRecipes::publish_with_post( 'publish', 'future', $this->add_post( 5, 'post', 'publish', null, $content ) );
+        $this->change_status( 'publish', 'future', $this->add_post( 5, 'post', 'publish', null, $content ) );
 
         $this->assertEqualsCanonicalizing( [ 11, 17, 18 ], array_column( $GLOBALS['_cooked_test_updated_posts'], 'ID' ) );
         $this->assertSame( [ 'publish', 'publish', 'publish' ], array_column( $GLOBALS['_cooked_test_updated_posts'], 'post_status' ) );
     }
 
     /** @dataProvider restricted_posts */
-    public function test_a_post_that_is_not_open_to_everyone_keeps_its_recipe_a_draft( $post_fields, $members_only = false ) {
+    public function test_a_post_that_is_not_open_to_everyone_keeps_its_recipe_a_draft( $post_fields ) {
         $this->add_post( 11, 'cp_recipe', 'draft', 5 );
         $post = $this->add_post( 5, 'post', 'publish', null, '<!-- wp:cooked/recipe {"id":11} /-->' );
         foreach ( $post_fields as $name => $value ) {
             $post->$name = $value;
         }
-        if ( $members_only ) {
-            $GLOBALS['_cooked_test_current_user_can'] = function () {
-                return false;
-            };
-            add_filter(
-                'cooked_membership_restricted',
-                function ( $restricted, $checked ) {
-                    return 5 === $checked->ID;
-                },
-                10,
-                2
-            );
-        }
 
         foreach ( [ 'draft', 'publish' ] as $old_status ) {
-            PostRecipes::publish_with_post( $post->post_status, $old_status, $post );
+            $this->change_status( $post->post_status, $old_status, $post );
         }
 
         $this->assertSame( [], $GLOBALS['_cooked_test_updated_posts'] );
@@ -177,8 +172,55 @@ class PostRecipesTest extends FilterTestCase {
         return [
             'password' => [ [ 'post_password' => 'x' ] ],
             'private'  => [ [ 'post_status' => 'private' ] ],
-            'members'  => [ [], true ],
         ];
+    }
+
+    /** @dataProvider membership_rules */
+    public function test_with_a_membership_plugin_recipes_are_published_once_everything_is_saved( $restricted_afterwards ) {
+        $this->add_post( 11, 'cp_recipe', 'draft', 5 );
+        $this->add_post( 12, 'cp_recipe', 'draft', 6 );
+        $post = $this->add_post( 5, 'post', 'publish', null, '<!-- wp:cooked/recipe {"id":11} /--><!-- wp:cooked/recipe {"id":12} /-->' );
+
+        $restricted = false;
+        add_filter(
+            'cooked_membership_restricted',
+            function () use ( &$restricted ) {
+                return $restricted;
+            }
+        );
+        PostRecipes::publish_with_post( 'publish', 'draft', $post );
+
+        $this->assertSame( [], $GLOBALS['_cooked_test_updated_posts'] );
+        $this->assertSame( [ [ PostRecipes::PUBLISH_EVENT, [ 5, [ 11 ] ] ] ], $GLOBALS['_cooked_test_single_events'] );
+
+        // The categories or the rules of the post are saved now.
+        $restricted                               = $restricted_afterwards;
+        $GLOBALS['_cooked_test_current_user_can'] = function () {
+            return false;
+        };
+        PostRecipes::publish_drafts( 5, [ 11, 12 ] );
+
+        $this->assertSame( $restricted_afterwards ? [] : [ 11 ], array_column( $GLOBALS['_cooked_test_updated_posts'], 'ID' ) );
+    }
+
+    public static function membership_rules() {
+        return [
+            'members only' => [ true ],
+            'open'         => [ false ],
+        ];
+    }
+
+    public function test_a_post_that_changed_before_the_event_ran_does_not_publish_its_recipe() {
+        $this->add_post( 11, 'cp_recipe', 'draft', 5 );
+
+        PostRecipes::publish_drafts( 5, [ 11 ] );
+        $post = $this->add_post( 5, 'post', 'publish', null, 'No recipe' );
+        PostRecipes::publish_drafts( 5, [ 11 ] );
+        $post->post_content = '<!-- wp:cooked/recipe {"id":11} /-->';
+        $post->post_status  = 'draft';
+        PostRecipes::publish_drafts( 5, [ 11 ] );
+
+        $this->assertSame( [], $GLOBALS['_cooked_test_updated_posts'] );
     }
 
     /** @dataProvider references_without_content */
@@ -186,7 +228,7 @@ class PostRecipesTest extends FilterTestCase {
         $this->add_post( 11, 'cp_recipe', 'draft', 5 );
         $GLOBALS['_cooked_test_post_meta'][11]['_recipe_settings'] = [ 'directions' => [ 'd1' => [ 'content' => 'Mix.' ] ] ];
 
-        PostRecipes::publish_with_post( 'publish', 'draft', $this->add_post( 5, 'post', 'publish', null, $content ) );
+        $this->change_status( 'publish', 'draft', $this->add_post( 5, 'post', 'publish', null, $content ) );
 
         $this->assertSame( [], $GLOBALS['_cooked_test_updated_posts'] );
     }
@@ -207,7 +249,7 @@ class PostRecipesTest extends FilterTestCase {
             return 'publish_post' !== $capability || $can_publish;
         };
 
-        PostRecipes::publish_with_post( 'publish', 'publish', $this->add_post( 5, 'post', 'publish', null, '<!-- wp:cooked/recipe {"id":11} /-->' ) );
+        $this->change_status( 'publish', 'publish', $this->add_post( 5, 'post', 'publish', null, '<!-- wp:cooked/recipe {"id":11} /-->' ) );
 
         $this->assertSame( $published ? [ 11 ] : [], array_column( $GLOBALS['_cooked_test_updated_posts'], 'ID' ) );
     }
@@ -226,7 +268,7 @@ class PostRecipesTest extends FilterTestCase {
         foreach ( $recipe_fields as $name => $value ) {
             $recipe->$name = $value;
         }
-        $GLOBALS['post']                           = $this->add_post( $post_id, 'post', 'publish' );
+        $GLOBALS['post']                           = $this->add_post( $post_id, 'post', 'publish', null, '<!-- wp:cooked/recipe {"id":11} /-->' );
         $GLOBALS['_cooked_test_current_user_can']  = function () {
             return false;
         };
@@ -246,12 +288,29 @@ class PostRecipesTest extends FilterTestCase {
         ];
     }
 
+    public function test_a_list_of_posts_shows_only_drafts_from_the_content_of_each_post() {
+        $this->add_post( 11, 'cp_recipe', 'draft', 5 );
+        $GLOBALS['post']                           = $this->add_post( 5, 'post', 'publish', null, 'No recipe' );
+        $GLOBALS['_cooked_test_is_singular']       = true;
+        $GLOBALS['_cooked_test_queried_object_id'] = 6;
+
+        $this->assertFalse( PostRecipes::shows_draft( 11 ) );
+
+        $GLOBALS['post']->post_content = '<!-- wp:cooked/recipe-ingredients {"id":11} /-->';
+        $this->assertTrue( PostRecipes::shows_draft( 11 ) );
+
+        // On its own page, the recipe can also come from a synced pattern.
+        $GLOBALS['post']->post_content             = '<!-- wp:block {"ref":7} /-->';
+        $GLOBALS['_cooked_test_queried_object_id'] = 5;
+        $this->assertTrue( PostRecipes::shows_draft( 11 ) );
+    }
+
     /** @dataProvider other_status_changes */
     public function test_other_status_changes_leave_the_recipe_alone( $new_status, $old_status ) {
         $this->add_post( 11, 'cp_recipe', 'draft', 5 );
         $post = $this->add_post( 5, 'post', $new_status, null, '<!-- wp:cooked/recipe {"id":11} /-->' );
 
-        PostRecipes::publish_with_post( $new_status, $old_status, $post );
+        $this->change_status( $new_status, $old_status, $post );
 
         $this->assertSame( [], $GLOBALS['_cooked_test_updated_posts'] );
     }

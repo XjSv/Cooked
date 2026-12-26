@@ -215,6 +215,26 @@ test.describe('Recipes created in a post', () => {
     await expect(page.locator('.cooked-recipe-embed')).toContainText('flour');
   });
 
+  test('a Query Loop in another post does not show the draft', async ({ page }) => {
+    const { postId, recipeId } = draftWithRecipe(author);
+    const title = `E2E loop item ${postId}`;
+    const query = JSON.stringify({ queryId: 1, query: { perPage: 2, postType: 'post', search: title, inherit: false } });
+    const loop = `<!-- wp:query ${query} --><div class="wp-block-query"><!-- wp:post-template --><!-- wp:post-title /-->${block(recipeId)}<!-- /wp:post-template --></div><!-- /wp:query -->`;
+
+    // The author took the recipe out of the post, so it was not published with it.
+    const [, recipe, listing] = rest([
+      savePost(author, postId, { title, content: '<!-- wp:paragraph --><p>No recipe</p><!-- /wp:paragraph -->', status: 'publish' }),
+      readRecipe(admin, recipeId),
+      { user: contributor, method: 'POST', route: '/wp/v2/posts', params: { title: 'E2E listing', status: 'draft', content: loop } },
+      savePost(admin, '@2@', { status: 'publish' }),
+    ]);
+    expect(recipe.data.status).toBe('draft');
+
+    await page.goto(`/?p=${listing.data.id}`);
+    await expect(page.locator('.wp-block-post-title', { hasText: title })).toBeVisible();
+    await expect(page.locator('.cooked-recipe-embed', { hasText: 'flour' })).toHaveCount(0);
+  });
+
   test('the posts that show a recipe are found by its exact ID', () => {
     const { postId, recipeId } = draftWithRecipe(admin);
     const content = [

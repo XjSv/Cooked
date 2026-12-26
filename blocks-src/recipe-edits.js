@@ -21,8 +21,6 @@ const BLOCKS = [
     'cooked/recipe-notes',
     'cooked/recipe-gallery',
 ];
-// Whoever publishes a post with one of these can see that there is a recipe in it.
-const MAIN_BLOCKS = [ 'cooked/recipe', 'cooked/recipe-ingredients', 'cooked/recipe-directions' ];
 const EDITOR = 'core/editor';
 const DRAFTS = [ 'draft', 'auto-draft' ];
 
@@ -139,20 +137,27 @@ export const useIsFirstOfRecipe = ( clientId, id ) =>
 
 /**
  * Whether the post shows a recipe in full, or with its ingredients or directions. Without them, the
- * server does not publish the recipe with the post.
+ * server does not publish the recipe with the post. An empty list does not count.
  *
- * @param {number|undefined} id Recipe ID.
+ * @param {number|undefined} id       Recipe ID.
+ * @param {Object|undefined} settings Saved settings of the recipe, for one that is not loaded into the form.
  * @return {boolean} Whether it does.
  */
-export const useHasMainBlock = ( id ) =>
-    useSelect(
+export function useHasMainBlock( id, settings ) {
+    const recipe = useSyncExternalStore( subscribe, () => recipes.get( id ) );
+
+    return useSelect(
         ( selectStore ) => {
             const blockEditor = selectStore( blockEditorStore );
+            const names = recipeBlocks( blockEditor, id ).map( ( clientId ) => blockEditor.getBlockName( clientId ) );
+            const current = recipe ? merge( recipe.original, findEdits( blockEditor, id ) ).cooked_recipe : settings;
+            const showsList = ( list ) => names.includes( `cooked/recipe-${ list }` ) && !! current?.[ list ]?.some( ( row ) => ! isEmptyRow( row ) );
 
-            return recipeBlocks( blockEditor, id ).some( ( clientId ) => MAIN_BLOCKS.includes( blockEditor.getBlockName( clientId ) ) );
+            return names.includes( 'cooked/recipe' ) || [ 'ingredients', 'directions' ].some( showsList );
         },
-        [ id ]
+        [ id, recipe, settings ]
     );
+}
 
 /**
  * Whether a recipe has changes that are not saved yet.
@@ -307,6 +312,7 @@ addFilter( 'editor.preSavePost', 'cooked/save-recipes', async ( edits, options )
     return edits;
 } );
 
+// After WordPress has saved the meta boxes, which can decide who can read the post.
 addAction( 'editor.savePost', 'cooked/refresh-recipes', () => {
     const inPost = loadedRecipesInPost();
 
@@ -324,4 +330,4 @@ addAction( 'editor.savePost', 'cooked/refresh-recipes', () => {
             dispatch( EDITOR ).editPost( { content: ( { blocks = [] } ) => serialize( blocks ) }, { undoIgnore: true } );
         }
     } );
-} );
+}, 20 );

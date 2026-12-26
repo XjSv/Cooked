@@ -315,6 +315,25 @@ test.describe('Recipe form in a post', () => {
     await expect(canvas.getByText('This recipe is public')).toBeVisible();
   });
 
+  test('says that a recipe without ingredients in its block stays in the post', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    const { canvas, recipeId } = await newPostWithRecipe(page);
+    await expect(canvas.getByText('saved and published together')).toBeVisible();
+
+    await page.evaluate((id) => {
+      const { data, blocks } = (window as any).wp;
+      const [recipe] = data.select('core/block-editor').getBlocks();
+      data.dispatch('core/block-editor').replaceBlock(recipe.clientId, blocks.createBlock('cooked/recipe-ingredients', { id }));
+    }, recipeId);
+    await expect(canvas.getByText('only this post shows it')).toBeVisible();
+
+    await toolbar(page, 'Edit');
+    await canvas.getByRole('button', { name: 'Add Ingredient', exact: true }).click();
+    await expect(canvas.getByText('only this post shows it')).toBeVisible();
+    await canvas.getByRole('group', { name: 'Ingredients: row 1' }).getByLabel('Item').fill('flour');
+    await expect(canvas.getByText('saved and published together')).toBeVisible();
+  });
+
   test('says where else a recipe is used, and a copy takes the unsaved changes along', async ({ adminContext }) => {
     const recipeId = create('cp_recipe', 'publish');
     storeSettings(recipeId, { ...SETTINGS, notes: 'Back\\slash' });

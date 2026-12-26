@@ -1425,6 +1425,11 @@ function wp_schedule_event( $timestamp, $recurrence, $hook, $args = [] ) {
     return true;
 }
 
+function wp_schedule_single_event( $timestamp, $hook, $args = [] ) {
+    $GLOBALS['_cooked_test_single_events'][] = [ $hook, $args ];
+    return true;
+}
+
 function wp_next_scheduled( $hook, $args = [] ) {
     return $GLOBALS['_cooked_test_cron'][ get_current_blog_id() ][ $hook ][0] ?? false;
 }

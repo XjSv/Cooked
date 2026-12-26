@@ -81,7 +81,6 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
     const post = useEditedPost( clientId );
     const viewed = useRecipe( id );
     const isFirst = useIsFirstOfRecipe( clientId, id );
-    const hasMainBlock = useHasMainBlock( id );
     const isRestrictedPost = useIsRestrictedPost();
     const { __unstableMarkNextChangeAsNotPersistent: skipUndoStep } = useDispatch( blockEditorStore );
     const canCreateHere = canCreate && post.id && Form;
@@ -115,6 +114,7 @@ export default function RecipeEdit( { name, title, attributes, setAttributes, cl
         [ id, post.id ]
     );
     const recipe = editable ?? viewed;
+    const hasMainBlock = useHasMainBlock( id, editable?.cooked_recipe );
 
     const blockProps = usePreviewProps( content );
 

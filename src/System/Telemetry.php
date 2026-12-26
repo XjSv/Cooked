@@ -165,7 +165,7 @@ class Telemetry {
         }
 
         // A staging copy has the live site's ID, and its report would replace the live one.
-        if ( 'production' !== wp_get_environment_type() ) {
+        if ( ! self::is_production() ) {
             return;
         }
 
@@ -251,12 +251,18 @@ class Telemetry {
      * @return string HTML.
      */
     public static function description() {
-        return sprintf(
+        $description = sprintf(
             /* translators: 1: address the reports are sent to, 2: privacy policy link */
             __( 'Help us decide what to work on next. Once a week, Cooked sends an anonymous report to %1$s: software versions, whether you use Basil, Elementor and multisite, site language, server type, a rough number of recipes, which Cooked Pro features are on, and a random ID. It never contains your site address, email, recipes or license key. Off unless you turn it on, and you can turn it off at any time. %2$s', 'cooked' ),
             (string) wp_parse_url( self::ENDPOINT, PHP_URL_HOST ),
             '<a href="' . esc_url( self::PRIVACY_URL ) . '" target="_blank" rel="noopener noreferrer">' . __( 'Privacy policy', 'cooked' ) . '</a>'
         );
+        if ( ! self::is_production() ) {
+            /* translators: %s: WordPress environment type, e.g. "staging" */
+            $description .= '<br>' . sprintf( __( 'This site is not live (its environment type is "%s"), so nothing is sent from it now.', 'cooked' ), wp_get_environment_type() );
+        }
+
+        return $description;
     }
 
     /**
@@ -271,12 +277,13 @@ class Telemetry {
     }
 
     /**
-     * Whether to ask: once there is a recipe, on Cooked's screens, until the site has answered.
+     * Whether to ask: once there is a recipe, on Cooked's screens of a production site, until the site has answered.
      *
      * @return bool
      */
     public static function should_prompt() {
-        return current_user_can( 'edit_cooked_settings' )
+        return self::is_production()
+            && current_user_can( 'edit_cooked_settings' )
             && SetupWizard::is_cooked_screen()
             // The setup wizard asks too.
             && ! SetupWizard::is_pending()
@@ -341,6 +348,15 @@ class Telemetry {
             update_option( 'cooked_settings', [ self::SETTING => [ 'enabled' ] ] );
         }
         self::mark_answered();
+    }
+
+    /**
+     * Whether this is a live site, not a staging, development or local one.
+     *
+     * @return bool
+     */
+    private static function is_production() {
+        return 'production' === wp_get_environment_type();
     }
 
     /**

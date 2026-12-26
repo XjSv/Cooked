@@ -279,6 +279,19 @@ class TelemetryTest extends FilterTestCase {
         $this->assertFalse( wp_next_scheduled( Telemetry::EVENT ) );
     }
 
+    /** @dataProvider other_environments */
+    public function test_only_a_production_site_is_asked( $environment ) {
+        $live = Telemetry::description();
+
+        $GLOBALS['_cooked_test_environment_type'] = $environment;
+        $this->assertFalse( Telemetry::should_prompt() );
+        $this->assertStringContainsString( $environment, substr( Telemetry::description(), strlen( $live ) ) );
+
+        $GLOBALS['_cooked_test_environment_type'] = 'production';
+        $this->assertTrue( Telemetry::should_prompt() );
+        $this->assertSame( $live, Telemetry::description() );
+    }
+
     public function test_saying_yes_to_the_prompt_opts_in() {
         update_option( 'cooked_settings', [ 'carb_format' => 'net' ] );
         Telemetry::answer( true );

@@ -131,7 +131,7 @@ test('usage data is off until it is ticked, and off again when unticked', async 
   expect(telemetryId()).toBe('');
 });
 
-test('a closed wizard stays closed, and the usage data question comes once', async ({ adminContext }) => {
+test('a closed wizard stays closed, and a live site gets the usage data question once', async ({ adminContext }) => {
   const page = await adminContext.newPage();
   await page.goto('/wp-admin/edit.php?post_type=cp_recipe');
   await expect(page.locator('.cooked-telemetry-prompt')).toHaveCount(0);
@@ -139,6 +139,12 @@ test('a closed wizard stays closed, and the usage data question comes once', asy
 
   await expect(page.getByText('Finish setting up Cooked')).toHaveCount(0);
   expect(wizardState().status).toBe('dismissed');
+
+  // wp-env is a "local" site.
+  if (wpCliArgs(['eval', 'echo wp_get_environment_type();']) !== 'production') {
+    await expect(page.locator('.cooked-telemetry-prompt')).toHaveCount(0);
+    return;
+  }
 
   await expect(page.locator('.cooked-telemetry-prompt')).toBeVisible();
   await expectAccessible(page, { include: ['.cooked-telemetry-prompt'] });

@@ -1400,10 +1400,14 @@ function wp_get_current_user() {
     ];
 }
 
-function wp_parse_id_list( $input_list ) {
-    $list = is_array( $input_list ) ? array_filter( $input_list, 'is_scalar' ) : preg_split( '/[\s,]+/', $input_list, -1, PREG_SPLIT_NO_EMPTY );
-    return array_unique( array_map( 'absint', $list ) );
+function wp_parse_list( $input_list ) {
+    return is_array( $input_list ) ? array_filter( $input_list, 'is_scalar' ) : preg_split( '/[\s,]+/', $input_list, -1, PREG_SPLIT_NO_EMPTY );
 }
+
+function wp_parse_id_list( $input_list ) {
+    return array_unique( array_map( 'absint', wp_parse_list( $input_list ) ) );
+}
+
 function wp_parse_url( $url, $component = -1 ) {
     return parse_url( $url, $component );
 }

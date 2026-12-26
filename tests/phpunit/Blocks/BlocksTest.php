@@ -174,10 +174,12 @@ class BlocksTest extends FilterTestCase {
             'modern details'     => [ 'details', [ 'details' => [ 'servings' ], 'look' => 'modern' ], '[cooked-info include="servings" style="modern" id="41"]' ],
             'step photos'        => [ 'directions', [ 'numbers' => true, 'media' => 'right', 'mediaToggle' => true, 'look' => 'modern' ], '[cooked-directions numbers="true" show_header="false" style="modern" media="right" media_toggle="true" id="41"]' ],
             'chosen tiles'       => [ 'nutrition', [ 'display' => 'tiles', 'tiles' => [ 'calories', 'sugars"]' ], 'fullLabel' => false ], '[cooked-nutrition style="tiles" show="calories,sugars" full_label="false" id="41"]' ],
+            'tiles as text'      => [ 'nutrition', [ 'display' => 'tiles', 'tiles' => 'calories,sugars' ], '[cooked-nutrition style="tiles" show="calories,sugars" id="41"]' ],
             'no tiles'           => [ 'nutrition', [ 'display' => 'tiles', 'tiles' => [], 'fullLabel' => true ], '[cooked-nutrition style="tiles" show="none" id="41"]' ],
             'ingredients'   => [ 'ingredients', [ 'checkboxes' => true, 'showHeading' => false ], '[cooked-ingredients checkboxes="true" show_header="false" id="41"]' ],
             'directions'    => [ 'directions', [ 'numbers' => false, 'showHeading' => true ], '[cooked-directions numbers="false" show_header="true" id="41"]' ],
             'details'       => [ 'details', [ 'details' => [ 'servings', 'prep_time' ] ], '[cooked-info include="servings,prep_time" id="41"]' ],
+            'details as text' => [ 'details', [ 'details' => 'servings,prep_time' ], '[cooked-info include="servings,prep_time" id="41"]' ],
             'nutrition'     => [ 'nutrition', [ 'display' => 'label' ], '[cooked-nutrition id="41"]' ],
             'tiles'         => [ 'nutrition', [ 'display' => 'tiles' ], '[cooked-nutrition style="tiles" id="41"]' ],
             'notes'         => [ 'notes', [ 'showHeading' => true ], '[cooked-notes show_header="true" id="41"]' ],
@@ -249,6 +251,7 @@ class BlocksTest extends FilterTestCase {
             'card'            => [ 'recipe-card', [ 'id' => 41, 'style' => 'modern', 'showExcerpt' => false ], 'cooked-recipe-card', [ 'id' => 41, 'style' => 'modern', 'width' => '', 'hide_excerpt' => 'true' ] ],
             'newest'          => [ 'recipe-list', [], 'cooked-recipe-list', [ 'recipes' => '', 'orderby' => 'date', 'show' => 5, 'width' => '' ] ],
             'chosen'          => [ 'recipe-list', [ 'recipes' => [ 42, 41 ], 'showAuthor' => false ], 'cooked-recipe-list', [ 'recipes' => '42,41', 'orderby' => 'date', 'show' => 5, 'width' => '', 'hide_author' => 'true' ] ],
+            'chosen as text'  => [ 'recipe-list', [ 'recipes' => '42,41' ], 'cooked-recipe-list', [ 'recipes' => '42,41', 'orderby' => 'date', 'show' => 5, 'width' => '' ] ],
             'browse'          => [ 'browse', [], 'cooked-browse', $browse ],
             'browse in order' => [ 'browse', [ 'category' => 7, 'sort' => 'title_asc', 'showExcerpt' => false ], 'cooked-browse', [ 'category' => 7, 'orderby' => 'title', 'order' => 'asc', 'hide_sorting' => 'true', 'hide_excerpt' => 'true' ] + $browse ],
             'search'          => [ 'search', [ 'inlineFilters' => true ], 'cooked-search', [ 'inline_browse' => 'true' ] + $search ],
@@ -256,6 +259,7 @@ class BlocksTest extends FilterTestCase {
             'categories'      => [ 'categories', [ 'style' => 'list', 'childOf' => 7, 'showEmpty' => true ], 'cooked-categories', [ 'style' => 'list', 'child_of' => 7, 'hide_empty' => 'false' ] ],
             'related'         => [ 'related-recipes', [ 'id' => 41 ], 'cooked-related-recipes', [ 'id' => 41, 'include_ids' => '', 'limit' => 4, 'columns' => 2 ] ],
             'related options' => [ 'related-recipes', [ 'id' => 41, 'title' => '', 'include' => [ 42 ], 'match' => [ 'categories', 'tags', 'diets' ] ], 'cooked-related-recipes', [ 'id' => 41, 'title' => '', 'include_ids' => '42', 'limit' => 4, 'columns' => 2, 'match_cuisines' => 'false', 'match_cooking_methods' => 'false' ] ],
+            'related as text' => [ 'related-recipes', [ 'id' => 41, 'include' => '42,43', 'match' => 'categories,tags,diets' ], 'cooked-related-recipes', [ 'id' => 41, 'include_ids' => '42,43', 'limit' => 4, 'columns' => 2, 'match_cuisines' => 'false', 'match_cooking_methods' => 'false' ] ],
         ];
     }
 

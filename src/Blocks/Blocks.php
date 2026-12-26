@@ -174,7 +174,7 @@ class Blocks {
      */
     public static function render_recipe_details( $attributes ) {
         // Without any, the shortcode would show all of them.
-        $details = array_map( 'sanitize_key', (array) ( $attributes['details'] ?? [] ) );
+        $details = array_map( 'sanitize_key', wp_parse_list( $attributes['details'] ?? [] ) );
         if ( ! $details ) {
             return '';
         }
@@ -194,7 +194,7 @@ class Blocks {
             $options['style'] = 'tiles';
             if ( isset( $attributes['tiles'] ) ) {
                 // An empty list would show the usual numbers.
-                $options['show'] = $attributes['tiles'] ? implode( ',', array_map( 'sanitize_key', (array) $attributes['tiles'] ) ) : 'none';
+                $options['show'] = $attributes['tiles'] ? implode( ',', array_map( 'sanitize_key', wp_parse_list( $attributes['tiles'] ) ) ) : 'none';
             }
             if ( ! ( $attributes['fullLabel'] ?? true ) ) {
                 $options['full_label'] = 'false';
@@ -308,7 +308,7 @@ class Blocks {
      */
     public static function render_recipe_list( $attributes ) {
         $atts = [
-            'recipes' => implode( ',', array_map( 'intval', $attributes['recipes'] ?? [] ) ),
+            'recipes' => implode( ',', wp_parse_id_list( $attributes['recipes'] ?? [] ) ),
             'orderby' => $attributes['orderby'] ?? 'date',
             'show'    => max( 1, (int) ( $attributes['show'] ?? 5 ) ),
             'width'   => $attributes['width'] ?? '',
@@ -394,7 +394,7 @@ class Blocks {
 
         $atts = [
             'id'          => $recipe_id,
-            'include_ids' => implode( ',', array_map( 'intval', $attributes['include'] ?? [] ) ),
+            'include_ids' => implode( ',', wp_parse_id_list( $attributes['include'] ?? [] ) ),
             'limit'       => (int) ( $attributes['limit'] ?? 4 ),
             'columns'     => (int) ( $attributes['columns'] ?? 2 ),
         ] + self::hidden_parts( $attributes, [ 'image', 'excerpt', 'author' ] );
@@ -402,7 +402,7 @@ class Blocks {
         if ( isset( $attributes['title'] ) ) {
             $atts['title'] = $attributes['title'];
         }
-        foreach ( array_diff( array_keys( self::RELATED_TAXONOMIES ), $attributes['match'] ?? array_keys( self::RELATED_TAXONOMIES ) ) as $name ) {
+        foreach ( array_diff( array_keys( self::RELATED_TAXONOMIES ), wp_parse_list( $attributes['match'] ?? array_keys( self::RELATED_TAXONOMIES ) ) ) as $name ) {
             $atts[ 'match_' . $name ] = 'false';
         }
 

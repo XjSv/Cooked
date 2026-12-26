@@ -107,6 +107,7 @@ Site at port 8888, tests at 8889.
 
 **DDEV** — Requires [DDEV](https://ddev.com) installed.
 First time: run `bun run init:ddev` (creates `wordpress/` and `.ddev/`, installs WP, activates Cooked; credentials and URL are printed).
+It also copies `ddev.example.yaml` to `.ddev/config.dev.yaml`, which runs `composer install` and installs Bun in the container on each start. For a project you already have, copy the file yourself and run `ddev restart`.
 Then use `bun run start:ddev` to start and `bun run launch:ddev` to open wp-admin.
 Stop with `bun run stop:ddev`, full remove with `bun run destroy:ddev`.
 ``` bash

@@ -37,6 +37,7 @@ notes
 *.map
 /build
 /scripts
+/ddev.example.yaml
 /gulpfile.js
 /readme.md
 /CONTRIBUTING.md

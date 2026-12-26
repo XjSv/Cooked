@@ -1,0 +1,7 @@
+# Extra DDEV settings for local development.
+# "bun run init:ddev" copies this file to .ddev/config.dev.yaml. For a project you already have, copy it there yourself and run "ddev restart".
+
+hooks:
+    post-start:
+        - composer: install
+        - exec: command -v bun >/dev/null || npm install -g bun

@@ -1248,6 +1248,10 @@ function wp_suspend_cache_addition( $suspend = null ) {
 }
 
 function wp_reset_query() {}
+function setup_postdata( $post ) {
+    $GLOBALS['id'] = $post->ID;
+    return true;
+}
 
 function wp_generate_password( $length = 12, $special_chars = true, $extra_special_chars = false ) {
     return substr( bin2hex( random_bytes( (int) $length ) ), 0, (int) $length );

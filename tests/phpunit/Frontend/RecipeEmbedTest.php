@@ -110,6 +110,42 @@ class RecipeEmbedTest extends FilterTestCase {
         $this->assertSame( '', RecipeEmbed::render_part( 41, 'cooked-notes', [], true ) );
     }
 
+    /**
+     * @dataProvider embeds_in_a_loop
+     */
+    public function test_an_embed_leaves_the_post_of_the_loop_around_it( $embed ) {
+        $main     = new WP_Post();
+        $main->ID = 7;
+        $item     = new WP_Post();
+        $item->ID = 8;
+
+        $GLOBALS['wp_query']                  = new WP_Query();
+        $GLOBALS['wp_query']->post            = $main;
+        $GLOBALS['post']                      = $item;
+        $GLOBALS['id']                        = 8;
+        $GLOBALS['_cooked_test_do_shortcode'] = function ( $content ) {
+            $GLOBALS['id'] = 7;
+            wp_reset_postdata();
+            return $content;
+        };
+
+        try {
+            $embed();
+            $this->assertSame( $item, $GLOBALS['post'] );
+            $this->assertSame( 8, $GLOBALS['id'] );
+        } finally {
+            unset( $GLOBALS['post'], $GLOBALS['id'], $GLOBALS['_cooked_test_do_shortcode'] );
+        }
+    }
+
+    public static function embeds_in_a_loop() {
+        return [
+            'full recipe'    => [ fn() => RecipeEmbed::render( 41 ) ],
+            'missing recipe' => [ fn() => RecipeEmbed::render( 999 ) ],
+            'part'           => [ fn() => RecipeEmbed::render_part( 41, 'cooked-info', [] ) ],
+        ];
+    }
+
     public function test_a_preview_ends_with_the_recipe() {
         $inside = null;
         $this->with_filter(

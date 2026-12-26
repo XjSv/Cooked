@@ -553,12 +553,48 @@ class PostRecipes {
         }
 
         foreach ( array_intersect( self::own_drafts( $post ), $recipe_ids ) as $recipe_id ) {
+            $recipe = get_post( $recipe_id );
+            if ( $recipe ) {
+                self::publish_draft( $recipe );
+            }
+        }
+    }
+
+    /**
+     * Publishes a draft recipe and keeps its text as it is stored. WordPress would remove HTML that the
+     * current user may not add, and WP-Cron has no user. wp_publish_post() sets no slug and no date.
+     *
+     * @param \WP_Post $recipe Recipe.
+     * @return void
+     */
+    private static function publish_draft( $recipe ) {
+        $stored = wp_slash(
+            [
+                'post_title'   => $recipe->post_title,
+                'post_content' => $recipe->post_content,
+                'post_excerpt' => $recipe->post_excerpt,
+            ]
+        );
+        // Only for this save: another plugin can save the recipe again while it is published.
+        $keep = static function ( $data, $postarr ) use ( $recipe, $stored, &$keep ) {
+            if ( (int) ( $postarr['ID'] ?? 0 ) !== (int) $recipe->ID ) {
+                return $data;
+            }
+            remove_filter( 'wp_insert_post_data', $keep, 1 );
+
+            return array_merge( $data, $stored );
+        };
+        add_filter( 'wp_insert_post_data', $keep, 1, 2 );
+
+        try {
             wp_update_post(
                 [
-                    'ID'          => $recipe_id,
+                    'ID'          => $recipe->ID,
                     'post_status' => 'publish',
                 ]
             );
+        } finally {
+            remove_filter( 'wp_insert_post_data', $keep, 1 );
         }
     }
 }

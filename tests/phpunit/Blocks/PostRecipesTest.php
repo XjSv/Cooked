@@ -16,7 +16,9 @@ class PostRecipesTest extends FilterTestCase {
             'ID'           => $id,
             'post_type'    => $type,
             'post_status'  => $status,
+            'post_title'   => '',
             'post_content' => $content,
+            'post_excerpt' => '',
             'post_date_gmt' => '0000-00-00 00:00:00',
         ];
         if ( null !== $parent ) {
@@ -221,6 +223,39 @@ class PostRecipesTest extends FilterTestCase {
         PostRecipes::publish_drafts( 5, [ 11 ] );
 
         $this->assertSame( [], $GLOBALS['_cooked_test_updated_posts'] );
+    }
+
+    public function test_publishing_keeps_html_that_the_current_user_may_not_add() {
+        $recipe               = $this->add_post( 11, 'cp_recipe', 'draft', 5, '<p>Mix \\ stir.</p><iframe src="https://example.com/"></iframe>' );
+        $recipe->post_title   = 'Soup <span class="new">new</span>';
+        $recipe->post_excerpt = '<p>One<br>two</p>';
+        $this->add_post( 5, 'post', 'publish', null, '<!-- wp:cooked/recipe {"id":11} /-->' );
+
+        $saved    = [];
+        $filtered = wp_slash( [ 'post_title' => 'Soup new', 'post_content' => '<p>Mix \\ stir.</p>', 'post_excerpt' => 'One two', 'post_status' => 'publish' ] );
+        $GLOBALS['_cooked_test_on_update_post'] = function () use ( &$saved, $filtered ) {
+            // A post that another plugin saves first, the recipe, and a second save of the recipe.
+            foreach ( [ 12, 11, 11 ] as $id ) {
+                $saved[] = wp_unslash( apply_filters( 'wp_insert_post_data', $filtered, [ 'ID' => $id ] ) );
+            }
+        };
+        PostRecipes::publish_drafts( 5, [ 11 ] );
+        unset( $GLOBALS['_cooked_test_on_update_post'] );
+
+        $kept = [ 'post_title' => $recipe->post_title, 'post_content' => $recipe->post_content, 'post_excerpt' => $recipe->post_excerpt, 'post_status' => 'publish' ];
+        $this->assertSame( [ wp_unslash( $filtered ), $kept, wp_unslash( $filtered ) ], $saved );
+    }
+
+    public function test_a_recipe_that_could_not_be_published_leaves_no_filter_behind() {
+        $this->add_post( 11, 'cp_recipe', 'draft', 5, 'Old' );
+        foreach ( [ 'post_title', 'post_excerpt' ] as $field ) {
+            $GLOBALS['_cooked_test_posts'][11]->$field = 'Old';
+        }
+        $this->add_post( 5, 'post', 'publish', null, '<!-- wp:cooked/recipe {"id":11} /-->' );
+
+        PostRecipes::publish_drafts( 5, [ 11 ] );
+
+        $this->assertSame( [ 'post_content' => 'New' ], apply_filters( 'wp_insert_post_data', [ 'post_content' => 'New' ], [ 'ID' => 11 ] ) );
     }
 
     /** @dataProvider references_without_content */

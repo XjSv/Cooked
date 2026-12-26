@@ -174,11 +174,16 @@ test.describe('Recipes created in a post', () => {
     const [post, before] = rest([savePost(author, postId, { status: 'future', date_gmt: date }), readRecipe(admin, recipeId)]);
     expect([post.data.status, before.data.status]).toEqual(['future', 'draft']);
 
+    // HTML that only an administrator may add stays in the recipe.
+    const content = '<p>Mix.</p><iframe src="https://example.com/"></iframe>';
+    wpCliArgs(['eval', `kses_remove_filters(); wp_update_post(array('ID' => ${recipeId}, 'post_content' => '${content}'));`]);
     wpCliArgs(['eval', `wp_set_current_user(0); kses_init(); wp_publish_post(${postId});`]);
 
     const [after] = rest([readRecipe(admin, recipeId)]);
     expect(after.data.status).toBe('publish');
+    expect(after.data.slug).toMatch(/^e2e-recipe-in-a-post/);
     expect(after.data.cooked_recipe).toEqual(before.data.cooked_recipe);
+    expect(wpCliArgs(['post', 'get', String(recipeId), '--field=post_content']).trim()).toBe(content);
   });
 
   test('a post with a password shows its recipe behind that password only', async ({ page }) => {

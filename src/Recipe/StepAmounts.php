@@ -282,9 +282,9 @@ class StepAmounts {
 
         $patterns = [];
         foreach ( $terms as $term ) {
-            // The last word is singular here; "y" also stands for "ie" and "ies".
+            // The last word is as normalize() leaves it: singular, "y" for "ie", and "quich" for "quiche".
             $pattern = preg_quote( $term, '/' );
-            $pattern = preg_match( '/[^aeiou\W]y$/u', $term ) ? substr( $pattern, 0, -1 ) . '(?:y|ie|ies)' : $pattern . '(?:e?s)?';
+            $pattern = preg_match( '/[^aeiou\W]y$/u', $term ) ? substr( $pattern, 0, -1 ) . '(?:y|ie|ies)' : $pattern . 'e?s?';
 
             $patterns[] = strtr(
                 $pattern,
@@ -314,7 +314,7 @@ class StepAmounts {
         $term = trim( (string) preg_replace( [ '/’/u', '/[\s\x{A0}-]+/u' ], [ "'", ' ' ], $term ) );
 
         return (string) preg_replace(
-            [ '/(?<=\w[^aeiou\W])(?:ie|ies)$/u', '/(?<=ch|sh|ss|us|x|z|o)es$/u', '/(?<=[^\Wsui])s$/u' ],
+            [ '/(?<=\w[^aeiou\W])(?:ie|ies)$/u', '/(?<=ch|sh|ss|us|x|z|o)es?$/u', '/(?<=[^\Wsui])s$/u' ],
             [ 'y', '', '' ],
             $term
         );

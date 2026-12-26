@@ -532,7 +532,8 @@ class PostRecipes {
 
         // Categories and membership rules are saved after the post, some of them in another request.
         if ( \Cooked_Recipes::has_membership_checks() ) {
-            wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::PUBLISH_EVENT, [ $post->ID, array_values( $recipe_ids ) ] );
+            $new_ids = array_filter( $recipe_ids, static fn( $recipe_id ) => self::is_new( get_post( $recipe_id ) ) );
+            wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::PUBLISH_EVENT, [ $post->ID, array_values( $recipe_ids ), array_values( $new_ids ) ] );
             return;
         }
 
@@ -544,9 +545,11 @@ class PostRecipes {
      *
      * @param int   $post_id    Post ID.
      * @param int[] $recipe_ids Recipe IDs.
+     * @param int[] $new_ids    Those that had never been published when the event was scheduled. One
+     *                          that was published and unpublished since then stays a draft.
      * @return void
      */
-    public static function publish_drafts( $post_id, $recipe_ids ) {
+    public static function publish_drafts( $post_id, $recipe_ids, $new_ids = [] ) {
         $post = get_post( $post_id );
         if ( ! $post || ! self::is_open( $post ) ) {
             return;
@@ -554,7 +557,7 @@ class PostRecipes {
 
         foreach ( array_intersect( self::own_drafts( $post ), $recipe_ids ) as $recipe_id ) {
             $recipe = get_post( $recipe_id );
-            if ( $recipe ) {
+            if ( $recipe && ( self::is_new( $recipe ) || ! in_array( $recipe_id, $new_ids, true ) ) ) {
                 self::publish_draft( $recipe );
             }
         }

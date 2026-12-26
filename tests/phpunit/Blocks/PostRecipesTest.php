@@ -193,7 +193,7 @@ class PostRecipesTest extends FilterTestCase {
         PostRecipes::publish_with_post( 'publish', 'draft', $post );
 
         $this->assertSame( [], $GLOBALS['_cooked_test_updated_posts'] );
-        $this->assertSame( [ [ PostRecipes::PUBLISH_EVENT, [ 5, [ 11 ] ] ] ], $GLOBALS['_cooked_test_single_events'] );
+        $this->assertSame( [ [ PostRecipes::PUBLISH_EVENT, [ 5, [ 11 ], [ 11 ] ] ] ], $GLOBALS['_cooked_test_single_events'] );
 
         // The categories or the rules of the post are saved now.
         $restricted                               = $restricted_afterwards;
@@ -223,6 +223,25 @@ class PostRecipesTest extends FilterTestCase {
         PostRecipes::publish_drafts( 5, [ 11 ] );
 
         $this->assertSame( [], $GLOBALS['_cooked_test_updated_posts'] );
+    }
+
+    /** @dataProvider recipes_unpublished_before_the_event */
+    public function test_a_recipe_unpublished_before_the_event_ran_stays_a_draft( $date_when_scheduled, $published ) {
+        $recipe                = $this->add_post( 11, 'cp_recipe', 'draft', 5 );
+        $recipe->post_date_gmt = $date_when_scheduled;
+        PostRecipes::publish_with_post( 'publish', 'draft', $this->add_post( 5, 'post', 'publish', null, '<!-- wp:cooked/recipe {"id":11} /-->' ) );
+
+        $recipe->post_date_gmt = '2026-12-01 10:00:00';
+        PostRecipes::publish_drafts( ...$GLOBALS['_cooked_test_single_events'][0][1] );
+
+        $this->assertSame( $published, array_column( $GLOBALS['_cooked_test_updated_posts'], 'ID' ) );
+    }
+
+    public static function recipes_unpublished_before_the_event() {
+        return [
+            'new when scheduled'              => [ '0000-00-00 00:00:00', [] ],
+            'unpublished before the post was' => [ '2026-12-01 10:00:00', [ 11 ] ],
+        ];
     }
 
     public function test_publishing_keeps_html_that_the_current_user_may_not_add() {

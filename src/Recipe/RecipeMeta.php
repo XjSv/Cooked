@@ -25,6 +25,52 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class RecipeMeta {
     /**
+     * Recipe settings that hold text or a number. The guest author is from Cooked Pro's
+     * front-end submissions.
+     */
+    const TEXT_KEYS = [
+        'content',
+        'excerpt',
+        'notes',
+        'seo_description',
+        'post_title',
+        'difficulty_level',
+        'prep_time',
+        'rest_time',
+        'cook_time',
+        'total_time',
+        'hide_step_amounts',
+        'cooked_version',
+        'guest_name',
+        'guest_email',
+    ];
+
+    /**
+     * Recipe settings that hold a list.
+     */
+    const LIST_KEYS = [ 'ingredients', 'directions', 'nutrition', 'gallery', 'allergens' ];
+
+    /**
+     * Fields of an ingredient or direction that hold text or a number. The URL and description
+     * are Cooked Pro's.
+     */
+    const ITEM_TEXT_KEYS = [
+        'name',
+        'amount',
+        'measurement',
+        'sub_name',
+        'sub_amount',
+        'sub_measurement',
+        'url',
+        'description',
+        'content',
+        'image',
+        'video',
+        'section_heading_name',
+        'section_heading_element',
+    ];
+
+    /**
      * Registers the recipe editor hooks.
      */
     public function __construct() {
@@ -80,31 +126,7 @@ class RecipeMeta {
      * @return string[]
      */
     public static function allowed_keys() {
-        return (array) apply_filters(
-            'cooked_recipe_settings_keys',
-            [
-                'content',
-                'excerpt',
-                'notes',
-                'seo_description',
-                'post_title',
-                'difficulty_level',
-                'prep_time',
-                'rest_time',
-                'cook_time',
-                'total_time',
-                'ingredients',
-                'directions',
-                'nutrition',
-                'gallery',
-                'allergens',
-                'hide_step_amounts',
-                'cooked_version',
-                // Cooked Pro's front-end submissions.
-                'guest_name',
-                'guest_email',
-            ]
-        );
+        return (array) apply_filters( 'cooked_recipe_settings_keys', array_merge( self::TEXT_KEYS, self::LIST_KEYS ) );
     }
 
     /**
@@ -129,6 +151,57 @@ class RecipeMeta {
     }
 
     /**
+     * Removes values of a type Cooked cannot use, such as text in place of the ingredients or a
+     * list in place of an ingredient's name. An add-on's own fields stay as they are.
+     *
+     * @since 2.0.0
+     * @param mixed $recipe_settings Recipe settings.
+     * @return array<string, mixed>
+     */
+    public static function with_valid_types( $recipe_settings ) {
+        if ( ! is_array( $recipe_settings ) ) {
+            return [];
+        }
+
+        foreach ( self::LIST_KEYS as $key ) {
+            if ( isset( $recipe_settings[ $key ] ) && ! is_array( $recipe_settings[ $key ] ) ) {
+                unset( $recipe_settings[ $key ] );
+            }
+        }
+
+        $recipe_settings = self::without_nested( $recipe_settings, self::TEXT_KEYS );
+
+        foreach ( [ 'nutrition', 'allergens' ] as $list ) {
+            if ( isset( $recipe_settings[ $list ] ) ) {
+                $recipe_settings[ $list ] = array_filter( $recipe_settings[ $list ], 'is_scalar' );
+            }
+        }
+
+        foreach ( [ 'ingredients', 'directions' ] as $list ) {
+            if ( isset( $recipe_settings[ $list ] ) ) {
+                foreach ( array_filter( $recipe_settings[ $list ], 'is_array' ) as $key => $item ) {
+                    $recipe_settings[ $list ][ $key ] = self::without_nested( $item, self::ITEM_TEXT_KEYS );
+                }
+                $recipe_settings[ $list ] = array_filter( $recipe_settings[ $list ], 'is_array' );
+            }
+        }
+
+        return $recipe_settings;
+    }
+
+    /**
+     * Removes the given fields where they hold a list instead of text.
+     *
+     * @since 2.0.0
+     * @param array<string, mixed> $values Values.
+     * @param string[]             $keys   Fields that hold text.
+     * @return array<string, mixed>
+     */
+    private static function without_nested( $values, $keys ) {
+        return array_diff_key( $values, array_filter( array_intersect_key( $values, array_flip( $keys ) ), 'is_array' ) );
+    }
+
+    /**
      * Sanitizes the recipe settings submitted from the editor.
      *
      * @param array<string, mixed> $recipe_settings Submitted recipe settings.
@@ -137,6 +210,7 @@ class RecipeMeta {
     public static function meta_cleanup( $recipe_settings ) {
         global $_cooked_settings;
         $_recipe_settings = [];
+        $recipe_settings  = self::with_valid_types( $recipe_settings );
 
         $wp_editor_roles_allowed = false;
         if ( is_user_logged_in() ) {

@@ -562,11 +562,7 @@ class Recipes {
             return [];
         }
 
-        $recipe_settings = get_post_meta( $post_id, '_recipe_settings', true );
-
-        if ( ! is_array( $recipe_settings ) || empty( $recipe_settings ) ) {
-            $recipe_settings = [];
-        }
+        $recipe_settings = RecipeMeta::with_valid_types( get_post_meta( $post_id, '_recipe_settings', true ) );
 
         $recipe_settings['title'] = get_the_title( $post_id );
 

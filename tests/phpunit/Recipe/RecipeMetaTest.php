@@ -178,6 +178,55 @@ class RecipeMetaTest extends TestCase {
         $this->assertStringNotContainsString( '<b>', $result['seo_description'] );
     }
 
+    public function test_meta_cleanup_drops_values_of_the_wrong_type() {
+        $result = Cooked_Recipe_Meta::meta_cleanup(
+            [
+                'excerpt'     => [ 'x' ],
+                'prep_time'   => [ 'x' ],
+                'directions'  => 'x',
+                'gallery'     => 'x',
+                'allergens'   => [ 'milk', [ 'x' ] ],
+                'nutrition'   => [ 'servings' => '4', 'calories' => [ 'x' ] ],
+                'ingredients' => [
+                    'a' => 'x',
+                    'b' => [ 'name' => [ 'x' ], 'amount' => '2' ],
+                    'c' => [ 'name' => 'Oats', 'substitutions' => [ [ 'name' => 'Rice' ] ] ],
+                ],
+            ]
+        );
+
+        $this->assertSame(
+            [
+                'allergens'   => [ 'milk' ],
+                'nutrition'   => [ 'servings' => '4' ],
+                'ingredients' => [
+                    'b' => [ 'amount' => '2' ],
+                    'c' => [ 'name' => 'Oats', 'substitutions' => [ [ 'name' => 'Rice' ] ] ],
+                ],
+            ],
+            $result
+        );
+    }
+
+    /**
+     * @dataProvider settings_that_are_not_a_list
+     */
+    public function test_with_valid_types_returns_a_list_for_anything_else( $settings ) {
+        $this->assertSame( [], Cooked_Recipe_Meta::with_valid_types( $settings ) );
+    }
+
+    public static function settings_that_are_not_a_list() {
+        return [ [ '' ], [ 'text' ], [ null ], [ false ] ];
+    }
+
+    public function test_with_valid_types_keeps_an_add_ons_own_fields() {
+        $settings = [
+            'products'    => [ 1, 2 ],
+            'ingredients' => [ 'a' => [ 'name' => 'Oats', 'brands' => [ 'x' ] ] ],
+        ];
+        $this->assertSame( $settings, Cooked_Recipe_Meta::with_valid_types( $settings ) );
+    }
+
     public function test_meta_cleanup_drops_unknown_top_level_keys() {
         $result = Cooked_Recipe_Meta::meta_cleanup( [
             'excerpt'  => 'Kept',

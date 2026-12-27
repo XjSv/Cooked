@@ -194,7 +194,7 @@ function cooked_render_substitution_fields( $ing_key, $substitutions, $measureme
  */
 function cooked_render_recipe_fields( $post_id ) {
     global $_cooked_settings;
-    $recipe_settings = get_post_meta( $post_id, '_recipe_settings', true );
+    $recipe_settings = Cooked_Recipe_Meta::with_valid_types( get_post_meta( $post_id, '_recipe_settings', true ) );
 
     // Backwards Compatibility with Cooked 2.x.
     $c2_recipe_settings     = Cooked_Recipes::get_c2_recipe_meta( $post_id );

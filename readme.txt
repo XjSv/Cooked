@@ -43,7 +43,8 @@ Your readers can scale servings up or down and switch between Metric and US Cust
 
 Most recipe plugins require that you purchase a PRO version for features like nutrition facts, galleries, powerful searching, timers, etc. The standard version of Cooked includes all of these. Here's what you get out of the box:
 
-* Drag & drop recipe builder with section headings and Bulk Add for ingredients and directions.
+* Drag & drop recipe builder with section headings, Bulk Add, live previews and a checklist of what each recipe still needs.
+* Recipe templates: use Modern or Classic, or arrange your own layout, and switch recipes in one click.
 * 16 blocks for the block editor: create, edit and show recipes in your posts, in full or in parts, such as only the ingredients.
 * Recipe roundups with your own notes and ItemList schema for Google.
 * Jump to Recipe and Print buttons for your posts.
@@ -51,23 +52,28 @@ Most recipe plugins require that you purchase a PRO version for features like nu
 * Responsive recipe grid that adapts to any screen size.
 * Servings switcher and Metric / US Customary unit conversion, with kitchen-friendly rounding.
 * Allergen labels for the 14 major allergens, with icons.
-* Ingredient substitutions for dietary needs and preferences.
+* Ingredient substitutions for dietary needs and preferences, with more than one per ingredient.
+* Ingredient amounts shown right in the directions.
+* Checkboxes for ingredients and steps that remember a reader's progress.
 * Step images and step video clips.
-* Interactive cooking timers.
-* FDA-style Nutrition Facts label.
+* Interactive cooking timers, suggested from the times in your steps.
+* Nutrition Facts label in a modern or classic design, or the key numbers as tiles.
 * Printable recipes with print options and your site logo.
 * Cook Mode: a full-screen view that keeps the screen awake.
-* Dark Mode (Off, On or Auto).
-* Powerful recipe search with categories and sorting.
+* Dark Mode (Off, On or Auto) for your recipes and the admin screens.
+* Powerful recipe search that updates as you type, with category filters and sorting.
 * Related recipes.
-* Photo galleries - including Envira Gallery, Soliloquy Slider and Slider Revolution.
-* Prep & cook times, difficulty levels and recipe notes.
+* Photo galleries with a full-screen viewer - also works with Envira Gallery, Soliloquy Slider and Slider Revolution.
+* Prep, cook and rest times, difficulty levels and recipe notes.
 * Author pages listing each author's recipes.
-* Import from WP Recipe Maker, Delicious Recipes or CSV.
+* Import from WP Recipe Maker, WP Delicious (Delicious Recipes) or CSV, and replace the old plugin's recipes in your posts.
 * Widgets for recipe lists, recipe cards, recipe search, recipe categories and nutrition.
-* WPML and Polylang support.
+* Members-only recipes with WooCommerce Memberships.
+* Setup wizard for new sites.
+* AI agents can search, read and scale your recipes (WordPress 6.9+ with the MCP Adapter plugin).
+* WPML and Polylang support, with French, Greek and Albanian translations included.
 * Works with Elementor and Divi.
-* Built for developers: 167 actions and filters, REST API and WP-CLI.
+* Built for developers: over 200 actions and filters, templates your theme can replace, REST API and WP-CLI.
 
 = Cooked Pro =
 
@@ -79,7 +85,9 @@ Want even more? [Cooked Pro](https://cooked.pro/get-cooked/) adds:
 * Sharing to Facebook, X / Twitter, Pinterest, Threads, Bluesky, Viber, BigOven and Email.
 * Cuisines, Cooking Methods, Diets and Tags.
 * Automatic nutrition via Edamam.
-* Modern Grid, Fitness, Full-Width and Compact layouts, with Load More or infinite scroll.
+* WooCommerce products on your recipes.
+* A Pro recipe template with ratings, favorites, sharing and a nutrition chart.
+* Modern Grid, Fitness, Full-Width and Compact recipe list styles, with Load More or infinite scroll.
 * Ingredient links (great for affiliate links).
 * Next & previous recipe navigation.
 * **Beta:** Shopping list that combines matching ingredients from recipes, with amounts scaled to the chosen servings and shown in Metric or US Customary, grouped by aisle (guests too).
@@ -105,8 +113,11 @@ Check the [Cooked Documentation](https://docs.cooked.pro/) first. If you're stil
 = Does Cooked add recipe schema for Google? =
 Yes. Every recipe outputs Recipe structured data as JSON-LD. If another plugin already handles your schema, you can turn Cooked's off in the settings.
 
-= Can I switch from WP Recipe Maker or Delicious Recipes? =
+= Can I switch from WP Recipe Maker or WP Delicious (Delicious Recipes)? =
 Yes. Cooked includes importers for both, plus CSV import for bulk recipes, with sample files included. After the import, Cooked can also replace the old plugin's blocks and shortcodes in your posts. It shows you the posts first and keeps a revision of each one.
+
+= Will updating to 2.0 change how my recipes look? =
+No. Existing recipes keep the classic look. You can switch them to the Modern template whenever you like.
 
 = Can readers change servings or units? =
 Yes. Readers can scale a recipe up or down and switch between Metric and US Customary. Ingredient amounts update instantly, including in the print view.
@@ -123,13 +134,13 @@ The full recipe editor under Recipes is still Cooked's own drag & drop builder. 
 Yes. It's translation-ready and supports WPML and Polylang.
 
 = Can I customize the output? =
-Yes. Each recipe has an editable shortcode template, and there are 167 actions and filters, a REST API (/wp-json/wp/v2/cooked_recipe) and WP-CLI commands.
+Yes. Pick or build a template under Recipes > Templates, or give a single recipe its own layout. Developers get over 200 actions and filters, templates a theme can replace, a REST API (/wp-json/wp/v2/cooked_recipe) and WP-CLI commands.
 
 = Does Cooked collect any data? =
 Not unless you ask it to. You can choose to share anonymous usage data, which helps us decide what to work on next. It is off by default. See "External services" below for exactly what is sent.
 
 = What's the difference between Cooked and Cooked Pro? =
-Cooked is fully featured and free forever. Cooked Pro adds community and growth features: ratings, favorites, user profiles, front-end recipe submissions, social sharing, extra taxonomies (Cuisine, Cooking Method, Diet, Tags), automatic nutrition and more layouts. See [cooked.pro](https://cooked.pro/get-cooked/).
+Cooked is fully featured and free forever. Cooked Pro adds community and growth features: ratings, favorites, user profiles, front-end recipe submissions, social sharing, extra taxonomies (Cuisine, Cooking Method, Diet, Tags), automatic nutrition, WooCommerce products, more recipe list styles, and a shopping list and meal planner (both in beta). See [cooked.pro](https://cooked.pro/get-cooked/).
 
 = Does Cooked Pro stop working if my license expires? =
 No. A license includes one year of support and updates. Cooked Pro keeps working after that, you just won't get new updates until you renew.
@@ -158,6 +169,13 @@ It never contains your site address, email addresses, user information, recipes 
 You can turn it off at any time in the settings. Reports then stop right away, and the random ID is deleted. The ID is also deleted when you uninstall Cooked.
 
 Privacy policy: [https://cooked.pro/privacy-policy/](https://cooked.pro/privacy-policy/)
+
+= YouTube and Vimeo videos =
+
+If you add a YouTube or Vimeo video to a recipe's gallery, the player loads from youtube-nocookie.com or player.vimeo.com when a reader presses play. That site then receives the reader's IP address and browser details, as with any embedded video. Nothing is loaded from it before that.
+
+* YouTube: [terms of service](https://www.youtube.com/t/terms) and [privacy policy](https://policies.google.com/privacy).
+* Vimeo: [terms of service](https://vimeo.com/terms) and [privacy policy](https://vimeo.com/privacy).
 
 == Source Code ==
 

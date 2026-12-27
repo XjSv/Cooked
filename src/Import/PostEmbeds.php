@@ -377,20 +377,19 @@ class PostEmbeds {
      * @return array<int, array{kind: string, source: string, atts: array<int|string, mixed>, is_block: bool, start: int, end: int}> "kind" is empty for a block that Cooked has nothing for.
      */
     private static function find_items( $content ) {
-        $items = [];
+        $items      = [];
+        $unreadable = [
+            'kind'     => '',
+            'source'   => '',
+            'atts'     => [],
+            'is_block' => false,
+            'start'    => 0,
+            'end'      => 0,
+        ];
 
         if ( false === preg_match_all( self::PATTERN, $content, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL ) ) {
             // Too long for PHP's regex limits: count it as a part that stays, so that the post is still listed.
-            return [
-                [
-                    'kind'     => '',
-                    'source'   => '',
-                    'atts'     => [],
-                    'is_block' => false,
-                    'start'    => 0,
-                    'end'      => 0,
-                ],
-            ];
+            return [ $unreadable ];
         }
 
         foreach ( (array) $matches as $match ) {
@@ -399,6 +398,10 @@ class PostEmbeds {
             $tag      = null === $fallback ? ( $match['tag'][0] ?? null ) : 'wprm-recipe';
             $name     = $block ?? $tag;
             if ( null === $name ) {
+                // Starts a block that has no end, or that has "-->" in its settings.
+                if ( preg_match( '~^<!--\s+wp:(?:wp-recipe-maker|delicious-recipes)/~', (string) $match[0][0] ) ) {
+                    $items[] = $unreadable;
+                }
                 continue;
             }
 

@@ -27,12 +27,12 @@ class PostEmbedsTest extends TestCase {
     /**
      * @dataProvider replacements
      */
-    public function test_replaces_blocks_and_shortcodes( $content, $expected, $count = 1 ) {
+    public function test_replaces_blocks_and_shortcodes( $content, $expected, $count = 1, $left = false ) {
         $result = PostEmbeds::replace( "<p>Before</p>\n" . $content . "\n<p>After</p>", self::RECIPES );
 
         $this->assertSame( "<p>Before</p>\n" . $expected . "\n<p>After</p>", $result['content'] );
         $this->assertSame( $count, $result['count'] );
-        $this->assertFalse( $result['left'] );
+        $this->assertSame( $left, $result['left'] );
         $this->assertSame( [], $result['unpublished'] );
     }
 
@@ -65,7 +65,7 @@ class PostEmbedsTest extends TestCase {
             ],
             'roundup shortcodes'            => [ '[wprm-recipe-roundup-item id="5" summary="So %22good%22 %5Bx%5D"] [wprm-recipe-roundup-item id="6"]', '[cooked-roundup][cooked-roundup-item id="105"]So &quot;good&quot; &#91;x&#93;[/cooked-roundup-item][cooked-roundup-item id="106"][/cooked-roundup-item][/cooked-roundup]', 2 ],
             'classic recipe without an end' => [ '<!--WPRM Recipe 6--><p>And</p><!--WPRM Recipe 5--><div>Soup</div><!--End WPRM Recipe-->', '<!--WPRM Recipe 6--><p>And</p>[cooked-recipe id="105"]' ],
-            'recipe block without an end'   => [ '<!-- wp:wp-recipe-maker/recipe {"id":6} --><p>And</p>' . $recipe, '<!-- wp:wp-recipe-maker/recipe {"id":6} --><p>And</p>' . $new_recipe ],
+            'recipe block without an end'   => [ '<!-- wp:wp-recipe-maker/recipe {"id":6} --><p>And</p>' . $recipe, '<!-- wp:wp-recipe-maker/recipe {"id":6} --><p>And</p>' . $new_recipe, 1, true ],
             'WP Delicious'                  => [ '<!-- wp:delicious-recipes/recipe-card {"Recipe":5,"title":"Soup"} /-->[recipe_card id="5"][recipe_page id=\'5\']', '<!-- wp:cooked/recipe {"id":205} /-->[cooked-recipe id="205"][cooked-recipe id="205"]', 3 ],
         ];
     }
@@ -92,6 +92,10 @@ class PostEmbedsTest extends TestCase {
             'link in a roundup'                  => [ '<!-- wp:wp-recipe-maker/recipe-roundup-item {"link":"https://example.com"} /-->' ],
             'block that Cooked has nothing for'  => [ '<!-- wp:wp-recipe-maker/jump-to-video {"id":5} /-->' ],
             'WP Delicious block with own data'   => [ '<!-- wp:delicious-recipes/dynamic-recipe-card {"id":"5"} --><div>[recipe_card id="5"]</div><!-- /wp:delicious-recipes/dynamic-recipe-card -->' ],
+            'block with "-->" in its settings'   => [ '<!-- wp:wp-recipe-maker/jump-to-recipe {"id":5,"text":"Jump --> recipe"} /-->' ],
+            'WP Delicious block with "-->"'      => [ '<!-- wp:delicious-recipes/recipe-card {"Recipe":5,"title":"A --> B"} /-->' ],
+            'recipe block without an end'        => [ '<!-- wp:wp-recipe-maker/recipe {"id":5} --><p>And</p>' ],
+            'end of a block without its start'   => [ '<p>And</p><!-- /wp:wp-recipe-maker/recipe -->', false ],
             'recipe that is not published'       => [ '<!-- wp:wp-recipe-maker/jump-to-recipe /-->[wprm-recipe id="7"]', false, [ 107 ] ],
             'shortcode in a block\'s attributes' => [ '<!-- wp:acme/text {"text":"[wprm-recipe id=\"5\"]"} /-->', false ],
             'shortcode shown as text'            => [ '[[wprm-recipe id="5"]]', false ],

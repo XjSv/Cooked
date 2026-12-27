@@ -885,6 +885,7 @@ function current_user_can( $capability, ...$args ) {
 }
 function user_can( $user, $capability, ...$args ) { return current_user_can( $capability, ...$args ); }
 function wp_nonce_field( $action = -1, $name = '_wpnonce', $referer = true, $echo = true ) { return '<input type="hidden" name="' . $name . '" value="test_nonce" />'; }
+function wp_referer_field( $echo = true ) { return '<input type="hidden" name="_wp_http_referer" value="/" />'; }
 function wp_doing_ajax() { return false; }
 function wp_doing_cron() { return false; }
 function is_admin() { return ! empty( $GLOBALS['_cooked_test_is_admin'] ); }

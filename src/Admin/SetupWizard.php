@@ -584,6 +584,7 @@ class SetupWizard {
      * @return void
      */
     public function handle_dismiss() {
+        \Cooked_Functions::drop_nonce_lists();
         check_admin_referer( self::DISMISS_ACTION );
         $this->require_capability();
 
@@ -603,6 +604,7 @@ class SetupWizard {
      */
     private function verified_step( $action ) {
         $step_id = isset( $_REQUEST['step'] ) ? sanitize_key( wp_unslash( $_REQUEST['step'] ) ) : '';
+        \Cooked_Functions::drop_nonce_lists();
         check_admin_referer( $action . '_' . $step_id );
         $this->require_capability();
 

@@ -200,6 +200,7 @@ class TemplatesScreen {
      * @return void
      */
     public function handle_form() {
+        \Cooked_Functions::drop_nonce_lists();
         check_admin_referer( self::ACTION );
         if ( ! current_user_can( self::CAPABILITY ) ) {
             wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'cooked' ), '', [ 'response' => 403 ] );

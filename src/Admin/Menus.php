@@ -44,7 +44,8 @@ class Menus {
     public function add_menu() {
         global $cooked_taxonomies_for_menu;
 
-        add_menu_page( __( 'Recipes', 'cooked' ), __( 'Recipes', 'cooked' ), 'edit_cooked_recipes', 'cooked_recipes_menu', '', 'none', 58 );
+        $recipes_page = add_menu_page( __( 'Recipes', 'cooked' ), __( 'Recipes', 'cooked' ), 'edit_cooked_recipes', 'cooked_recipes_menu', [ &$this, 'open_recipes' ], 'none', 58 );
+        add_action( 'load-' . $recipes_page, [ &$this, 'open_recipes' ] );
         add_submenu_page( 'cooked_recipes_menu', __( 'Add New', 'cooked' ), __( 'Add New', 'cooked' ), 'edit_cooked_recipes', 'post-new.php?post_type=cp_recipe', '' );
 
         if ( isset( $cooked_taxonomies_for_menu ) && ! empty( $cooked_taxonomies_for_menu ) ) {
@@ -61,6 +62,16 @@ class Menus {
         if ( ! class_exists( 'Cooked_Pro_Plugin' ) ) {
             add_submenu_page( 'cooked_recipes_menu', __( 'Upgrade to Pro', 'cooked' ), '<span class="admin-menu-cooked-upgrade"><i class="cooked-icon cooked-icon-star" aria-hidden="true"></i>' . __( 'Upgrade to Pro', 'cooked' ) . '</span>', 'edit_cooked_settings', 'cooked_pro', [ &$this, 'cooked_app_page' ] );
         }
+    }
+
+    /**
+     * Sends the Recipes menu's own address, which the command palette links to, to the list of recipes.
+     *
+     * @return void
+     */
+    public function open_recipes() {
+        wp_safe_redirect( admin_url( 'edit.php?post_type=cp_recipe' ) );
+        exit;
     }
 
     /**

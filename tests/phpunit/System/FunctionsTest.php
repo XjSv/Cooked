@@ -11,6 +11,19 @@ use PHPUnit\Framework\TestCase;
 class FunctionsTest extends TestCase {
 
     /**
+     * Test drop_nonce_lists removes only nonces sent as a list.
+     */
+    public function test_drop_nonce_lists_keeps_single_nonces_and_other_fields() {
+        $request  = $_REQUEST;
+        $_REQUEST = [ 'nonce' => [ 'x' ], '_ajax_nonce' => [], '_wpnonce' => 'abc', 'items' => [ 'x' ] ];
+        Cooked_Functions::drop_nonce_lists();
+        $result   = $_REQUEST;
+        $_REQUEST = $request;
+
+        $this->assertSame( [ '_wpnonce' => 'abc', 'items' => [ 'x' ] ], $result );
+    }
+
+    /**
      * Test hex2rgb converts pure red.
      */
     public function test_hex2rgb_red() {

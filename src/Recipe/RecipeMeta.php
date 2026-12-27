@@ -517,7 +517,7 @@ class RecipeMeta {
          */
 
         // Check if our nonce is set.
-        if ( ! isset( $_POST['cooked_recipe_custom_box_nonce'] ) ) {
+        if ( ! isset( $_POST['cooked_recipe_custom_box_nonce'] ) || ! is_string( $_POST['cooked_recipe_custom_box_nonce'] ) ) {
 			return;
         }
 

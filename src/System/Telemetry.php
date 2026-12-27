@@ -307,7 +307,9 @@ class Telemetry {
             <span class="cooked-notice-icon" aria-hidden="true"><i class="cooked-icon cooked-icon-cooked-icon"></i></span>
             <form class="cooked-notice-body" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
                 <input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION ); ?>">
-                <?php wp_nonce_field( self::ACTION ); ?>
+                <?php // Not wp_nonce_field(): its ID would hide the post editor's own nonce from autosave. ?>
+                <input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( self::ACTION ) ); ?>">
+                <?php wp_referer_field(); ?>
                 <p class="cooked-notice-title"><?php esc_html_e( 'Share anonymous usage data with Cooked?', 'cooked' ); ?></p>
                 <p class="cooked-notice-text"><?php echo wp_kses_post( self::description() ); ?></p>
                 <?php self::preview(); ?>
@@ -324,6 +326,7 @@ class Telemetry {
      * @return void
      */
     public static function handle_answer() {
+        \Cooked_Functions::drop_nonce_lists();
         check_admin_referer( self::ACTION );
         if ( ! current_user_can( 'edit_cooked_settings' ) ) {
             wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'cooked' ), '', [ 'response' => 403 ] );

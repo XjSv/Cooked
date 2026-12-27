@@ -279,6 +279,13 @@ class TelemetryTest extends FilterTestCase {
         $this->assertFalse( wp_next_scheduled( Telemetry::EVENT ) );
     }
 
+    public function test_the_prompt_leaves_the_post_editors_nonce_alone() {
+        $prompt = $this->capture_output( [ Telemetry::class, 'prompt' ] );
+
+        $this->assertStringContainsString( 'name="_wpnonce" value="test_nonce"', $prompt );
+        $this->assertStringNotContainsString( 'id="_wpnonce"', $prompt );
+    }
+
     /** @dataProvider other_environments */
     public function test_only_a_production_site_is_asked( $environment ) {
         $live = Telemetry::description();

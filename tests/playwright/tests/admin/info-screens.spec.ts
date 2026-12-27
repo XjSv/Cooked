@@ -12,6 +12,13 @@ function proActive(): boolean {
   }
 }
 
+// WordPress's command palette links to the menu's own address.
+test('the Recipes menu address opens the list of recipes', async ({ adminContext }) => {
+  const page = await adminContext.newPage();
+  await page.goto('/wp-admin/admin.php?page=cooked_recipes_menu');
+  await expect(page).toHaveURL(/edit\.php\?post_type=cp_recipe/);
+});
+
 test.describe("What's New", () => {
   test('banner, quick links and the changelog', async ({ adminContext }) => {
     const page = await adminContext.newPage();

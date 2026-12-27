@@ -47,6 +47,21 @@ class Functions {
     }
 
     /**
+     * Removes nonces sent as a list from the request, before check_ajax_referer() or check_admin_referer(). WordPress
+     * logs a PHP warning when it checks one; without it, the check fails as usual.
+     *
+     * @since 2.0.0
+     * @return void
+     */
+    public static function drop_nonce_lists() {
+        foreach ( [ 'nonce', '_ajax_nonce', '_wpnonce' ] as $key ) {
+            if ( isset( $_REQUEST[ $key ] ) && ! is_string( $_REQUEST[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Runs before the nonce is checked.
+                unset( $_REQUEST[ $key ] );
+            }
+        }
+    }
+
+    /**
      * Strips slashes and encodes HTML entities.
      *
      * @param mixed $text Text (shortcode attributes may also be booleans or numbers).

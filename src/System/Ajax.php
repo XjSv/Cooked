@@ -80,7 +80,7 @@ class Ajax {
      * @return void
      */
     public function gallery_preview() {
-        $nonce = isset( $_GET['nonce'] ) ? wp_unslash( $_GET['nonce'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify nonce after unslash; do not sanitize_text_field a nonce.
+        $nonce = isset( $_GET['nonce'] ) && is_string( $_GET['nonce'] ) ? wp_unslash( $_GET['nonce'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify nonce after unslash; do not sanitize_text_field a nonce.
         if ( ! wp_verify_nonce( $nonce, 'cooked_gallery_preview' ) || ! current_user_can( 'edit_cooked_recipes' ) ) {
             wp_die( esc_html__( 'Security check failed.', 'cooked' ), 403 );
         }
@@ -195,6 +195,7 @@ class Ajax {
      * @return void
      */
     private static function require_settings_ajax( $nonce_action ) {
+        \Cooked_Functions::drop_nonce_lists();
         check_ajax_referer( $nonce_action, 'nonce' );
         if ( ! current_user_can( 'edit_cooked_settings' ) ) {
             wp_die();
@@ -522,6 +523,7 @@ class Ajax {
      * @return void
      */
     public function get_template() {
+        \Cooked_Functions::drop_nonce_lists();
         if ( ! check_ajax_referer( 'cooked_get_template', 'nonce', false ) || ! current_user_can( 'edit_cooked_recipes' ) ) {
             wp_send_json_error();
         }
@@ -542,6 +544,7 @@ class Ajax {
      * @return void
      */
     public function save_as_template() {
+        \Cooked_Functions::drop_nonce_lists();
         if ( ! check_ajax_referer( 'cooked_save_as_template', 'nonce', false ) || ! current_user_can( \Cooked\Admin\TemplatesScreen::CAPABILITY ) ) {
             wp_send_json_error();
         }
@@ -570,7 +573,7 @@ class Ajax {
      * @return void
      */
     public function upload_csv() {
-        $nonce = isset( $_POST['nonce'] ) ? wp_unslash( $_POST['nonce'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify nonce after unslash; do not sanitize_text_field a nonce.
+        $nonce = isset( $_POST['nonce'] ) && is_string( $_POST['nonce'] ) ? wp_unslash( $_POST['nonce'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify nonce after unslash; do not sanitize_text_field a nonce.
         if ( ! wp_verify_nonce( $nonce, 'cooked_admin_import' ) || ! current_user_can( 'edit_cooked_settings' ) ) {
             wp_send_json_error( [ 'message' => __( 'You do not have permission to import recipes.', 'cooked' ) ] );
         }
@@ -785,7 +788,7 @@ class Ajax {
      * @return void
      */
     public function process_csv() {
-        $nonce = isset( $_POST['nonce'] ) ? wp_unslash( $_POST['nonce'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify nonce after unslash; do not sanitize_text_field a nonce.
+        $nonce = isset( $_POST['nonce'] ) && is_string( $_POST['nonce'] ) ? wp_unslash( $_POST['nonce'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify nonce after unslash; do not sanitize_text_field a nonce.
         if ( ! wp_verify_nonce( $nonce, 'cooked_admin_import' ) || ! current_user_can( 'edit_cooked_settings' ) ) {
             wp_send_json_error( [ 'message' => __( 'You do not have permission to import recipes.', 'cooked' ) ] );
         }
@@ -876,7 +879,7 @@ class Ajax {
      * @return void
      */
     public function parse_bulk_ingredients() {
-        $nonce = isset( $_POST['nonce'] ) ? wp_unslash( $_POST['nonce'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify nonce after unslash; do not sanitize_text_field a nonce.
+        $nonce = isset( $_POST['nonce'] ) && is_string( $_POST['nonce'] ) ? wp_unslash( $_POST['nonce'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify nonce after unslash; do not sanitize_text_field a nonce.
         if ( ! wp_verify_nonce( $nonce, 'cooked_bulk_add' ) || ! self::current_user_can_parse_bulk_ingredients() ) {
             wp_send_json_error( [ 'message' => __( 'Security check failed.', 'cooked' ) ] );
         }

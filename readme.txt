@@ -222,7 +222,7 @@ Major update with security fixes. Back up first. Existing recipes keep the class
 * **NEW:** The layout editor shows each part of a recipe as a block you can move, hide and set up.
 * **NEW:** Dark mode for the admin screens and the recipe editor, set to Off, On or Auto under Settings > Design.
 * **NEW:** A setup wizard on new sites helps you pick a recipes page, recipe details, a template and the design.
-* **NEW:** On WordPress 6.9 or later, AI agents can search, read and scale your recipes through the MCP Adapter plugin. Turn on Settings > General > AI Agents to let them write draft recipes too.
+* **NEW:** On WordPress 6.9 or later, AI agents can search, read and scale your recipes and build shopping lists through the MCP Adapter plugin, seeing only what their WordPress user can see. Turn on Settings > General > AI Agents to let them write draft recipes too. They can never publish.
 * **NEW:** Optional usage data, off by default and sent only from live sites. You choose whether to share it, and Settings shows exactly what is sent.
 * **NEW:** Rest Time field for time a dish spends cooling, chilling or resting.
 * **NEW:** In the modern look, readers can set any number of servings with − and + buttons and a number field. Ingredient amounts, the nutrition label and the print link update to match. The classic look keeps the servings dropdown and its cooked_servings_switcher_options filter.

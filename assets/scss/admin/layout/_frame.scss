@@ -46,6 +46,11 @@ body.cooked-admin-page #wpbody-content > :is(.notice, div.updated, div.error) {
     }
 }
 
+// Until the app moves the screens into the frame, they would show unframed at full width.
+#cooked-admin-app:not(.cooked-admin-ready) ~ .cooked-admin-screen {
+    display: none;
+}
+
 // Visible only while focused, at the top left of the frame.
 .cooked-admin-skip-link {
     position: absolute;

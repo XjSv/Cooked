@@ -44,7 +44,7 @@ msgstr "https://goratech.dev"
 #: src/Admin/Enqueues.php:277
 #: src/Admin/Menus.php:57
 #: src/Admin/Menus.php:105
-#: src/Frontend/Shortcodes.php:331
+#: src/Frontend/Shortcodes.php:327
 #: templates/admin/classic/welcome.php:38
 #: templates/admin/frame/welcome.php:73
 #: templates/admin/parts/layout-compare.php:18
@@ -176,7 +176,7 @@ msgid "remaining"
 msgstr "të mbetura"
 
 #: src/Admin/Enqueues.php:513
-#: src/Admin/Settings.php:1736
+#: src/Admin/Settings.php:1739
 #: src/functions.php:610
 #: src/functions.php:681
 #: src/functions.php:736
@@ -185,7 +185,7 @@ msgid "Add Image"
 msgstr "Shtoni figurë"
 
 #: src/Admin/Enqueues.php:514
-#: src/Admin/Settings.php:1736
+#: src/Admin/Settings.php:1739
 #: src/functions.php:610
 #: assets/blocks/index.js:2
 msgid "Change Image"
@@ -231,7 +231,7 @@ msgid "Change image"
 msgstr "Ndryshoni figurën"
 
 #: src/Admin/Enqueues.php:523
-#: src/Admin/Settings.php:1752
+#: src/Admin/Settings.php:1755
 #: src/functions.php:613
 #: src/functions.php:684
 #: src/functions.php:739
@@ -439,7 +439,7 @@ msgstr "Të gjitha recetat"
 #: src/Admin/Menus.php:150
 #: src/Admin/Menus.php:222
 #: src/Admin/SetupWizard.php:615
-#: src/Admin/TemplatesScreen.php:197
+#: src/Admin/TemplatesScreen.php:205
 #: src/System/Telemetry.php:329
 msgid "You do not have sufficient permissions to access this page."
 msgstr "Nuk keni leje të mjaftueshme për të hyrë në këtë faqe."
@@ -560,72 +560,72 @@ msgid "To display your recipes properly, please set up your %s."
 msgstr "Që recetat tuaja të shfaqen si duhet, ju lutemi ujdisni %s."
 
 #: src/Admin/Settings.php:553
-#: src/Admin/Settings.php:835
+#: src/Admin/Settings.php:838
 msgid "Browse/Search Recipes Page"
 msgstr "Faqe shfletimi/kërkimi recetash"
 
-#: src/Admin/Settings.php:798
+#: src/Admin/Settings.php:801
 #: templates/admin/parts/setup-page-choice.php:34
 msgid "Choose a page..."
 msgstr "Zgjidhni një faqe..."
 
-#: src/Admin/Settings.php:798
+#: src/Admin/Settings.php:801
 msgid "No pages"
 msgstr "Pa faqe"
 
-#: src/Admin/Settings.php:807
+#: src/Admin/Settings.php:810
 msgid "No default"
 msgstr "Pa parazgjedhje"
 
-#: src/Admin/Settings.php:807
+#: src/Admin/Settings.php:810
 msgid "No categories"
 msgstr "Pa kategori"
 
-#: src/Admin/Settings.php:813
+#: src/Admin/Settings.php:816
 #: src/Recipe/PostTypes.php:730
 msgid "Recipe Archive"
 msgstr "Arkiv recetash"
 
-#: src/Admin/Settings.php:831
+#: src/Admin/Settings.php:834
 msgid "General"
 msgstr "Të përgjithshme"
 
 #. translators: a description on how to add the [cooked-browse] shortcode to a page
-#: src/Admin/Settings.php:837
+#: src/Admin/Settings.php:840
 #, php-format
 msgid "Create a page with the %s shortcode on it, then choose it from this dropdown."
 msgstr "Krijoni një faqe me kodin e shkurtër %s në të, pastaj zgjidheni nga kjo listë."
 
 #. translators: a description on how to add the [cooked-browse] shortcode to a page
-#: src/Admin/Settings.php:837
+#: src/Admin/Settings.php:840
 msgid "<b>Note:</b> This setting is required for the plugin to function properly."
 msgstr "<b>Shënim:</b> Ky rregullim është i domosdoshëm që shtojca të funksionojë si duhet."
 
-#: src/Admin/Settings.php:843
+#: src/Admin/Settings.php:846
 msgid "Recipes Per Page"
 msgstr "Receta për faqe"
 
 #. translators: a description on how to choose the default number of recipes per page.
-#: src/Admin/Settings.php:845
+#: src/Admin/Settings.php:848
 #, php-format
 msgid "Choose the default (set via the %s panel) or choose a different number here."
 msgstr "Zgjidhni parazgjedhjen (caktuar te paneli %s) ose zgjidhni këtu një numër tjetër."
 
 #. translators: a description on how to choose the default number of recipes per page.
-#: src/Admin/Settings.php:845
+#: src/Admin/Settings.php:848
 msgid "Settings > Reading"
 msgstr "Rregullime > Lexim"
 
-#: src/Admin/Settings.php:851
+#: src/Admin/Settings.php:854
 msgid "Recipe Taxonomies"
 msgstr "Taksonomi recetash"
 
-#: src/Admin/Settings.php:852
+#: src/Admin/Settings.php:855
 msgid "Choose which taxonomies you want to enable for your recipes."
 msgstr "Zgjidhni cilat taksonomi doni të aktivizoni për recetat tuaja."
 
-#: src/Admin/Settings.php:858
-#: src/Recipe/Recipes.php:3084
+#: src/Admin/Settings.php:861
+#: src/Recipe/Recipes.php:3121
 #: src/Recipe/Taxonomies.php:54
 #: src/Recipe/Taxonomies.php:64
 #: assets/blocks/index.js:3
@@ -634,34 +634,34 @@ msgstr "Zgjidhni cilat taksonomi doni të aktivizoni për recetat tuaja."
 msgid "Categories"
 msgstr "Kategori"
 
-#: src/Admin/Settings.php:863
+#: src/Admin/Settings.php:866
 msgid "Global Recipe Toggles"
 msgstr "Çelësa të përgjithshëm recetash"
 
-#: src/Admin/Settings.php:864
+#: src/Admin/Settings.php:867
 msgid "You can quickly hide or show different recipe elements (site-wide) with these checkboxes."
 msgstr "Me këto kutiza mund të fshihni ose shfaqni shpejt elemente të ndryshëm të recetave (në krejt sajtin)."
 
 #: src/Admin/LayoutEditor.php:71
-#: src/Admin/Settings.php:883
-#: src/Frontend/Shortcodes.php:1162
-#: src/Frontend/Shortcodes.php:1370
+#: src/Admin/Settings.php:886
+#: src/Frontend/Shortcodes.php:1158
+#: src/Frontend/Shortcodes.php:1366
 #: templates/admin/classic/recipe-shortcodes.php:74
 #: assets/blocks/index.js:27
 msgid "Author"
 msgstr "Autor"
 
 #: src/Admin/LayoutEditor.php:81
-#: src/Admin/Settings.php:884
-#: src/Frontend/Shortcodes.php:1654
-#: src/Frontend/Shortcodes.php:1659
+#: src/Admin/Settings.php:887
+#: src/Frontend/Shortcodes.php:1648
+#: src/Frontend/Shortcodes.php:1653
 #: src/Recipe/Taxonomies.php:55
 #: templates/admin/classic/recipe-shortcodes.php:84
 #: assets/blocks/index.js:31
 msgid "Category"
 msgstr "Kategoria"
 
-#: src/Admin/Settings.php:885
+#: src/Admin/Settings.php:888
 #: templates/admin/classic/recipe-layout.php:91
 #: templates/admin/frame/recipe-details.php:78
 #: assets/blocks/index.js:1
@@ -670,26 +670,26 @@ msgid "Difficulty Level"
 msgstr "Shkallë vështirësie"
 
 #: src/Admin/LayoutEditor.php:110
-#: src/Admin/Settings.php:886
+#: src/Admin/Settings.php:889
 #: src/System/Functions.php:444
 #: templates/admin/classic/recipe-shortcodes.php:348
 msgid "Excerpt"
 msgstr "Copëz"
 
 #: src/Admin/LayoutEditor.php:155
-#: src/Admin/Settings.php:887
-#: src/Frontend/Shortcodes.php:1720
+#: src/Admin/Settings.php:890
+#: src/Frontend/Shortcodes.php:1714
 #: src/Import/Import.php:222
-#: src/Recipe/Recipes.php:2018
+#: src/Recipe/Recipes.php:2055
 #: src/System/Functions.php:448
 #: templates/admin/classic/recipe-shortcodes.php:372
 msgid "Notes"
 msgstr "Shënime"
 
 #: src/Admin/LayoutEditor.php:72
-#: src/Admin/Settings.php:888
-#: src/Frontend/Shortcodes.php:1165
-#: src/Frontend/Shortcodes.php:1574
+#: src/Admin/Settings.php:891
+#: src/Frontend/Shortcodes.php:1161
+#: src/Frontend/Shortcodes.php:1568
 #: src/Recipe/Checklist.php:103
 #: templates/admin/classic/recipe-layout.php:102
 #: templates/admin/classic/recipe-shortcodes.php:75
@@ -699,9 +699,9 @@ msgid "Prep Time"
 msgstr "Koha e përgatitjes"
 
 #: src/Admin/LayoutEditor.php:73
-#: src/Admin/Settings.php:889
-#: src/Frontend/Shortcodes.php:1166
-#: src/Frontend/Shortcodes.php:1589
+#: src/Admin/Settings.php:892
+#: src/Frontend/Shortcodes.php:1162
+#: src/Frontend/Shortcodes.php:1583
 #: templates/admin/classic/recipe-layout.php:107
 #: templates/admin/classic/recipe-shortcodes.php:76
 #: templates/admin/frame/recipe-details.php:42
@@ -710,9 +710,9 @@ msgid "Rest Time"
 msgstr "Koha e pushimit"
 
 #: src/Admin/LayoutEditor.php:74
-#: src/Admin/Settings.php:890
-#: src/Frontend/Shortcodes.php:1167
-#: src/Frontend/Shortcodes.php:1604
+#: src/Admin/Settings.php:893
+#: src/Frontend/Shortcodes.php:1163
+#: src/Frontend/Shortcodes.php:1598
 #: src/Recipe/Checklist.php:110
 #: templates/admin/classic/recipe-layout.php:112
 #: templates/admin/classic/recipe-shortcodes.php:77
@@ -722,10 +722,10 @@ msgid "Cook Time"
 msgstr "Koha e gatimit"
 
 #: src/Admin/LayoutEditor.php:75
-#: src/Admin/Settings.php:891
-#: src/Frontend/Shortcodes.php:1168
-#: src/Frontend/Shortcodes.php:1621
-#: src/Frontend/Shortcodes.php:1629
+#: src/Admin/Settings.php:894
+#: src/Frontend/Shortcodes.php:1164
+#: src/Frontend/Shortcodes.php:1615
+#: src/Frontend/Shortcodes.php:1623
 #: templates/admin/classic/recipe-layout.php:117
 #: templates/admin/classic/recipe-shortcodes.php:78
 #: templates/admin/frame/recipe-details.php:50
@@ -733,334 +733,334 @@ msgstr "Koha e gatimit"
 msgid "Total Time"
 msgstr "Koha totale"
 
-#: src/Admin/Settings.php:892
+#: src/Admin/Settings.php:895
 #: src/Measurement/Measurements.php:387
-#: src/Recipe/Recipes.php:2488
-#: src/Recipe/Recipes.php:2571
-#: src/Recipe/Recipes.php:2617
+#: src/Recipe/Recipes.php:2525
+#: src/Recipe/Recipes.php:2608
+#: src/Recipe/Recipes.php:2654
 #: assets/blocks/index.js:1
 #: assets/blocks/index.js:27
 msgid "Servings"
 msgstr "Racione"
 
-#: src/Admin/Settings.php:897
+#: src/Admin/Settings.php:900
 msgid "Print View"
 msgstr "Pamje shtypjeje"
 
-#: src/Admin/Settings.php:898
+#: src/Admin/Settings.php:901
 msgid "When enabled, the website logo will appear at the top of the recipe print screen."
 msgstr "Kur aktivizohet, stema e sajtit do të shfaqet në krye të ekranit të shtypjes së recetës."
 
-#: src/Admin/Settings.php:904
+#: src/Admin/Settings.php:907
 msgid "Show Website Logo"
 msgstr "Shfaq stemën e sajtit"
 
-#: src/Admin/Settings.php:927
+#: src/Admin/Settings.php:930
 msgid "Carbs Format"
 msgstr "Format karbohidratesh"
 
-#: src/Admin/Settings.php:928
+#: src/Admin/Settings.php:931
 msgid "You can display carbs as \"Total\" or \"Net\"."
 msgstr "Karbohidratet mund t’i shfaqni si „Gjithsej“ ose „Neto“."
 
-#: src/Admin/Settings.php:934
+#: src/Admin/Settings.php:937
 msgid "Total Carbs"
 msgstr "Karbohidrate gjithsej"
 
-#: src/Admin/Settings.php:935
-#: src/Frontend/Shortcodes.php:2091
+#: src/Admin/Settings.php:938
+#: src/Frontend/Shortcodes.php:2084
 msgid "Net Carbs"
 msgstr "Karbohidrate neto"
 
-#: src/Admin/Settings.php:940
+#: src/Admin/Settings.php:943
 msgid "Author Name Format"
 msgstr "Format emri autori"
 
-#: src/Admin/Settings.php:941
+#: src/Admin/Settings.php:944
 msgid "You can show the full author's name or just a part of it."
 msgstr "Mund të shfaqni emrin e plotë të autorit ose vetëm një pjesë të tij."
 
-#: src/Admin/Settings.php:947
+#: src/Admin/Settings.php:950
 msgid "Full name"
 msgstr "Emër i plotë"
 
-#: src/Admin/Settings.php:948
+#: src/Admin/Settings.php:951
 msgid "Full first name w/last name initial"
 msgstr "Emri i plotë me inicialen e mbiemrit"
 
-#: src/Admin/Settings.php:949
+#: src/Admin/Settings.php:952
 msgid "First name initial w/full last name"
 msgstr "Iniciali i emrit me mbiemrin e plotë"
 
-#: src/Admin/Settings.php:950
+#: src/Admin/Settings.php:953
 msgid "First name only"
 msgstr "Vetëm emri"
 
-#: src/Admin/Settings.php:955
+#: src/Admin/Settings.php:958
 msgid "Author Links"
 msgstr "Lidhje autorësh"
 
-#: src/Admin/Settings.php:956
+#: src/Admin/Settings.php:959
 msgid "If you do not want the author names to link to the author recipe listings, you can disable them here."
 msgstr "Nëse nuk doni që emrat e autorëve të lidhen me listat e recetave të tyre, mund t’i çaktivizoni këtu."
 
-#: src/Admin/Settings.php:956
+#: src/Admin/Settings.php:959
 msgid "<b>Note:</b> Author links require the Browse/Search Recipes Page to be set up correctly to function properly."
 msgstr "<b>Shënim:</b> Që lidhjet e autorëve të funksionojnë si duhet, lypset që Faqja e shfletimit/kërkimit të recetave të jetë ujdisur saktë."
 
-#: src/Admin/Settings.php:963
+#: src/Admin/Settings.php:966
 msgid "Disable Author Links"
 msgstr "Çaktivizo lidhjet e autorëve"
 
-#: src/Admin/Settings.php:968
+#: src/Admin/Settings.php:971
 msgid "Default Category"
 msgstr "Kategori parazgjedhje"
 
 #. translators: a description on how to set the default recipe category for the [cooked-browse] shortcode.
-#: src/Admin/Settings.php:970
+#: src/Admin/Settings.php:973
 #, php-format
 msgid "Optionally set the default recipe category for your %s shortcode display."
 msgstr "Sipas dëshirës, caktoni kategorinë parazgjedhje të recetave për shfaqjen me kodin e shkurtër %s."
 
-#: src/Admin/Settings.php:976
+#: src/Admin/Settings.php:979
 msgid "Default Sort Order"
 msgstr "Renditje parazgjedhje"
 
 #. translators: a description on how to set the default sort order for the [cooked-browse] shortcode.
-#: src/Admin/Settings.php:978
+#: src/Admin/Settings.php:981
 #, php-format
 msgid "Set the default sort order for your %s shortcode display."
 msgstr "Caktoni renditjen parazgjedhje për shfaqjen me kodin e shkurtër %s."
 
-#: src/Admin/Settings.php:984
+#: src/Admin/Settings.php:987
 msgid "Newest First"
 msgstr "Më të rejat së pari"
 
-#: src/Admin/Settings.php:985
+#: src/Admin/Settings.php:988
 msgid "Oldest First"
 msgstr "Më të vjetrat së pari"
 
-#: src/Admin/Settings.php:986
+#: src/Admin/Settings.php:989
 msgid "Alphabetical"
 msgstr "Alfabetike"
 
-#: src/Admin/Settings.php:987
+#: src/Admin/Settings.php:990
 msgid "Alphabetical (reversed)"
 msgstr "Alfabetike (së prapthi)"
 
-#: src/Admin/Settings.php:1002
+#: src/Admin/Settings.php:1005
 msgid "Section Heading Default HTML Tag"
 msgstr "Etiketë HTML parazgjedhje për titujt e seksioneve"
 
 #. translators: a description on how to set the default sort order for the [cooked-browse] shortcode.
-#: src/Admin/Settings.php:1004
+#: src/Admin/Settings.php:1007
 msgid "Set the default HTML tag for your section headings."
 msgstr "Caktoni etiketën HTML parazgjedhje për titujt e seksioneve."
 
-#: src/Admin/Settings.php:1010
+#: src/Admin/Settings.php:1013
 msgid "div"
 msgstr "div"
 
-#: src/Admin/Settings.php:1011
+#: src/Admin/Settings.php:1014
 msgid "h2"
 msgstr "h2"
 
-#: src/Admin/Settings.php:1012
+#: src/Admin/Settings.php:1015
 msgid "h3"
 msgstr "h3"
 
-#: src/Admin/Settings.php:1013
+#: src/Admin/Settings.php:1016
 msgid "h4"
 msgstr "h4"
 
-#: src/Admin/Settings.php:1014
+#: src/Admin/Settings.php:1017
 msgid "h5"
 msgstr "h5"
 
-#: src/Admin/Settings.php:1015
+#: src/Admin/Settings.php:1018
 msgid "h6"
 msgstr "h6"
 
-#: src/Admin/Settings.php:1020
+#: src/Admin/Settings.php:1023
 msgid "WP Editor Roles"
 msgstr "Role për Përpunuesin e WP-së"
 
-#: src/Admin/Settings.php:1021
+#: src/Admin/Settings.php:1024
 msgid "Choose which user roles can use the WP Editor for the Excerpt, Directions & Notes fields."
 msgstr "Zgjidhni cilat role përdoruesish mund të përdorin Përpunuesin e WP-së për fushat Copëz, Udhëzime & Shënime."
 
-#: src/Admin/Settings.php:1027
+#: src/Admin/Settings.php:1030
 msgid "Unit Conversion"
 msgstr "Shndërrim njësish"
 
-#: src/Admin/Settings.php:1028
+#: src/Admin/Settings.php:1031
 msgid "Used when the measurement system switcher is turned on."
 msgstr "Përdoret kur është aktiv ndërruesi i sistemit të matjes."
 
-#: src/Admin/Settings.php:1032
+#: src/Admin/Settings.php:1035
 msgid "Keep teaspoons and tablespoons unchanged when switching systems."
 msgstr "Lugët e çajit dhe lugët e gjellës mbeten të pandryshuara kur ndërrohet sistemi."
 
-#: src/Admin/Settings.php:1033
+#: src/Admin/Settings.php:1036
 msgid "Round converted amounts to kitchen-friendly numbers."
 msgstr "Rrumbullakoji sasitë e shndërruara në numra të përshtatshëm për kuzhinën."
 
-#: src/Admin/Settings.php:1034
+#: src/Admin/Settings.php:1037
 msgid "Convert cups of dry ingredients to grams using the ingredient table."
 msgstr "Shndërroji filxhanët e përbërësve të thatë në gramë, duke përdorur tabelën e përbërësve."
 
-#: src/Admin/Settings.php:1038
+#: src/Admin/Settings.php:1041
 msgid "Admin Screens"
 msgstr "Skena administrimi"
 
-#: src/Admin/Settings.php:1039
+#: src/Admin/Settings.php:1042
 msgid "Cooked 2.0 shows its Settings, Import, What's New and Upgrade to Pro screens, and the recipe editor, in a new layout. Switch to the classic layout if you prefer the previous one."
 msgstr "Cooked 2.0 i shfaq skenat Rregullime, Importim, Ç’ka të re dhe Kaloni në Pro, si dhe përpunuesin e recetave, me një skemë të re. Nëse parapëlqeni të mëparshmen, kaloni te skema klasike."
 
-#: src/Admin/Settings.php:1043
+#: src/Admin/Settings.php:1046
 msgid "Use the Classic Layout"
 msgstr "Përdor skemën klasike"
 
-#: src/Admin/Settings.php:1058
+#: src/Admin/Settings.php:1061
 msgid "Advanced Settings"
 msgstr "Rregullime të mëtejshme"
 
 #. translators: an option to only show recipes with the [cooked-recipe] shortcode.
-#: src/Admin/Settings.php:1068
+#: src/Admin/Settings.php:1071
 msgid "Disable Public Recipes"
 msgstr "Çaktivizo recetat publike"
 
 #. translators: an option to only show recipes with the [cooked-recipe] shortcode.
-#: src/Admin/Settings.php:1068
+#: src/Admin/Settings.php:1071
 #, php-format
 msgid "Only show recipes using the %s shortcode."
 msgstr "Shfaq receta vetëm me kodin e shkurtër %s."
 
 #. translators: an option to disable "meta" tags.
-#: src/Admin/Settings.php:1070
+#: src/Admin/Settings.php:1073
 #, php-format
 msgid "Disable %s Tags"
 msgstr "Çaktivizo etiketat %s"
 
 #. translators: an option to disable "meta" tags.
-#: src/Admin/Settings.php:1070
+#: src/Admin/Settings.php:1073
 msgid "Prevents duplicates when tags already exist."
 msgstr "Shmang dublikatat kur etiketat ekzistojnë tashmë."
 
-#: src/Admin/Settings.php:1071
+#: src/Admin/Settings.php:1074
 msgid "Disable \"Servings Switcher\""
 msgstr "Çaktivizo „Ndërruesin e racioneve“"
 
-#: src/Admin/Settings.php:1071
+#: src/Admin/Settings.php:1074
 msgid "Removes the servings adjuster on recipes."
 msgstr "Heq rregulluesin e racioneve nga recetat."
 
-#: src/Admin/Settings.php:1072
+#: src/Admin/Settings.php:1075
 msgid "Disable Recipe Schema Output"
 msgstr "Çaktivizo nxjerrjen e skemës së recetës"
 
-#: src/Admin/Settings.php:1072
+#: src/Admin/Settings.php:1075
 msgid "You should only do this if you're using something else to output schema information."
 msgstr "Duhet ta bëni këtë vetëm nëse përdorni diçka tjetër për të nxjerrë të dhëna skeme."
 
-#: src/Admin/Settings.php:1074
+#: src/Admin/Settings.php:1077
 msgid "Disable Recipe Archive Page"
 msgstr "Çaktivizo faqen e arkivit të recetave"
 
 #. translators: %s: recipe archive URL, e.g. https://example.com/recipe-archive
-#: src/Admin/Settings.php:1076
+#: src/Admin/Settings.php:1079
 #, php-format
 msgid "Prevents the recipe archive from being displayed at %s."
 msgstr "Pengon shfaqjen e arkivit të recetave te %s."
 
-#: src/Admin/Settings.php:1097
+#: src/Admin/Settings.php:1100
 msgid "Delete Cooked Data on Uninstall"
 msgstr "Fshi të dhënat e Cooked gjatë çinstalimit"
 
-#: src/Admin/Settings.php:1097
+#: src/Admin/Settings.php:1100
 msgid "Removes recipes, settings, user profiles, and uploaded files when Cooked is deleted."
 msgstr "Heq recetat, rregullimet, profilet e përdoruesve dhe kartelat e ngarkuara kur fshihet Cooked."
 
-#: src/Admin/Settings.php:1104
+#: src/Admin/Settings.php:1107
 #: src/Admin/SetupWizard.php:289
 msgid "Design"
 msgstr "Grafikë"
 
-#: src/Admin/Settings.php:1108
+#: src/Admin/Settings.php:1111
 msgid "Dark Mode"
 msgstr "Mënyra e errët"
 
-#: src/Admin/Settings.php:1111
+#: src/Admin/Settings.php:1114
 msgid "For your recipes on the site. Use <strong>Auto</strong> if your theme has a visitor dark mode toggle. Cooked will then match that choice. Otherwise leave this Off."
 msgstr "Për recetat tuaja në sajt. Përdorni <strong>Auto</strong> nëse tema juaj ka një çelës mënyre të errët për vizitorët. Cooked do të ndjekë atëherë atë zgjedhje. Përndryshe, lëreni Off."
 
-#: src/Admin/Settings.php:1118
-#: src/Admin/Settings.php:1132
-#: src/Admin/Settings.php:1144
+#: src/Admin/Settings.php:1121
+#: src/Admin/Settings.php:1135
+#: src/Admin/Settings.php:1147
 msgid "Off"
 msgstr "Off"
 
-#: src/Admin/Settings.php:1119
-#: src/Admin/Settings.php:1133
-#: src/Admin/Settings.php:1145
+#: src/Admin/Settings.php:1122
+#: src/Admin/Settings.php:1136
+#: src/Admin/Settings.php:1148
 msgid "On"
 msgstr "On"
 
-#: src/Admin/Settings.php:1120
+#: src/Admin/Settings.php:1123
 msgid "Auto (match theme dark mode)"
 msgstr "Auto (sipas mënyrës së errët të temës)"
 
-#: src/Admin/Settings.php:1126
+#: src/Admin/Settings.php:1129
 msgid "Admin Dark Mode"
 msgstr "Mënyrë e errët për administrimin"
 
-#: src/Admin/Settings.php:1127
+#: src/Admin/Settings.php:1130
 msgid "Your own preference for the Settings, Import, What's New and Upgrade to Pro screens. <strong>Auto</strong> follows your computer's light or dark setting."
 msgstr "Parapëlqimi juaj për skenat Rregullime, Importim, Ç’ka të re dhe Kaloni në Pro. <strong>Auto</strong> ndjek rregullimin e çelët ose të errët të kompjuterit tuaj."
 
-#: src/Admin/Settings.php:1134
-#: src/Admin/Settings.php:1146
+#: src/Admin/Settings.php:1137
+#: src/Admin/Settings.php:1149
 msgid "Auto (match your system)"
 msgstr "Auto (sipas sistemit tuaj)"
 
-#: src/Admin/Settings.php:1138
+#: src/Admin/Settings.php:1141
 msgid "Recipe Editor Dark Mode"
 msgstr "Mënyrë e errët për përpunuesin e recetave"
 
-#: src/Admin/Settings.php:1139
+#: src/Admin/Settings.php:1142
 msgid "Your own preference for the recipe editor. <strong>Auto</strong> follows your computer's light or dark setting."
 msgstr "Parapëlqimi juaj për përpunuesin e recetave. <strong>Auto</strong> ndjek rregullimin e çelët ose të errët të kompjuterit tuaj."
 
-#: src/Admin/Settings.php:1150
+#: src/Admin/Settings.php:1153
 msgid "Author Images"
 msgstr "Figura autorësh"
 
-#: src/Admin/Settings.php:1151
+#: src/Admin/Settings.php:1154
 msgid "If you do not want to display the author images (avatars), you can disable them here."
 msgstr "Nëse nuk doni të shfaqen figurat e autorëve (avatarët), mund t’i çaktivizoni këtu."
 
-#: src/Admin/Settings.php:1158
+#: src/Admin/Settings.php:1161
 msgid "Hide Author Images"
 msgstr "Fshih figurat e autorëve"
 
-#: src/Admin/Settings.php:1163
+#: src/Admin/Settings.php:1166
 msgid "Default Recipe Image"
 msgstr "Figurë parazgjedhje recete"
 
-#: src/Admin/Settings.php:1164
+#: src/Admin/Settings.php:1167
 msgid "Used as the featured image for recipes that do not have one set."
 msgstr "Përdoret si figurë e zgjedhur për recetat që nuk kanë një të caktuar."
 
-#: src/Admin/Settings.php:1169
+#: src/Admin/Settings.php:1172
 msgid "Nutrition Facts Label"
 msgstr "Etiketë vlerash ushqyese"
 
-#: src/Admin/Settings.php:1170
+#: src/Admin/Settings.php:1173
 msgid "Use the modern design, or the classic black-and-white label from Cooked 1.x."
 msgstr "Përdorni grafikën moderne ose etiketën klasike bardhezi nga Cooked 1.x."
 
 #: src/Admin/LayoutEditor.php:55
-#: src/Admin/Settings.php:1174
+#: src/Admin/Settings.php:1177
 #: src/Frontend/Widgets/RecipeCard.php:122
 #: src/Recipe/Templates.php:115
 #: assets/blocks/index.js:27
@@ -1069,93 +1069,93 @@ msgid "Modern"
 msgstr "Moderne"
 
 #: src/Admin/LayoutEditor.php:54
-#: src/Admin/Settings.php:1175
+#: src/Admin/Settings.php:1178
 #: src/Recipe/Templates.php:119
 #: templates/admin/parts/layout-compare.php:46
 #: assets/blocks/index.js:27
 msgid "Classic"
 msgstr "Klasike"
 
-#: src/Admin/Settings.php:1179
+#: src/Admin/Settings.php:1182
 msgid "Main Color"
 msgstr "Ngjyra kryesore"
 
-#: src/Admin/Settings.php:1180
+#: src/Admin/Settings.php:1183
 msgid "Used on buttons, cooking timer, etc."
 msgstr "Përdoret te butonat, kohëmatësi i gatimit etj."
 
-#: src/Admin/Settings.php:1186
+#: src/Admin/Settings.php:1189
 msgid "Main Color (on hover)"
 msgstr "Ngjyra kryesore (kur kalon kursori)"
 
-#: src/Admin/Settings.php:1187
+#: src/Admin/Settings.php:1190
 msgid "Used when hovering over buttons."
 msgstr "Përdoret kur kalon kursori mbi butonat."
 
-#: src/Admin/Settings.php:1195
+#: src/Admin/Settings.php:1198
 msgid "Permalinks"
 msgstr "Permalidhje"
 
-#: src/Admin/Settings.php:1199
+#: src/Admin/Settings.php:1202
 msgid "Recipe Permalink"
 msgstr "Permalidhje recete"
 
-#: src/Admin/Settings.php:1202
+#: src/Admin/Settings.php:1205
 msgid "recipe-name"
 msgstr "emri-i-recetes"
 
-#: src/Admin/Settings.php:1206
+#: src/Admin/Settings.php:1209
 msgid "Recipe Author Permalink"
 msgstr "Permalidhje autori recete"
 
-#: src/Admin/Settings.php:1209
+#: src/Admin/Settings.php:1212
 msgid "author-name"
 msgstr "emri-i-autorit"
 
-#: src/Admin/Settings.php:1213
+#: src/Admin/Settings.php:1216
 msgid "Recipe Category Permalink"
 msgstr "Permalidhje kategorie recetash"
 
-#: src/Admin/Settings.php:1216
+#: src/Admin/Settings.php:1219
 msgid "recipe-category-name"
 msgstr "emri-i-kategorise"
 
 #. translators: posts_per_page default
-#: src/Admin/Settings.php:1237
+#: src/Admin/Settings.php:1240
 #, php-format
 msgid "WordPress Default %s"
 msgstr "Parazgjedhja e WordPress-it %s"
 
-#: src/Admin/Settings.php:1242
+#: src/Admin/Settings.php:1245
 msgid "Show All (no pagination)"
 msgstr "Shfaqi të gjitha (pa faqosje)"
 
-#: src/Admin/Settings.php:1564
+#: src/Admin/Settings.php:1567
 #: templates/admin/parts/template-switch-dialog.php:64
 msgid "Compare layouts"
 msgstr "Krahasoni skemat"
 
-#: src/Admin/Settings.php:1567
+#: src/Admin/Settings.php:1570
 msgid "Classic and new layouts"
 msgstr "Skema klasike dhe e re"
 
-#: src/Admin/Settings.php:1568
+#: src/Admin/Settings.php:1571
 #: src/Recipe/RecipeMeta.php:694
-#: src/Recipe/Recipes.php:2042
+#: src/Recipe/Recipes.php:2079
 #: templates/admin/parts/gallery-preview-dialog.php:17
 #: templates/admin/parts/template-switch-dialog.php:52
 msgid "Close"
 msgstr "Mbylle"
 
-#: src/Admin/Settings.php:1571
+#: src/Admin/Settings.php:1574
 msgid "Drag the slider to see the same screen in the classic layout (left) and the new one (right)."
 msgstr "Tërhiqni rrëshqitësin që të shihni të njëjtën skenë me skemën klasike (majtas) dhe me të renë (djathtas)."
 
-#: src/Admin/Settings.php:1611
+#: src/Admin/Settings.php:1614
 msgid "Begin Migration"
 msgstr "Fillo migrimin"
 
-#: src/Admin/Settings.php:1617
+#: src/Admin/Settings.php:1620
 #: src/Import/Import.php:285
 #: src/Import/Import.php:363
 msgid "reload"
@@ -1259,141 +1259,141 @@ msgid "No recipes found."
 msgstr "Nuk u gjetën receta."
 
 #. translators: referring to the bottom of the Settings page.
-#: src/Frontend/Shortcodes.php:331
+#: src/Frontend/Shortcodes.php:327
 #, php-format
 msgid "Public recipes are currently disabled. You can change this at the bottom of the %s page."
 msgstr "Recetat publike janë aktualisht të çaktivizuara. Këtë mund ta ndryshoni në fund të faqes %s."
 
-#: src/Frontend/RecipeEmbed.php:87
+#: src/Frontend/RecipeEmbed.php:88
 msgid "(recipe not found or in draft status)"
 msgstr "(receta nuk u gjet ose është skicë)"
 
 #. translators: %s: recipe embed shortcode
-#: src/Frontend/RecipeEmbed.php:290
+#: src/Frontend/RecipeEmbed.php:294
 #, php-format
 msgid "This recipe could not be displayed because it is set up to include itself (containing shortcode %s). Remove the duplicate recipe embed from the Recipe Template."
 msgstr "Kjo recetë nuk u shfaq dot, ngaqë është ujdisur të përfshijë veten (përmban kodin e shkurtër %s). Hiqni trupëzimin e dyfishtë të recetës nga Gjedhja e recetës."
 
-#: src/Frontend/Shortcodes.php:878
+#: src/Frontend/Shortcodes.php:874
 msgid "Standard (4:3)"
 msgstr "Standard (4:3)"
 
-#: src/Frontend/Shortcodes.php:879
+#: src/Frontend/Shortcodes.php:875
 msgid "Photo (3:2)"
 msgstr "Foto (3:2)"
 
-#: src/Frontend/Shortcodes.php:880
+#: src/Frontend/Shortcodes.php:876
 msgid "Wide (16:9)"
 msgstr "E gjerë (16:9)"
 
-#: src/Frontend/Shortcodes.php:881
+#: src/Frontend/Shortcodes.php:877
 msgid "Square (1:1)"
 msgstr "Katror (1:1)"
 
-#: src/Frontend/Shortcodes.php:1011
+#: src/Frontend/Shortcodes.php:1007
 msgid "carousel"
 msgstr "karusel"
 
-#: src/Frontend/Shortcodes.php:1011
+#: src/Frontend/Shortcodes.php:1007
 msgid "Recipe gallery"
 msgstr "Galeri recete"
 
 #. translators: 1: slide number, 2: number of slides.
-#: src/Frontend/Shortcodes.php:1019
+#: src/Frontend/Shortcodes.php:1015
 #, php-format
 msgid "%1$d of %2$d"
 msgstr "%1$d nga %2$d"
 
-#: src/Frontend/Shortcodes.php:1020
+#: src/Frontend/Shortcodes.php:1016
 msgid "slide"
 msgstr "diapozitiv"
 
-#: src/Frontend/Shortcodes.php:1024
+#: src/Frontend/Shortcodes.php:1020
 msgid "Play video"
 msgstr "Luaj videon"
 
-#: src/Frontend/Shortcodes.php:1025
+#: src/Frontend/Shortcodes.php:1021
 msgid "Watch the video"
 msgstr "Shihni videon"
 
-#: src/Frontend/Shortcodes.php:1050
+#: src/Frontend/Shortcodes.php:1046
 msgid "Previous slide"
 msgstr "Diapozitivi i mëparshëm"
 
-#: src/Frontend/Shortcodes.php:1051
+#: src/Frontend/Shortcodes.php:1047
 msgid "Next slide"
 msgstr "Diapozitivi pasues"
 
 #. translators: %d: slide number.
-#: src/Frontend/Shortcodes.php:1060
+#: src/Frontend/Shortcodes.php:1056
 #, php-format
 msgid "Go to slide %d"
 msgstr "Shko te diapozitivi %d"
 
 #: src/Admin/LayoutEditor.php:76
-#: src/Frontend/Shortcodes.php:1163
-#: src/Frontend/Shortcodes.php:1387
+#: src/Frontend/Shortcodes.php:1159
+#: src/Frontend/Shortcodes.php:1381
 #: templates/admin/classic/recipe-shortcodes.php:79
 msgid "Difficulty"
 msgstr "Vështirësia"
 
-#: src/Frontend/Shortcodes.php:1164
-#: src/Recipe/Recipes.php:2446
+#: src/Frontend/Shortcodes.php:1160
+#: src/Recipe/Recipes.php:2483
 msgid "Yields"
 msgstr "Del për"
 
-#: src/Frontend/Shortcodes.php:612
-#: src/Frontend/Shortcodes.php:1457
+#: src/Frontend/Shortcodes.php:608
+#: src/Frontend/Shortcodes.php:1451
 #: src/System/Functions.php:439
 #: assets/blocks/index.js:27
 msgid "Print"
 msgstr "Shtype"
 
 #: src/Admin/LayoutEditor.php:83
-#: src/Frontend/Shortcodes.php:1509
+#: src/Frontend/Shortcodes.php:1503
 #: templates/admin/classic/recipe-shortcodes.php:86
 msgid "Cook Mode"
 msgstr "Mënyra e gatimit"
 
 #. translators: 1: amount and unit, e.g. 10g, 2: nutrient name
-#: src/Frontend/Shortcodes.php:2209
+#: src/Frontend/Shortcodes.php:2202
 #, php-format
 msgid "Includes %1$s %2$s"
 msgstr "Përfshin %1$s %2$s"
 
-#: src/Frontend/Shortcodes.php:2263
+#: src/Frontend/Shortcodes.php:2256
 msgid "Invalid recipe ID specified. Please provide a valid numeric recipe ID."
 msgstr "U dha ID recete e pavlefshme. Ju lutemi jepni një ID numerike recete të vlefshme."
 
-#: src/Frontend/Shortcodes.php:2272
+#: src/Frontend/Shortcodes.php:2265
 msgid "No recipe found. Please specify a recipe ID using the id attribute, or use this shortcode on a recipe page."
 msgstr "Nuk u gjet recetë. Ju lutemi tregoni një ID recete me atributin id, ose përdoreni këtë kod të shkurtër në një faqe recete."
 
-#: src/Frontend/Shortcodes.php:2279
+#: src/Frontend/Shortcodes.php:2272
 msgid "Recipe not found."
 msgstr "Receta nuk u gjet."
 
 #. translators: %d: post ID
-#: src/Frontend/Shortcodes.php:2287
+#: src/Frontend/Shortcodes.php:2280
 #, php-format
 msgid "The specified ID (%d) is not a recipe."
 msgstr "ID-ja e dhënë (%d) nuk është recetë."
 
 #. translators: %d: post ID
-#: src/Frontend/Shortcodes.php:2290
+#: src/Frontend/Shortcodes.php:2283
 #, php-format
 msgid "No post found with ID %d."
 msgstr "Nuk u gjet postim me ID %d."
 
-#: src/Frontend/Shortcodes.php:2299
+#: src/Frontend/Shortcodes.php:2292
 msgid "No related recipes found."
 msgstr "Nuk u gjetën receta të ngjashme."
 
-#: src/Frontend/Shortcodes.php:2302
+#: src/Frontend/Shortcodes.php:2295
 msgid "This may be because there are no other recipes in the current language with matching attributes."
 msgstr "Kjo mund të ndodhë ngaqë nuk ka receta të tjera në gjuhën e tanishme me atribute që përputhen."
 
-#: src/Frontend/Shortcodes.php:2304
+#: src/Frontend/Shortcodes.php:2297
 msgid "Try adjusting the matching criteria or ensure you have other published recipes with shared categories, tags, or ingredients."
 msgstr "Provoni të ndryshoni kriteret e përputhjes ose sigurohuni që keni receta të tjera të publikuara me kategori, etiketa ose përbërës të përbashkët."
 
@@ -1641,13 +1641,13 @@ msgid "Layout"
 msgstr "Skemë"
 
 #: src/Admin/LayoutEditor.php:116
-#: src/Frontend/Shortcodes.php:1810
+#: src/Frontend/Shortcodes.php:1803
 #: src/functions.php:225
 #: src/Import/CsvImport.php:322
 #: src/Recipe/Checklist.php:117
 #: src/Recipe/RecipeMeta.php:545
-#: src/Recipe/Recipes.php:2011
-#: src/Recipe/Recipes.php:2044
+#: src/Recipe/Recipes.php:2048
+#: src/Recipe/Recipes.php:2081
 #: src/System/Ajax.php:371
 #: src/System/Functions.php:446
 #: templates/admin/classic/recipe-shortcodes.php:108
@@ -1656,13 +1656,13 @@ msgid "Ingredients"
 msgstr "Përbërësit"
 
 #: src/Admin/LayoutEditor.php:127
-#: src/Frontend/Shortcodes.php:1909
+#: src/Frontend/Shortcodes.php:1902
 #: src/functions.php:231
 #: src/Import/CsvImport.php:322
 #: src/Recipe/Checklist.php:124
 #: src/Recipe/RecipeMeta.php:545
-#: src/Recipe/Recipes.php:2015
-#: src/Recipe/Recipes.php:2045
+#: src/Recipe/Recipes.php:2052
+#: src/Recipe/Recipes.php:2082
 #: src/System/Ajax.php:371
 #: src/System/Functions.php:447
 #: templates/admin/classic/recipe-shortcodes.php:145
@@ -2386,7 +2386,7 @@ msgstr "mcg"
 msgid "Serving size"
 msgstr "Madhësi racioni"
 
-#: src/Frontend/Shortcodes.php:2089
+#: src/Frontend/Shortcodes.php:2082
 #: src/Measurement/Measurements.php:398
 #: src/Recipe/Checklist.php:131
 msgid "Calories"
@@ -2420,7 +2420,7 @@ msgstr "Yndyrna shumëfish të pangopura"
 msgid "Cholesterol"
 msgstr "Kolesterol"
 
-#: src/Frontend/Shortcodes.php:2094
+#: src/Frontend/Shortcodes.php:2087
 #: src/Measurement/Measurements.php:441
 msgid "Sodium"
 msgstr "Natrium"
@@ -2445,7 +2445,7 @@ msgstr "Sheqerna gjithsej"
 msgid "Added Sugars"
 msgstr "Sheqerna të shtuara"
 
-#: src/Frontend/Shortcodes.php:2090
+#: src/Frontend/Shortcodes.php:2083
 #: src/Measurement/Measurements.php:473
 msgid "Protein"
 msgstr "Proteina"
@@ -2755,7 +2755,7 @@ msgstr "Jepni një element për rresht. Përdorni kutizat më poshtë për të s
 #. translators: %s: name of a recipe template.
 #: src/Recipe/RecipeMeta.php:700
 #: templates/admin/frame/recipe-nutrition.php:128
-#: templates/admin/parts/templates.php:198
+#: templates/admin/parts/templates.php:199
 #: assets/blocks/index.js:26
 #: assets/blocks/index.js:30
 msgid "Preview"
@@ -2770,84 +2770,84 @@ msgstr "Anuloje"
 
 #. translators: stating the recipe author with a "By" in front of it. (ex: "By John Smith")
 #. translators: referring to the author (ex: By John Smith)
-#: src/Recipe/Recipes.php:713
-#: src/Recipe/Recipes.php:784
+#: src/Recipe/Recipes.php:749
+#: src/Recipe/Recipes.php:820
 #: templates/front/recipe-single.php:70
 #, php-format
 msgid "By %s"
 msgstr "Nga %s"
 
-#: src/Recipe/Recipes.php:997
+#: src/Recipe/Recipes.php:1033
 msgid "Sorry, you are not allowed to view this recipe."
 msgstr "Na ndjeni, nuk ju lejohet ta shihni këtë recetë."
 
 #. translators: For showing "All" of a taxonomy (ex: "All Burgers")
-#: src/Recipe/Recipes.php:1288
+#: src/Recipe/Recipes.php:1324
 #, php-format
 msgid "All %s"
 msgstr "Të gjitha %s"
 
-#: src/Recipe/Recipes.php:1856
+#: src/Recipe/Recipes.php:1893
 msgid "Previous page"
 msgstr "Faqja e mëparshme"
 
-#: src/Recipe/Recipes.php:1857
+#: src/Recipe/Recipes.php:1894
 msgid "Next page"
 msgstr "Faqja pasuese"
 
-#: src/Recipe/Recipes.php:2108
+#: src/Recipe/Recipes.php:2145
 msgid "Beginner"
 msgstr "Fillestar"
 
-#: src/Recipe/Recipes.php:2109
+#: src/Recipe/Recipes.php:2146
 msgid "Intermediate"
 msgstr "Mesatar"
 
-#: src/Recipe/Recipes.php:2110
+#: src/Recipe/Recipes.php:2147
 msgid "Advanced"
 msgstr "I përparuar"
 
-#: src/Recipe/Recipes.php:2155
+#: src/Recipe/Recipes.php:2192
 msgid "Cooked Gallery"
 msgstr "Galeri Cooked"
 
-#: src/Recipe/Recipes.php:2159
+#: src/Recipe/Recipes.php:2196
 msgid "Envira Gallery"
 msgstr "Envira Gallery"
 
-#: src/Recipe/Recipes.php:2163
+#: src/Recipe/Recipes.php:2200
 msgid "Soliloquy Slider"
 msgstr "Soliloquy Slider"
 
-#: src/Recipe/Recipes.php:2167
+#: src/Recipe/Recipes.php:2204
 msgid "Slider Revolution"
 msgstr "Slider Revolution"
 
-#: src/Recipe/Recipes.php:2327
+#: src/Recipe/Recipes.php:2364
 msgid "Metric"
 msgstr "Metrik"
 
-#: src/Recipe/Recipes.php:2328
+#: src/Recipe/Recipes.php:2365
 msgid "US Customary"
 msgstr "Amerikan"
 
-#: src/Recipe/Recipes.php:2381
+#: src/Recipe/Recipes.php:2418
 msgid "Units"
 msgstr "Njësi"
 
-#: src/Recipe/Recipes.php:2383
-#: src/Recipe/Recipes.php:2411
+#: src/Recipe/Recipes.php:2420
+#: src/Recipe/Recipes.php:2448
 msgid "Measurement System"
 msgstr "Sistem matjeje"
 
-#: src/Recipe/Recipes.php:2491
+#: src/Recipe/Recipes.php:2528
 msgid "Decrease servings"
 msgstr "Pakësoni racionet"
 
 #. translators: singular and plural "serving" sizes
-#: src/Recipe/Recipes.php:2466
-#: src/Recipe/Recipes.php:2494
-#: src/Recipe/Recipes.php:2630
+#: src/Recipe/Recipes.php:2503
+#: src/Recipe/Recipes.php:2531
+#: src/Recipe/Recipes.php:2667
 #: src/Recipe/Seo.php:235
 #, php-format
 msgid "%s Serving"
@@ -2855,34 +2855,34 @@ msgid_plural "%s Servings"
 msgstr[0] "%s racion"
 msgstr[1] "%s racione"
 
-#: src/Recipe/Recipes.php:2496
+#: src/Recipe/Recipes.php:2533
 msgid "Increase servings"
 msgstr "Shtoni racionet"
 
-#: src/Recipe/Recipes.php:2808
-#: src/Recipe/Recipes.php:2825
+#: src/Recipe/Recipes.php:2845
+#: src/Recipe/Recipes.php:2862
 msgid "or"
 msgstr "ose"
 
 #. translators: singular and plural "steps"
 #. translators: %d: step number
-#: src/Recipe/Recipes.php:2945
+#: src/Recipe/Recipes.php:2982
 #: src/Recipe/Seo.php:178
 #: assets/blocks/index.js:3
 #, php-format,js-format
 msgid "Step %d"
 msgstr "Hapi %d"
 
-#: src/Recipe/Recipes.php:3085
+#: src/Recipe/Recipes.php:3122
 msgid "Clear filters"
 msgstr "Spastroji filtrat"
 
-#: src/Recipe/Recipes.php:3114
+#: src/Recipe/Recipes.php:3151
 msgid "Browse"
 msgstr "Shfletoni"
 
 #. translators: %s: number of selected recipe filters.
-#: src/Recipe/Recipes.php:3122
+#: src/Recipe/Recipes.php:3159
 #, php-format
 msgid "%s filter"
 msgid_plural "%s filters"
@@ -2890,49 +2890,49 @@ msgstr[0] "%s filtër"
 msgstr[1] "%s filtra"
 
 #. translators: 1: visible browse label, 2: number of selected recipe filters.
-#: src/Recipe/Recipes.php:3130
+#: src/Recipe/Recipes.php:3167
 #, php-format
 msgid "%1$s, browse recipe filters, %2$s selected"
 msgstr "%1$s, shfletoni filtra recetash, %2$s të përzgjedhur"
 
-#: src/Recipe/Recipes.php:3134
+#: src/Recipe/Recipes.php:3171
 msgid "Browse recipe filters"
 msgstr "Shfletoni filtra recetash"
 
-#: src/Recipe/Recipes.php:3197
+#: src/Recipe/Recipes.php:3234
 msgid "Find a recipe..."
 msgstr "Gjeni një recetë..."
 
-#: src/Recipe/Recipes.php:3199
+#: src/Recipe/Recipes.php:3236
 msgid "Search"
 msgstr "Kërko"
 
-#: src/Recipe/Recipes.php:3216
+#: src/Recipe/Recipes.php:3253
 #: assets/blocks/index.js:31
 msgid "Newest first"
 msgstr "Më të rejat së pari"
 
-#: src/Recipe/Recipes.php:3220
+#: src/Recipe/Recipes.php:3257
 #: assets/blocks/index.js:31
 msgid "Oldest first"
 msgstr "Më të vjetrat së pari"
 
-#: src/Recipe/Recipes.php:3224
+#: src/Recipe/Recipes.php:3261
 #: assets/blocks/index.js:31
 msgid "Alphabetical (A-Z)"
 msgstr "Alfabetike (A-Z)"
 
-#: src/Recipe/Recipes.php:3228
+#: src/Recipe/Recipes.php:3265
 #: assets/blocks/index.js:31
 msgid "Alphabetical (Z-A)"
 msgstr "Alfabetike (Z-A)"
 
-#: src/Recipe/Recipes.php:3240
+#: src/Recipe/Recipes.php:3277
 msgid "Sort recipes by"
 msgstr "Renditi recetat sipas"
 
 #. translators: %s: recipe filter term name.
-#: src/Recipe/Recipes.php:3528
+#: src/Recipe/Recipes.php:3565
 #, php-format
 msgid "Remove %s filter"
 msgstr "Hiqe filtrin %s"
@@ -3041,7 +3041,7 @@ msgstr "XML formësimi WPML"
 
 #. translators: %s: shortcode name, e.g. "Ingredients"
 #: src/System/Functions.php:141
-#: templates/admin/frame/pro.php:61
+#: templates/admin/frame/pro.php:65
 #: templates/admin/frame/recipe-shortcodes.php:48
 #: templates/admin/frame/recipe-shortcodes.php:90
 msgid "Copy"
@@ -3087,14 +3087,14 @@ msgstr "Importim Cooked"
 
 #. translators: referring to "Cooked Pro"
 #: templates/admin/classic/pro.php:23
-#: templates/admin/frame/pro.php:41
+#: templates/admin/frame/pro.php:45
 #, php-format
 msgid "Ready for %s?"
 msgstr "Gati për %s?"
 
 #. translators: referring to "Cooked Pro"
 #: templates/admin/classic/pro.php:28
-#: templates/admin/frame/pro.php:47
+#: templates/admin/frame/pro.php:51
 #, php-format
 msgid "The %s upgrade adds loads of new features like ratings, favorites, user profiles, automatic nutrition information and more. Check out the list below for all of the details."
 msgstr "Përmirësimi %s shton plot veçori të reja, si vlerësime, të preferuara, profile përdoruesish, informacion ushqyes automatik, etj. Shihni listën më poshtë për krejt hollësitë."
@@ -3124,71 +3124,71 @@ msgstr "Të preferuara përdoruesish"
 msgid "Ingredient Links"
 msgstr "Lidhje përbërësish"
 
-#: templates/admin/classic/pro.php:44
-#: templates/admin/frame/pro.php:19
+#: templates/admin/classic/pro.php:46
+#: templates/admin/frame/pro.php:20
 msgid "Social Sharing"
 msgstr "Ndarje në rrjete sociale"
 
-#: templates/admin/classic/pro.php:45
-#: templates/admin/frame/pro.php:20
+#: templates/admin/classic/pro.php:47
+#: templates/admin/frame/pro.php:21
 msgid "Recipe Submissions"
 msgstr "Dërgime recetash"
 
-#: templates/admin/classic/pro.php:46
-#: templates/admin/frame/pro.php:21
+#: templates/admin/classic/pro.php:48
+#: templates/admin/frame/pro.php:22
 msgid "Modern Grid Layout"
 msgstr "Skemë rrjete moderne"
 
-#: templates/admin/classic/pro.php:47
-#: templates/admin/frame/pro.php:22
+#: templates/admin/classic/pro.php:49
+#: templates/admin/frame/pro.php:23
 msgid "Full-Width Layout"
 msgstr "Skemë me gjerësi të plotë"
 
-#: templates/admin/classic/pro.php:48
-#: templates/admin/frame/pro.php:23
+#: templates/admin/classic/pro.php:50
+#: templates/admin/frame/pro.php:24
 msgid "Pagination Options"
 msgstr "Mundësi faqosjeje"
 
-#: templates/admin/classic/pro.php:49
-#: templates/admin/frame/pro.php:24
+#: templates/admin/classic/pro.php:51
+#: templates/admin/frame/pro.php:25
 msgid "Auto Nutrition Facts"
 msgstr "Vlera ushqyese automatike"
 
-#: templates/admin/classic/pro.php:52
-#: templates/admin/frame/pro.php:25
+#: templates/admin/classic/pro.php:55
+#: templates/admin/frame/pro.php:26
 msgid "Compact List Layout"
 msgstr "Skemë liste kompakte"
 
-#: templates/admin/classic/pro.php:53
-#: templates/admin/frame/pro.php:26
+#: templates/admin/classic/pro.php:56
+#: templates/admin/frame/pro.php:27
 msgid "Fitness Layout"
 msgstr "Skemë fitness"
 
-#: templates/admin/classic/pro.php:54
-#: templates/admin/frame/pro.php:27
+#: templates/admin/classic/pro.php:57
+#: templates/admin/frame/pro.php:28
 msgid "Cuisines"
 msgstr "Kuzhina"
 
-#: templates/admin/classic/pro.php:55
-#: templates/admin/frame/pro.php:28
+#: templates/admin/classic/pro.php:58
+#: templates/admin/frame/pro.php:29
 msgid "Cooking Methods"
 msgstr "Metoda gatimi"
 
-#: templates/admin/classic/pro.php:56
-#: templates/admin/frame/pro.php:29
+#: templates/admin/classic/pro.php:60
+#: templates/admin/frame/pro.php:31
 msgid "Tags"
 msgstr "Etiketa"
 
 #. translators: referring to "Cooked Pro"
-#: templates/admin/classic/pro.php:63
-#: templates/admin/frame/pro.php:66
+#: templates/admin/classic/pro.php:67
+#: templates/admin/frame/pro.php:70
 #, php-format
 msgid "Get %s"
 msgstr "Merrni %s"
 
 #. translators: referring to the "COOKED10" coupon code to get "10%" off Cooked Pro
-#: templates/admin/classic/pro.php:69
-#: templates/admin/frame/pro.php:58
+#: templates/admin/classic/pro.php:73
+#: templates/admin/frame/pro.php:62
 #, php-format
 msgid "Use coupon code %1$s for %2$s off!"
 msgstr "Përdorni kodin e kuponit %1$s për %2$s ulje!"
@@ -4129,7 +4129,7 @@ msgid "Screen to compare"
 msgstr "Skenë për krahasim"
 
 #: templates/admin/parts/layout-compare.php:47
-#: templates/admin/parts/templates.php:184
+#: templates/admin/parts/templates.php:185
 msgid "New"
 msgstr "E re"
 
@@ -4220,20 +4220,20 @@ msgstr "Importimi u ndal pas %1$s nga %2$s receta dhe mund të jenë importuar e
 msgid "%1$s of %2$s recipes could not be imported. Running the import again imports every recipe again, so check your draft recipes for duplicates."
 msgstr "%1$s nga %2$s receta s’u importuan dot. Rinisja e importimit i importon sërish krejt recetat, ndaj shihni mos ka përsëdytje te recetat tuaja skicë."
 
-#: src/Admin/Settings.php:909
+#: src/Admin/Settings.php:912
 msgid "Direction Checkboxes"
 msgstr "Kutiza udhëzimesh"
 
-#: src/Admin/Settings.php:910
+#: src/Admin/Settings.php:913
 msgid "Visitors can tap a step number to mark it done. A counter above the directions shows how many steps are done."
 msgstr "Vizitorët mund të prekin numrin e një hapi për t’i vënë shenjë si të kryer. Një numërator mbi udhëzimet tregon sa hapa janë kryer."
 
-#: src/Admin/Settings.php:914
+#: src/Admin/Settings.php:917
 msgid "Enable Direction Checkboxes"
 msgstr "Aktivizo kutiza udhëzimesh"
 
 #. translators: %s: the saved value of a setting, which is not one of its current options
-#: src/Admin/Settings.php:1549
+#: src/Admin/Settings.php:1552
 #, php-format
 msgid "%s (not available)"
 msgstr "%s (jo i disponueshëm)"
@@ -4255,7 +4255,7 @@ msgid "Cooked could not finish updating its data."
 msgstr "Cooked s’e përfundoi dot përditësimin e të dhënave të veta."
 
 #. translators: 1: number of steps done, 2: total number of steps.
-#: src/Frontend/Shortcodes.php:1918
+#: src/Frontend/Shortcodes.php:1911
 #, php-format
 msgid "%1$s of %2$s done"
 msgstr "%1$s nga %2$s të kryer"
@@ -4268,29 +4268,29 @@ msgstr "Receta s’u ruajt dot."
 msgid "Without a measurement, leave it blank: <code>\"4||Eggs\"</code>."
 msgstr "Pa njësi matëse, lëreni të zbrazët: <code>\"4||Vezë\"</code>."
 
-#: src/Recipe/Recipes.php:1197
+#: src/Recipe/Recipes.php:1233
 msgid "This recipe is for members only."
 msgstr "Kjo recetë është vetëm për anëtarët."
 
-#: src/Recipe/Recipes.php:2331
+#: src/Recipe/Recipes.php:2368
 msgctxt "measurement system toggle"
 msgid "Metric"
 msgstr "Metrik"
 
-#: src/Recipe/Recipes.php:2332
+#: src/Recipe/Recipes.php:2369
 msgctxt "measurement system toggle, short for US Customary"
 msgid "US"
 msgstr "SHBA"
 
 #. translators: %s: servings multiplier, e.g. 2 or ½
-#: src/Recipe/Recipes.php:2628
+#: src/Recipe/Recipes.php:2665
 #, php-format
 msgctxt "servings multiplier"
 msgid "%s×"
 msgstr "%s×"
 
 #. translators: %d: step number.
-#: src/Recipe/Recipes.php:2950
+#: src/Recipe/Recipes.php:2987
 #, php-format
 msgid "Mark step %d as done"
 msgstr "Vëri shenjë hapit %d si i kryer"
@@ -4687,7 +4687,7 @@ msgstr "U ndal. Postime të përditësuara: %1$s nga %2$s. Mund të provoni sër
 
 #. translators: %s: name of a recipe template.
 #: src/Admin/Enqueues.php:591
-#: templates/admin/parts/templates.php:196
+#: templates/admin/parts/templates.php:197
 #: assets/blocks/index.js:26
 #: assets/blocks/index.js:30
 msgid "Edit"
@@ -4696,7 +4696,7 @@ msgstr "Përpunoni"
 #. translators: %s: title of a post.
 #. translators: %s: name of a recipe template.
 #: src/Admin/Enqueues.php:593
-#: templates/admin/parts/templates.php:196
+#: templates/admin/parts/templates.php:197
 #, php-format
 msgid "Edit %s"
 msgstr "Përpunoni %s"
@@ -4923,66 +4923,66 @@ msgstr "Tërhiqni për të rirenditur dhe fshihni çka nuk ju duhet. Blloqet e f
 msgid "Add block"
 msgstr "Shtoni bllok"
 
-#: src/Admin/Settings.php:918
+#: src/Admin/Settings.php:921
 msgid "Ingredient Amounts in Directions"
 msgstr "Sasi përbërësish te udhëzimet"
 
-#: src/Admin/Settings.php:919
+#: src/Admin/Settings.php:922
 msgid "Shows an ingredient's amount where the directions first mention it, for example \"Add the salt (2 tsp)\". Ingredients are found by their name, so check your recipes after turning this on. You can turn it off for a single recipe on its Directions tab."
 msgstr "Shfaq sasinë e një përbërësi aty ku udhëzimet e përmendin për herë të parë, për shembull „Shtoni kripën (2 lugë çaji)“. Përbërësit gjenden sipas emrit, ndaj kontrolloni recetat tuaja pasi ta aktivizoni këtë. Mund ta çaktivizoni për një recetë të vetme te skeda e saj Udhëzime."
 
-#: src/Admin/Settings.php:923
+#: src/Admin/Settings.php:926
 msgid "Show Ingredient Amounts in Directions"
 msgstr "Shfaq sasitë e përbërësve te udhëzimet"
 
-#: src/Admin/Settings.php:992
+#: src/Admin/Settings.php:995
 msgid "Recipes Created in Posts"
 msgstr "Receta të krijuara te postimet"
 
-#: src/Admin/Settings.php:993
+#: src/Admin/Settings.php:996
 msgid "A recipe created in a post, or imported from WP Recipe Maker, is also on its own page. Choose which of the two search engines should show."
 msgstr "Një recetë e krijuar në një postim, ose e importuar nga WP Recipe Maker, gjendet edhe në faqen e vet. Zgjidhni cilën nga të dyja duhet të shfaqin motorët e kërkimit."
 
-#: src/Admin/Settings.php:997
+#: src/Admin/Settings.php:1000
 msgid "The post"
 msgstr "Postimin"
 
-#: src/Admin/Settings.php:998
+#: src/Admin/Settings.php:1001
 msgid "The recipe's own page"
 msgstr "Faqen e vetë recetës"
 
-#: src/Admin/Settings.php:1048
+#: src/Admin/Settings.php:1051
 #: src/Admin/SetupWizard.php:295
 msgid "Usage Data"
 msgstr "Të dhëna përdorimi"
 
-#: src/Admin/Settings.php:1053
+#: src/Admin/Settings.php:1056
 msgid "Share anonymous usage data"
 msgstr "Nda të dhëna anonime përdorimi"
 
-#: src/Admin/Settings.php:1082
+#: src/Admin/Settings.php:1085
 msgid "Redirect Recipe Archive to Cooked Browse Page"
 msgstr "Ridrejto arkivin e recetave te faqja e shfletimit Cooked"
 
-#: src/Admin/Settings.php:1082
+#: src/Admin/Settings.php:1085
 msgid "Sends visitors of the recipe archive to your Browse/Search Recipes Page."
 msgstr "I dërgon vizitorët e arkivit të recetave te faqja juaj e shfletimit/kërkimit të recetave."
 
-#: src/Admin/Settings.php:1086
+#: src/Admin/Settings.php:1089
 msgid "Disable Recipe Category Archive Page"
 msgstr "Çaktivizo faqen e arkivit të kategorive të recetave"
 
 #. translators: %s: recipe category archive URL, e.g. https://example.com/recipe-category
-#: src/Admin/Settings.php:1088
+#: src/Admin/Settings.php:1091
 #, php-format
 msgid "Prevents the recipe category archives from being displayed under %s."
 msgstr "Pengon shfaqjen e arkivave të kategorive të recetave nën %s."
 
-#: src/Admin/Settings.php:1094
+#: src/Admin/Settings.php:1097
 msgid "Redirect Recipe Category Archive to Cooked Browse Page"
 msgstr "Ridrejto arkivin e kategorive të recetave te faqja e shfletimit Cooked"
 
-#: src/Admin/Settings.php:1094
+#: src/Admin/Settings.php:1097
 msgid "Sends visitors of a category archive to your Browse/Search Recipes Page, filtered by that category."
 msgstr "I dërgon vizitorët e një arkivi kategorie te faqja juaj e shfletimit/kërkimit të recetave, e filtruar sipas asaj kategorie."
 
@@ -5148,32 +5148,32 @@ msgstr[0] "E përdorur nga %s recetë"
 msgstr[1] "E përdorur nga %s receta"
 
 #. translators: %s: name of a recipe template.
-#: src/Admin/TemplatesScreen.php:154
+#: src/Admin/TemplatesScreen.php:162
 #, php-format
 msgid "New recipes now start with %s."
 msgstr "Recetat e reja tani fillojnë me %s."
 
 #. translators: 1: number of recipes, 2: name of a recipe template.
-#: src/Admin/TemplatesScreen.php:158
+#: src/Admin/TemplatesScreen.php:166
 #, php-format
 msgid "%1$s recipe now uses %2$s, and so do new ones."
 msgid_plural "%1$s recipes now use %2$s, and so do new ones."
 msgstr[0] "%1$s recetë tani përdor %2$s, po ashtu edhe të rejat."
 msgstr[1] "%1$s receta tani përdorin %2$s, po ashtu edhe të rejat."
 
-#: src/Admin/TemplatesScreen.php:286
+#: src/Admin/TemplatesScreen.php:308
 msgid "Untitled template"
 msgstr "Gjedhe pa titull"
 
-#: src/Admin/TemplatesScreen.php:327
+#: src/Admin/TemplatesScreen.php:349
 msgid "All Templates"
 msgstr "Të gjitha gjedhet"
 
-#: src/Admin/TemplatesScreen.php:327
+#: src/Admin/TemplatesScreen.php:349
 msgid "Customized recipes"
 msgstr "Receta të përshtatura"
 
-#: src/Admin/TemplatesScreen.php:329
+#: src/Admin/TemplatesScreen.php:351
 msgid "Filter by template"
 msgstr "Filtroni sipas gjedhes"
 
@@ -5198,12 +5198,12 @@ msgid "Cooked is updating its data or running another tool. Try again in a few m
 msgstr "Cooked po përditëson të dhënat e veta ose po xhiron një mjet tjetër. Provoni sërish pas pak minutash."
 
 #. translators: %d: number that tells apart the templates made from existing recipe layouts.
-#: src/Admin/Updates.php:1019
+#: src/Admin/Updates.php:1030
 #, php-format
 msgid "Layout %d"
 msgstr "Skema %d"
 
-#: src/Admin/Updates.php:1147
+#: src/Admin/Updates.php:1158
 msgid "My default"
 msgstr "Parazgjedhja ime"
 
@@ -5251,28 +5251,28 @@ msgstr "Postimi në të cilin u krijua receta dhe përdoruesi që po e përpunon
 msgid "This recipe is from an old version of Cooked. Open it in the recipe editor and save it once, then try again."
 msgstr "Kjo recetë është nga një version i vjetër i Cooked. Hapeni te përpunuesi i recetave dhe ruajeni një herë, pastaj provoni sërish."
 
-#: src/Frontend/Shortcodes.php:556
+#: src/Frontend/Shortcodes.php:552
 #: assets/blocks/index.js:27
 msgid "Jump to Recipe"
 msgstr "Kalo te receta"
 
-#: src/Frontend/Shortcodes.php:1964
+#: src/Frontend/Shortcodes.php:1957
 msgid "Clear all checkmarks"
 msgstr "Spastro të gjitha shenjat"
 
-#: src/Frontend/Shortcodes.php:1964
+#: src/Frontend/Shortcodes.php:1957
 msgid "Clear"
 msgstr "Spastro"
 
-#: src/Frontend/Shortcodes.php:2091
+#: src/Frontend/Shortcodes.php:2084
 msgid "Carbs"
 msgstr "Karbohidrate"
 
-#: src/Frontend/Shortcodes.php:2092
+#: src/Frontend/Shortcodes.php:2085
 msgid "Fat"
 msgstr "Yndyrna"
 
-#: src/Frontend/Shortcodes.php:2093
+#: src/Frontend/Shortcodes.php:2086
 msgid "Fiber"
 msgstr "Fibra"
 
@@ -5331,45 +5331,45 @@ msgstr "Përzgjidhi të gjitha"
 msgid "Replace in Selected Posts"
 msgstr "Zëvendëso te postimet e përzgjedhura"
 
-#: src/Import/PostEmbeds.php:149
+#: src/Import/PostEmbeds.php:150
 #: assets/blocks/index.js:23
 #: assets/blocks/index.js:25
 msgid "(no title)"
 msgstr "(pa titull)"
 
 #. translators: %s: name of a page builder, such as Elementor.
-#: src/Import/PostEmbeds.php:176
+#: src/Import/PostEmbeds.php:177
 #, php-format
 msgid "Built with %s: replace the recipe there."
 msgstr "Ndërtuar me %s: zëvendësojeni recetën atje."
 
 #. translators: %s: recipe titles, separated by commas.
-#: src/Import/PostEmbeds.php:183
+#: src/Import/PostEmbeds.php:184
 #, php-format
 msgid "Publish these recipes first: %s"
 msgstr "Botoni së pari këto receta: %s"
 
-#: src/Import/PostEmbeds.php:186
+#: src/Import/PostEmbeds.php:187
 msgid "Some parts stay: the recipe was not imported, was imported before Cooked 2.0, or Cooked has nothing like that part."
 msgstr "Disa pjesë mbeten: receta nuk u importua, u importua para Cooked 2.0, ose Cooked nuk ka diçka si ajo pjesë."
 
-#: src/Import/PostEmbeds.php:257
+#: src/Import/PostEmbeds.php:258
 msgid "This post cannot be changed."
 msgstr "Ky postim nuk mund të ndryshohet."
 
-#: src/Import/PostEmbeds.php:260
+#: src/Import/PostEmbeds.php:261
 msgid "Someone is editing this post. Try again later."
 msgstr "Dikush po e përpunon këtë postim. Provoni sërish më vonë."
 
-#: src/Import/PostEmbeds.php:265
+#: src/Import/PostEmbeds.php:266
 msgid "There is nothing to replace anymore."
 msgstr "Nuk ka më ç’të zëvendësohet."
 
-#: src/Import/PostEmbeds.php:286
+#: src/Import/PostEmbeds.php:287
 msgid "WordPress could not keep a revision, so this post was not changed."
 msgstr "WordPress nuk mundi të ruante një rishikim, ndaj ky postim nuk u ndryshua."
 
-#: src/Import/PostEmbeds.php:301
+#: src/Import/PostEmbeds.php:302
 msgid "This post could not be saved."
 msgstr "Ky postim nuk u ruajt dot."
 
@@ -5720,7 +5720,7 @@ msgid "Edit template: %s"
 msgstr "Përpunoni gjedhen: %s"
 
 #: templates/admin/parts/templates.php:57
-#: templates/admin/parts/templates.php:182
+#: templates/admin/parts/templates.php:183
 msgid "Site template"
 msgstr "Gjedhja e sajtit"
 
@@ -5800,33 +5800,33 @@ msgstr "Zhbëje"
 msgid "Keep it"
 msgstr "Mbaje"
 
-#: templates/admin/parts/templates.php:159
+#: templates/admin/parts/templates.php:160
 msgid "Try it on one of your recipes first. Nothing changes until you choose which recipes to switch."
 msgstr "Provojeni së pari me një nga recetat tuaja. Nuk ndryshon asgjë derisa të zgjidhni cilat receta të ndërrohen."
 
-#: templates/admin/parts/templates.php:161
+#: templates/admin/parts/templates.php:162
 msgid "Preview and switch"
 msgstr "Parashihni dhe ndërroni"
 
-#: templates/admin/parts/templates.php:164
+#: templates/admin/parts/templates.php:165
 msgid "Not now"
 msgstr "Jo tani"
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/templates.php:198
+#: templates/admin/parts/templates.php:199
 #, php-format
 msgid "Preview %s"
 msgstr "Parashihni %s"
 
 #. translators: %s: number of recipes.
-#: templates/admin/parts/templates.php:213
+#: templates/admin/parts/templates.php:214
 #, php-format
 msgid "%s recipe has its own customized layout and follows no template."
 msgid_plural "%s recipes have their own customized layout and follow no template."
 msgstr[0] "%s recetë ka skemën e vet të përshtatur dhe nuk ndjek asnjë gjedhe."
 msgstr[1] "%s receta kanë skemën e tyre të përshtatur dhe nuk ndjekin asnjë gjedhe."
 
-#: templates/admin/parts/templates.php:216
+#: templates/admin/parts/templates.php:217
 msgid "Show them"
 msgstr "Shfaqi"
 
@@ -6827,16 +6827,16 @@ msgstr "Numrat kryesorë, në këtë renditje. Pa të, gjashtë të zakonshmit."
 msgid "The button with the full label below the key numbers. Shown by default."
 msgstr "Butoni me etiketën e plotë poshtë numrave kryesorë. I shfaqur si parazgjedhje."
 
-#: src/Frontend/Shortcodes.php:1560
+#: src/Frontend/Shortcodes.php:1554
 msgid "Fullscreen"
 msgstr "Ekran i plotë"
 
-#: src/Frontend/Shortcodes.php:1912
+#: src/Frontend/Shortcodes.php:1905
 msgid "Step photos"
 msgstr "Fotot e hapave"
 
 #. translators: singular and plural quarter "serving" size
-#: src/Recipe/Recipes.php:2528
+#: src/Recipe/Recipes.php:2565
 #, php-format
 msgid "Quarter (%s Serving)"
 msgid_plural "Quarter (%s Servings)"
@@ -6844,7 +6844,7 @@ msgstr[0] "Një e katërta (%s racion)"
 msgstr[1] "Një e katërta (%s racione)"
 
 #. translators: singular and plural half "serving" size
-#: src/Recipe/Recipes.php:2533
+#: src/Recipe/Recipes.php:2570
 #, php-format
 msgid "Half (%s Serving)"
 msgid_plural "Half (%s Servings)"
@@ -6852,7 +6852,7 @@ msgstr[0] "Gjysma (%s racion)"
 msgstr[1] "Gjysma (%s racione)"
 
 #. translators: singular and plural default "serving" size
-#: src/Recipe/Recipes.php:2538
+#: src/Recipe/Recipes.php:2575
 #, php-format
 msgid "Default (%s Serving)"
 msgid_plural "Default (%s Servings)"
@@ -6860,19 +6860,19 @@ msgstr[0] "Parazgjedhje (%s racion)"
 msgstr[1] "Parazgjedhje (%s racione)"
 
 #. translators: double "serving" size
-#: src/Recipe/Recipes.php:2543
+#: src/Recipe/Recipes.php:2580
 #, php-format
 msgid "Double (%s Servings)"
 msgstr "Dyfish (%s racione)"
 
 #. translators: triple "serving" size
-#: src/Recipe/Recipes.php:2548
+#: src/Recipe/Recipes.php:2585
 #, php-format
 msgid "Triple (%s Servings)"
 msgstr "Trefish (%s racione)"
 
 #. translators: %s: name of a step, such as "Step 2".
-#: src/Recipe/Recipes.php:3605
+#: src/Recipe/Recipes.php:3642
 #, php-format
 msgid "Enlarge photo: %s"
 msgstr "Zmadho foton: %s"
@@ -6906,7 +6906,7 @@ msgid "Set to false to leave out the button with the full label."
 msgstr "Vëreni false për të hequr butonin me etiketën e plotë."
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/templates.php:158
+#: templates/admin/parts/templates.php:159
 #, php-format
 msgid "The new %s layout is ready"
 msgstr "Skema e re %s është gati"
@@ -6926,3 +6926,23 @@ msgstr "Foto dhe video të hapave"
 #: assets/blocks/index.js:27
 msgid "Let visitors hide the step photos"
 msgstr "Lejo vizitorët të fshehin fotot e hapave"
+
+#: templates/admin/classic/pro.php:42
+#: templates/admin/frame/pro.php:19
+msgid "WooCommerce Products"
+msgstr "Produkte WooCommerce"
+
+#: templates/admin/classic/pro.php:43
+#: templates/admin/frame/pro.php:32
+msgid "Shopping List (Beta)"
+msgstr "Listë blerjesh (Beta)"
+
+#: templates/admin/classic/pro.php:52
+#: templates/admin/frame/pro.php:33
+msgid "Meal Planner (Beta)"
+msgstr "Planifikues vaktesh (Beta)"
+
+#: templates/admin/classic/pro.php:59
+#: templates/admin/frame/pro.php:30
+msgid "Diets"
+msgstr "Dieta"

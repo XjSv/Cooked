@@ -2,11 +2,11 @@
 
 # Cooked - A Modern and Customizable Recipe Plugin for WordPress
 
-Free WordPress recipe plugin: recipe schema, nutrition labels, timers, metric/imperial switching, allergens, step videos, recipe imports and more.
+Free WordPress recipe plugin: recipe schema, nutrition labels, timers, metric/US Customary switching, allergens, step videos, recipe imports and more.
 
 ## Description
 
-Cooked makes it easy to create, display and share beautiful recipes in WordPress. You get Google-ready recipe schema, nutrition facts, interactive timers, printable recipes, metric/imperial switching and more, all free. Check out the full list below.
+Cooked makes it easy to create, display and share beautiful recipes in WordPress. You get Google-ready recipe schema, nutrition facts, interactive timers, printable recipes, Metric / US Customary switching and more, all free. Check out the full list below.
 
 #### Quality design & usability
 
@@ -22,31 +22,37 @@ Most recipe plugins require that you purchase a PRO version for features like nu
 
 ## Features
 
-* Drag & drop recipe builder with section headings and Bulk Add for ingredients and directions.
-* 16 blocks for the block editor: create, edit and show recipes in your posts, in full or in parts.
-* Recipe roundups with notes and ItemList schema.
-* Jump to Recipe and Print buttons for posts.
+* Drag & drop recipe builder with section headings, Bulk Add, live previews and a checklist of what each recipe still needs.
+* Recipe templates: use Modern or Classic, or arrange your own layout, and switch recipes in one click.
+* 16 blocks for the block editor: create, edit and show recipes in your posts, in full or in parts, such as only the ingredients.
+* Recipe roundups with your own notes and ItemList schema for Google.
+* Jump to Recipe and Print buttons for your posts.
 * Google Recipe schema (JSON-LD) on every recipe.
 * Responsive recipe grid that adapts to any screen size.
-* Servings switcher and metric/imperial unit conversion.
+* Servings switcher and Metric / US Customary unit conversion, with kitchen-friendly rounding.
 * Allergen labels for the 14 major allergens (FDA + EU), with icons.
-* Ingredient substitutions for dietary needs and preferences.
+* Ingredient substitutions for dietary needs and preferences, with more than one per ingredient.
+* Ingredient amounts shown right in the directions.
+* Checkboxes for ingredients and steps that remember a reader's progress.
 * Step images and step video clips.
-* Interactive cooking timers.
-* FDA-style Nutrition Facts label.
+* Interactive cooking timers, suggested from the times in your steps.
+* Nutrition Facts label in a modern or classic design, or the key numbers as tiles.
 * Printable recipes with print options and your site logo.
 * Cook Mode: a full-screen view that keeps the screen awake.
-* Dark Mode (Off, On or Auto).
-* Powerful recipe search with categories and sorting.
+* Dark Mode (Off, On or Auto) for your recipes and the admin screens.
+* Powerful recipe search that updates as you type, with category filters and sorting.
 * Related recipes.
-* Photo galleries.
-* Works with Envira Gallery, Soliloquy Slider, and Slider Revolution.
-* Prep & cook times, difficulty levels and recipe notes.
+* Photo galleries with a full-screen viewer - also works with Envira Gallery, Soliloquy Slider and Slider Revolution.
+* Prep, cook and rest times, difficulty levels and recipe notes.
 * Author pages listing each author's recipes.
-* Import from WP Recipe Maker, Delicious Recipes or CSV.
-* WPML and Polylang support.
+* Import from WP Recipe Maker, WP Delicious (Delicious Recipes) or CSV, and replace the old plugin's recipes in your posts.
+* Widgets for recipe lists, recipe cards, recipe search, recipe categories and nutrition.
+* Members-only recipes with WooCommerce Memberships.
+* Setup wizard for new sites.
+* AI agents can search, read and scale your recipes (WordPress 6.9+ with the MCP Adapter plugin).
+* WPML and Polylang support, with French, Greek and Albanian translations included.
 * Works with Elementor and Divi.
-* Built for developers: 167 actions and filters, REST API and WP-CLI.
+* Built for developers: over 200 actions and filters, templates your theme can replace, REST API and WP-CLI.
 
 = Cooked Pro =
 
@@ -58,9 +64,13 @@ Want even more? [Cooked Pro](https://cooked.pro/get-cooked/) adds:
 * Sharing to Facebook, X / Twitter, Pinterest, Threads, Bluesky, Viber, BigOven and Email.
 * Cuisines, Cooking Methods, Diets and Tags.
 * Automatic nutrition via Edamam.
-* Modern Grid, Fitness, Full-Width and Compact layouts, with Load More or infinite scroll.
+* WooCommerce products on your recipes.
+* A Pro recipe template with ratings, favorites, sharing and a nutrition chart.
+* Modern Grid, Fitness, Full-Width and Compact recipe list styles, with Load More or infinite scroll.
 * Ingredient links (great for affiliate links).
 * Next & previous recipe navigation.
+* **Beta:** Shopping list that combines matching ingredients from recipes, with amounts scaled to the chosen servings and shown in Metric or US Customary, grouped by aisle (guests too).
+* **Beta:** Weekly meal planner for logged-in readers to schedule recipes in breakfast, lunch, dinner, and snack slots, then add that week to the shopping list.
 
 = Developers love it =
 

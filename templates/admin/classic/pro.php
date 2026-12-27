@@ -39,6 +39,8 @@ defined( 'ABSPATH' ) || exit;
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'User Ratings', 'cooked' ); ?></li>
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'User Favorites', 'cooked' ); ?></li>
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Ingredient Links', 'cooked' ); ?></li>
+                                <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'WooCommerce Products', 'cooked' ); ?></li>
+                                <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Shopping List (Beta)', 'cooked' ); ?></li>
                             </ul>
                             <ul class="cooked-whatsnew-list cooked-whatsnew-pro">
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Social Sharing', 'cooked' ); ?></li>
@@ -47,12 +49,14 @@ defined( 'ABSPATH' ) || exit;
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Full-Width Layout', 'cooked' ); ?></li>
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Pagination Options', 'cooked' ); ?></li>
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Auto Nutrition Facts', 'cooked' ); ?></li>
+                                <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Meal Planner (Beta)', 'cooked' ); ?></li>
                             </ul>
                             <ul class="cooked-whatsnew-list cooked-whatsnew-pro">
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Compact List Layout', 'cooked' ); ?></li>
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Fitness Layout', 'cooked' ); ?></li>
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Cuisines', 'cooked' ); ?></li>
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Cooking Methods', 'cooked' ); ?></li>
+                                <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Diets', 'cooked' ); ?></li>
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Tags', 'cooked' ); ?></li>
                             </ul>
                         </div>

@@ -100,7 +100,7 @@
 
 .cooked-pro-features {
     display: grid;
-    // Four columns keep the 16 features in even rows.
+    // Four columns keep the 20 features in even rows.
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
     margin: 0;

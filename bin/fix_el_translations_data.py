@@ -597,6 +597,10 @@ CORE_SINGULAR = {
     'Triple (%s Servings)': 'Τριπλάσιο (%s μερίδες)',
     'Leave out these fields of cooked/get-recipe, they are refused here: status, url, can_edit, date, image, author, difficulty_label, terms, edit_url. To change the terms, send term_ids.': "Παραλείψτε αυτά τα πεδία του cooked/get-recipe, εδώ απορρίπτονται: status, url, can_edit, date, image, author, difficulty_label, terms, edit_url. Για να αλλάξετε τους όρους, στείλτε term_ids.",
     'This site is not live (its environment type is "%s"), so nothing is sent from it now.': "Αυτός ο ιστότοπος δεν είναι σε παραγωγική λειτουργία (ο τύπος περιβάλλοντός του είναι «%s»), οπότε προς το παρόν δεν αποστέλλεται τίποτα από αυτόν.",
+    'WooCommerce Products': 'Προϊόντα WooCommerce',
+    'Diets': 'Διατροφές',
+    'Shopping List (Beta)': 'Λίστα αγορών (Beta)',
+    'Meal Planner (Beta)': 'Προγραμματιστής γευμάτων (Beta)',
 }
 
 CORE_PLURALS = {

@@ -1440,6 +1440,10 @@ CORE_SINGULAR = {
     'Triple (%s Servings)': 'Trefish (%s racione)',
     'Leave out these fields of cooked/get-recipe, they are refused here: status, url, can_edit, date, image, author, difficulty_label, terms, edit_url. To change the terms, send term_ids.': "Lërini jashtë këto fusha të cooked/get-recipe, këtu nuk pranohen: status, url, can_edit, date, image, author, difficulty_label, terms, edit_url. Për të ndryshuar termat, dërgoni term_ids.",
     'This site is not live (its environment type is "%s"), so nothing is sent from it now.': "Ky sajt nuk është në përdorim real (lloji i mjedisit të tij është „%s“), ndaj tani nuk dërgohet asgjë prej tij.",
+    'WooCommerce Products': 'Produkte WooCommerce',
+    'Diets': 'Dieta',
+    'Shopping List (Beta)': 'Listë blerjesh (Beta)',
+    'Meal Planner (Beta)': 'Planifikues vaktesh (Beta)',
 }
 
 CORE_PLURALS = {

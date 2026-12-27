@@ -50,7 +50,7 @@ Most recipe plugins require that you purchase a PRO version for features like nu
 * Members-only recipes with WooCommerce Memberships.
 * Setup wizard for new sites.
 * AI agents can search, read and scale your recipes (WordPress 6.9+ with the MCP Adapter plugin).
-* WPML and Polylang support, with French, Greek and Albanian translations included.
+* WPML and Polylang support, with French, German, Greek and Albanian translations included.
 * Works with Elementor and Divi.
 * Built for developers: over 200 actions and filters, templates your theme can replace, REST API and WP-CLI.
 

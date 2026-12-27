@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T12:32:05-05:00\n"
+"POT-Creation-Date: 2026-12-27T16:08:47-05:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: cooked\n"
@@ -57,7 +57,7 @@ msgstr ""
 
 #: src/Abilities/Abilities.php:136
 #: src/Admin/Menus.php:47
-#: src/Admin/Menus.php:79
+#: src/Admin/Menus.php:90
 #: src/Admin/SetupWizard.php:267
 #: src/Admin/SetupWizard.php:271
 #: src/Recipe/PostTypes.php:751
@@ -276,7 +276,7 @@ msgstr ""
 
 #: src/Admin/Enqueues.php:47
 #: src/Admin/Enqueues.php:281
-#: src/Admin/Menus.php:56
+#: src/Admin/Menus.php:57
 #: templates/admin/parts/setup-template-choice.php:36
 msgid "Templates"
 msgstr ""
@@ -284,8 +284,8 @@ msgstr ""
 #. translators: referring to the bottom of the Settings page.
 #: src/Admin/Enqueues.php:59
 #: src/Admin/Enqueues.php:277
-#: src/Admin/Menus.php:57
-#: src/Admin/Menus.php:105
+#: src/Admin/Menus.php:58
+#: src/Admin/Menus.php:116
 #: src/Frontend/Shortcodes.php:327
 #: templates/admin/classic/welcome.php:38
 #: templates/admin/frame/welcome.php:73
@@ -295,19 +295,19 @@ msgstr ""
 
 #: src/Admin/Enqueues.php:66
 #: src/Admin/Enqueues.php:285
-#: src/Admin/Menus.php:58
+#: src/Admin/Menus.php:59
 msgid "Import"
 msgstr ""
 
 #: src/Admin/Enqueues.php:72
 #: src/Admin/Enqueues.php:289
-#: src/Admin/Menus.php:59
+#: src/Admin/Menus.php:60
 msgid "What's New?"
 msgstr ""
 
 #: src/Admin/Enqueues.php:80
 #: src/Admin/Enqueues.php:295
-#: src/Admin/Menus.php:62
+#: src/Admin/Menus.php:63
 #: templates/admin/classic/welcome.php:60
 #: templates/admin/frame/welcome.php:48
 msgid "Upgrade to Pro"
@@ -755,10 +755,10 @@ msgid "Failed to upload CSV file."
 msgstr ""
 
 #: src/Admin/Enqueues.php:598
-#: src/System/Ajax.php:579
-#: src/System/Ajax.php:584
-#: src/System/Ajax.php:626
-#: src/System/Ajax.php:631
+#: src/System/Ajax.php:582
+#: src/System/Ajax.php:587
+#: src/System/Ajax.php:629
+#: src/System/Ajax.php:634
 msgid "File upload failed."
 msgstr ""
 
@@ -1036,7 +1036,7 @@ msgstr ""
 
 #: src/Admin/LayoutEditor.php:110
 #: src/Admin/Settings.php:889
-#: src/System/Functions.php:444
+#: src/System/Functions.php:459
 #: templates/admin/classic/recipe-shortcodes.php:348
 msgid "Excerpt"
 msgstr ""
@@ -1050,11 +1050,11 @@ msgstr ""
 #: src/functions.php:225
 #: src/Import/CsvImport.php:322
 #: src/Recipe/Checklist.php:117
-#: src/Recipe/RecipeMeta.php:545
-#: src/Recipe/Recipes.php:2048
-#: src/Recipe/Recipes.php:2081
-#: src/System/Ajax.php:371
-#: src/System/Functions.php:446
+#: src/Recipe/RecipeMeta.php:619
+#: src/Recipe/Recipes.php:2044
+#: src/Recipe/Recipes.php:2077
+#: src/System/Ajax.php:372
+#: src/System/Functions.php:461
 #: templates/admin/classic/recipe-shortcodes.php:108
 #: assets/blocks/index.js:3
 msgid "Ingredients"
@@ -1077,11 +1077,11 @@ msgstr ""
 #: src/functions.php:231
 #: src/Import/CsvImport.php:322
 #: src/Recipe/Checklist.php:124
-#: src/Recipe/RecipeMeta.php:545
-#: src/Recipe/Recipes.php:2052
-#: src/Recipe/Recipes.php:2082
-#: src/System/Ajax.php:371
-#: src/System/Functions.php:447
+#: src/Recipe/RecipeMeta.php:619
+#: src/Recipe/Recipes.php:2048
+#: src/Recipe/Recipes.php:2078
+#: src/System/Ajax.php:372
+#: src/System/Functions.php:462
 #: templates/admin/classic/recipe-shortcodes.php:145
 #: assets/blocks/index.js:2
 msgid "Directions"
@@ -1133,8 +1133,8 @@ msgstr ""
 #: src/Admin/Settings.php:890
 #: src/Frontend/Shortcodes.php:1714
 #: src/Import/Import.php:222
-#: src/Recipe/Recipes.php:2055
-#: src/System/Functions.php:448
+#: src/Recipe/Recipes.php:2051
+#: src/System/Functions.php:463
 #: templates/admin/classic/recipe-shortcodes.php:372
 msgid "Notes"
 msgstr ""
@@ -1149,7 +1149,7 @@ msgstr ""
 
 #: src/Admin/LayoutEditor.php:164
 #: src/functions.php:237
-#: src/System/Functions.php:449
+#: src/System/Functions.php:464
 #: templates/front/nutrition-tiles.php:26
 msgid "Nutrition"
 msgstr ""
@@ -1501,22 +1501,22 @@ msgstr ""
 msgid "Add block"
 msgstr ""
 
-#: src/Admin/Menus.php:48
-#: src/Admin/Menus.php:94
+#: src/Admin/Menus.php:49
+#: src/Admin/Menus.php:105
 #: src/Recipe/PostTypes.php:753
 msgid "Add New"
 msgstr ""
 
-#: src/Admin/Menus.php:86
+#: src/Admin/Menus.php:97
 #: src/Recipe/PostTypes.php:758
 msgid "All Recipes"
 msgstr ""
 
-#: src/Admin/Menus.php:150
-#: src/Admin/Menus.php:222
-#: src/Admin/SetupWizard.php:624
-#: src/Admin/TemplatesScreen.php:205
-#: src/System/Telemetry.php:329
+#: src/Admin/Menus.php:161
+#: src/Admin/Menus.php:233
+#: src/Admin/SetupWizard.php:626
+#: src/Admin/TemplatesScreen.php:206
+#: src/System/Telemetry.php:332
 msgid "You do not have sufficient permissions to access this page."
 msgstr ""
 
@@ -1701,7 +1701,7 @@ msgid "Choose which taxonomies you want to enable for your recipes."
 msgstr ""
 
 #: src/Admin/Settings.php:861
-#: src/Recipe/Recipes.php:3121
+#: src/Recipe/Recipes.php:3117
 #: src/Recipe/Taxonomies.php:54
 #: src/Recipe/Taxonomies.php:64
 #: assets/blocks/index.js:3
@@ -1728,9 +1728,9 @@ msgstr ""
 
 #: src/Admin/Settings.php:895
 #: src/Measurement/Measurements.php:387
-#: src/Recipe/Recipes.php:2525
-#: src/Recipe/Recipes.php:2608
-#: src/Recipe/Recipes.php:2654
+#: src/Recipe/Recipes.php:2521
+#: src/Recipe/Recipes.php:2604
+#: src/Recipe/Recipes.php:2650
 #: assets/blocks/index.js:1
 #: assets/blocks/index.js:27
 msgid "Servings"
@@ -2197,8 +2197,8 @@ msgid "Classic and new layouts"
 msgstr ""
 
 #: src/Admin/Settings.php:1571
-#: src/Recipe/RecipeMeta.php:694
-#: src/Recipe/Recipes.php:2079
+#: src/Recipe/RecipeMeta.php:768
+#: src/Recipe/Recipes.php:2075
 #: templates/admin/parts/gallery-preview-dialog.php:17
 #: templates/admin/parts/template-switch-dialog.php:52
 msgid "Close"
@@ -2278,29 +2278,29 @@ msgstr ""
 msgid "That template no longer exists. Choose another one."
 msgstr ""
 
-#: src/Admin/SetupWizard.php:666
+#: src/Admin/SetupWizard.php:668
 msgid "Setup"
 msgstr ""
 
 #. translators: 1: number of the step, 2: number of steps, 3: name of the step
-#: src/Admin/SetupWizard.php:724
+#: src/Admin/SetupWizard.php:726
 #, php-format
 msgid "Step %1$d of %2$d: %3$s"
 msgstr ""
 
-#: src/Admin/SetupWizard.php:746
+#: src/Admin/SetupWizard.php:748
 msgid "Finish setting up Cooked"
 msgstr ""
 
-#: src/Admin/SetupWizard.php:747
+#: src/Admin/SetupWizard.php:749
 msgid "A few short steps get your recipe pages ready."
 msgstr ""
 
-#: src/Admin/SetupWizard.php:749
+#: src/Admin/SetupWizard.php:751
 msgid "Dismiss"
 msgstr ""
 
-#: src/Admin/SetupWizard.php:750
+#: src/Admin/SetupWizard.php:752
 msgid "Continue setup"
 msgstr ""
 
@@ -2400,19 +2400,19 @@ msgid_plural "%1$s recipes now use %2$s, and so do new ones."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/TemplatesScreen.php:308
+#: src/Admin/TemplatesScreen.php:309
 msgid "Untitled template"
 msgstr ""
 
-#: src/Admin/TemplatesScreen.php:349
+#: src/Admin/TemplatesScreen.php:350
 msgid "All Templates"
 msgstr ""
 
-#: src/Admin/TemplatesScreen.php:349
+#: src/Admin/TemplatesScreen.php:350
 msgid "Customized recipes"
 msgstr ""
 
-#: src/Admin/TemplatesScreen.php:351
+#: src/Admin/TemplatesScreen.php:352
 msgid "Filter by template"
 msgstr ""
 
@@ -2620,7 +2620,7 @@ msgstr ""
 
 #: src/Frontend/Shortcodes.php:608
 #: src/Frontend/Shortcodes.php:1451
-#: src/System/Functions.php:439
+#: src/System/Functions.php:454
 #: assets/blocks/index.js:27
 msgid "Print"
 msgstr ""
@@ -2682,7 +2682,7 @@ msgid "Go to slide %d"
 msgstr ""
 
 #: src/Frontend/Shortcodes.php:1160
-#: src/Recipe/Recipes.php:2483
+#: src/Recipe/Recipes.php:2479
 msgid "Yields"
 msgstr ""
 
@@ -3044,7 +3044,7 @@ msgstr ""
 #: src/functions.php:364
 #: src/functions.php:445
 #: src/functions.php:498
-#: src/Recipe/RecipeMeta.php:667
+#: src/Recipe/RecipeMeta.php:741
 #: assets/blocks/index.js:3
 msgid "Amount"
 msgstr ""
@@ -3053,7 +3053,7 @@ msgstr ""
 #: src/functions.php:370
 #: src/functions.php:451
 #: src/functions.php:504
-#: src/Recipe/RecipeMeta.php:668
+#: src/Recipe/RecipeMeta.php:742
 #: assets/blocks/index.js:3
 msgid "Measurement"
 msgstr ""
@@ -3062,7 +3062,7 @@ msgstr ""
 #: src/functions.php:383
 #: src/functions.php:464
 #: src/functions.php:517
-#: src/Recipe/RecipeMeta.php:669
+#: src/Recipe/RecipeMeta.php:743
 #: assets/blocks/index.js:3
 msgid "Item"
 msgstr ""
@@ -3098,7 +3098,7 @@ msgstr ""
 #: src/functions.php:531
 #: src/functions.php:638
 #: src/functions.php:756
-#: src/Recipe/RecipeMeta.php:663
+#: src/Recipe/RecipeMeta.php:737
 #: templates/admin/classic/recipe-shortcodes.php:719
 #: assets/blocks/index.js:2
 msgid "Section heading"
@@ -4217,7 +4217,7 @@ msgstr ""
 msgid "Cooked Browse Recipes Page"
 msgstr ""
 
-#: src/Recipe/RecipeMeta.php:403
+#: src/Recipe/RecipeMeta.php:477
 #: templates/admin/classic/settings.php:25
 #: templates/admin/classic/welcome.php:54
 #: templates/admin/frame/welcome.php:31
@@ -4225,28 +4225,28 @@ msgid "Cooked Settings"
 msgstr ""
 
 #. translators: %s: recipe embed shortcode
-#: src/Recipe/RecipeMeta.php:617
+#: src/Recipe/RecipeMeta.php:691
 #, php-format
 msgid "This recipe is set up to include itself in the Recipe Template (containing shortcode %s), which can break the page. Remove the embed that references this same recipe."
 msgstr ""
 
-#: src/Recipe/RecipeMeta.php:658
+#: src/Recipe/RecipeMeta.php:732
 #: assets/blocks/index.js:3
 msgid "Ranges are not supported as an amount. Enter one amount (e.g. 2) and put the range in the item name."
 msgstr ""
 
-#: src/Recipe/RecipeMeta.php:659
+#: src/Recipe/RecipeMeta.php:733
 #: assets/blocks/index.js:3
 msgid "Bulk Add Ingredients"
 msgstr ""
 
-#: src/Recipe/RecipeMeta.php:660
+#: src/Recipe/RecipeMeta.php:734
 #: assets/blocks/index.js:2
 #: assets/blocks/index.js:3
 msgid "Bulk Add Directions"
 msgstr ""
 
-#: src/Recipe/RecipeMeta.php:661
+#: src/Recipe/RecipeMeta.php:735
 #: assets/blocks/index.js:3
 msgid ""
 "2 cups flour\n"
@@ -4255,7 +4255,7 @@ msgid ""
 "3 large eggs"
 msgstr ""
 
-#: src/Recipe/RecipeMeta.php:662
+#: src/Recipe/RecipeMeta.php:736
 #: assets/blocks/index.js:3
 msgid ""
 "Preheat oven to 350°F.\n"
@@ -4263,28 +4263,28 @@ msgid ""
 "Add wet ingredients and stir."
 msgstr ""
 
-#: src/Recipe/RecipeMeta.php:664
+#: src/Recipe/RecipeMeta.php:738
 msgid "Parsing..."
 msgstr ""
 
-#: src/Recipe/RecipeMeta.php:665
+#: src/Recipe/RecipeMeta.php:739
 msgid "Add Ingredients"
 msgstr ""
 
-#: src/Recipe/RecipeMeta.php:666
+#: src/Recipe/RecipeMeta.php:740
 msgid "Add Directions"
 msgstr ""
 
-#: src/Recipe/RecipeMeta.php:670
+#: src/Recipe/RecipeMeta.php:744
 msgid "Heading text"
 msgstr ""
 
-#: src/Recipe/RecipeMeta.php:697
+#: src/Recipe/RecipeMeta.php:771
 msgid "Enter one item per line. Use the checkboxes below to mark section headings."
 msgstr ""
 
 #. translators: %s: name of a recipe template.
-#: src/Recipe/RecipeMeta.php:700
+#: src/Recipe/RecipeMeta.php:774
 #: templates/admin/frame/recipe-nutrition.php:128
 #: templates/admin/parts/templates.php:199
 #: assets/blocks/index.js:26
@@ -4292,11 +4292,11 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
-#: src/Recipe/RecipeMeta.php:704
+#: src/Recipe/RecipeMeta.php:778
 msgid "Please review the parsed fields before adding. Automatic parsing may misread amounts. Ranges such as 2-3 are not supported as an amount and stay in the item name."
 msgstr ""
 
-#: src/Recipe/RecipeMeta.php:709
+#: src/Recipe/RecipeMeta.php:783
 #: templates/admin/parts/template-switch-dialog.php:118
 #: assets/blocks/index.js:2
 #: assets/blocks/index.js:23
@@ -4305,94 +4305,94 @@ msgstr ""
 
 #. translators: stating the recipe author with a "By" in front of it. (ex: "By John Smith")
 #. translators: referring to the author (ex: By John Smith)
-#: src/Recipe/Recipes.php:749
-#: src/Recipe/Recipes.php:820
+#: src/Recipe/Recipes.php:745
+#: src/Recipe/Recipes.php:816
 #: templates/front/recipe-single.php:70
 #, php-format
 msgid "By %s"
 msgstr ""
 
-#: src/Recipe/Recipes.php:1033
+#: src/Recipe/Recipes.php:1029
 msgid "Sorry, you are not allowed to view this recipe."
 msgstr ""
 
-#: src/Recipe/Recipes.php:1233
+#: src/Recipe/Recipes.php:1229
 msgid "This recipe is for members only."
 msgstr ""
 
 #. translators: For showing "All" of a taxonomy (ex: "All Burgers")
-#: src/Recipe/Recipes.php:1324
+#: src/Recipe/Recipes.php:1320
 #, php-format
 msgid "All %s"
 msgstr ""
 
-#: src/Recipe/Recipes.php:1893
+#: src/Recipe/Recipes.php:1889
 msgid "Previous page"
 msgstr ""
 
-#: src/Recipe/Recipes.php:1894
+#: src/Recipe/Recipes.php:1890
 msgid "Next page"
 msgstr ""
 
-#: src/Recipe/Recipes.php:2145
+#: src/Recipe/Recipes.php:2141
 msgid "Beginner"
 msgstr ""
 
-#: src/Recipe/Recipes.php:2146
+#: src/Recipe/Recipes.php:2142
 msgid "Intermediate"
 msgstr ""
 
-#: src/Recipe/Recipes.php:2147
+#: src/Recipe/Recipes.php:2143
 msgid "Advanced"
 msgstr ""
 
-#: src/Recipe/Recipes.php:2192
+#: src/Recipe/Recipes.php:2188
 msgid "Cooked Gallery"
 msgstr ""
 
-#: src/Recipe/Recipes.php:2196
+#: src/Recipe/Recipes.php:2192
 msgid "Envira Gallery"
 msgstr ""
 
-#: src/Recipe/Recipes.php:2200
+#: src/Recipe/Recipes.php:2196
 msgid "Soliloquy Slider"
 msgstr ""
 
-#: src/Recipe/Recipes.php:2204
+#: src/Recipe/Recipes.php:2200
 msgid "Slider Revolution"
 msgstr ""
 
-#: src/Recipe/Recipes.php:2364
+#: src/Recipe/Recipes.php:2360
 msgid "Metric"
 msgstr ""
 
-#: src/Recipe/Recipes.php:2365
+#: src/Recipe/Recipes.php:2361
 msgid "US Customary"
 msgstr ""
 
-#: src/Recipe/Recipes.php:2368
+#: src/Recipe/Recipes.php:2364
 msgctxt "measurement system toggle"
 msgid "Metric"
 msgstr ""
 
-#: src/Recipe/Recipes.php:2369
+#: src/Recipe/Recipes.php:2365
 msgctxt "measurement system toggle, short for US Customary"
 msgid "US"
 msgstr ""
 
-#: src/Recipe/Recipes.php:2418
+#: src/Recipe/Recipes.php:2414
 msgid "Units"
 msgstr ""
 
-#: src/Recipe/Recipes.php:2420
-#: src/Recipe/Recipes.php:2448
+#: src/Recipe/Recipes.php:2416
+#: src/Recipe/Recipes.php:2444
 msgid "Measurement System"
 msgstr ""
 
 #. translators: singular and plural "serving" sizes
-#: src/Recipe/Recipes.php:2503
-#: src/Recipe/Recipes.php:2531
-#: src/Recipe/Recipes.php:2667
+#: src/Recipe/Recipes.php:2499
+#: src/Recipe/Recipes.php:2527
+#: src/Recipe/Recipes.php:2663
 #: src/Recipe/Seo.php:235
 #, php-format
 msgid "%s Serving"
@@ -4400,16 +4400,16 @@ msgid_plural "%s Servings"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Recipe/Recipes.php:2528
+#: src/Recipe/Recipes.php:2524
 msgid "Decrease servings"
 msgstr ""
 
-#: src/Recipe/Recipes.php:2533
+#: src/Recipe/Recipes.php:2529
 msgid "Increase servings"
 msgstr ""
 
 #. translators: singular and plural quarter "serving" size
-#: src/Recipe/Recipes.php:2565
+#: src/Recipe/Recipes.php:2561
 #, php-format
 msgid "Quarter (%s Serving)"
 msgid_plural "Quarter (%s Servings)"
@@ -4417,7 +4417,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: singular and plural half "serving" size
-#: src/Recipe/Recipes.php:2570
+#: src/Recipe/Recipes.php:2566
 #, php-format
 msgid "Half (%s Serving)"
 msgid_plural "Half (%s Servings)"
@@ -4425,7 +4425,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: singular and plural default "serving" size
-#: src/Recipe/Recipes.php:2575
+#: src/Recipe/Recipes.php:2571
 #, php-format
 msgid "Default (%s Serving)"
 msgid_plural "Default (%s Servings)"
@@ -4433,32 +4433,32 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: double "serving" size
-#: src/Recipe/Recipes.php:2580
+#: src/Recipe/Recipes.php:2576
 #, php-format
 msgid "Double (%s Servings)"
 msgstr ""
 
 #. translators: triple "serving" size
-#: src/Recipe/Recipes.php:2585
+#: src/Recipe/Recipes.php:2581
 #, php-format
 msgid "Triple (%s Servings)"
 msgstr ""
 
 #. translators: %s: servings multiplier, e.g. 2 or ½
-#: src/Recipe/Recipes.php:2665
+#: src/Recipe/Recipes.php:2661
 #, php-format
 msgctxt "servings multiplier"
 msgid "%s×"
 msgstr ""
 
-#: src/Recipe/Recipes.php:2845
-#: src/Recipe/Recipes.php:2862
+#: src/Recipe/Recipes.php:2841
+#: src/Recipe/Recipes.php:2858
 msgid "or"
 msgstr ""
 
 #. translators: singular and plural "steps"
 #. translators: %d: step number
-#: src/Recipe/Recipes.php:2982
+#: src/Recipe/Recipes.php:2978
 #: src/Recipe/Seo.php:178
 #: assets/blocks/index.js:3
 #, php-format,js-format
@@ -4466,21 +4466,21 @@ msgid "Step %d"
 msgstr ""
 
 #. translators: %d: step number.
-#: src/Recipe/Recipes.php:2987
+#: src/Recipe/Recipes.php:2983
 #, php-format
 msgid "Mark step %d as done"
 msgstr ""
 
-#: src/Recipe/Recipes.php:3122
+#: src/Recipe/Recipes.php:3118
 msgid "Clear filters"
 msgstr ""
 
-#: src/Recipe/Recipes.php:3151
+#: src/Recipe/Recipes.php:3147
 msgid "Browse"
 msgstr ""
 
 #. translators: %s: number of selected recipe filters.
-#: src/Recipe/Recipes.php:3159
+#: src/Recipe/Recipes.php:3155
 #, php-format
 msgid "%s filter"
 msgid_plural "%s filters"
@@ -4488,55 +4488,55 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: visible browse label, 2: number of selected recipe filters.
-#: src/Recipe/Recipes.php:3167
+#: src/Recipe/Recipes.php:3163
 #, php-format
 msgid "%1$s, browse recipe filters, %2$s selected"
 msgstr ""
 
-#: src/Recipe/Recipes.php:3171
+#: src/Recipe/Recipes.php:3167
 msgid "Browse recipe filters"
 msgstr ""
 
-#: src/Recipe/Recipes.php:3234
+#: src/Recipe/Recipes.php:3230
 msgid "Find a recipe..."
 msgstr ""
 
-#: src/Recipe/Recipes.php:3236
+#: src/Recipe/Recipes.php:3232
 msgid "Search"
 msgstr ""
 
-#: src/Recipe/Recipes.php:3253
+#: src/Recipe/Recipes.php:3249
 #: assets/blocks/index.js:31
 msgid "Newest first"
 msgstr ""
 
-#: src/Recipe/Recipes.php:3257
+#: src/Recipe/Recipes.php:3253
 #: assets/blocks/index.js:31
 msgid "Oldest first"
 msgstr ""
 
-#: src/Recipe/Recipes.php:3261
+#: src/Recipe/Recipes.php:3257
 #: assets/blocks/index.js:31
 msgid "Alphabetical (A-Z)"
 msgstr ""
 
-#: src/Recipe/Recipes.php:3265
+#: src/Recipe/Recipes.php:3261
 #: assets/blocks/index.js:31
 msgid "Alphabetical (Z-A)"
 msgstr ""
 
-#: src/Recipe/Recipes.php:3277
+#: src/Recipe/Recipes.php:3273
 msgid "Sort recipes by"
 msgstr ""
 
 #. translators: %s: recipe filter term name.
-#: src/Recipe/Recipes.php:3565
+#: src/Recipe/Recipes.php:3561
 #, php-format
 msgid "Remove %s filter"
 msgstr ""
 
 #. translators: %s: name of a step, such as "Step 2".
-#: src/Recipe/Recipes.php:3642
+#: src/Recipe/Recipes.php:3638
 #, php-format
 msgid "Enlarge photo: %s"
 msgstr ""
@@ -4625,7 +4625,7 @@ msgid "Recipe Templates"
 msgstr ""
 
 #: src/System/Ajax.php:85
-#: src/System/Ajax.php:881
+#: src/System/Ajax.php:884
 msgid "Security check failed."
 msgstr ""
 
@@ -4637,39 +4637,39 @@ msgstr ""
 msgid "Add images or a video to see the gallery."
 msgstr ""
 
-#: src/System/Ajax.php:575
-#: src/System/Ajax.php:790
+#: src/System/Ajax.php:578
+#: src/System/Ajax.php:793
 msgid "You do not have permission to import recipes."
 msgstr ""
 
-#: src/System/Ajax.php:591
+#: src/System/Ajax.php:594
 msgid "Invalid file type. Please upload a CSV file."
 msgstr ""
 
-#: src/System/Ajax.php:801
+#: src/System/Ajax.php:804
 msgid "CSV file not found. Please upload again."
 msgstr ""
 
 #. translators: %d: number of recipes imported
-#: src/System/Ajax.php:819
+#: src/System/Ajax.php:822
 #, php-format
 msgid "Successfully imported %d recipe(s)."
 msgstr ""
 
-#: src/System/Ajax.php:831
+#: src/System/Ajax.php:834
 msgid "No recipes were imported."
 msgstr ""
 
-#: src/System/Ajax.php:888
+#: src/System/Ajax.php:891
 msgid "Please paste fewer lines at a time."
 msgstr ""
 
-#: src/System/Ajax.php:892
+#: src/System/Ajax.php:895
 msgid "No ingredients provided."
 msgstr ""
 
 #. translators: words between the two numbers of a range, such as "2 to 3" or "2 or 3". Separate them with commas.
-#: src/System/Ajax.php:920
+#: src/System/Ajax.php:923
 msgid "to, or"
 msgstr ""
 
@@ -4685,12 +4685,12 @@ msgstr ""
 msgid "No tools available."
 msgstr ""
 
-#: src/System/Functions.php:140
+#: src/System/Functions.php:155
 msgid "WPML config XML"
 msgstr ""
 
 #. translators: %s: shortcode name, e.g. "Ingredients"
-#: src/System/Functions.php:141
+#: src/System/Functions.php:156
 #: templates/admin/frame/pro.php:65
 #: templates/admin/frame/recipe-shortcodes.php:48
 #: templates/admin/frame/recipe-shortcodes.php:90
@@ -4698,30 +4698,30 @@ msgid "Copy"
 msgstr ""
 
 #. translators: a title for the "What's new in Cooked?" section.
-#: src/System/Functions.php:324
+#: src/System/Functions.php:339
 #, php-format
 msgid "What's new in %s?"
 msgstr ""
 
 #. translators: %s: a version number, e.g. 1.16.2
-#: src/System/Functions.php:347
+#: src/System/Functions.php:362
 #, php-format
 msgid "Version %s"
 msgstr ""
 
-#: src/System/Functions.php:440
+#: src/System/Functions.php:455
 msgid "Print Options:"
 msgstr ""
 
-#: src/System/Functions.php:442
+#: src/System/Functions.php:457
 msgid "Title"
 msgstr ""
 
-#: src/System/Functions.php:443
+#: src/System/Functions.php:458
 msgid "Information"
 msgstr ""
 
-#: src/System/Functions.php:445
+#: src/System/Functions.php:460
 #: templates/admin/frame/recipe-gallery.php:40
 #: templates/admin/parts/gallery-style.php:44
 msgid "Images"
@@ -4751,15 +4751,15 @@ msgstr ""
 msgid "This site is not live (its environment type is \"%s\"), so nothing is sent from it now."
 msgstr ""
 
-#: src/System/Telemetry.php:311
+#: src/System/Telemetry.php:313
 msgid "Share anonymous usage data with Cooked?"
 msgstr ""
 
-#: src/System/Telemetry.php:314
+#: src/System/Telemetry.php:316
 msgid "Yes, share usage data"
 msgstr ""
 
-#: src/System/Telemetry.php:315
+#: src/System/Telemetry.php:317
 msgid "No, thanks"
 msgstr ""
 

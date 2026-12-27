@@ -42,8 +42,8 @@ msgstr "https://goratech.dev"
 #. translators: referring to the bottom of the Settings page.
 #: src/Admin/Enqueues.php:59
 #: src/Admin/Enqueues.php:277
-#: src/Admin/Menus.php:57
-#: src/Admin/Menus.php:105
+#: src/Admin/Menus.php:58
+#: src/Admin/Menus.php:116
 #: src/Frontend/Shortcodes.php:327
 #: templates/admin/classic/welcome.php:38
 #: templates/admin/frame/welcome.php:73
@@ -53,19 +53,19 @@ msgstr "Rregullime"
 
 #: src/Admin/Enqueues.php:66
 #: src/Admin/Enqueues.php:285
-#: src/Admin/Menus.php:58
+#: src/Admin/Menus.php:59
 msgid "Import"
 msgstr "Importim"
 
 #: src/Admin/Enqueues.php:72
 #: src/Admin/Enqueues.php:289
-#: src/Admin/Menus.php:59
+#: src/Admin/Menus.php:60
 msgid "What's New?"
 msgstr "Ç’ka të re?"
 
 #: src/Admin/Enqueues.php:80
 #: src/Admin/Enqueues.php:295
-#: src/Admin/Menus.php:62
+#: src/Admin/Menus.php:63
 #: templates/admin/classic/welcome.php:60
 #: templates/admin/frame/welcome.php:48
 msgid "Upgrade to Pro"
@@ -300,10 +300,10 @@ msgid "Failed to upload CSV file."
 msgstr "Ngarkimi i kartelës CSV dështoi."
 
 #: src/Admin/Enqueues.php:598
-#: src/System/Ajax.php:579
-#: src/System/Ajax.php:584
-#: src/System/Ajax.php:626
-#: src/System/Ajax.php:631
+#: src/System/Ajax.php:582
+#: src/System/Ajax.php:587
+#: src/System/Ajax.php:629
+#: src/System/Ajax.php:634
 msgid "File upload failed."
 msgstr "Ngarkimi i kartelës dështoi."
 
@@ -325,18 +325,18 @@ msgstr "Të parallogariten recetat e ngjashme për të gjitha recetat e publikua
 msgid "Last: %1$s · %2$s recipes"
 msgstr "E fundit: %1$s · %2$s receta"
 
-#: src/Recipe/RecipeMeta.php:659
+#: src/Recipe/RecipeMeta.php:733
 #: assets/blocks/index.js:3
 msgid "Bulk Add Ingredients"
 msgstr "Shtim masiv përbërësish"
 
-#: src/Recipe/RecipeMeta.php:660
+#: src/Recipe/RecipeMeta.php:734
 #: assets/blocks/index.js:2
 #: assets/blocks/index.js:3
 msgid "Bulk Add Directions"
 msgstr "Shtim masiv udhëzimesh"
 
-#: src/Recipe/RecipeMeta.php:661
+#: src/Recipe/RecipeMeta.php:735
 #: assets/blocks/index.js:3
 msgid ""
 "2 cups flour\n"
@@ -349,7 +349,7 @@ msgstr ""
 "1/2 filxhan sheqer\n"
 "3 vezë të mëdha"
 
-#: src/Recipe/RecipeMeta.php:662
+#: src/Recipe/RecipeMeta.php:736
 #: assets/blocks/index.js:3
 msgid ""
 "Preheat oven to 350°F.\n"
@@ -364,21 +364,21 @@ msgstr ""
 #: src/functions.php:531
 #: src/functions.php:638
 #: src/functions.php:756
-#: src/Recipe/RecipeMeta.php:663
+#: src/Recipe/RecipeMeta.php:737
 #: templates/admin/classic/recipe-shortcodes.php:719
 #: assets/blocks/index.js:2
 msgid "Section heading"
 msgstr "Titull seksioni"
 
-#: src/Recipe/RecipeMeta.php:664
+#: src/Recipe/RecipeMeta.php:738
 msgid "Parsing..."
 msgstr "Po analizohet..."
 
-#: src/Recipe/RecipeMeta.php:665
+#: src/Recipe/RecipeMeta.php:739
 msgid "Add Ingredients"
 msgstr "Shtoni përbërës"
 
-#: src/Recipe/RecipeMeta.php:666
+#: src/Recipe/RecipeMeta.php:740
 msgid "Add Directions"
 msgstr "Shtoni udhëzime"
 
@@ -386,7 +386,7 @@ msgstr "Shtoni udhëzime"
 #: src/functions.php:364
 #: src/functions.php:445
 #: src/functions.php:498
-#: src/Recipe/RecipeMeta.php:667
+#: src/Recipe/RecipeMeta.php:741
 #: assets/blocks/index.js:3
 msgid "Amount"
 msgstr "Sasia"
@@ -395,7 +395,7 @@ msgstr "Sasia"
 #: src/functions.php:370
 #: src/functions.php:451
 #: src/functions.php:504
-#: src/Recipe/RecipeMeta.php:668
+#: src/Recipe/RecipeMeta.php:742
 #: assets/blocks/index.js:3
 msgid "Measurement"
 msgstr "Njësia matëse"
@@ -404,18 +404,18 @@ msgstr "Njësia matëse"
 #: src/functions.php:383
 #: src/functions.php:464
 #: src/functions.php:517
-#: src/Recipe/RecipeMeta.php:669
+#: src/Recipe/RecipeMeta.php:743
 #: assets/blocks/index.js:3
 msgid "Item"
 msgstr "Artikulli"
 
-#: src/Recipe/RecipeMeta.php:670
+#: src/Recipe/RecipeMeta.php:744
 msgid "Heading text"
 msgstr "Teksti i titullit"
 
 #: src/Abilities/Abilities.php:136
 #: src/Admin/Menus.php:47
-#: src/Admin/Menus.php:79
+#: src/Admin/Menus.php:90
 #: src/Admin/SetupWizard.php:267
 #: src/Admin/SetupWizard.php:271
 #: src/Recipe/PostTypes.php:751
@@ -425,22 +425,22 @@ msgstr "Teksti i titullit"
 msgid "Recipes"
 msgstr "Receta"
 
-#: src/Admin/Menus.php:48
-#: src/Admin/Menus.php:94
+#: src/Admin/Menus.php:49
+#: src/Admin/Menus.php:105
 #: src/Recipe/PostTypes.php:753
 msgid "Add New"
 msgstr "Shtoni të re"
 
-#: src/Admin/Menus.php:86
+#: src/Admin/Menus.php:97
 #: src/Recipe/PostTypes.php:758
 msgid "All Recipes"
 msgstr "Të gjitha recetat"
 
-#: src/Admin/Menus.php:150
-#: src/Admin/Menus.php:222
-#: src/Admin/SetupWizard.php:624
-#: src/Admin/TemplatesScreen.php:205
-#: src/System/Telemetry.php:329
+#: src/Admin/Menus.php:161
+#: src/Admin/Menus.php:233
+#: src/Admin/SetupWizard.php:626
+#: src/Admin/TemplatesScreen.php:206
+#: src/System/Telemetry.php:332
 msgid "You do not have sufficient permissions to access this page."
 msgstr "Nuk keni leje të mjaftueshme për të hyrë në këtë faqe."
 
@@ -625,7 +625,7 @@ msgid "Choose which taxonomies you want to enable for your recipes."
 msgstr "Zgjidhni cilat taksonomi doni të aktivizoni për recetat tuaja."
 
 #: src/Admin/Settings.php:861
-#: src/Recipe/Recipes.php:3121
+#: src/Recipe/Recipes.php:3117
 #: src/Recipe/Taxonomies.php:54
 #: src/Recipe/Taxonomies.php:64
 #: assets/blocks/index.js:3
@@ -671,7 +671,7 @@ msgstr "Shkallë vështirësie"
 
 #: src/Admin/LayoutEditor.php:110
 #: src/Admin/Settings.php:889
-#: src/System/Functions.php:444
+#: src/System/Functions.php:459
 #: templates/admin/classic/recipe-shortcodes.php:348
 msgid "Excerpt"
 msgstr "Copëz"
@@ -680,8 +680,8 @@ msgstr "Copëz"
 #: src/Admin/Settings.php:890
 #: src/Frontend/Shortcodes.php:1714
 #: src/Import/Import.php:222
-#: src/Recipe/Recipes.php:2055
-#: src/System/Functions.php:448
+#: src/Recipe/Recipes.php:2051
+#: src/System/Functions.php:463
 #: templates/admin/classic/recipe-shortcodes.php:372
 msgid "Notes"
 msgstr "Shënime"
@@ -735,9 +735,9 @@ msgstr "Koha totale"
 
 #: src/Admin/Settings.php:895
 #: src/Measurement/Measurements.php:387
-#: src/Recipe/Recipes.php:2525
-#: src/Recipe/Recipes.php:2608
-#: src/Recipe/Recipes.php:2654
+#: src/Recipe/Recipes.php:2521
+#: src/Recipe/Recipes.php:2604
+#: src/Recipe/Recipes.php:2650
 #: assets/blocks/index.js:1
 #: assets/blocks/index.js:27
 msgid "Servings"
@@ -1140,8 +1140,8 @@ msgid "Classic and new layouts"
 msgstr "Skema klasike dhe e re"
 
 #: src/Admin/Settings.php:1571
-#: src/Recipe/RecipeMeta.php:694
-#: src/Recipe/Recipes.php:2079
+#: src/Recipe/RecipeMeta.php:768
+#: src/Recipe/Recipes.php:2075
 #: templates/admin/parts/gallery-preview-dialog.php:17
 #: templates/admin/parts/template-switch-dialog.php:52
 msgid "Close"
@@ -1338,13 +1338,13 @@ msgid "Difficulty"
 msgstr "Vështirësia"
 
 #: src/Frontend/Shortcodes.php:1160
-#: src/Recipe/Recipes.php:2483
+#: src/Recipe/Recipes.php:2479
 msgid "Yields"
 msgstr "Del për"
 
 #: src/Frontend/Shortcodes.php:608
 #: src/Frontend/Shortcodes.php:1451
-#: src/System/Functions.php:439
+#: src/System/Functions.php:454
 #: assets/blocks/index.js:27
 msgid "Print"
 msgstr "Shtype"
@@ -1645,11 +1645,11 @@ msgstr "Skemë"
 #: src/functions.php:225
 #: src/Import/CsvImport.php:322
 #: src/Recipe/Checklist.php:117
-#: src/Recipe/RecipeMeta.php:545
-#: src/Recipe/Recipes.php:2048
-#: src/Recipe/Recipes.php:2081
-#: src/System/Ajax.php:371
-#: src/System/Functions.php:446
+#: src/Recipe/RecipeMeta.php:619
+#: src/Recipe/Recipes.php:2044
+#: src/Recipe/Recipes.php:2077
+#: src/System/Ajax.php:372
+#: src/System/Functions.php:461
 #: templates/admin/classic/recipe-shortcodes.php:108
 #: assets/blocks/index.js:3
 msgid "Ingredients"
@@ -1660,11 +1660,11 @@ msgstr "Përbërësit"
 #: src/functions.php:231
 #: src/Import/CsvImport.php:322
 #: src/Recipe/Checklist.php:124
-#: src/Recipe/RecipeMeta.php:545
-#: src/Recipe/Recipes.php:2052
-#: src/Recipe/Recipes.php:2082
-#: src/System/Ajax.php:371
-#: src/System/Functions.php:447
+#: src/Recipe/RecipeMeta.php:619
+#: src/Recipe/Recipes.php:2048
+#: src/Recipe/Recipes.php:2078
+#: src/System/Ajax.php:372
+#: src/System/Functions.php:462
 #: templates/admin/classic/recipe-shortcodes.php:145
 #: assets/blocks/index.js:2
 msgid "Directions"
@@ -1672,7 +1672,7 @@ msgstr "Udhëzimet"
 
 #: src/Admin/LayoutEditor.php:164
 #: src/functions.php:237
-#: src/System/Functions.php:449
+#: src/System/Functions.php:464
 #: templates/front/nutrition-tiles.php:26
 msgid "Nutrition"
 msgstr "Ushqyeshmëria"
@@ -2735,7 +2735,7 @@ msgstr "Titull recete ..."
 msgid "Cooked Browse Recipes Page"
 msgstr "Faqe shfletimi recetash Cooked"
 
-#: src/Recipe/RecipeMeta.php:403
+#: src/Recipe/RecipeMeta.php:477
 #: templates/admin/classic/settings.php:25
 #: templates/admin/classic/welcome.php:54
 #: templates/admin/frame/welcome.php:31
@@ -2743,17 +2743,17 @@ msgid "Cooked Settings"
 msgstr "Rregullime Cooked"
 
 #. translators: %s: recipe embed shortcode
-#: src/Recipe/RecipeMeta.php:617
+#: src/Recipe/RecipeMeta.php:691
 #, php-format
 msgid "This recipe is set up to include itself in the Recipe Template (containing shortcode %s), which can break the page. Remove the embed that references this same recipe."
 msgstr "Kjo recetë është ujdisur të përfshijë veten te Gjedhja e recetës (përmban kodin e shkurtër %s), çka mund ta prishë faqen. Hiqni trupëzimin që i referohet po kësaj recete."
 
-#: src/Recipe/RecipeMeta.php:697
+#: src/Recipe/RecipeMeta.php:771
 msgid "Enter one item per line. Use the checkboxes below to mark section headings."
 msgstr "Jepni një element për rresht. Përdorni kutizat më poshtë për të shënuar titujt e seksioneve."
 
 #. translators: %s: name of a recipe template.
-#: src/Recipe/RecipeMeta.php:700
+#: src/Recipe/RecipeMeta.php:774
 #: templates/admin/frame/recipe-nutrition.php:128
 #: templates/admin/parts/templates.php:199
 #: assets/blocks/index.js:26
@@ -2761,7 +2761,7 @@ msgstr "Jepni një element për rresht. Përdorni kutizat më poshtë për të s
 msgid "Preview"
 msgstr "Paraparje"
 
-#: src/Recipe/RecipeMeta.php:709
+#: src/Recipe/RecipeMeta.php:783
 #: templates/admin/parts/template-switch-dialog.php:118
 #: assets/blocks/index.js:2
 #: assets/blocks/index.js:23
@@ -2770,84 +2770,84 @@ msgstr "Anuloje"
 
 #. translators: stating the recipe author with a "By" in front of it. (ex: "By John Smith")
 #. translators: referring to the author (ex: By John Smith)
-#: src/Recipe/Recipes.php:749
-#: src/Recipe/Recipes.php:820
+#: src/Recipe/Recipes.php:745
+#: src/Recipe/Recipes.php:816
 #: templates/front/recipe-single.php:70
 #, php-format
 msgid "By %s"
 msgstr "Nga %s"
 
-#: src/Recipe/Recipes.php:1033
+#: src/Recipe/Recipes.php:1029
 msgid "Sorry, you are not allowed to view this recipe."
 msgstr "Na ndjeni, nuk ju lejohet ta shihni këtë recetë."
 
 #. translators: For showing "All" of a taxonomy (ex: "All Burgers")
-#: src/Recipe/Recipes.php:1324
+#: src/Recipe/Recipes.php:1320
 #, php-format
 msgid "All %s"
 msgstr "Të gjitha %s"
 
-#: src/Recipe/Recipes.php:1893
+#: src/Recipe/Recipes.php:1889
 msgid "Previous page"
 msgstr "Faqja e mëparshme"
 
-#: src/Recipe/Recipes.php:1894
+#: src/Recipe/Recipes.php:1890
 msgid "Next page"
 msgstr "Faqja pasuese"
 
-#: src/Recipe/Recipes.php:2145
+#: src/Recipe/Recipes.php:2141
 msgid "Beginner"
 msgstr "Fillestar"
 
-#: src/Recipe/Recipes.php:2146
+#: src/Recipe/Recipes.php:2142
 msgid "Intermediate"
 msgstr "Mesatar"
 
-#: src/Recipe/Recipes.php:2147
+#: src/Recipe/Recipes.php:2143
 msgid "Advanced"
 msgstr "I përparuar"
 
-#: src/Recipe/Recipes.php:2192
+#: src/Recipe/Recipes.php:2188
 msgid "Cooked Gallery"
 msgstr "Galeri Cooked"
 
-#: src/Recipe/Recipes.php:2196
+#: src/Recipe/Recipes.php:2192
 msgid "Envira Gallery"
 msgstr "Envira Gallery"
 
-#: src/Recipe/Recipes.php:2200
+#: src/Recipe/Recipes.php:2196
 msgid "Soliloquy Slider"
 msgstr "Soliloquy Slider"
 
-#: src/Recipe/Recipes.php:2204
+#: src/Recipe/Recipes.php:2200
 msgid "Slider Revolution"
 msgstr "Slider Revolution"
 
-#: src/Recipe/Recipes.php:2364
+#: src/Recipe/Recipes.php:2360
 msgid "Metric"
 msgstr "Metrik"
 
-#: src/Recipe/Recipes.php:2365
+#: src/Recipe/Recipes.php:2361
 msgid "US Customary"
 msgstr "Amerikan"
 
-#: src/Recipe/Recipes.php:2418
+#: src/Recipe/Recipes.php:2414
 msgid "Units"
 msgstr "Njësi"
 
-#: src/Recipe/Recipes.php:2420
-#: src/Recipe/Recipes.php:2448
+#: src/Recipe/Recipes.php:2416
+#: src/Recipe/Recipes.php:2444
 msgid "Measurement System"
 msgstr "Sistem matjeje"
 
-#: src/Recipe/Recipes.php:2528
+#: src/Recipe/Recipes.php:2524
 msgid "Decrease servings"
 msgstr "Pakësoni racionet"
 
 #. translators: singular and plural "serving" sizes
-#: src/Recipe/Recipes.php:2503
-#: src/Recipe/Recipes.php:2531
-#: src/Recipe/Recipes.php:2667
+#: src/Recipe/Recipes.php:2499
+#: src/Recipe/Recipes.php:2527
+#: src/Recipe/Recipes.php:2663
 #: src/Recipe/Seo.php:235
 #, php-format
 msgid "%s Serving"
@@ -2855,34 +2855,34 @@ msgid_plural "%s Servings"
 msgstr[0] "%s racion"
 msgstr[1] "%s racione"
 
-#: src/Recipe/Recipes.php:2533
+#: src/Recipe/Recipes.php:2529
 msgid "Increase servings"
 msgstr "Shtoni racionet"
 
-#: src/Recipe/Recipes.php:2845
-#: src/Recipe/Recipes.php:2862
+#: src/Recipe/Recipes.php:2841
+#: src/Recipe/Recipes.php:2858
 msgid "or"
 msgstr "ose"
 
 #. translators: singular and plural "steps"
 #. translators: %d: step number
-#: src/Recipe/Recipes.php:2982
+#: src/Recipe/Recipes.php:2978
 #: src/Recipe/Seo.php:178
 #: assets/blocks/index.js:3
 #, php-format,js-format
 msgid "Step %d"
 msgstr "Hapi %d"
 
-#: src/Recipe/Recipes.php:3122
+#: src/Recipe/Recipes.php:3118
 msgid "Clear filters"
 msgstr "Spastroji filtrat"
 
-#: src/Recipe/Recipes.php:3151
+#: src/Recipe/Recipes.php:3147
 msgid "Browse"
 msgstr "Shfletoni"
 
 #. translators: %s: number of selected recipe filters.
-#: src/Recipe/Recipes.php:3159
+#: src/Recipe/Recipes.php:3155
 #, php-format
 msgid "%s filter"
 msgid_plural "%s filters"
@@ -2890,49 +2890,49 @@ msgstr[0] "%s filtër"
 msgstr[1] "%s filtra"
 
 #. translators: 1: visible browse label, 2: number of selected recipe filters.
-#: src/Recipe/Recipes.php:3167
+#: src/Recipe/Recipes.php:3163
 #, php-format
 msgid "%1$s, browse recipe filters, %2$s selected"
 msgstr "%1$s, shfletoni filtra recetash, %2$s të përzgjedhur"
 
-#: src/Recipe/Recipes.php:3171
+#: src/Recipe/Recipes.php:3167
 msgid "Browse recipe filters"
 msgstr "Shfletoni filtra recetash"
 
-#: src/Recipe/Recipes.php:3234
+#: src/Recipe/Recipes.php:3230
 msgid "Find a recipe..."
 msgstr "Gjeni një recetë..."
 
-#: src/Recipe/Recipes.php:3236
+#: src/Recipe/Recipes.php:3232
 msgid "Search"
 msgstr "Kërko"
 
-#: src/Recipe/Recipes.php:3253
+#: src/Recipe/Recipes.php:3249
 #: assets/blocks/index.js:31
 msgid "Newest first"
 msgstr "Më të rejat së pari"
 
-#: src/Recipe/Recipes.php:3257
+#: src/Recipe/Recipes.php:3253
 #: assets/blocks/index.js:31
 msgid "Oldest first"
 msgstr "Më të vjetrat së pari"
 
-#: src/Recipe/Recipes.php:3261
+#: src/Recipe/Recipes.php:3257
 #: assets/blocks/index.js:31
 msgid "Alphabetical (A-Z)"
 msgstr "Alfabetike (A-Z)"
 
-#: src/Recipe/Recipes.php:3265
+#: src/Recipe/Recipes.php:3261
 #: assets/blocks/index.js:31
 msgid "Alphabetical (Z-A)"
 msgstr "Alfabetike (Z-A)"
 
-#: src/Recipe/Recipes.php:3277
+#: src/Recipe/Recipes.php:3273
 msgid "Sort recipes by"
 msgstr "Renditi recetat sipas"
 
 #. translators: %s: recipe filter term name.
-#: src/Recipe/Recipes.php:3565
+#: src/Recipe/Recipes.php:3561
 #, php-format
 msgid "Remove %s filter"
 msgstr "Hiqe filtrin %s"
@@ -2980,7 +2980,7 @@ msgstr[0] "%s recetë"
 msgstr[1] "%s receta"
 
 #: src/System/Ajax.php:85
-#: src/System/Ajax.php:881
+#: src/System/Ajax.php:884
 msgid "Security check failed."
 msgstr "Kontrolli i sigurisë dështoi."
 
@@ -2992,34 +2992,34 @@ msgstr "Video recete"
 msgid "Add images or a video to see the gallery."
 msgstr "Shtoni figura ose një video që të shihni galerinë."
 
-#: src/System/Ajax.php:575
-#: src/System/Ajax.php:790
+#: src/System/Ajax.php:578
+#: src/System/Ajax.php:793
 msgid "You do not have permission to import recipes."
 msgstr "Nuk keni leje të importoni receta."
 
-#: src/System/Ajax.php:591
+#: src/System/Ajax.php:594
 msgid "Invalid file type. Please upload a CSV file."
 msgstr "Lloj i pavlefshëm kartele. Ju lutemi ngarkoni një kartelë CSV."
 
-#: src/System/Ajax.php:801
+#: src/System/Ajax.php:804
 msgid "CSV file not found. Please upload again."
 msgstr "Kartela CSV nuk u gjet. Ju lutemi ngarkojeni sërish."
 
 #. translators: %d: number of recipes imported
-#: src/System/Ajax.php:819
+#: src/System/Ajax.php:822
 #, php-format
 msgid "Successfully imported %d recipe(s)."
 msgstr "U importua(n) me sukses %d recetë(a)."
 
-#: src/System/Ajax.php:831
+#: src/System/Ajax.php:834
 msgid "No recipes were imported."
 msgstr "Nuk u importua ndonjë recetë."
 
-#: src/System/Ajax.php:888
+#: src/System/Ajax.php:891
 msgid "Please paste fewer lines at a time."
 msgstr "Ju lutemi ngjitni më pak rreshta njëherësh."
 
-#: src/System/Ajax.php:892
+#: src/System/Ajax.php:895
 msgid "No ingredients provided."
 msgstr "S’u dhanë përbërës."
 
@@ -3035,12 +3035,12 @@ msgstr "Mjeti përfundoi me sukses."
 msgid "No tools available."
 msgstr "S’ka mjete të gatshme."
 
-#: src/System/Functions.php:140
+#: src/System/Functions.php:155
 msgid "WPML config XML"
 msgstr "XML formësimi WPML"
 
 #. translators: %s: shortcode name, e.g. "Ingredients"
-#: src/System/Functions.php:141
+#: src/System/Functions.php:156
 #: templates/admin/frame/pro.php:65
 #: templates/admin/frame/recipe-shortcodes.php:48
 #: templates/admin/frame/recipe-shortcodes.php:90
@@ -3048,30 +3048,30 @@ msgid "Copy"
 msgstr "Kopjoje"
 
 #. translators: a title for the "What's new in Cooked?" section.
-#: src/System/Functions.php:324
+#: src/System/Functions.php:339
 #, php-format
 msgid "What's new in %s?"
 msgstr "Çfarë ka të re në %s?"
 
 #. translators: %s: a version number, e.g. 1.16.2
-#: src/System/Functions.php:347
+#: src/System/Functions.php:362
 #, php-format
 msgid "Version %s"
 msgstr "Versioni %s"
 
-#: src/System/Functions.php:440
+#: src/System/Functions.php:455
 msgid "Print Options:"
 msgstr "Mundësi shtypjeje:"
 
-#: src/System/Functions.php:442
+#: src/System/Functions.php:457
 msgid "Title"
 msgstr "Titull"
 
-#: src/System/Functions.php:443
+#: src/System/Functions.php:458
 msgid "Information"
 msgstr "Informacion"
 
-#: src/System/Functions.php:445
+#: src/System/Functions.php:460
 #: templates/admin/frame/recipe-gallery.php:40
 #: templates/admin/parts/gallery-style.php:44
 msgid "Images"
@@ -4268,29 +4268,29 @@ msgstr "Receta s’u ruajt dot."
 msgid "Without a measurement, leave it blank: <code>\"4||Eggs\"</code>."
 msgstr "Pa njësi matëse, lëreni të zbrazët: <code>\"4||Vezë\"</code>."
 
-#: src/Recipe/Recipes.php:1233
+#: src/Recipe/Recipes.php:1229
 msgid "This recipe is for members only."
 msgstr "Kjo recetë është vetëm për anëtarët."
 
-#: src/Recipe/Recipes.php:2368
+#: src/Recipe/Recipes.php:2364
 msgctxt "measurement system toggle"
 msgid "Metric"
 msgstr "Metrik"
 
-#: src/Recipe/Recipes.php:2369
+#: src/Recipe/Recipes.php:2365
 msgctxt "measurement system toggle, short for US Customary"
 msgid "US"
 msgstr "SHBA"
 
 #. translators: %s: servings multiplier, e.g. 2 or ½
-#: src/Recipe/Recipes.php:2665
+#: src/Recipe/Recipes.php:2661
 #, php-format
 msgctxt "servings multiplier"
 msgid "%s×"
 msgstr "%s×"
 
 #. translators: %d: step number.
-#: src/Recipe/Recipes.php:2987
+#: src/Recipe/Recipes.php:2983
 #, php-format
 msgid "Mark step %d as done"
 msgstr "Vëri shenjë hapit %d si i kryer"
@@ -4521,7 +4521,7 @@ msgstr "Sasia „%1$s“ e „%2$s“ nuk është një numër i vetëm. Përdorn
 
 #: src/Admin/Enqueues.php:47
 #: src/Admin/Enqueues.php:281
-#: src/Admin/Menus.php:56
+#: src/Admin/Menus.php:57
 #: templates/admin/parts/setup-template-choice.php:36
 msgid "Templates"
 msgstr "Gjedhe"
@@ -5039,29 +5039,29 @@ msgstr "Zgjidhni një faqe ose anashkalojeni këtë hap."
 msgid "That template no longer exists. Choose another one."
 msgstr "Kjo gjedhe nuk ekziston më. Zgjidhni një tjetër."
 
-#: src/Admin/SetupWizard.php:666
+#: src/Admin/SetupWizard.php:668
 msgid "Setup"
 msgstr "Ujdisje"
 
 #. translators: 1: number of the step, 2: number of steps, 3: name of the step
-#: src/Admin/SetupWizard.php:724
+#: src/Admin/SetupWizard.php:726
 #, php-format
 msgid "Step %1$d of %2$d: %3$s"
 msgstr "Hapi %1$d nga %2$d: %3$s"
 
-#: src/Admin/SetupWizard.php:746
+#: src/Admin/SetupWizard.php:748
 msgid "Finish setting up Cooked"
 msgstr "Përfundoni ujdisjen e Cooked"
 
-#: src/Admin/SetupWizard.php:747
+#: src/Admin/SetupWizard.php:749
 msgid "A few short steps get your recipe pages ready."
 msgstr "Disa hapa të shkurtër i bëjnë gati faqet tuaja të recetave."
 
-#: src/Admin/SetupWizard.php:749
+#: src/Admin/SetupWizard.php:751
 msgid "Dismiss"
 msgstr "Hidhe tej"
 
-#: src/Admin/SetupWizard.php:750
+#: src/Admin/SetupWizard.php:752
 msgid "Continue setup"
 msgstr "Vazhdoni ujdisjen"
 
@@ -5161,19 +5161,19 @@ msgid_plural "%1$s recipes now use %2$s, and so do new ones."
 msgstr[0] "%1$s recetë tani përdor %2$s, po ashtu edhe të rejat."
 msgstr[1] "%1$s receta tani përdorin %2$s, po ashtu edhe të rejat."
 
-#: src/Admin/TemplatesScreen.php:308
+#: src/Admin/TemplatesScreen.php:309
 msgid "Untitled template"
 msgstr "Gjedhe pa titull"
 
-#: src/Admin/TemplatesScreen.php:349
+#: src/Admin/TemplatesScreen.php:350
 msgid "All Templates"
 msgstr "Të gjitha gjedhet"
 
-#: src/Admin/TemplatesScreen.php:349
+#: src/Admin/TemplatesScreen.php:350
 msgid "Customized recipes"
 msgstr "Receta të përshtatura"
 
-#: src/Admin/TemplatesScreen.php:351
+#: src/Admin/TemplatesScreen.php:352
 msgid "Filter by template"
 msgstr "Filtroni sipas gjedhes"
 
@@ -5393,12 +5393,12 @@ msgstr "Opsionale"
 msgid "This recipe is ready for Google rich results."
 msgstr "Kjo recetë është gati për rezultatet e pasura të Google."
 
-#: src/Recipe/RecipeMeta.php:658
+#: src/Recipe/RecipeMeta.php:732
 #: assets/blocks/index.js:3
 msgid "Ranges are not supported as an amount. Enter one amount (e.g. 2) and put the range in the item name."
 msgstr "Intervalet nuk mbulohen si sasi. Jepni një sasi të vetme (p.sh. 2) dhe vendoseni intervalin te emri i elementit."
 
-#: src/Recipe/RecipeMeta.php:704
+#: src/Recipe/RecipeMeta.php:778
 msgid "Please review the parsed fields before adding. Automatic parsing may misread amounts. Ranges such as 2-3 are not supported as an amount and stay in the item name."
 msgstr "Ju lutemi shqyrtoni fushat e njohura para se t’i shtoni. Analiza e automatizuar mund t’i lexojë gabim sasitë. Intervalet si 2-3 nuk mbulohen si sasi dhe mbeten te emri i elementit."
 
@@ -5444,7 +5444,7 @@ msgid "Recipe Templates"
 msgstr "Gjedhe recetash"
 
 #. translators: words between the two numbers of a range, such as "2 to 3" or "2 or 3". Separate them with commas.
-#: src/System/Ajax.php:920
+#: src/System/Ajax.php:923
 msgid "to, or"
 msgstr "deri në, deri, ose"
 
@@ -5466,15 +5466,15 @@ msgstr "Ndihmonani të vendosim se për çfarë të punojmë më tej. Një herë
 msgid "Privacy policy"
 msgstr "Rregulla privatësie"
 
-#: src/System/Telemetry.php:311
+#: src/System/Telemetry.php:313
 msgid "Share anonymous usage data with Cooked?"
 msgstr "Të ndahen të dhëna anonime përdorimi me Cooked?"
 
-#: src/System/Telemetry.php:314
+#: src/System/Telemetry.php:316
 msgid "Yes, share usage data"
 msgstr "Po, nda të dhëna përdorimi"
 
-#: src/System/Telemetry.php:315
+#: src/System/Telemetry.php:317
 msgid "No, thanks"
 msgstr "Jo, faleminderit"
 
@@ -6836,7 +6836,7 @@ msgid "Step photos"
 msgstr "Fotot e hapave"
 
 #. translators: singular and plural quarter "serving" size
-#: src/Recipe/Recipes.php:2565
+#: src/Recipe/Recipes.php:2561
 #, php-format
 msgid "Quarter (%s Serving)"
 msgid_plural "Quarter (%s Servings)"
@@ -6844,7 +6844,7 @@ msgstr[0] "Një e katërta (%s racion)"
 msgstr[1] "Një e katërta (%s racione)"
 
 #. translators: singular and plural half "serving" size
-#: src/Recipe/Recipes.php:2570
+#: src/Recipe/Recipes.php:2566
 #, php-format
 msgid "Half (%s Serving)"
 msgid_plural "Half (%s Servings)"
@@ -6852,7 +6852,7 @@ msgstr[0] "Gjysma (%s racion)"
 msgstr[1] "Gjysma (%s racione)"
 
 #. translators: singular and plural default "serving" size
-#: src/Recipe/Recipes.php:2575
+#: src/Recipe/Recipes.php:2571
 #, php-format
 msgid "Default (%s Serving)"
 msgid_plural "Default (%s Servings)"
@@ -6860,19 +6860,19 @@ msgstr[0] "Parazgjedhje (%s racion)"
 msgstr[1] "Parazgjedhje (%s racione)"
 
 #. translators: double "serving" size
-#: src/Recipe/Recipes.php:2580
+#: src/Recipe/Recipes.php:2576
 #, php-format
 msgid "Double (%s Servings)"
 msgstr "Dyfish (%s racione)"
 
 #. translators: triple "serving" size
-#: src/Recipe/Recipes.php:2585
+#: src/Recipe/Recipes.php:2581
 #, php-format
 msgid "Triple (%s Servings)"
 msgstr "Trefish (%s racione)"
 
 #. translators: %s: name of a step, such as "Step 2".
-#: src/Recipe/Recipes.php:3642
+#: src/Recipe/Recipes.php:3638
 #, php-format
 msgid "Enlarge photo: %s"
 msgstr "Zmadho foton: %s"

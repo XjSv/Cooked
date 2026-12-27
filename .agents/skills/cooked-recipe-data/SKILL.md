@@ -126,7 +126,7 @@ Amounts in steps, timer suggestions and unit names look for words. The word list
 - `cooked_step_amount_rules` and `cooked_timer_words` also get the locale, for a site with several languages.
 - Step amounts use the language of the page. A language without its own words gets whole names only, because the main word can be on either side. When it is not clear what a word means, nothing is shown.
 - Timer suggestions use the editor's language, the recipe's (Polylang, WPML or the site's) and English.
-- The translations are in `bin/fix_{fr,el,sq}_translations_data.py`. The language files are built at release.
+- The translations are in `bin/fix_{fr,el,sq,de}_translations_data.py`. The language files are built at release.
 
 ### Gallery structure
 

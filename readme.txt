@@ -71,7 +71,7 @@ Most recipe plugins require that you purchase a PRO version for features like nu
 * Members-only recipes with WooCommerce Memberships.
 * Setup wizard for new sites.
 * AI agents can search, read and scale your recipes (WordPress 6.9+ with the MCP Adapter plugin).
-* WPML and Polylang support, with French, Greek and Albanian translations included.
+* WPML and Polylang support, with French, German, Greek and Albanian translations included.
 * Works with Elementor and Divi.
 * Built for developers: over 200 actions and filters, templates your theme can replace, REST API and WP-CLI.
 
@@ -237,7 +237,7 @@ Major update with security fixes. Back up first. Existing recipes keep the class
 * **NEW:** Members-only recipes stay hidden in lists, search, print and embeds, with WooCommerce Memberships or any plugin that uses the new `cooked_membership_restricted` filter.
 * **NEW:** Options to turn off the recipe category archive or send it to the Browse page.
 * **NEW:** Themes can replace any front-end template from a `cooked/` folder, and Site Health lists outdated copies.
-* **NEW:** Greek and Albanian translations. The French translation is complete.
+* **NEW:** German, Greek and Albanian translations. The French translation is complete.
 * **TWEAK:** Full screen mode is redesigned as Cook Mode. The classic look keeps its Fullscreen button.
 * **TWEAK:** Ingredient amounts show more kitchen fractions, such as 3/8 and 5/6, and fractions you type stay as written.
 * **TWEAK:** Imports from WP Recipe Maker and WP Delicious keep each comment's rating, and CSV files saved from Excel import correctly.

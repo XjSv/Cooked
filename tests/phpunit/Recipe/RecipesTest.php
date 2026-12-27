@@ -284,9 +284,9 @@ class RecipesTest extends TestCase {
         $html = ob_get_clean();
 
         $this->assertStringContainsString( 'Metric', $html );
-        $this->assertStringContainsString( 'US Customary', $html );
+        $this->assertStringContainsString( '<a aria-label="US Customary" href="#">US</a>', $html );
         $this->assertStringNotContainsString( 'Default', $html );
-        $this->assertStringContainsString( '<option value="" selected="selected">US Customary</option>', $html );
+        $this->assertStringContainsString( '<option value="" selected="selected">US</option>', $html );
         $this->assertStringContainsString( '<option value="metric">Metric</option>', $html );
     }
 
@@ -303,7 +303,7 @@ class RecipesTest extends TestCase {
         $html = ob_get_clean();
 
         $this->assertStringContainsString( '<option value="metric" selected="selected">Metric</option>', $html );
-        $this->assertStringContainsString( '<option value="">US Customary</option>', $html );
+        $this->assertStringContainsString( '<option value="">US</option>', $html );
         unset( $GLOBALS['_cooked_test_query_vars']['measurement_system'] );
     }
 

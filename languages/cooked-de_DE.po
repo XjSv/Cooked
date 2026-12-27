@@ -1701,7 +1701,7 @@ msgid "Choose which taxonomies you want to enable for your recipes."
 msgstr "Wähle aus, welche Taxonomien du für deine Rezepte aktivieren möchtest."
 
 #: src/Admin/Settings.php:861
-#: src/Recipe/Recipes.php:3117
+#: src/Recipe/Recipes.php:3120
 #: src/Recipe/Taxonomies.php:54
 #: src/Recipe/Taxonomies.php:64
 #: assets/blocks/index.js:3
@@ -1728,9 +1728,9 @@ msgstr "Schwierigkeitsgrad"
 
 #: src/Admin/Settings.php:895
 #: src/Measurement/Measurements.php:387
-#: src/Recipe/Recipes.php:2521
-#: src/Recipe/Recipes.php:2604
-#: src/Recipe/Recipes.php:2650
+#: src/Recipe/Recipes.php:2524
+#: src/Recipe/Recipes.php:2607
+#: src/Recipe/Recipes.php:2653
 #: assets/blocks/index.js:1
 #: assets/blocks/index.js:27
 msgid "Servings"
@@ -2682,7 +2682,7 @@ msgid "Go to slide %d"
 msgstr "Zu Bild %d gehen"
 
 #: src/Frontend/Shortcodes.php:1160
-#: src/Recipe/Recipes.php:2479
+#: src/Recipe/Recipes.php:2482
 msgid "Yields"
 msgstr "Ergibt"
 
@@ -4387,19 +4387,19 @@ msgctxt "measurement system toggle, short for US Customary"
 msgid "US"
 msgstr "US"
 
-#: src/Recipe/Recipes.php:2414
+#: src/Recipe/Recipes.php:2416
 msgid "Units"
 msgstr "Einheiten"
 
-#: src/Recipe/Recipes.php:2416
-#: src/Recipe/Recipes.php:2444
+#: src/Recipe/Recipes.php:2418
+#: src/Recipe/Recipes.php:2447
 msgid "Measurement System"
 msgstr "Maßsystem"
 
 #. translators: singular and plural "serving" sizes
-#: src/Recipe/Recipes.php:2499
-#: src/Recipe/Recipes.php:2527
-#: src/Recipe/Recipes.php:2663
+#: src/Recipe/Recipes.php:2502
+#: src/Recipe/Recipes.php:2530
+#: src/Recipe/Recipes.php:2666
 #: src/Recipe/Seo.php:235
 #, php-format
 msgid "%s Serving"
@@ -4407,16 +4407,16 @@ msgid_plural "%s Servings"
 msgstr[0] "%s Portion"
 msgstr[1] "%s Portionen"
 
-#: src/Recipe/Recipes.php:2524
+#: src/Recipe/Recipes.php:2527
 msgid "Decrease servings"
 msgstr "Weniger Portionen"
 
-#: src/Recipe/Recipes.php:2529
+#: src/Recipe/Recipes.php:2532
 msgid "Increase servings"
 msgstr "Mehr Portionen"
 
 #. translators: singular and plural quarter "serving" size
-#: src/Recipe/Recipes.php:2561
+#: src/Recipe/Recipes.php:2564
 #, php-format
 msgid "Quarter (%s Serving)"
 msgid_plural "Quarter (%s Servings)"
@@ -4424,7 +4424,7 @@ msgstr[0] "Viertel (%s Portion)"
 msgstr[1] "Viertel (%s Portionen)"
 
 #. translators: singular and plural half "serving" size
-#: src/Recipe/Recipes.php:2566
+#: src/Recipe/Recipes.php:2569
 #, php-format
 msgid "Half (%s Serving)"
 msgid_plural "Half (%s Servings)"
@@ -4432,7 +4432,7 @@ msgstr[0] "Hälfte (%s Portion)"
 msgstr[1] "Hälfte (%s Portionen)"
 
 #. translators: singular and plural default "serving" size
-#: src/Recipe/Recipes.php:2571
+#: src/Recipe/Recipes.php:2574
 #, php-format
 msgid "Default (%s Serving)"
 msgid_plural "Default (%s Servings)"
@@ -4440,32 +4440,32 @@ msgstr[0] "Standard (%s Portion)"
 msgstr[1] "Standard (%s Portionen)"
 
 #. translators: double "serving" size
-#: src/Recipe/Recipes.php:2576
+#: src/Recipe/Recipes.php:2579
 #, php-format
 msgid "Double (%s Servings)"
 msgstr "Doppelt (%s Portionen)"
 
 #. translators: triple "serving" size
-#: src/Recipe/Recipes.php:2581
+#: src/Recipe/Recipes.php:2584
 #, php-format
 msgid "Triple (%s Servings)"
 msgstr "Dreifach (%s Portionen)"
 
 #. translators: %s: servings multiplier, e.g. 2 or ½
-#: src/Recipe/Recipes.php:2661
+#: src/Recipe/Recipes.php:2664
 #, php-format
 msgctxt "servings multiplier"
 msgid "%s×"
 msgstr "%s×"
 
-#: src/Recipe/Recipes.php:2841
-#: src/Recipe/Recipes.php:2858
+#: src/Recipe/Recipes.php:2844
+#: src/Recipe/Recipes.php:2861
 msgid "or"
 msgstr "oder"
 
 #. translators: singular and plural "steps"
 #. translators: %d: step number
-#: src/Recipe/Recipes.php:2978
+#: src/Recipe/Recipes.php:2981
 #: src/Recipe/Seo.php:178
 #: assets/blocks/index.js:3
 #, php-format,js-format
@@ -4473,21 +4473,21 @@ msgid "Step %d"
 msgstr "Schritt %d"
 
 #. translators: %d: step number.
-#: src/Recipe/Recipes.php:2983
+#: src/Recipe/Recipes.php:2986
 #, php-format
 msgid "Mark step %d as done"
 msgstr "Schritt %d als erledigt markieren"
 
-#: src/Recipe/Recipes.php:3118
+#: src/Recipe/Recipes.php:3121
 msgid "Clear filters"
 msgstr "Filter zurücksetzen"
 
-#: src/Recipe/Recipes.php:3147
+#: src/Recipe/Recipes.php:3150
 msgid "Browse"
 msgstr "Stöbern"
 
 #. translators: %s: number of selected recipe filters.
-#: src/Recipe/Recipes.php:3155
+#: src/Recipe/Recipes.php:3158
 #, php-format
 msgid "%s filter"
 msgid_plural "%s filters"
@@ -4495,55 +4495,55 @@ msgstr[0] "%s Filter"
 msgstr[1] "%s Filter"
 
 #. translators: 1: visible browse label, 2: number of selected recipe filters.
-#: src/Recipe/Recipes.php:3163
+#: src/Recipe/Recipes.php:3166
 #, php-format
 msgid "%1$s, browse recipe filters, %2$s selected"
 msgstr "%1$s, Rezeptfilter durchstöbern, %2$s ausgewählt"
 
-#: src/Recipe/Recipes.php:3167
+#: src/Recipe/Recipes.php:3170
 msgid "Browse recipe filters"
 msgstr "Rezeptfilter durchstöbern"
 
-#: src/Recipe/Recipes.php:3230
+#: src/Recipe/Recipes.php:3233
 msgid "Find a recipe..."
 msgstr "Rezept finden …"
 
-#: src/Recipe/Recipes.php:3232
+#: src/Recipe/Recipes.php:3235
 msgid "Search"
 msgstr "Suchen"
 
-#: src/Recipe/Recipes.php:3249
+#: src/Recipe/Recipes.php:3252
 #: assets/blocks/index.js:31
 msgid "Newest first"
 msgstr "Neueste zuerst"
 
-#: src/Recipe/Recipes.php:3253
+#: src/Recipe/Recipes.php:3256
 #: assets/blocks/index.js:31
 msgid "Oldest first"
 msgstr "Älteste zuerst"
 
-#: src/Recipe/Recipes.php:3257
+#: src/Recipe/Recipes.php:3260
 #: assets/blocks/index.js:31
 msgid "Alphabetical (A-Z)"
 msgstr "Alphabetisch (A–Z)"
 
-#: src/Recipe/Recipes.php:3261
+#: src/Recipe/Recipes.php:3264
 #: assets/blocks/index.js:31
 msgid "Alphabetical (Z-A)"
 msgstr "Alphabetisch (Z–A)"
 
-#: src/Recipe/Recipes.php:3273
+#: src/Recipe/Recipes.php:3276
 msgid "Sort recipes by"
 msgstr "Rezepte sortieren nach"
 
 #. translators: %s: recipe filter term name.
-#: src/Recipe/Recipes.php:3561
+#: src/Recipe/Recipes.php:3564
 #, php-format
 msgid "Remove %s filter"
 msgstr "Filter „%s“ entfernen"
 
 #. translators: %s: name of a step, such as "Step 2".
-#: src/Recipe/Recipes.php:3638
+#: src/Recipe/Recipes.php:3641
 #, php-format
 msgid "Enlarge photo: %s"
 msgstr "Foto vergrößern: %s"

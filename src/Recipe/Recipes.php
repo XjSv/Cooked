@@ -2378,6 +2378,7 @@ endif;
             self::measurement_system_control(
                 [
                     'label'   => $current_label,
+                    'short'   => $short_labels[ $active ],
                     'options' => $options,
                     'id'      => 'cooked-measurement-system-changer' . ( $instance > 1 ? '-' . $instance : '' ),
                     'name'    => 'measurement_system',
@@ -2394,11 +2395,12 @@ endif;
      * A local control sets data-cooked-units="local" and stays on the page.
      *
      * @since 1.17.0
-     * @param array<string, mixed> $args label, options (value, label, short, selected), id, name, local, style.
+     * @param array<string, mixed> $args label, short, options (value, label, short, selected), id, name, local, style.
      * @return void
      */
     public static function measurement_system_control( $args ) {
         $current = isset( $args['label'] ) ? $args['label'] : '';
+        $short   = isset( $args['short'] ) ? $args['short'] : $current;
         $options = ( isset( $args['options'] ) && is_array( $args['options'] ) ) ? $args['options'] : [];
         $id      = isset( $args['id'] ) ? $args['id'] : '';
         $name    = isset( $args['name'] ) ? $args['name'] : 'measurement_system';
@@ -2412,14 +2414,15 @@ endif;
 
         echo '<span class="cooked-measurement-system"' . ( $local ? ' data-cooked-units="local"' : '' ) . '><span class="cooked-measurement-system-icon"><i class="cooked-icon cooked-icon-measuring-cup"></i></span>';
         echo '<strong class="cooked-meta-title">' . esc_html__( 'Units', 'cooked' ) . '</strong>';
-        echo '<a aria-label="' . esc_attr( $current ) . '" href="#">' . esc_html( $current ) . '</a>';
+        echo '<a aria-label="' . esc_attr( $current ) . '" href="#">' . esc_html( $short ) . '</a>';
         echo '<label' . ( $id ? ' for="' . esc_attr( $id ) . '"' : '' ) . ' class="screen-reader-text">' . esc_html__( 'Measurement System', 'cooked' ) . '</label>';
         echo '<select' . ( $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . ' name="' . esc_attr( $name ) . '" class="cooked-measurement-system-changer">';
         foreach ( $options as $option ) {
             $value    = isset( $option['value'] ) ? $option['value'] : '';
             $label    = isset( $option['label'] ) ? $option['label'] : '';
+            $short    = isset( $option['short'] ) ? $option['short'] : $label;
             $selected = ! empty( $option['selected'] );
-            echo '<option value="' . esc_attr( $value ) . '"' . ( $selected ? ' selected="selected"' : '' ) . '>' . esc_html( $label ) . '</option>';
+            echo '<option value="' . esc_attr( $value ) . '"' . ( $selected ? ' selected="selected"' : '' ) . '>' . esc_html( $short ) . '</option>';
         }
         echo '</select>';
         echo '</span>';

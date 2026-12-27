@@ -99,6 +99,41 @@ class PostEmbedsTest extends TestCase {
         ];
     }
 
+    /**
+     * @dataProvider long_recipes
+     */
+    public function test_replaces_a_long_recipe( $start, $end, $expected ) {
+        $text = str_repeat( '<li>1 cup of flour - {sifted}</li>', 6000 );
+
+        $result = PostEmbeds::replace( '<p>Before</p>' . $start . $text . $end . '[wprm-recipe id="6"]', self::RECIPES );
+
+        $this->assertSame( '<p>Before</p>' . $expected . '[cooked-recipe id="106"]', $result['content'] );
+        $this->assertSame( 2, $result['count'] );
+    }
+
+    public function long_recipes() {
+        return [
+            'classic editor recipe' => [ '<!--WPRM Recipe 5-->', '<!--End WPRM Recipe-->', '[cooked-recipe id="105"]' ],
+            'block with content'    => [ '<!-- wp:wp-recipe-maker/recipe {"id":5} -->', '<!-- /wp:wp-recipe-maker/recipe -->', '<!-- wp:cooked/recipe {"id":105} /-->' ],
+            'block with attributes' => [ '<!-- wp:delicious-recipes/recipe-card {"Recipe":5,"text":"', '"} /-->', '<!-- wp:cooked/recipe {"id":205} /-->' ],
+        ];
+    }
+
+    public function test_a_post_past_the_regex_limits_is_not_left_out() {
+        $content = '<!--WPRM Recipe 5-->' . str_repeat( '<li>Flour</li>', 5000 ) . '<!--End WPRM Recipe-->';
+        $limit   = ini_set( 'pcre.backtrack_limit', '100' );
+
+        try {
+            $result = PostEmbeds::replace( $content, self::RECIPES );
+        } finally {
+            ini_set( 'pcre.backtrack_limit', $limit );
+        }
+
+        $this->assertSame( $content, $result['content'] );
+        $this->assertSame( 0, $result['count'] );
+        $this->assertTrue( $result['left'] );
+    }
+
     public function test_a_button_without_an_id_waits_for_the_first_recipe() {
         $result = PostEmbeds::replace( '[wprm-recipe-jump][wprm-recipe id="7"][wprm-recipe id="5"]', self::RECIPES );
 

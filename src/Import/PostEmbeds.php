@@ -68,9 +68,10 @@ class PostEmbeds {
     /**
      * The other plugins' recipes in content. A recipe without an end does not run on into the next one.
      * Other comments and "[[shortcode]]" match too, so that nothing in them is replaced.
+     * The possessive quantifiers keep a long recipe within PHP's regex limits.
      */
-    private const PATTERN = '~<!--WPRM Recipe (?<fallback>\d+)-->(?:(?!<!--WPRM Recipe ).)+?<!--End WPRM Recipe-->'
-        . '|<!--\s+wp:(?<block>(?:wp-recipe-maker|delicious-recipes)/[a-z0-9-]+)\s+(?:(?<json>{(?:(?!-->).)*?})\s+)?(?:/-->|-->(?:(?!<!--\s+wp:(?P=block)\s).)*?<!--\s+/wp:(?P=block)\s+-->)'
+    private const PATTERN = '~<!--WPRM Recipe (?<fallback>\d+)-->(?:[^<]++|<(?!!--(?:End WPRM Recipe-->|WPRM Recipe )))++<!--End WPRM Recipe-->'
+        . '|<!--\s+wp:(?<block>(?:wp-recipe-maker|delicious-recipes)/[a-z0-9-]+)\s+(?:(?<json>{(?:[^}-]++|}(?!\s+/?-->)|-(?!->))*+})\s+)?(?:/-->|-->(?:[^<]++|<(?!!--\s+(?:wp:(?P=block)\s|/wp:(?P=block)\s+-->)))*+<!--\s+/wp:(?P=block)\s+-->)'
         . '|<!--.*?-->|\[\[[^\[\]]*\]\]'
         . '|\[(?<tag>wprm-recipe(?:-jump|-print|-snippet|-roundup-item)?|wprm-nutrition-label|recipe_card|recipe_page)(?![\w-])(?<atts>[^\]]*)\]~s';
 
@@ -378,7 +379,20 @@ class PostEmbeds {
     private static function find_items( $content ) {
         $items = [];
 
-        preg_match_all( self::PATTERN, $content, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL );
+        if ( false === preg_match_all( self::PATTERN, $content, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL ) ) {
+            // Too long for PHP's regex limits: count it as a part that stays, so that the post is still listed.
+            return [
+                [
+                    'kind'     => '',
+                    'source'   => '',
+                    'atts'     => [],
+                    'is_block' => false,
+                    'start'    => 0,
+                    'end'      => 0,
+                ],
+            ];
+        }
+
         foreach ( (array) $matches as $match ) {
             $fallback = $match['fallback'][0] ?? null;
             $block    = $match['block'][0] ?? null;

@@ -110,6 +110,19 @@ class RecipeRenderingTest extends FilterTestCase {
         }
     }
 
+    public function test_recipe_shortcodes_show_nothing_on_a_front_page_without_a_recipe() {
+        $GLOBALS['post']                       = $this->seed( 9, [], [ 'post_type' => 'page' ] );
+        $GLOBALS['_cooked_test_is_front_page'] = true;
+
+        foreach ( [ 'title', 'image', 'info', 'excerpt' ] as $name ) {
+            $this->assertSame( '', $this->shortcode( 'cooked-' . $name ), $name );
+            $this->assertNull( $GLOBALS['recipe_settings'], $name );
+        }
+
+        $this->seed( 5 );
+        $this->assertSame( 'Recipe 5', $this->shortcode( 'cooked-title', [ 'id' => '5' ] ) );
+    }
+
     public function test_a_shortcode_id_does_not_show_a_hidden_recipe() {
         $GLOBALS['post'] = $this->seed( 9, [], [ 'post_type' => 'page' ] );
         $this->seed( 5, [], [ 'post_status' => 'draft' ] );

@@ -50,7 +50,7 @@ class RecipeCard extends \WP_Widget {
         $hide_excerpt = isset( $instance['hide_excerpt'] ) && $instance['hide_excerpt'] ? ' hide_excerpt="true"' : '';
         $hide_author  = isset( $instance['hide_author'] ) && $instance['hide_author'] ? ' hide_author="true"' : '';
 
-        if ( apply_filters( 'cooked_can_show_recipe', true, $instance['recipe_id'] ) ) :
+        if ( apply_filters( 'cooked_can_show_recipe', true, $instance['recipe_id'] ?? false ) ) :
 
             echo wp_kses_post( $args['before_widget'] );
 

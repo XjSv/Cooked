@@ -160,9 +160,9 @@ class Shortcodes {
         } elseif ( empty( $recipe_settings ) ) {
             if ( $is_recipe_post ) {
                 $loaded = self::published_recipe( $post_id );
-            } elseif ( ! is_front_page() ) {
+            } else {
                 // In a page builder, outside a recipe, the first recipe found is used as a sample.
-                $loaded = current_user_can( 'edit_cooked_recipes' ) ? self::sample_recipe() : null;
+                $loaded = ! is_front_page() && current_user_can( 'edit_cooked_recipes' ) ? self::sample_recipe() : null;
 
                 if ( ! $loaded && $is_recipe_tag ) {
                     return '';

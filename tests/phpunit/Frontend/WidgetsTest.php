@@ -60,6 +60,10 @@ class WidgetsTest extends FilterTestCase {
         ];
     }
 
+    public function test_recipe_card_widget_without_settings_shows_an_empty_card() {
+        $this->assertSame( '[cooked-recipe-card]', $this->render( new Cooked_Widget_Recipe_Card(), [] ) );
+    }
+
     /**
      * @dataProvider recipe_list_changes
      */

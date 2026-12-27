@@ -137,9 +137,15 @@ class TemplatesScreen {
      * @return bool
      */
     public static function shows_modern_notice() {
-        $key = Templates::recommended_key();
+        $key         = Templates::recommended_key();
+        $last_switch = TemplateSwitch::last();
 
-        return Templates::site_template()['key'] !== $key && get_option( self::NOTICE_OPTION ) !== $key && ! TemplateSwitch::last();
+        // A switch from or to this template has its own notice, with Undo.
+        if ( $last_switch && in_array( $key, [ $last_switch['to'], $last_switch['site'] ], true ) ) {
+            return false;
+        }
+
+        return Templates::site_template()['key'] !== $key && get_option( self::NOTICE_OPTION ) !== $key;
     }
 
     /**

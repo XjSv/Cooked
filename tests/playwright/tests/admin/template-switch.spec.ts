@@ -140,6 +140,7 @@ test('switching the recipes of the site template, and undoing it', async ({ admi
 
   const notice = page.locator('.cooked-templates-switched');
   await expect(notice).toContainText('2 recipes now use e2e-new, and so do new ones.');
+  await expect(page.getByRole('button', { name: 'Preview and switch' })).toBeVisible();
   await expect(page.locator('.cooked-templates-card[data-template="e2e-new"]')).toContainText('Site template');
   expect([templateOf('one'), templateOf('two'), templateOf('custom')]).toEqual(['e2e-new', 'e2e-new', 'custom']);
 

@@ -151,7 +151,8 @@ $cooked_form_fields = function ( $action, $key ) {
                     <button type="submit" class="button-link"><?php esc_html_e( 'Keep it', 'cooked' ); ?></button>
                 </form>
             </div>
-        <?php elseif ( TemplatesScreen::shows_modern_notice() ) : ?>
+        <?php endif; ?>
+        <?php if ( TemplatesScreen::shows_modern_notice() ) : ?>
             <div class="cooked-templates-notice">
                 <div>
                     <?php /* translators: %s: name of a recipe template. */ ?>

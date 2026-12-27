@@ -209,6 +209,31 @@ class TemplateSwitchTest extends FilterTestCase {
         );
     }
 
+    public function test_a_template_the_site_left_is_not_offered_again() {
+        update_option( Templates::SITE_OPTION, 'modern' );
+        TemplateSwitch::run( 'classic', [] );
+        TemplatesScreen::process( [ 'do' => 'keep', 'template' => 'classic' ] );
+        $this->assertFalse( TemplatesScreen::shows_modern_notice() );
+
+        $this->with_filter(
+            'cooked_built_in_templates',
+            function ( $templates ) {
+                return $templates + [ 'pro' => [ 'name' => 'Pro', 'content' => 'PRO' ] ];
+            },
+            function () {
+                // It never had this one.
+                $this->assertTrue( TemplatesScreen::shows_modern_notice() );
+                TemplateSwitch::run( 'modern', [] );
+                TemplatesScreen::process( [ 'do' => 'keep', 'template' => 'modern' ] );
+                $this->assertTrue( TemplatesScreen::shows_modern_notice() );
+
+                TemplatesScreen::process( [ 'do' => 'site', 'template' => 'pro' ] );
+                TemplatesScreen::process( [ 'do' => 'site', 'template' => 'classic' ] );
+                $this->assertFalse( TemplatesScreen::shows_modern_notice() );
+            }
+        );
+    }
+
     public function test_the_last_switch_in_words() {
         $this->assertSame( 'New recipes now start with Modern.', TemplatesScreen::switch_text( [ 'to' => 'modern', 'count' => 0 ] ) );
         $this->assertSame( '1 recipe now uses Modern, and so do new ones.', TemplatesScreen::switch_text( [ 'to' => 'modern', 'count' => 1 ] ) );

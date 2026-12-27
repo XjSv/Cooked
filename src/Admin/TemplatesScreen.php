@@ -44,7 +44,7 @@ class TemplatesScreen {
     const ACTION = 'cooked_template';
 
     /**
-     * Option with the key of the template whose notice was hidden with "Not now".
+     * Option with the key of the template whose notice was hidden, with "Not now" or by leaving that template.
      */
     const NOTICE_OPTION = 'cooked_modern_notice';
 
@@ -132,7 +132,7 @@ class TemplatesScreen {
     }
 
     /**
-     * Whether to point out the new layout, Modern or Cooked Pro's: until the site uses it, or "Not now" was chosen.
+     * Whether to point out the new layout, Modern or Cooked Pro's: until the site uses it or left it, or "Not now" was chosen.
      *
      * @return bool
      */
@@ -235,6 +235,7 @@ class TemplatesScreen {
 				];
 
             case 'site':
+                self::hide_notice_after_leaving( Templates::site_template()['key'] );
                 update_option( Templates::SITE_OPTION, $key );
                 return [ 'message' => 'site' ];
 
@@ -270,6 +271,7 @@ class TemplatesScreen {
                 }
                 if ( 'keep' === $form['do'] ) {
                     TemplateSwitch::forget();
+                    self::hide_notice_after_leaving( $last_switch['site'] );
                     return [];
                 }
                 return [ 'message' => TemplateSwitch::undo() ? 'undone' : 'failed' ];
@@ -280,6 +282,18 @@ class TemplatesScreen {
         }
 
         return [ 'message' => 'failed' ];
+    }
+
+    /**
+     * Hides the notice about the new layout when the site leaves that template.
+     *
+     * @param string $key Key of the previous site template.
+     * @return void
+     */
+    private static function hide_notice_after_leaving( $key ) {
+        if ( Templates::recommended_key() === $key ) {
+            update_option( self::NOTICE_OPTION, $key, false );
+        }
     }
 
     /**

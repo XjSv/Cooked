@@ -1,42 +1,49 @@
 == Changelog ==
 
 = 2.0.0 =
-* **NEW:** Redesigned admin screens. Settings, Import, What's New and Upgrade to Pro share one frame with page tabs, a section menu, a sticky header and layouts that work down to phone width. The 1.x screens are still available under Settings > General > Admin Screens > Use the Classic Layout, which also has a Compare layouts preview.
-* **NEW:** Settings search. Find any setting by its title, description or option labels as you type, and jump straight to it.
-* **NEW:** Redesigned recipe editor. The Layout, Ingredients, Directions, Nutrition, Gallery and Shortcodes tabs and the Allergens box are rebuilt, with a live Nutrition Facts preview, a live gallery preview and copy buttons for every shortcode.
-* **NEW:** Admin Dark Mode and Recipe Editor Dark Mode (Off, On or Auto), saved per user under Settings > Design.
-* **NEW:** Ingredients can have any number of substitutions. Recipes saved before 2.0 keep their substitute, and CSV imports add one substitute per extra `||`.
-* **NEW:** Gallery options for style (dots, thumbnails or arrows only), shape, fit, loop and autoplay. Full-screen viewing uses PhotoSwipe, and YouTube videos load from youtube-nocookie.com.
-* **NEW:** The browse page updates its results as you type, and the category filter is a multi-select that shows the chosen categories as removable chips.
-* **NEW:** The sample CSV files open in a preview with Download and Import Now buttons.
-* **NEW:** What's New shows color-coded changelog entries and the full changelog in a modal.
-* **NEW:** Greek translation. The French translation is complete.
-* **TWEAK:** The Nutrition Facts label is rebuilt as an accessible table, with dark mode and a black-and-white print version.
-* **NEW:** Modern look for the recipe info bar, with `[cooked-info style="modern"]`: Print, Full Screen and Cook Mode are labelled buttons, times and servings are shown as large numbers. Existing recipes keep the classic look.
-* **TWEAK:** The recipe image is 3:2 with rounded corners, step images are capped in size, notes are shown as a callout and timers as underlined text with a clock.
-* **TWEAK:** Main colors are darkened only as far as needed to meet WCAG AA contrast. Colors that already pass are used as chosen.
-* **TWEAK:** Cooked's PHP classes moved from includes/ to a namespaced src/ folder. The old class names (such as Cooked_Recipes), hooks, options, shortcodes and template overrides keep working, and the old includes/ files stay as deprecated placeholders.
-* **TWEAK:** Tested on PHP 7.4 through 8.5.
-* **TWEAK:** Replaced Selectize with Tom Select, Fotorama with the Cooked gallery and PhotoSwipe, and Switchery with CSS toggle switches. Vue and the unused Slick carousel are removed.
-* **TWEAK:** The Responsive Breakpoint settings are removed. Cooked now uses fixed breakpoints of 1000, 750 and 520 px (the previous defaults).
-* **TWEAK:** A Cooked Pro version older than 2.0 is paused, with a notice asking to update it, instead of breaking the site.
-* **FIX:** WP Recipe Maker and WP Delicious imports keep ingredient units and titled ingredient and instruction sections, and imported recipes keep the original comment setting.
-* **FIX:** `[cooked-categories hide_empty="false"]` shows empty categories again.
-* **FIX:** The Recipe List widget hides its inactive rows again.
-* **FIX:** With no browse page set, the Yoast SEO and Rank Math integrations no longer change the canonical URL of unrelated pages.
-* **FIX:** Fractional servings use the right plural, and amounts like 2.0 no longer cause a division by zero.
-* **FIX:** Recipes whose author no longer exists no longer show a PHP notice. The byline is left out.
-* **FIX:** Fixed several PHP 8 warnings and fatal errors.
-* **FIX:** Disable Public Recipes now keeps recipes out of the print view and the REST API for visitors who can't edit recipes. An embedded recipe still prints from the page that shows it.
-* **FIX:** Legacy and imported recipe data is unserialized without allowing PHP objects.
-* **FIX:** CSV imports stay private: the file is kept out of the public uploads folder, its server path is never returned, and only the current user's own upload can be processed.
-* **FIX:** Password-protected recipes keep their content and excerpt hidden in lists, cards and shortcodes.
-* **FIX:** The Recipe Editor role no longer gets the unfiltered_html capability. Sites that need it can add it back with the `cooked_recipe_editor_caps` filter.
-* **FIX:** Recipe settings are saved only for recipe posts the user can edit and only for known fields (add-ons can register theirs with the `cooked_recipe_settings_keys` filter), and double-encoded HTML is stripped for users outside the HTML editor roles.
-* **FIX:** Settings are sanitized by field type, inline script data is escaped JSON, and loading the default template checks a nonce.
-* **NEW:** Added a Rest Time field next to Prep Time and Cook Time for time a dish spends cooling, chilling, or resting. It shows with the other recipe times, including the rest_time variable in the [cooked-info] shortcode, hides when empty, and counts toward the calculated Total Time and the totalTime in recipe structured data. Turn it on under Global Recipe Toggles.
-* **NEW:** In the modern look, readers can set any number of servings with − and + buttons and a number field, so a recipe can be made for 3 or 7 servings. Ingredient amounts, the nutrition label, and the print link update to match. The classic look keeps the servings dropdown and its cooked_servings_switcher_options filter.
-* **NEW:** On WordPress 6.9 or later, AI agents can search, read, scale and make shopping lists from your recipes through the MCP Adapter plugin, seeing only what their WordPress user can see. To also let them create and edit draft recipes, turn on Settings > General > AI Agents (off by default).
+* **NEW:** Redesigned admin screens with a settings search. The 1.x layout is still available under Settings > General > Admin Screens.
+* **NEW:** Redesigned recipe editor with a Details tab, live previews and a checklist of what each recipe still needs.
+* **NEW:** Write recipes right in your posts with the new Recipe block, or paste a whole recipe as text and let Cooked sort it out. The recipe is published with the post.
+* **NEW:** 16 blocks for the block editor, including recipe parts, cards, lists, browse, search, a cooking timer, and Jump to Recipe and Print buttons.
+* **NEW:** Recipe roundups with your own notes, through the Recipe Roundup block or the [cooked-roundup] shortcode.
+* **NEW:** After importing from WP Recipe Maker or WP Delicious, Cooked can replace their recipes in your posts and keeps a revision of each post.
+* **NEW:** Recipe templates. Manage them under Recipes > Templates, preview them on your own recipes and switch recipes in one click.
+* **NEW:** Modern look for recipes. Add style="modern" to [cooked-info], [cooked-ingredients] or [cooked-directions], or choose the Modern template. Existing recipes keep the classic look.
+* **NEW:** Step photos and videos can sit beside the text with [cooked-directions media="right"], and media_toggle="true" lets readers hide them.
+* **NEW:** The Modern template keeps the ingredients next to the directions while readers scroll.
+* **NEW:** The layout editor shows each part of a recipe as a block you can move, hide and set up.
+* **NEW:** Dark mode for the admin screens and the recipe editor, set to Off, On or Auto under Settings > Design.
+* **NEW:** A setup wizard on new sites helps you pick a recipes page, recipe details, a template and the design.
+* **NEW:** On WordPress 6.9 or later, AI agents can search, read and scale your recipes through the MCP Adapter plugin. Turn on Settings > General > AI Agents to let them write draft recipes too.
+* **NEW:** Optional usage data, off by default and sent only from live sites. You choose whether to share it, and Settings shows exactly what is sent.
+* **NEW:** Rest Time field for time a dish spends cooling, chilling or resting.
+* **NEW:** In the modern look, readers can set any number of servings with − and + buttons and a number field. Ingredient amounts, the nutrition label and the print link update to match. The classic look keeps the servings dropdown and its cooked_servings_switcher_options filter.
+* **NEW:** Direction Checkboxes let readers tick off each step, and ticked ingredients and steps are remembered for 48 hours.
+* **NEW:** Show an ingredient's amount where the directions first mention it.
+* **NEW:** The recipe editor suggests timers for times it finds in your steps.
+* **NEW:** Ingredients can have more than one substitution.
+* **NEW:** New gallery styles and a full-screen photo viewer.
+* **NEW:** The browse page updates as you type and can filter by several categories at once.
+* **NEW:** A US/Metric toggle and quick servings buttons for the [cooked-info] shortcode.
+* **NEW:** Choose between the new Nutrition Facts label and the classic one, or show the key numbers as tiles.
+* **NEW:** Members-only recipes stay hidden in lists, search, print and embeds, with WooCommerce Memberships or any plugin that uses the new `cooked_membership_restricted` filter.
+* **NEW:** Options to turn off the recipe category archive or send it to the Browse page.
+* **NEW:** Themes can replace any front-end template from a `cooked/` folder, and Site Health lists outdated copies.
+* **NEW:** Greek and Albanian translations. The French translation is complete.
+* **TWEAK:** Full screen mode is redesigned as Cook Mode. The classic look keeps its Fullscreen button.
+* **TWEAK:** Ingredient amounts show more kitchen fractions, such as 3/8 and 5/6, and fractions you type stay as written.
+* **TWEAK:** Imports from WP Recipe Maker and WP Delicious keep each comment's rating, and CSV files saved from Excel import correctly.
+* **TWEAK:** The recipe editor, Bulk Add and imports warn about ingredient ranges such as 2-3, which aren't supported as amounts.
+* **TWEAK:** Recipes are readable on dark themes and use your Main Color for every accent.
+* **TWEAK:** Better accessibility, with keyboard support and colors that meet WCAG AA contrast.
+* **TWEAK:** The Templates screen replaces the Save as Default, Apply to All and Reset buttons. The update moves existing layouts into templates.
+* **TWEAK:** The Responsive Breakpoint settings are removed. Cooked now uses fixed breakpoints.
+* **TWEAK:** The "Measurement System Switcher" setting is removed. Place the units control anywhere in a recipe template with `[cooked-info include="units"]` (buttons) or `[cooked-info include="units_dropdown"]` (dropdown). Sites that had the setting on keep the dropdown in their saved templates.
+* **TWEAK:** Custom translation files in wp-content/languages/plugins/cooked/ are no longer read. Move them to wp-content/languages/plugins/.
+* **TWEAK:** The unused `cooked_languages_directory` filter is removed.
+* **TWEAK:** Works on multisite networks and is tested up to PHP 8.5. Older Cooked Pro versions pause until they are updated to 2.0.
+* **FIX:** Cook Mode now works in Elementor templates.
+* **FIX:** Security improvements and many bug fixes, including imports, recipes in posts, the browse page, timers, galleries, settings, and the Recipe Editor role, which can edit recipes again.
 
 = 1.18.1 =
 * **FIX:** Fixed bug where sites with thousands of recipes could run out of memory and show a critical error while a recipe author was logged in, on author recipe pages, or when editing the Recipe Card widget.

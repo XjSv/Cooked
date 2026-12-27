@@ -614,6 +614,9 @@ class Settings {
                             if ( ! isset( $_cooked_settings[ $name ] ) || ! is_array( $_cooked_settings[ $name ] ) ) {
                                 $_cooked_settings[ $name ] = isset( $field['default'] ) && is_array( $field['default'] ) ? $field['default'] : [];
                             }
+                        } elseif ( 'permalink_field' === $field['type'] && empty( $_cooked_settings[ $name ] ) ) {
+                            // Cooked 1.x could store an empty permalink.
+                            $_cooked_settings[ $name ] = $field['default'] ?? '';
                         } else {
                             $_cooked_settings[ $name ] = isset( $_cooked_settings[ $name ] ) ? $_cooked_settings[ $name ] : ( isset( $field['default'] ) ? $field['default'] : false );
                         }

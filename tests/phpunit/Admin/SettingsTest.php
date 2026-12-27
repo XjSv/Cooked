@@ -46,6 +46,46 @@ class SettingsTest extends TestCase {
         }
     }
 
+    public function test_an_empty_stored_permalink_uses_the_default() {
+        $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
+        $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;
+        $filters      = $GLOBALS['_cooked_test_filters'] ?? [];
+        $GLOBALS['_cooked_test_options']['cooked_settings'] = [
+            'recipe_permalink'          => 'food/recipes',
+            'recipe_author_permalink'   => '',
+            'recipe_category_permalink' => '',
+            'recipe_cuisine_permalink'  => '',
+        ];
+
+        add_filter(
+            'cooked_settings_tabs_fields',
+            static function ( $tabs ) {
+                $tabs['permalinks']['fields']['recipe_cuisine_permalink'] = [
+                    'title'   => 'Recipe Cuisine Permalink',
+                    'type'    => 'permalink_field',
+                    'default' => 'cuisine',
+                ];
+                return $tabs;
+            }
+        );
+
+        try {
+            $settings = Cooked_Settings::build_settings();
+
+            $this->assertSame( 'food/recipes', $settings['recipe_permalink'] );
+            $this->assertSame( 'recipe-author', $settings['recipe_author_permalink'] );
+            $this->assertSame( 'recipe-category', $settings['recipe_category_permalink'] );
+            $this->assertSame( 'cuisine', $settings['recipe_cuisine_permalink'] );
+        } finally {
+            $GLOBALS['_cooked_test_filters'] = $filters;
+            if ( $had_previous ) {
+                $GLOBALS['_cooked_test_options']['cooked_settings'] = $previous;
+            } else {
+                unset( $GLOBALS['_cooked_test_options']['cooked_settings'] );
+            }
+        }
+    }
+
     public function test_sanitize_settings_preserves_saved_pro_taxonomies_when_unavailable() {
         $had_previous = array_key_exists( 'cooked_settings', $GLOBALS['_cooked_test_options'] );
         $previous     = $GLOBALS['_cooked_test_options']['cooked_settings'] ?? null;

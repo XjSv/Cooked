@@ -207,6 +207,37 @@ class SetupWizardTest extends FilterTestCase {
         ];
     }
 
+    public function test_the_wizard_stays_open_for_steps_the_current_user_cannot_take() {
+        $wizard                                   = new SetupWizard();
+        $GLOBALS['_cooked_test_screen']           = (object) [ 'id' => 'edit-cp_recipe', 'post_type' => 'cp_recipe', 'parent_base' => 'edit' ];
+        $GLOBALS['_cooked_test_current_user_can'] = static function ( $capability ) {
+            return TemplatesScreen::CAPABILITY !== $capability;
+        };
+        update_option( SetupWizard::OPTION, [ 'status' => 'pending', 'steps' => array_fill_keys( [ 'welcome', 'recipes_page', 'display', 'design' ], 'done' ) ] );
+        $this->assertStringContainsString( 'Continue setup', $this->capture_output( [ $wizard, 'pending_notice' ] ) );
+
+        $this->assertStringEndsWith( 'step=finish', SetupWizard::advance( 'usage_data', 'done' ) );
+        $this->capture_output( [ $wizard, 'render' ] );
+        $this->assertTrue( SetupWizard::is_pending() );
+        $this->assertSame( '', $this->capture_output( [ $wizard, 'pending_notice' ] ) );
+
+        unset( $GLOBALS['_cooked_test_current_user_can'] );
+        $this->assertStringContainsString( 'Continue setup', $this->capture_output( [ $wizard, 'pending_notice' ] ) );
+        $this->assertSame( 'template', SetupWizard::current_step() );
+        $this->assertStringEndsWith( 'step=finish', SetupWizard::advance( 'template', 'done' ) );
+        $this->assertSame( 'completed', $this->state()['status'] );
+    }
+
+    public function test_starting_again_keeps_steps_the_current_user_cannot_take() {
+        $GLOBALS['_cooked_test_current_user_can'] = static function ( $capability ) {
+            return TemplatesScreen::CAPABILITY !== $capability;
+        };
+        update_option( SetupWizard::OPTION, [ 'status' => 'pending', 'steps' => array_fill_keys( [ 'welcome', 'recipes_page', 'template' ], 'done' ) ] );
+        SetupWizard::advance( 'welcome', 'done' );
+
+        $this->assertSame( [ 'template' => 'done', 'welcome' => 'done' ], $this->state()['steps'] );
+    }
+
     public function test_starting_again_goes_through_every_step() {
         update_option( SetupWizard::OPTION, [ 'status' => 'completed', 'steps' => array_fill_keys( [ 'welcome', 'recipes_page', 'display', 'template', 'design', 'usage_data' ], 'done' ) ] );
 

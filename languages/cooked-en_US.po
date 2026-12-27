@@ -431,7 +431,7 @@ msgstr ""
 
 #: src/Admin/Menus.php:150
 #: src/Admin/Menus.php:222
-#: src/Admin/SetupWizard.php:615
+#: src/Admin/SetupWizard.php:624
 #: src/Admin/TemplatesScreen.php:205
 #: src/System/Telemetry.php:329
 msgid "You do not have sufficient permissions to access this page."
@@ -2968,57 +2968,57 @@ msgstr ""
 msgid "Ingredient Links"
 msgstr ""
 
-#: templates/admin/classic/pro.php:46
+#: templates/admin/classic/pro.php:45
 #: templates/admin/frame/pro.php:20
 msgid "Social Sharing"
 msgstr ""
 
-#: templates/admin/classic/pro.php:47
+#: templates/admin/classic/pro.php:46
 #: templates/admin/frame/pro.php:21
 msgid "Recipe Submissions"
 msgstr ""
 
-#: templates/admin/classic/pro.php:48
+#: templates/admin/classic/pro.php:47
 #: templates/admin/frame/pro.php:22
 msgid "Modern Grid Layout"
 msgstr ""
 
-#: templates/admin/classic/pro.php:49
+#: templates/admin/classic/pro.php:48
 #: templates/admin/frame/pro.php:23
 msgid "Full-Width Layout"
 msgstr ""
 
-#: templates/admin/classic/pro.php:50
+#: templates/admin/classic/pro.php:49
 #: templates/admin/frame/pro.php:24
 msgid "Pagination Options"
 msgstr ""
 
-#: templates/admin/classic/pro.php:51
+#: templates/admin/classic/pro.php:50
 #: templates/admin/frame/pro.php:25
 msgid "Auto Nutrition Facts"
 msgstr ""
 
-#: templates/admin/classic/pro.php:55
+#: templates/admin/classic/pro.php:54
 #: templates/admin/frame/pro.php:26
 msgid "Compact List Layout"
 msgstr ""
 
-#: templates/admin/classic/pro.php:56
+#: templates/admin/classic/pro.php:55
 #: templates/admin/frame/pro.php:27
 msgid "Fitness Layout"
 msgstr ""
 
-#: templates/admin/classic/pro.php:57
+#: templates/admin/classic/pro.php:56
 #: templates/admin/frame/pro.php:28
 msgid "Cuisines"
 msgstr ""
 
-#: templates/admin/classic/pro.php:58
+#: templates/admin/classic/pro.php:57
 #: templates/admin/frame/pro.php:29
 msgid "Cooking Methods"
 msgstr ""
 
-#: templates/admin/classic/pro.php:60
+#: templates/admin/classic/pro.php:59
 #: templates/admin/frame/pro.php:31
 msgid "Tags"
 msgstr ""
@@ -5024,37 +5024,37 @@ msgstr ""
 msgid "Cooked is ready. Here is what you can do next."
 msgstr ""
 
-#: src/Admin/SetupWizard.php:511
+#: src/Admin/SetupWizard.php:520
 msgid "Choose a page, or skip this step."
 msgstr ""
 
-#: src/Admin/SetupWizard.php:542
+#: src/Admin/SetupWizard.php:551
 msgid "That template no longer exists. Choose another one."
 msgstr ""
 
-#: src/Admin/SetupWizard.php:657
+#: src/Admin/SetupWizard.php:666
 msgid "Setup"
 msgstr ""
 
 #. translators: 1: number of the step, 2: number of steps, 3: name of the step
-#: src/Admin/SetupWizard.php:715
+#: src/Admin/SetupWizard.php:724
 #, php-format
 msgid "Step %1$d of %2$d: %3$s"
 msgstr ""
 
-#: src/Admin/SetupWizard.php:732
+#: src/Admin/SetupWizard.php:746
 msgid "Finish setting up Cooked"
 msgstr ""
 
-#: src/Admin/SetupWizard.php:733
+#: src/Admin/SetupWizard.php:747
 msgid "A few short steps get your recipe pages ready."
 msgstr ""
 
-#: src/Admin/SetupWizard.php:735
+#: src/Admin/SetupWizard.php:749
 msgid "Dismiss"
 msgstr ""
 
-#: src/Admin/SetupWizard.php:736
+#: src/Admin/SetupWizard.php:750
 msgid "Continue setup"
 msgstr ""
 
@@ -6909,22 +6909,22 @@ msgstr ""
 msgid "Let visitors hide the step photos"
 msgstr ""
 
-#: templates/admin/classic/pro.php:42
+#: templates/admin/classic/pro.php:60
 #: templates/admin/frame/pro.php:19
 msgid "WooCommerce Products"
 msgstr ""
 
-#: templates/admin/classic/pro.php:43
+#: templates/admin/classic/pro.php:42
 #: templates/admin/frame/pro.php:32
 msgid "Shopping List (Beta)"
 msgstr ""
 
-#: templates/admin/classic/pro.php:52
+#: templates/admin/classic/pro.php:51
 #: templates/admin/frame/pro.php:33
 msgid "Meal Planner (Beta)"
 msgstr ""
 
-#: templates/admin/classic/pro.php:59
+#: templates/admin/classic/pro.php:58
 #: templates/admin/frame/pro.php:30
 msgid "Diets"
 msgstr ""

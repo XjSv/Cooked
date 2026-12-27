@@ -98,7 +98,8 @@
     }
 }
 
-.cooked-pro-features {
+// The classic layout has a .cooked-pro-features of its own (_settings.scss).
+.cooked-pro .cooked-pro-features {
     display: grid;
     // Four columns keep the 20 features in even rows.
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -120,7 +121,7 @@
     }
 }
 
-.cooked-pro-features li {
+.cooked-pro .cooked-pro-features li {
     display: flex;
     gap: 12px;
     align-items: center;

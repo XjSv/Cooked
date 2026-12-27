@@ -1152,7 +1152,7 @@ msgstr "Passer à Pro"
 
 #: src/Admin/Menus.php:150
 #: src/Admin/Menus.php:222
-#: src/Admin/SetupWizard.php:615
+#: src/Admin/SetupWizard.php:624
 #: src/Admin/TemplatesScreen.php:205
 #: src/System/Telemetry.php:329
 msgid "You do not have sufficient permissions to access this page."
@@ -2737,7 +2737,7 @@ msgstr "Importation Cooked"
 msgid "The %s upgrade adds loads of new features like ratings, favorites, user profiles, automatic nutrition information and more. Check out the list below for all of the details."
 msgstr "La mise à niveau %s ajoute de nombreuses nouvelles fonctionnalités : notes, favoris, profils utilisateur, informations nutritionnelles automatiques, etc. Consultez la liste ci-dessous pour tous les détails."
 
-#: templates/admin/classic/pro.php:51
+#: templates/admin/classic/pro.php:50
 #: templates/admin/frame/pro.php:25
 msgid "Auto Nutrition Facts"
 msgstr "Valeurs nutritionnelles automatiques"
@@ -2862,52 +2862,52 @@ msgstr "Favoris des utilisateurs"
 msgid "Ingredient Links"
 msgstr "Liens d’ingrédients"
 
-#: templates/admin/classic/pro.php:46
+#: templates/admin/classic/pro.php:45
 #: templates/admin/frame/pro.php:20
 msgid "Social Sharing"
 msgstr "Partage social"
 
-#: templates/admin/classic/pro.php:47
+#: templates/admin/classic/pro.php:46
 #: templates/admin/frame/pro.php:21
 msgid "Recipe Submissions"
 msgstr "Soumissions de recettes"
 
-#: templates/admin/classic/pro.php:48
+#: templates/admin/classic/pro.php:47
 #: templates/admin/frame/pro.php:22
 msgid "Modern Grid Layout"
 msgstr "Mise en page grille moderne"
 
-#: templates/admin/classic/pro.php:49
+#: templates/admin/classic/pro.php:48
 #: templates/admin/frame/pro.php:23
 msgid "Full-Width Layout"
 msgstr "Mise en page pleine largeur"
 
-#: templates/admin/classic/pro.php:50
+#: templates/admin/classic/pro.php:49
 #: templates/admin/frame/pro.php:24
 msgid "Pagination Options"
 msgstr "Options de pagination"
 
-#: templates/admin/classic/pro.php:55
+#: templates/admin/classic/pro.php:54
 #: templates/admin/frame/pro.php:26
 msgid "Compact List Layout"
 msgstr "Mise en page liste compacte"
 
-#: templates/admin/classic/pro.php:56
+#: templates/admin/classic/pro.php:55
 #: templates/admin/frame/pro.php:27
 msgid "Fitness Layout"
 msgstr "Mise en page Fitness"
 
-#: templates/admin/classic/pro.php:57
+#: templates/admin/classic/pro.php:56
 #: templates/admin/frame/pro.php:28
 msgid "Cuisines"
 msgstr "Cuisines"
 
-#: templates/admin/classic/pro.php:58
+#: templates/admin/classic/pro.php:57
 #: templates/admin/frame/pro.php:29
 msgid "Cooking Methods"
 msgstr "Méthodes de cuisson"
 
-#: templates/admin/classic/pro.php:60
+#: templates/admin/classic/pro.php:59
 #: templates/admin/frame/pro.php:31
 msgid "Tags"
 msgstr "Étiquettes"
@@ -5036,37 +5036,37 @@ msgstr "Terminer"
 msgid "Cooked is ready. Here is what you can do next."
 msgstr "Cooked est prêt. Voici ce que vous pouvez faire ensuite."
 
-#: src/Admin/SetupWizard.php:511
+#: src/Admin/SetupWizard.php:520
 msgid "Choose a page, or skip this step."
 msgstr "Choisissez une page ou ignorez cette étape."
 
-#: src/Admin/SetupWizard.php:542
+#: src/Admin/SetupWizard.php:551
 msgid "That template no longer exists. Choose another one."
 msgstr "Ce modèle n'existe plus. Choisissez-en un autre."
 
-#: src/Admin/SetupWizard.php:657
+#: src/Admin/SetupWizard.php:666
 msgid "Setup"
 msgstr "Configuration"
 
 #. translators: 1: number of the step, 2: number of steps, 3: name of the step
-#: src/Admin/SetupWizard.php:715
+#: src/Admin/SetupWizard.php:724
 #, php-format
 msgid "Step %1$d of %2$d: %3$s"
 msgstr "Étape %1$d sur %2$d : %3$s"
 
-#: src/Admin/SetupWizard.php:732
+#: src/Admin/SetupWizard.php:746
 msgid "Finish setting up Cooked"
 msgstr "Terminer la configuration de Cooked"
 
-#: src/Admin/SetupWizard.php:733
+#: src/Admin/SetupWizard.php:747
 msgid "A few short steps get your recipe pages ready."
 msgstr "Quelques étapes rapides suffisent pour préparer vos pages de recettes."
 
-#: src/Admin/SetupWizard.php:735
+#: src/Admin/SetupWizard.php:749
 msgid "Dismiss"
 msgstr "Ignorer"
 
-#: src/Admin/SetupWizard.php:736
+#: src/Admin/SetupWizard.php:750
 msgid "Continue setup"
 msgstr "Continuer la configuration"
 
@@ -6932,22 +6932,22 @@ msgstr "Photos et vidéos des étapes"
 msgid "Let visitors hide the step photos"
 msgstr "Permettre aux visiteurs de masquer les photos des étapes"
 
-#: templates/admin/classic/pro.php:42
+#: templates/admin/classic/pro.php:60
 #: templates/admin/frame/pro.php:19
 msgid "WooCommerce Products"
 msgstr "Produits WooCommerce"
 
-#: templates/admin/classic/pro.php:43
+#: templates/admin/classic/pro.php:42
 #: templates/admin/frame/pro.php:32
 msgid "Shopping List (Beta)"
 msgstr "Liste de courses (bêta)"
 
-#: templates/admin/classic/pro.php:52
+#: templates/admin/classic/pro.php:51
 #: templates/admin/frame/pro.php:33
 msgid "Meal Planner (Beta)"
 msgstr "Planificateur de repas (bêta)"
 
-#: templates/admin/classic/pro.php:59
+#: templates/admin/classic/pro.php:58
 #: templates/admin/frame/pro.php:30
 msgid "Diets"
 msgstr "Régimes"

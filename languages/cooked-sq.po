@@ -438,7 +438,7 @@ msgstr "Të gjitha recetat"
 
 #: src/Admin/Menus.php:150
 #: src/Admin/Menus.php:222
-#: src/Admin/SetupWizard.php:615
+#: src/Admin/SetupWizard.php:624
 #: src/Admin/TemplatesScreen.php:205
 #: src/System/Telemetry.php:329
 msgid "You do not have sufficient permissions to access this page."
@@ -3124,57 +3124,57 @@ msgstr "Të preferuara përdoruesish"
 msgid "Ingredient Links"
 msgstr "Lidhje përbërësish"
 
-#: templates/admin/classic/pro.php:46
+#: templates/admin/classic/pro.php:45
 #: templates/admin/frame/pro.php:20
 msgid "Social Sharing"
 msgstr "Ndarje në rrjete sociale"
 
-#: templates/admin/classic/pro.php:47
+#: templates/admin/classic/pro.php:46
 #: templates/admin/frame/pro.php:21
 msgid "Recipe Submissions"
 msgstr "Dërgime recetash"
 
-#: templates/admin/classic/pro.php:48
+#: templates/admin/classic/pro.php:47
 #: templates/admin/frame/pro.php:22
 msgid "Modern Grid Layout"
 msgstr "Skemë rrjete moderne"
 
-#: templates/admin/classic/pro.php:49
+#: templates/admin/classic/pro.php:48
 #: templates/admin/frame/pro.php:23
 msgid "Full-Width Layout"
 msgstr "Skemë me gjerësi të plotë"
 
-#: templates/admin/classic/pro.php:50
+#: templates/admin/classic/pro.php:49
 #: templates/admin/frame/pro.php:24
 msgid "Pagination Options"
 msgstr "Mundësi faqosjeje"
 
-#: templates/admin/classic/pro.php:51
+#: templates/admin/classic/pro.php:50
 #: templates/admin/frame/pro.php:25
 msgid "Auto Nutrition Facts"
 msgstr "Vlera ushqyese automatike"
 
-#: templates/admin/classic/pro.php:55
+#: templates/admin/classic/pro.php:54
 #: templates/admin/frame/pro.php:26
 msgid "Compact List Layout"
 msgstr "Skemë liste kompakte"
 
-#: templates/admin/classic/pro.php:56
+#: templates/admin/classic/pro.php:55
 #: templates/admin/frame/pro.php:27
 msgid "Fitness Layout"
 msgstr "Skemë fitness"
 
-#: templates/admin/classic/pro.php:57
+#: templates/admin/classic/pro.php:56
 #: templates/admin/frame/pro.php:28
 msgid "Cuisines"
 msgstr "Kuzhina"
 
-#: templates/admin/classic/pro.php:58
+#: templates/admin/classic/pro.php:57
 #: templates/admin/frame/pro.php:29
 msgid "Cooking Methods"
 msgstr "Metoda gatimi"
 
-#: templates/admin/classic/pro.php:60
+#: templates/admin/classic/pro.php:59
 #: templates/admin/frame/pro.php:31
 msgid "Tags"
 msgstr "Etiketa"
@@ -5031,37 +5031,37 @@ msgstr "Përfundoje"
 msgid "Cooked is ready. Here is what you can do next."
 msgstr "Cooked është gati. Ja çfarë mund të bëni më tej."
 
-#: src/Admin/SetupWizard.php:511
+#: src/Admin/SetupWizard.php:520
 msgid "Choose a page, or skip this step."
 msgstr "Zgjidhni një faqe ose anashkalojeni këtë hap."
 
-#: src/Admin/SetupWizard.php:542
+#: src/Admin/SetupWizard.php:551
 msgid "That template no longer exists. Choose another one."
 msgstr "Kjo gjedhe nuk ekziston më. Zgjidhni një tjetër."
 
-#: src/Admin/SetupWizard.php:657
+#: src/Admin/SetupWizard.php:666
 msgid "Setup"
 msgstr "Ujdisje"
 
 #. translators: 1: number of the step, 2: number of steps, 3: name of the step
-#: src/Admin/SetupWizard.php:715
+#: src/Admin/SetupWizard.php:724
 #, php-format
 msgid "Step %1$d of %2$d: %3$s"
 msgstr "Hapi %1$d nga %2$d: %3$s"
 
-#: src/Admin/SetupWizard.php:732
+#: src/Admin/SetupWizard.php:746
 msgid "Finish setting up Cooked"
 msgstr "Përfundoni ujdisjen e Cooked"
 
-#: src/Admin/SetupWizard.php:733
+#: src/Admin/SetupWizard.php:747
 msgid "A few short steps get your recipe pages ready."
 msgstr "Disa hapa të shkurtër i bëjnë gati faqet tuaja të recetave."
 
-#: src/Admin/SetupWizard.php:735
+#: src/Admin/SetupWizard.php:749
 msgid "Dismiss"
 msgstr "Hidhe tej"
 
-#: src/Admin/SetupWizard.php:736
+#: src/Admin/SetupWizard.php:750
 msgid "Continue setup"
 msgstr "Vazhdoni ujdisjen"
 
@@ -6927,22 +6927,22 @@ msgstr "Foto dhe video të hapave"
 msgid "Let visitors hide the step photos"
 msgstr "Lejo vizitorët të fshehin fotot e hapave"
 
-#: templates/admin/classic/pro.php:42
+#: templates/admin/classic/pro.php:60
 #: templates/admin/frame/pro.php:19
 msgid "WooCommerce Products"
 msgstr "Produkte WooCommerce"
 
-#: templates/admin/classic/pro.php:43
+#: templates/admin/classic/pro.php:42
 #: templates/admin/frame/pro.php:32
 msgid "Shopping List (Beta)"
 msgstr "Listë blerjesh (Beta)"
 
-#: templates/admin/classic/pro.php:52
+#: templates/admin/classic/pro.php:51
 #: templates/admin/frame/pro.php:33
 msgid "Meal Planner (Beta)"
 msgstr "Planifikues vaktesh (Beta)"
 
-#: templates/admin/classic/pro.php:59
+#: templates/admin/classic/pro.php:58
 #: templates/admin/frame/pro.php:30
 msgid "Diets"
 msgstr "Dieta"

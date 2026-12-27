@@ -54,7 +54,7 @@ Most recipe plugins require that you purchase a PRO version for features like nu
 * Works with Elementor and Divi.
 * Built for developers: over 200 actions and filters, templates your theme can replace, REST API and WP-CLI.
 
-= Cooked Pro =
+## Cooked Pro
 
 Want even more? [Cooked Pro](https://cooked.pro/get-cooked/) adds:
 
@@ -72,7 +72,7 @@ Want even more? [Cooked Pro](https://cooked.pro/get-cooked/) adds:
 * **Beta:** Shopping list that combines matching ingredients from recipes, with amounts scaled to the chosen servings and shown in Metric or US Customary, grouped by aisle (guests too).
 * **Beta:** Weekly meal planner for logged-in readers to schedule recipes in breakfast, lunch, dinner, and snack slots, then add that week to the shopping list.
 
-= Developers love it =
+## Developers love it
 
 Cooked has a whole bunch of actions and filters to customize Cooked as much as you need to. Be sure to check out the [Developer Documentation](https://docs.cooked.pro/).
 

@@ -39,7 +39,6 @@ defined( 'ABSPATH' ) || exit;
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'User Ratings', 'cooked' ); ?></li>
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'User Favorites', 'cooked' ); ?></li>
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Ingredient Links', 'cooked' ); ?></li>
-                                <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'WooCommerce Products', 'cooked' ); ?></li>
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Shopping List (Beta)', 'cooked' ); ?></li>
                             </ul>
                             <ul class="cooked-whatsnew-list cooked-whatsnew-pro">
@@ -58,6 +57,7 @@ defined( 'ABSPATH' ) || exit;
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Cooking Methods', 'cooked' ); ?></li>
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Diets', 'cooked' ); ?></li>
                                 <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'Tags', 'cooked' ); ?></li>
+                                <li><i class="cooked-icon cooked-icon-star"></i> <?php esc_html_e( 'WooCommerce Products', 'cooked' ); ?></li>
                             </ul>
                         </div>
                         <div class="cooked-welcome-bottom">

@@ -365,6 +365,15 @@ class SetupWizard {
     }
 
     /**
+     * Whether a step is neither done nor skipped, also one the current user cannot take.
+     *
+     * @return bool
+     */
+    private static function has_open_steps() {
+        return (bool) array_diff_key( self::all_steps(), self::state()['steps'], [ self::LAST_STEP => true ] );
+    }
+
+    /**
      * Saves a step.
      *
      * @param string               $step_id Step ID.
@@ -399,8 +408,8 @@ class SetupWizard {
      */
     public static function advance( $step_id, $result ) {
         $state = self::state();
-        // Starting again goes through every step.
-        $steps = self::FIRST_STEP === $step_id ? [] : $state['steps'];
+        // Starting again goes through every step the user can take.
+        $steps = self::FIRST_STEP === $step_id ? array_diff_key( $state['steps'], self::get_steps() ) : $state['steps'];
 
         $steps[ $step_id ] = $result;
         self::save_state( $state['status'], $steps );
@@ -410,7 +419,7 @@ class SetupWizard {
         if ( self::LAST_STEP === $next ) {
             $next = self::next_step();
         }
-        if ( self::LAST_STEP === $next ) {
+        if ( ! self::has_open_steps() ) {
             self::save_state( 'completed', $steps );
         }
 
@@ -680,7 +689,7 @@ class SetupWizard {
         $done    = self::state()['steps'];
 
         // The last open steps can go away without being saved, e.g. when Cooked Pro is deactivated.
-        if ( self::is_pending() && self::LAST_STEP === self::next_step() ) {
+        if ( self::is_pending() && ! self::has_open_steps() ) {
             self::save_state( 'completed', $done );
         }
 
@@ -723,6 +732,11 @@ class SetupWizard {
     public function pending_notice() {
         $screen = get_current_screen();
         if ( ! self::is_pending() || self::is_wizard_screen() || ! current_user_can( self::CAPABILITY ) || ! $screen || ! ( self::is_cooked_screen() || in_array( $screen->id, [ 'dashboard', 'plugins' ], true ) ) ) {
+            return;
+        }
+
+        // Only steps for other users are left.
+        if ( self::LAST_STEP === self::next_step() && self::has_open_steps() ) {
             return;
         }
         ?>

@@ -166,7 +166,7 @@ msgstr "Description de la minuterie"
 msgid "This description is used for SEO purposes and is optional. By default, Cooked will use the Recipe Excerpt above if available or the Recipe Title if not."
 msgstr "Cette description est utilisée à des fins de SEO et est facultative. Par défaut, Cooked utilisera l'extrait de recette ci-dessus si disponible ou le titre de recette si ce n'est pas le cas."
 
-#: src/Admin/Settings.php:888
+#: src/Admin/Settings.php:895
 #: templates/admin/classic/recipe-layout.php:91
 #: templates/admin/frame/recipe-details.php:78
 #: assets/blocks/index.js:1
@@ -175,7 +175,7 @@ msgid "Difficulty Level"
 msgstr "Niveau de difficulté"
 
 #: src/Admin/LayoutEditor.php:72
-#: src/Admin/Settings.php:891
+#: src/Admin/Settings.php:898
 #: src/Frontend/Shortcodes.php:1161
 #: src/Frontend/Shortcodes.php:1568
 #: src/Recipe/Checklist.php:103
@@ -195,7 +195,7 @@ msgid "minutes"
 msgstr "minutes"
 
 #: src/Admin/LayoutEditor.php:74
-#: src/Admin/Settings.php:893
+#: src/Admin/Settings.php:900
 #: src/Frontend/Shortcodes.php:1163
 #: src/Frontend/Shortcodes.php:1598
 #: src/Recipe/Checklist.php:110
@@ -207,7 +207,7 @@ msgid "Cook Time"
 msgstr "Cuisson"
 
 #: src/Admin/LayoutEditor.php:75
-#: src/Admin/Settings.php:894
+#: src/Admin/Settings.php:901
 #: src/Frontend/Shortcodes.php:1164
 #: src/Frontend/Shortcodes.php:1615
 #: src/Frontend/Shortcodes.php:1623
@@ -296,14 +296,14 @@ msgid "Add Section Heading"
 msgstr "Ajouter une entête"
 
 #: src/Admin/Enqueues.php:514
-#: src/Admin/Settings.php:1739
+#: src/Admin/Settings.php:1753
 #: src/functions.php:610
 #: assets/blocks/index.js:2
 msgid "Change Image"
 msgstr "Changer l'image"
 
 #: src/Admin/Enqueues.php:513
-#: src/Admin/Settings.php:1739
+#: src/Admin/Settings.php:1753
 #: src/functions.php:610
 #: src/functions.php:681
 #: src/functions.php:736
@@ -420,7 +420,7 @@ msgid "Available Variables"
 msgstr "Variables disponibles"
 
 #: src/Admin/LayoutEditor.php:71
-#: src/Admin/Settings.php:886
+#: src/Admin/Settings.php:893
 #: src/Frontend/Shortcodes.php:1158
 #: src/Frontend/Shortcodes.php:1366
 #: templates/admin/classic/recipe-shortcodes.php:74
@@ -441,7 +441,7 @@ msgid "Servings Switcher"
 msgstr "Sélecteur de parts"
 
 #: src/Admin/LayoutEditor.php:81
-#: src/Admin/Settings.php:887
+#: src/Admin/Settings.php:894
 #: src/Frontend/Shortcodes.php:1648
 #: src/Frontend/Shortcodes.php:1653
 #: src/Recipe/Taxonomies.php:55
@@ -559,7 +559,7 @@ msgid "\"%1$s\" or \"%2$s\""
 msgstr "« %1$s » ou « %2$s »"
 
 #: src/Admin/LayoutEditor.php:110
-#: src/Admin/Settings.php:889
+#: src/Admin/Settings.php:896
 #: src/System/Functions.php:459
 #: templates/admin/classic/recipe-shortcodes.php:348
 msgid "Excerpt"
@@ -570,7 +570,7 @@ msgid "This will display the excerpt, if one is available from the \"Layout & Co
 msgstr "Cela affichera l’extrait, s’il en existe un dans l’onglet « Mise en page et contenu »."
 
 #: src/Admin/LayoutEditor.php:155
-#: src/Admin/Settings.php:890
+#: src/Admin/Settings.php:897
 #: src/Frontend/Shortcodes.php:1714
 #: src/Import/Import.php:222
 #: src/Recipe/Recipes.php:2051
@@ -766,7 +766,7 @@ msgstr "D'autres importations arrivent bientôt..."
 msgid "Begin Import"
 msgstr "Commencer l'importation"
 
-#: src/Admin/Settings.php:1620
+#: src/Admin/Settings.php:1634
 #: src/Import/Import.php:285
 #: src/Import/Import.php:363
 msgid "reload"
@@ -833,7 +833,7 @@ msgid "Simple Centered"
 msgstr "Simple centré"
 
 #: src/Admin/LayoutEditor.php:55
-#: src/Admin/Settings.php:1177
+#: src/Admin/Settings.php:1184
 #: src/Frontend/Widgets/RecipeCard.php:122
 #: src/Recipe/Templates.php:115
 #: assets/blocks/index.js:27
@@ -1075,7 +1075,7 @@ msgstr "Aucune recette n'a été importée."
 msgid "Recipe Category"
 msgstr "Catégorie de recette"
 
-#: src/Admin/Settings.php:861
+#: src/Admin/Settings.php:868
 #: src/Recipe/Recipes.php:3120
 #: src/Recipe/Taxonomies.php:54
 #: src/Recipe/Taxonomies.php:64
@@ -1173,7 +1173,7 @@ msgid "To display your recipes properly, please set up your %s."
 msgstr "Pour afficher correctement vos recettes, veuillez configurer votre %s."
 
 #: src/Admin/Settings.php:553
-#: src/Admin/Settings.php:838
+#: src/Admin/Settings.php:845
 msgid "Browse/Search Recipes Page"
 msgstr "Parcourir / Rechercher des pages de recettes"
 
@@ -1199,48 +1199,48 @@ msgid "General"
 msgstr "Général"
 
 #. translators: a description on how to add the [cooked-browse] shortcode to a page
-#: src/Admin/Settings.php:840
+#: src/Admin/Settings.php:847
 #, php-format
 msgid "Create a page with the %s shortcode on it, then choose it from this dropdown."
 msgstr "Créez une page avec le shortcode %s, puis sélectionnez-la dans la liste ci-dessous."
 
 #. translators: a description on how to add the [cooked-browse] shortcode to a page
-#: src/Admin/Settings.php:840
+#: src/Admin/Settings.php:847
 msgid "<b>Note:</b> This setting is required for the plugin to function properly."
 msgstr "<b>Remarque :</b> ce réglage est requis pour que le plugin fonctionne correctement."
 
-#: src/Admin/Settings.php:846
+#: src/Admin/Settings.php:853
 msgid "Recipes Per Page"
 msgstr "Nombre de recettes par page"
 
 #. translators: a description on how to choose the default number of recipes per page.
-#: src/Admin/Settings.php:848
+#: src/Admin/Settings.php:855
 #, php-format
 msgid "Choose the default (set via the %s panel) or choose a different number here."
 msgstr "Choisissez la valeur par défaut (définie via le panneau %s) ou indiquez une autre valeur ici."
 
 #. translators: a description on how to choose the default number of recipes per page.
-#: src/Admin/Settings.php:848
+#: src/Admin/Settings.php:855
 msgid "Settings > Reading"
 msgstr "Paramètres > Lecture"
 
-#: src/Admin/Settings.php:854
+#: src/Admin/Settings.php:861
 msgid "Recipe Taxonomies"
 msgstr "Taxonomies des recettes"
 
-#: src/Admin/Settings.php:855
+#: src/Admin/Settings.php:862
 msgid "Choose which taxonomies you want to enable for your recipes."
 msgstr "Choisissez les taxonomies que vous souhaitez activer pour vos recettes."
 
-#: src/Admin/Settings.php:866
+#: src/Admin/Settings.php:873
 msgid "Global Recipe Toggles"
 msgstr "Bascule de la totalité des recettes"
 
-#: src/Admin/Settings.php:867
+#: src/Admin/Settings.php:874
 msgid "You can quickly hide or show different recipe elements (site-wide) with these checkboxes."
 msgstr "Vous pouvez masquer ou afficher rapidement différents éléments de recette (sur l’ensemble du site) à l’aide de ces cases à cocher."
 
-#: src/Admin/Settings.php:895
+#: src/Admin/Settings.php:902
 #: src/Measurement/Measurements.php:387
 #: src/Recipe/Recipes.php:2524
 #: src/Recipe/Recipes.php:2607
@@ -1250,258 +1250,258 @@ msgstr "Vous pouvez masquer ou afficher rapidement différents éléments de rec
 msgid "Servings"
 msgstr "Parts"
 
-#: src/Admin/Settings.php:930
+#: src/Admin/Settings.php:937
 msgid "Carbs Format"
 msgstr "Format des glucides"
 
-#: src/Admin/Settings.php:931
+#: src/Admin/Settings.php:938
 msgid "You can display carbs as \"Total\" or \"Net\"."
 msgstr "Vous pouvez afficher les glucides comme « total » ou « net »."
 
-#: src/Admin/Settings.php:937
+#: src/Admin/Settings.php:944
 msgid "Total Carbs"
 msgstr "Glucides totaux"
 
-#: src/Admin/Settings.php:938
+#: src/Admin/Settings.php:945
 #: src/Frontend/Shortcodes.php:2084
 msgid "Net Carbs"
 msgstr "Glucides nets"
 
-#: src/Admin/Settings.php:943
+#: src/Admin/Settings.php:950
 msgid "Author Name Format"
 msgstr "Format du nom d'auteur"
 
-#: src/Admin/Settings.php:944
+#: src/Admin/Settings.php:951
 msgid "You can show the full author's name or just a part of it."
 msgstr "Vous pouvez afficher le nom complet de l’auteur ou seulement une partie de celui-ci."
 
-#: src/Admin/Settings.php:950
+#: src/Admin/Settings.php:957
 msgid "Full name"
 msgstr "Nom complet"
 
-#: src/Admin/Settings.php:951
+#: src/Admin/Settings.php:958
 msgid "Full first name w/last name initial"
 msgstr "Prénom complet / 1ère lettre du nom de famille"
 
-#: src/Admin/Settings.php:952
+#: src/Admin/Settings.php:959
 msgid "First name initial w/full last name"
 msgstr "1ère lettre du prénom / nom complet"
 
-#: src/Admin/Settings.php:953
+#: src/Admin/Settings.php:960
 msgid "First name only"
 msgstr "Prénom uniquement"
 
-#: src/Admin/Settings.php:958
+#: src/Admin/Settings.php:965
 msgid "Author Links"
 msgstr "Liens vers l'auteur"
 
-#: src/Admin/Settings.php:959
+#: src/Admin/Settings.php:966
 msgid "If you do not want the author names to link to the author recipe listings, you can disable them here."
 msgstr "Si vous ne souhaitez pas que les noms des auteurs soient reliés à leurs recettes, vous pouvez les désactiver ici."
 
-#: src/Admin/Settings.php:959
+#: src/Admin/Settings.php:966
 msgid "<b>Note:</b> Author links require the Browse/Search Recipes Page to be set up correctly to function properly."
 msgstr "<b>Remarque :</b> les liens d'auteur nécessitent une page Parcourir/Rechercher des recettes correctement configurée."
 
-#: src/Admin/Settings.php:966
+#: src/Admin/Settings.php:973
 msgid "Disable Author Links"
 msgstr "Désactiver les liens vers l’auteur"
 
-#: src/Admin/Settings.php:971
+#: src/Admin/Settings.php:978
 msgid "Default Category"
 msgstr "Catégorie par Défaut"
 
 #. translators: a description on how to set the default recipe category for the [cooked-browse] shortcode.
-#: src/Admin/Settings.php:973
+#: src/Admin/Settings.php:980
 #, php-format
 msgid "Optionally set the default recipe category for your %s shortcode display."
 msgstr "Si vous le voulez, vous pouvez indiquer une catégorie de recettes qui sera utilisée par défaut avec le shortcode %s."
 
-#: src/Admin/Settings.php:979
+#: src/Admin/Settings.php:986
 msgid "Default Sort Order"
 msgstr "Classement par défaut"
 
 #. translators: a description on how to set the default sort order for the [cooked-browse] shortcode.
-#: src/Admin/Settings.php:981
+#: src/Admin/Settings.php:988
 #, php-format
 msgid "Set the default sort order for your %s shortcode display."
 msgstr "Indiquez l'ordre de tri qui sera utilisé par défaut avec avec le shortcode %s."
 
-#: src/Admin/Settings.php:987
+#: src/Admin/Settings.php:994
 msgid "Newest First"
 msgstr "La plus récente en premier"
 
-#: src/Admin/Settings.php:988
+#: src/Admin/Settings.php:995
 msgid "Oldest First"
 msgstr "La plus ancienne en premier"
 
-#: src/Admin/Settings.php:989
+#: src/Admin/Settings.php:996
 msgid "Alphabetical"
 msgstr "Alphabétique"
 
-#: src/Admin/Settings.php:990
+#: src/Admin/Settings.php:997
 msgid "Alphabetical (reversed)"
 msgstr "Alphabétique (inversé)"
 
-#: src/Admin/Settings.php:1005
+#: src/Admin/Settings.php:1012
 msgid "Section Heading Default HTML Tag"
 msgstr "Balise HTML par défaut des titres de section"
 
 #. translators: a description on how to set the default sort order for the [cooked-browse] shortcode.
-#: src/Admin/Settings.php:1007
+#: src/Admin/Settings.php:1014
 msgid "Set the default HTML tag for your section headings."
 msgstr "Définissez la balise HTML par défaut pour vos titres de section."
 
-#: src/Admin/Settings.php:1013
+#: src/Admin/Settings.php:1020
 msgid "div"
 msgstr "div"
 
-#: src/Admin/Settings.php:1014
+#: src/Admin/Settings.php:1021
 msgid "h2"
 msgstr "h2"
 
-#: src/Admin/Settings.php:1015
+#: src/Admin/Settings.php:1022
 msgid "h3"
 msgstr "h3"
 
-#: src/Admin/Settings.php:1016
+#: src/Admin/Settings.php:1023
 msgid "h4"
 msgstr "h4"
 
-#: src/Admin/Settings.php:1017
+#: src/Admin/Settings.php:1024
 msgid "h5"
 msgstr "h5"
 
-#: src/Admin/Settings.php:1018
+#: src/Admin/Settings.php:1025
 msgid "h6"
 msgstr "h6"
 
-#: src/Admin/Settings.php:1023
+#: src/Admin/Settings.php:1030
 msgid "WP Editor Roles"
 msgstr "Rôles de l'éditeur WP"
 
-#: src/Admin/Settings.php:1024
+#: src/Admin/Settings.php:1031
 msgid "Choose which user roles can use the WP Editor for the Excerpt, Directions & Notes fields."
 msgstr "Choisissez quels rôles peuvent utiliser l'éditeur WP pour l'extrait, les instructions et les notes."
 
-#: src/Admin/Settings.php:1061
+#: src/Admin/Settings.php:1068
 msgid "Advanced Settings"
 msgstr "Paramètres Avancés"
 
 #. translators: an option to only show recipes with the [cooked-recipe] shortcode.
-#: src/Admin/Settings.php:1071
+#: src/Admin/Settings.php:1078
 msgid "Disable Public Recipes"
 msgstr "Désactiver les recettes publiques"
 
 #. translators: an option to only show recipes with the [cooked-recipe] shortcode.
-#: src/Admin/Settings.php:1071
+#: src/Admin/Settings.php:1078
 #, php-format
 msgid "Only show recipes using the %s shortcode."
 msgstr "Afficher uniquement les recettes en utilisant le shortcode %s."
 
 #. translators: an option to disable "meta" tags.
-#: src/Admin/Settings.php:1073
+#: src/Admin/Settings.php:1080
 #, php-format
 msgid "Disable %s Tags"
 msgstr "Désactiver les mots-clés %s"
 
 #. translators: an option to disable "meta" tags.
-#: src/Admin/Settings.php:1073
+#: src/Admin/Settings.php:1080
 msgid "Prevents duplicates when tags already exist."
 msgstr "Empêcher les doublons lorsque les mots-clés existent déjà."
 
-#: src/Admin/Settings.php:1074
+#: src/Admin/Settings.php:1081
 msgid "Disable \"Servings Switcher\""
 msgstr "Désactiver le \"Sélecteur de parts\""
 
-#: src/Admin/Settings.php:1075
+#: src/Admin/Settings.php:1082
 msgid "Disable Recipe Schema Output"
 msgstr "Désactiver la sortie de schéma de recette"
 
-#: src/Admin/Settings.php:1075
+#: src/Admin/Settings.php:1082
 msgid "You should only do this if you're using something else to output schema information."
 msgstr "Vous ne devriez le faire que si vous utilisez autre chose pour produire des informations sur les schémas."
 
-#: src/Admin/Settings.php:1077
+#: src/Admin/Settings.php:1084
 msgid "Disable Recipe Archive Page"
 msgstr "Désactiver la page d'archive des recettes"
 
-#: src/Admin/Settings.php:1107
+#: src/Admin/Settings.php:1114
 #: src/Admin/SetupWizard.php:289
 msgid "Design"
 msgstr "Design"
 
-#: src/Admin/Settings.php:1111
+#: src/Admin/Settings.php:1118
 msgid "Dark Mode"
 msgstr "Mode sombre"
 
-#: src/Admin/Settings.php:1153
+#: src/Admin/Settings.php:1160
 msgid "Author Images"
 msgstr "Images de l’auteur"
 
-#: src/Admin/Settings.php:1154
+#: src/Admin/Settings.php:1161
 msgid "If you do not want to display the author images (avatars), you can disable them here."
 msgstr "Si vous ne voulez pas afficher les images des auteurs (avatars), faites-le ici."
 
-#: src/Admin/Settings.php:1161
+#: src/Admin/Settings.php:1168
 msgid "Hide Author Images"
 msgstr "Masquer l'avatar de l’auteur"
 
-#: src/Admin/Settings.php:1182
+#: src/Admin/Settings.php:1189
 msgid "Main Color"
 msgstr "Couleur Principale"
 
-#: src/Admin/Settings.php:1183
+#: src/Admin/Settings.php:1190
 msgid "Used on buttons, cooking timer, etc."
 msgstr "Utilisée sur les boutons, minuteur, etc.."
 
-#: src/Admin/Settings.php:1189
+#: src/Admin/Settings.php:1196
 msgid "Main Color (on hover)"
 msgstr "Couleur Principale (au survol)"
 
-#: src/Admin/Settings.php:1190
+#: src/Admin/Settings.php:1197
 msgid "Used when hovering over buttons."
 msgstr "Utilisée lorsque vous passez la souris sur les boutons."
 
-#: src/Admin/Settings.php:1198
+#: src/Admin/Settings.php:1205
 msgid "Permalinks"
 msgstr "Permaliens"
 
-#: src/Admin/Settings.php:1202
+#: src/Admin/Settings.php:1209
 msgid "Recipe Permalink"
 msgstr "Permalien de la recette"
 
-#: src/Admin/Settings.php:1205
+#: src/Admin/Settings.php:1212
 msgid "recipe-name"
 msgstr "nom-de-la-recette"
 
-#: src/Admin/Settings.php:1209
+#: src/Admin/Settings.php:1216
 msgid "Recipe Author Permalink"
 msgstr "Permalien de l’auteur de la recette"
 
-#: src/Admin/Settings.php:1212
+#: src/Admin/Settings.php:1219
 msgid "author-name"
 msgstr "nom-de-l-auteur"
 
-#: src/Admin/Settings.php:1216
+#: src/Admin/Settings.php:1223
 msgid "Recipe Category Permalink"
 msgstr "Permalien de la catégorie de recette"
 
-#: src/Admin/Settings.php:1219
+#: src/Admin/Settings.php:1226
 msgid "recipe-category-name"
 msgstr "nom-categorie-recette"
 
 #. translators: posts_per_page default
-#: src/Admin/Settings.php:1240
+#: src/Admin/Settings.php:1254
 #, php-format
 msgid "WordPress Default %s"
 msgstr "WordPress par défaut %s"
 
-#: src/Admin/Settings.php:1245
+#: src/Admin/Settings.php:1259
 msgid "Show All (no pagination)"
 msgstr "Afficher tout (sans pagination)"
 
-#: src/Admin/Settings.php:1614
+#: src/Admin/Settings.php:1628
 msgid "Begin Migration"
 msgstr "Commencez la migration"
 
@@ -2544,7 +2544,7 @@ msgstr "true/false"
 
 #: src/functions.php:118
 #: templates/admin/classic/recipe-shortcodes.php:727
-#: templates/admin/frame/recipe-shortcodes.php:87
+#: templates/admin/parts/shortcode-groups.php:79
 msgid "Example"
 msgstr "Exemple"
 
@@ -2632,7 +2632,7 @@ msgstr "Nombre de recettes"
 msgid "Grid columns"
 msgstr "Colonnes de la grille"
 
-#: src/Admin/Settings.php:900
+#: src/Admin/Settings.php:907
 msgid "Print View"
 msgstr "Vue d'impression"
 
@@ -2825,7 +2825,7 @@ msgid "Measurement System"
 msgstr "Système de mesure"
 
 #. translators: %s: recipe archive URL, e.g. https://example.com/recipe-archive
-#: src/Admin/Settings.php:1079
+#: src/Admin/Settings.php:1086
 #, php-format
 msgid "Prevents the recipe archive from being displayed at %s."
 msgstr "Empêche l’affichage de l’archive des recettes à l’adresse %s."
@@ -2992,35 +2992,35 @@ msgstr " et définissez le mode sombre sur <strong>Auto</strong>."
 msgid "Pixwell's dark mode toggle is enabled. Choose <strong>Auto</strong> so Cooked follows it when visitors switch themes."
 msgstr "La bascule de mode sombre de Pixwell est activée. Choisissez <strong>Auto</strong> pour que Cooked la suive lorsque les visiteurs changent de thème."
 
-#: src/Admin/Settings.php:901
+#: src/Admin/Settings.php:908
 msgid "When enabled, the website logo will appear at the top of the recipe print screen."
 msgstr "Lorsque cette option est activée, le logo du site apparaît en haut de l'écran d'impression de la recette."
 
-#: src/Admin/Settings.php:907
+#: src/Admin/Settings.php:914
 msgid "Show Website Logo"
 msgstr "Afficher le logo du site"
 
-#: src/Admin/Settings.php:1121
-#: src/Admin/Settings.php:1135
-#: src/Admin/Settings.php:1147
+#: src/Admin/Settings.php:1128
+#: src/Admin/Settings.php:1142
+#: src/Admin/Settings.php:1154
 msgid "Off"
 msgstr "Désactivé"
 
-#: src/Admin/Settings.php:1122
-#: src/Admin/Settings.php:1136
-#: src/Admin/Settings.php:1148
+#: src/Admin/Settings.php:1129
+#: src/Admin/Settings.php:1143
+#: src/Admin/Settings.php:1155
 msgid "On"
 msgstr "Activé"
 
-#: src/Admin/Settings.php:1123
+#: src/Admin/Settings.php:1130
 msgid "Auto (match theme dark mode)"
 msgstr "Auto (suivre le mode sombre du thème)"
 
-#: src/Admin/Settings.php:1166
+#: src/Admin/Settings.php:1173
 msgid "Default Recipe Image"
 msgstr "Image de recette par défaut"
 
-#: src/Admin/Settings.php:1167
+#: src/Admin/Settings.php:1174
 msgid "Used as the featured image for recipes that do not have one set."
 msgstr "Utilisée comme image mise en avant pour les recettes qui n’en ont pas."
 
@@ -3140,7 +3140,7 @@ msgid "Change image"
 msgstr "Changer l’image"
 
 #: src/Admin/Enqueues.php:523
-#: src/Admin/Settings.php:1755
+#: src/Admin/Settings.php:1769
 #: src/functions.php:613
 #: src/functions.php:684
 #: src/functions.php:739
@@ -3174,53 +3174,53 @@ msgstr "Mettre à jour Cooked Pro"
 msgid "%1$s: \"%2$s\" is not a valid value, so the setting was set back to its default."
 msgstr "%1$s : « %2$s » n’est pas une valeur valide, le réglage a donc été remis à sa valeur par défaut."
 
-#: src/Admin/Settings.php:1041
+#: src/Admin/Settings.php:1048
 msgid "Admin Screens"
 msgstr "Écrans d’administration"
 
-#: src/Admin/Settings.php:1042
+#: src/Admin/Settings.php:1049
 msgid "Cooked 2.0 shows its Settings, Import, What's New and Upgrade to Pro screens, and the recipe editor, in a new layout. Switch to the classic layout if you prefer the previous one."
 msgstr "Cooked 2.0 affiche ses écrans Réglages, Import, Nouveautés et Passer à Pro, ainsi que l’éditeur de recettes, avec une nouvelle mise en page. Passez à la mise en page classique si vous préférez l’ancienne."
 
-#: src/Admin/Settings.php:1046
+#: src/Admin/Settings.php:1053
 msgid "Use the Classic Layout"
 msgstr "Utiliser la mise en page classique"
 
-#: src/Admin/Settings.php:1114
+#: src/Admin/Settings.php:1121
 msgid "For your recipes on the site. Use <strong>Auto</strong> if your theme has a visitor dark mode toggle. Cooked will then match that choice. Otherwise leave this Off."
 msgstr "Pour vos recettes sur le site. Choisissez <strong>Auto</strong> si votre thème propose un bouton de mode sombre aux visiteurs : Cooked suivra alors ce choix. Sinon, laissez sur Désactivé."
 
-#: src/Admin/Settings.php:1129
+#: src/Admin/Settings.php:1136
 msgid "Admin Dark Mode"
 msgstr "Mode sombre de l’administration"
 
-#: src/Admin/Settings.php:1130
+#: src/Admin/Settings.php:1137
 msgid "Your own preference for the Settings, Import, What's New and Upgrade to Pro screens. <strong>Auto</strong> follows your computer's light or dark setting."
 msgstr "Votre préférence personnelle pour les écrans Réglages, Import, Nouveautés et Passer à Pro. <strong>Auto</strong> suit le réglage clair ou sombre de votre ordinateur."
 
-#: src/Admin/Settings.php:1137
-#: src/Admin/Settings.php:1149
+#: src/Admin/Settings.php:1144
+#: src/Admin/Settings.php:1156
 msgid "Auto (match your system)"
 msgstr "Auto (selon votre système)"
 
-#: src/Admin/Settings.php:1141
+#: src/Admin/Settings.php:1148
 msgid "Recipe Editor Dark Mode"
 msgstr "Mode sombre de l’éditeur de recettes"
 
-#: src/Admin/Settings.php:1142
+#: src/Admin/Settings.php:1149
 msgid "Your own preference for the recipe editor. <strong>Auto</strong> follows your computer's light or dark setting."
 msgstr "Votre préférence personnelle pour l’éditeur de recettes. <strong>Auto</strong> suit le réglage clair ou sombre de votre ordinateur."
 
-#: src/Admin/Settings.php:1567
+#: src/Admin/Settings.php:1581
 #: templates/admin/parts/template-switch-dialog.php:64
 msgid "Compare layouts"
 msgstr "Comparer les mises en page"
 
-#: src/Admin/Settings.php:1570
+#: src/Admin/Settings.php:1584
 msgid "Classic and new layouts"
 msgstr "Mises en page classique et nouvelle"
 
-#: src/Admin/Settings.php:1571
+#: src/Admin/Settings.php:1585
 #: src/Recipe/RecipeMeta.php:768
 #: src/Recipe/Recipes.php:2075
 #: templates/admin/parts/gallery-preview-dialog.php:17
@@ -3228,7 +3228,7 @@ msgstr "Mises en page classique et nouvelle"
 msgid "Close"
 msgstr "Fermer"
 
-#: src/Admin/Settings.php:1574
+#: src/Admin/Settings.php:1588
 msgid "Drag the slider to see the same screen in the classic layout (left) and the new one (right)."
 msgstr "Faites glisser le curseur pour voir le même écran dans la mise en page classique (à gauche) et la nouvelle (à droite)."
 
@@ -3471,8 +3471,8 @@ msgstr "XML de configuration WPML"
 #. translators: %s: shortcode name, e.g. "Ingredients"
 #: src/System/Functions.php:156
 #: templates/admin/frame/pro.php:65
-#: templates/admin/frame/recipe-shortcodes.php:48
-#: templates/admin/frame/recipe-shortcodes.php:90
+#: templates/admin/parts/shortcode-groups.php:40
+#: templates/admin/parts/shortcode-groups.php:82
 msgid "Copy"
 msgstr "Copier"
 
@@ -3921,33 +3921,33 @@ msgid "Links to the recipes before and after this one."
 msgstr "Liens vers les recettes avant et après celle-ci."
 
 #. translators: %s: shortcode name, e.g. "Ingredients"
-#: templates/admin/frame/recipe-shortcodes.php:48
+#: templates/admin/parts/shortcode-groups.php:40
 #, php-format
 msgid "Copy the %s shortcode"
 msgstr "Copier le shortcode %s"
 
 #. translators: %d: number of shortcode options
-#: templates/admin/frame/recipe-shortcodes.php:60
+#: templates/admin/parts/shortcode-groups.php:52
 #, php-format
 msgid "%d option"
 msgid_plural "%d options"
 msgstr[0] "%d option"
 msgstr[1] "%d options"
 
-#: templates/admin/frame/recipe-shortcodes.php:70
+#: templates/admin/parts/shortcode-groups.php:62
 msgid "Option"
 msgstr "Option"
 
-#: templates/admin/frame/recipe-shortcodes.php:71
+#: templates/admin/parts/shortcode-groups.php:63
 msgid "What it does"
 msgstr "Ce que fait l’option"
 
-#: templates/admin/frame/recipe-shortcodes.php:72
+#: templates/admin/parts/shortcode-groups.php:64
 msgid "Values"
 msgstr "Valeurs"
 
 #. translators: %s: shortcode name, e.g. "Ingredients"
-#: templates/admin/frame/recipe-shortcodes.php:90
+#: templates/admin/parts/shortcode-groups.php:82
 #, php-format
 msgid "Copy the %s example"
 msgstr "Copier l’exemple %s"
@@ -4008,7 +4008,7 @@ msgid "Screen to compare"
 msgstr "Écran à comparer"
 
 #: src/Admin/LayoutEditor.php:54
-#: src/Admin/Settings.php:1178
+#: src/Admin/Settings.php:1185
 #: src/Recipe/Templates.php:119
 #: templates/admin/parts/layout-compare.php:46
 #: assets/blocks/index.js:27
@@ -4061,11 +4061,11 @@ msgid_plural "Migrate recipes"
 msgstr[0] "Migrer la recette"
 msgstr[1] "Migrer les recettes"
 
-#: src/Admin/Settings.php:1100
+#: src/Admin/Settings.php:1107
 msgid "Delete Cooked Data on Uninstall"
 msgstr "Supprimer les données Cooked à la désinstallation"
 
-#: src/Admin/Settings.php:1100
+#: src/Admin/Settings.php:1107
 msgid "Removes recipes, settings, user profiles, and uploaded files when Cooked is deleted."
 msgstr "Supprime les recettes, les réglages, les profils utilisateur et les fichiers téléversés lorsque Cooked est supprimé."
 
@@ -4096,28 +4096,28 @@ msgstr "Rien à choisir pour l'instant. Créez-en un dans %s, puis revenez ici p
 msgid "US Customary"
 msgstr "Mesures américaines"
 
-#: src/Admin/Settings.php:1030
+#: src/Admin/Settings.php:1037
 msgid "Unit Conversion"
 msgstr "Conversion d'unités"
 
-#: src/Admin/Settings.php:1031
+#: src/Admin/Settings.php:1038
 msgid "Used when the measurement system switcher is turned on."
 msgstr "Utilisé lorsque le sélecteur de système de mesure est activé."
 
-#: src/Admin/Settings.php:1035
+#: src/Admin/Settings.php:1042
 msgid "Keep teaspoons and tablespoons unchanged when switching systems."
 msgstr "Conserver les cuillères à café et à soupe telles quelles lors du changement de système."
 
-#: src/Admin/Settings.php:1036
+#: src/Admin/Settings.php:1043
 msgid "Round converted amounts to kitchen-friendly numbers."
 msgstr "Arrondir les quantités converties à des valeurs pratiques en cuisine."
 
-#: src/Admin/Settings.php:1037
+#: src/Admin/Settings.php:1044
 msgid "Convert cups of dry ingredients to grams using the ingredient table."
 msgstr "Convertir les tasses d'ingrédients secs en grammes à l'aide de la table des ingrédients."
 
 #: src/Admin/LayoutEditor.php:73
-#: src/Admin/Settings.php:892
+#: src/Admin/Settings.php:899
 #: src/Frontend/Shortcodes.php:1162
 #: src/Frontend/Shortcodes.php:1583
 #: templates/admin/classic/recipe-layout.php:107
@@ -4127,15 +4127,15 @@ msgstr "Convertir les tasses d'ingrédients secs en grammes à l'aide de la tabl
 msgid "Rest Time"
 msgstr "Repos"
 
-#: src/Admin/Settings.php:1074
+#: src/Admin/Settings.php:1081
 msgid "Removes the servings adjuster on recipes."
 msgstr "Supprime le réglage des portions sur les recettes."
 
-#: src/Admin/Settings.php:1172
+#: src/Admin/Settings.php:1179
 msgid "Nutrition Facts Label"
 msgstr "Étiquette des valeurs nutritionnelles"
 
-#: src/Admin/Settings.php:1173
+#: src/Admin/Settings.php:1180
 msgid "Use the modern design, or the classic black-and-white label from Cooked 1.x."
 msgstr "Utilisez le design moderne ou l'étiquette classique en noir et blanc de Cooked 1.x."
 
@@ -4225,20 +4225,20 @@ msgstr "L'importation s'est arrêtée après %1$s recettes sur %2$s, et quelques
 msgid "%1$s of %2$s recipes could not be imported. Running the import again imports every recipe again, so check your draft recipes for duplicates."
 msgstr "%1$s recettes sur %2$s n'ont pas pu être importées. Relancer l'importation importe à nouveau toutes les recettes ; vérifiez donc que vos brouillons de recettes ne contiennent pas de doublons."
 
-#: src/Admin/Settings.php:912
+#: src/Admin/Settings.php:919
 msgid "Direction Checkboxes"
 msgstr "Cases à cocher des instructions"
 
-#: src/Admin/Settings.php:913
+#: src/Admin/Settings.php:920
 msgid "Visitors can tap a step number to mark it done. A counter above the directions shows how many steps are done."
 msgstr "Les visiteurs peuvent toucher le numéro d'une étape pour la marquer comme terminée. Un compteur au-dessus des instructions indique combien d'étapes sont terminées."
 
-#: src/Admin/Settings.php:917
+#: src/Admin/Settings.php:924
 msgid "Enable Direction Checkboxes"
 msgstr "Activer les cases à cocher des instructions"
 
 #. translators: %s: the saved value of a setting, which is not one of its current options
-#: src/Admin/Settings.php:1552
+#: src/Admin/Settings.php:1566
 #, php-format
 msgid "%s (not available)"
 msgstr "%s (non disponible)"
@@ -4911,10 +4911,6 @@ msgstr "Ma préférée."
 msgid "Add a timer to a direction"
 msgstr "Ajouter un minuteur à une instruction"
 
-#: src/Admin/LayoutEditor.php:309
-msgid "Paste it into the text of a step on the Directions tab."
-msgstr "Collez-le dans le texte d'une étape, dans l'onglet Instructions."
-
 #: src/Admin/LayoutEditor.php:362
 msgid "Editor view"
 msgstr "Vue de l'éditeur"
@@ -4928,66 +4924,66 @@ msgstr "Faites glisser pour réorganiser et masquez ce dont vous n'avez pas beso
 msgid "Add block"
 msgstr "Ajouter un bloc"
 
-#: src/Admin/Settings.php:921
+#: src/Admin/Settings.php:928
 msgid "Ingredient Amounts in Directions"
 msgstr "Quantités d'ingrédients dans les instructions"
 
-#: src/Admin/Settings.php:922
+#: src/Admin/Settings.php:929
 msgid "Shows an ingredient's amount where the directions first mention it, for example \"Add the salt (2 tsp)\". Ingredients are found by their name, so check your recipes after turning this on. You can turn it off for a single recipe on its Directions tab."
 msgstr "Affiche la quantité d'un ingrédient là où les instructions le mentionnent pour la première fois, par exemple « Ajoutez le sel (2 c. à café) ». Les ingrédients sont reconnus par leur nom : vérifiez donc vos recettes après avoir activé cette option. Vous pouvez la désactiver pour une recette donnée dans son onglet Instructions."
 
-#: src/Admin/Settings.php:926
+#: src/Admin/Settings.php:933
 msgid "Show Ingredient Amounts in Directions"
 msgstr "Afficher les quantités d'ingrédients dans les instructions"
 
-#: src/Admin/Settings.php:995
+#: src/Admin/Settings.php:1002
 msgid "Recipes Created in Posts"
 msgstr "Recettes créées dans les articles"
 
-#: src/Admin/Settings.php:996
+#: src/Admin/Settings.php:1003
 msgid "A recipe created in a post, or imported from WP Recipe Maker, is also on its own page. Choose which of the two search engines should show."
 msgstr "Une recette créée dans un article, ou importée depuis WP Recipe Maker, se trouve aussi sur sa propre page. Choisissez laquelle des deux les moteurs de recherche doivent afficher."
 
-#: src/Admin/Settings.php:1000
+#: src/Admin/Settings.php:1007
 msgid "The post"
 msgstr "L'article"
 
-#: src/Admin/Settings.php:1001
+#: src/Admin/Settings.php:1008
 msgid "The recipe's own page"
 msgstr "La page de la recette"
 
-#: src/Admin/Settings.php:1051
+#: src/Admin/Settings.php:1058
 #: src/Admin/SetupWizard.php:295
 msgid "Usage Data"
 msgstr "Données d'utilisation"
 
-#: src/Admin/Settings.php:1056
+#: src/Admin/Settings.php:1063
 msgid "Share anonymous usage data"
 msgstr "Partager des données d'utilisation anonymes"
 
-#: src/Admin/Settings.php:1085
+#: src/Admin/Settings.php:1092
 msgid "Redirect Recipe Archive to Cooked Browse Page"
 msgstr "Rediriger l'archive des recettes vers la page Parcourir de Cooked"
 
-#: src/Admin/Settings.php:1085
+#: src/Admin/Settings.php:1092
 msgid "Sends visitors of the recipe archive to your Browse/Search Recipes Page."
 msgstr "Redirige les visiteurs de l'archive des recettes vers votre page Parcourir/Rechercher des recettes."
 
-#: src/Admin/Settings.php:1089
+#: src/Admin/Settings.php:1096
 msgid "Disable Recipe Category Archive Page"
 msgstr "Désactiver la page d'archive des catégories de recettes"
 
 #. translators: %s: recipe category archive URL, e.g. https://example.com/recipe-category
-#: src/Admin/Settings.php:1091
+#: src/Admin/Settings.php:1098
 #, php-format
 msgid "Prevents the recipe category archives from being displayed under %s."
 msgstr "Empêche l'affichage des archives de catégories de recettes sous %s."
 
-#: src/Admin/Settings.php:1097
+#: src/Admin/Settings.php:1104
 msgid "Redirect Recipe Category Archive to Cooked Browse Page"
 msgstr "Rediriger l'archive des catégories de recettes vers la page Parcourir de Cooked"
 
-#: src/Admin/Settings.php:1097
+#: src/Admin/Settings.php:1104
 msgid "Sends visitors of a category archive to your Browse/Search Recipes Page, filtered by that category."
 msgstr "Redirige les visiteurs d'une archive de catégorie vers votre page Parcourir/Rechercher des recettes, filtrée sur cette catégorie."
 
@@ -6951,3 +6947,17 @@ msgstr "Planificateur de repas (bêta)"
 #: templates/admin/frame/pro.php:30
 msgid "Diets"
 msgstr "Régimes"
+
+#: src/Admin/LayoutEditor.php:309
+msgid "Paste it into the text of a step."
+msgstr ""
+
+#: src/Admin/Settings.php:838
+msgid "Browse Defaults"
+msgstr ""
+
+#. translators: %s: [cooked-browse] shortcode
+#: src/Admin/Settings.php:840
+#, php-format
+msgid "What the %s shortcode shows until a visitor chooses a filter or a sort order."
+msgstr ""

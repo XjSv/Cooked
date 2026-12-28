@@ -644,8 +644,8 @@ msgstr ""
 
 #: src/Admin/Settings.php:868
 #: src/Recipe/Recipes.php:3120
-#: src/Recipe/Taxonomies.php:54
-#: src/Recipe/Taxonomies.php:64
+#: src/Recipe/Taxonomies.php:55
+#: src/Recipe/Taxonomies.php:65
 #: assets/blocks/index.js:3
 #: assets/blocks/index.js:27
 #: assets/blocks/index.js:31
@@ -673,7 +673,7 @@ msgstr ""
 #: src/Admin/Settings.php:894
 #: src/Frontend/Shortcodes.php:1648
 #: src/Frontend/Shortcodes.php:1653
-#: src/Recipe/Taxonomies.php:55
+#: src/Recipe/Taxonomies.php:56
 #: templates/admin/classic/recipe-shortcodes.php:84
 #: assets/blocks/index.js:31
 msgid "Category"
@@ -1519,12 +1519,12 @@ msgid "Hide Excerpt"
 msgstr ""
 
 #: src/Frontend/Widgets/RecipeCategories.php:93
-#: src/Recipe/Taxonomies.php:58
+#: src/Recipe/Taxonomies.php:59
 msgid "Parent Category"
 msgstr ""
 
 #: src/Frontend/Widgets/RecipeCategories.php:98
-#: src/Recipe/Taxonomies.php:57
+#: src/Recipe/Taxonomies.php:58
 msgid "All Categories"
 msgstr ""
 
@@ -3036,36 +3036,36 @@ msgstr ""
 msgid "Related Recipes"
 msgstr ""
 
-#: src/Recipe/Taxonomies.php:56
+#: src/Recipe/Taxonomies.php:57
 msgid "Search Categories"
 msgstr ""
 
-#: src/Recipe/Taxonomies.php:59
+#: src/Recipe/Taxonomies.php:60
 msgid "Parent Category:"
 msgstr ""
 
-#: src/Recipe/Taxonomies.php:60
+#: src/Recipe/Taxonomies.php:61
 msgid "Edit Category"
 msgstr ""
 
-#: src/Recipe/Taxonomies.php:61
+#: src/Recipe/Taxonomies.php:62
 msgid "Update Category"
 msgstr ""
 
-#: src/Recipe/Taxonomies.php:62
+#: src/Recipe/Taxonomies.php:63
 msgid "Add New Category"
 msgstr ""
 
-#: src/Recipe/Taxonomies.php:63
+#: src/Recipe/Taxonomies.php:64
 msgid "New Category Name"
 msgstr ""
 
-#: src/Recipe/Taxonomies.php:65
+#: src/Recipe/Taxonomies.php:66
 msgid "No Categories"
 msgstr ""
 
 #. translators: for displaying singular or plural versions depending on the number.
-#: src/Recipe/Taxonomies.php:183
+#: src/Recipe/Taxonomies.php:184
 #, php-format
 msgid "%s Recipe"
 msgid_plural "%s Recipes"
@@ -5184,12 +5184,12 @@ msgid "Cooked is updating its data or running another tool. Try again in a few m
 msgstr ""
 
 #. translators: %d: number that tells apart the templates made from existing recipe layouts.
-#: src/Admin/Updates.php:1030
+#: src/Admin/Updates.php:1032
 #, php-format
 msgid "Layout %d"
 msgstr ""
 
-#: src/Admin/Updates.php:1158
+#: src/Admin/Updates.php:1160
 msgid "My default"
 msgstr ""
 

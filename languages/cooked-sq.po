@@ -626,8 +626,8 @@ msgstr "Zgjidhni cilat taksonomi doni të aktivizoni për recetat tuaja."
 
 #: src/Admin/Settings.php:868
 #: src/Recipe/Recipes.php:3120
-#: src/Recipe/Taxonomies.php:54
-#: src/Recipe/Taxonomies.php:64
+#: src/Recipe/Taxonomies.php:55
+#: src/Recipe/Taxonomies.php:65
 #: assets/blocks/index.js:3
 #: assets/blocks/index.js:27
 #: assets/blocks/index.js:31
@@ -655,7 +655,7 @@ msgstr "Autor"
 #: src/Admin/Settings.php:894
 #: src/Frontend/Shortcodes.php:1648
 #: src/Frontend/Shortcodes.php:1653
-#: src/Recipe/Taxonomies.php:55
+#: src/Recipe/Taxonomies.php:56
 #: templates/admin/classic/recipe-shortcodes.php:84
 #: assets/blocks/index.js:31
 msgid "Category"
@@ -1461,12 +1461,12 @@ msgid "Hide Excerpt"
 msgstr "Fshih copëzën"
 
 #: src/Frontend/Widgets/RecipeCategories.php:93
-#: src/Recipe/Taxonomies.php:58
+#: src/Recipe/Taxonomies.php:59
 msgid "Parent Category"
 msgstr "Kategoria mëmë"
 
 #: src/Frontend/Widgets/RecipeCategories.php:98
-#: src/Recipe/Taxonomies.php:57
+#: src/Recipe/Taxonomies.php:58
 msgid "All Categories"
 msgstr "Të gjitha kategoritë"
 
@@ -2943,36 +2943,36 @@ msgstr "Hiqe filtrin %s"
 msgid "Related Recipes"
 msgstr "Receta të ngjashme"
 
-#: src/Recipe/Taxonomies.php:56
+#: src/Recipe/Taxonomies.php:57
 msgid "Search Categories"
 msgstr "Kërkoni kategori"
 
-#: src/Recipe/Taxonomies.php:59
+#: src/Recipe/Taxonomies.php:60
 msgid "Parent Category:"
 msgstr "Kategoria mëmë:"
 
-#: src/Recipe/Taxonomies.php:60
+#: src/Recipe/Taxonomies.php:61
 msgid "Edit Category"
 msgstr "Përpunoni kategorinë"
 
-#: src/Recipe/Taxonomies.php:61
+#: src/Recipe/Taxonomies.php:62
 msgid "Update Category"
 msgstr "Përditësoni kategorinë"
 
-#: src/Recipe/Taxonomies.php:62
+#: src/Recipe/Taxonomies.php:63
 msgid "Add New Category"
 msgstr "Shtoni kategori të re"
 
-#: src/Recipe/Taxonomies.php:63
+#: src/Recipe/Taxonomies.php:64
 msgid "New Category Name"
 msgstr "Emër i ri kategorie"
 
-#: src/Recipe/Taxonomies.php:65
+#: src/Recipe/Taxonomies.php:66
 msgid "No Categories"
 msgstr "Pa kategori"
 
 #. translators: for displaying singular or plural versions depending on the number.
-#: src/Recipe/Taxonomies.php:183
+#: src/Recipe/Taxonomies.php:184
 #, php-format
 msgid "%s Recipe"
 msgid_plural "%s Recipes"
@@ -5194,12 +5194,12 @@ msgid "Cooked is updating its data or running another tool. Try again in a few m
 msgstr "Cooked po përditëson të dhënat e veta ose po xhiron një mjet tjetër. Provoni sërish pas pak minutash."
 
 #. translators: %d: number that tells apart the templates made from existing recipe layouts.
-#: src/Admin/Updates.php:1030
+#: src/Admin/Updates.php:1032
 #, php-format
 msgid "Layout %d"
 msgstr "Skema %d"
 
-#: src/Admin/Updates.php:1158
+#: src/Admin/Updates.php:1160
 msgid "My default"
 msgstr "Parazgjedhja ime"
 

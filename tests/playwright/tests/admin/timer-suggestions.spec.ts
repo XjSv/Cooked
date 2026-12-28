@@ -138,3 +138,19 @@ for (const theme of ['light', 'dark'] as const) {
     await expectAccessible(page, { include: ['.cooked-timer-suggestions'] });
   });
 }
+
+test('the timer shortcode is on the Directions tab, not the Layout tab', async ({ adminContext }) => {
+  setCookedSettings({ ...originalSettings, admin_interface: [] });
+  const page = await adminContext.newPage();
+  await openDirections(page, false);
+
+  const timer = page.locator('.cooked-shortcode-item', { hasText: '[cooked-timer' });
+  await expect(timer).toHaveCount(1);
+  await expect(timer).toBeVisible();
+  const [list, steps] = await Promise.all([page.locator('#cooked-recipe-tab-content-directions .cooked-shortcode-list').boundingBox(), page.locator('#cooked-directions-builder').boundingBox()]);
+  expect(Math.abs((list?.x ?? 0) - (steps?.x ?? 0))).toBeLessThanOrEqual(2);
+  await expectAccessible(page, { include: ['#cooked-recipe-tab-content-directions .cooked-shortcodes-fields'] });
+
+  await page.locator('#cooked-recipe-tab-content').click();
+  await expect(timer).toBeHidden();
+});

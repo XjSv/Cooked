@@ -794,6 +794,16 @@ endif;
                 </div>
             <?php endif; ?>
 
+            <?php
+            // The classic layout lists the timer on its Shortcodes tab.
+            $cooked_shortcode_groups = $classic_ui ? [] : array_intersect_key( \Cooked\Admin\LayoutEditor::shortcodes(), [ 'directions' => true ] );
+            if ( $cooked_shortcode_groups ) :
+                ?>
+                <div class="cooked-recipe-fields cooked-shortcodes-fields">
+                    <?php include COOKED_DIR . 'templates/admin/parts/shortcode-groups.php'; ?>
+                </div>
+            <?php endif; ?>
+
         </section>
 
         <section class="cooked-recipe-tab-content" id="cooked-recipe-tab-content-nutrition">

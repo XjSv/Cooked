@@ -29,13 +29,15 @@ body.cooked-recipe-editor #cooked_recipe_settings .cooked-nutrition-fields {
         }
     }
 
+    // As wide as the label inside the stage's padding.
     .cooked-nutrition-preview-head {
         display: flex;
         flex-wrap: wrap;
         gap: 2px 10px;
         align-items: baseline;
         justify-content: space-between;
-        margin: 0 0 10px;
+        width: min(100% - 32px, 360px);
+        margin: 0 auto 10px;
     }
 
     .cooked-nutrition-preview-title {
@@ -49,7 +51,7 @@ body.cooked-recipe-editor #cooked_recipe_settings .cooked-nutrition-fields {
 
     .cooked-nutrition-preview-caption {
         color: var(--cooked-color-text-muted);
-        font-size: 12px;
+        font-size: 11px;
     }
 
     // The label on a tinted stage, like the Gallery tab's live preview.

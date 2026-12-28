@@ -306,7 +306,7 @@ class LayoutEditor {
         $timer_tag            = shortcode_exists( 'cooked-timer' ) ? 'cooked-timer' : 'timer';
         $groups['directions'] = [
             'title' => __( 'Add a timer to a direction', 'cooked' ),
-            'desc'  => __( 'Paste it into the text of a step on the Directions tab.', 'cooked' ),
+            'desc'  => __( 'Paste it into the text of a step.', 'cooked' ),
             'items' => [
                 $timer_tag => [
                     'icon'    => 'clock',
@@ -325,9 +325,9 @@ class LayoutEditor {
         ];
 
         /**
-         * Filters the shortcodes of the recipe editor's Layout tab and the Templates screen. The
-         * items of the 'template' group, keyed by shortcode tag, are the blocks of a layout. See
-         * LayoutEditor::shortcodes() for what an item has.
+         * Filters the shortcodes of the recipe editor's Layout and Directions tabs and the Templates
+         * screen. The items of the 'template' group, keyed by shortcode tag, are the blocks of a
+         * layout. See LayoutEditor::shortcodes() for what an item has.
          *
          * @since 2.0.0
          * @param array<string, array<string, mixed>> $groups    Groups, each with a title, a description and items.

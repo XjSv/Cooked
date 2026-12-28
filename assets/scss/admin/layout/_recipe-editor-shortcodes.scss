@@ -1,6 +1,7 @@
-// Recipe editor, new layout: the Layout tab's shortcode lists (templates/admin/frame/recipe-shortcodes.php). A list
-// card per group; each row is an icon, the name and description, and the shortcode with a Copy
-// button; its options open below in a table with an example.
+// Recipe editor, new layout: the shortcode lists of the Layout and Directions tabs
+// (templates/admin/parts/shortcode-groups.php). A list card per group; each row is an icon, the
+// name and description, and the shortcode with a Copy button; its options open below in a table
+// with an example.
 
 body.cooked-recipe-editor .cooked-shortcodes-fields {
     container: cooked-shortcodes / inline-size;
@@ -266,4 +267,10 @@ body.cooked-recipe-editor .cooked-shortcodes-fields {
             margin-left: 0;
         }
     }
+}
+
+// The Directions tab has its own side padding.
+body.cooked-recipe-editor #cooked-recipe-tab-content-directions .cooked-shortcodes-fields {
+    padding-right: 0;
+    padding-left: 0;
 }

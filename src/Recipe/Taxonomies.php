@@ -29,6 +29,7 @@ class Taxonomies {
      * The recipe taxonomies (filterable).
      *
      * @return array<string, array<string, mixed>>
+     * @phpstan-return array<lowercase-string&non-falsy-string, array<string, mixed>>
      */
     public static function get() {
         global $query_var;

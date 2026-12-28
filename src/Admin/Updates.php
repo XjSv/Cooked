@@ -793,7 +793,8 @@ class Updates {
         $failed_count  = 0;
 
         foreach ( $user_ids as $user_id ) {
-            $meta = get_user_meta( $user_id, 'cooked_user_meta', true );
+            $user_id = (int) $user_id;
+            $meta    = get_user_meta( $user_id, 'cooked_user_meta', true );
 
             if ( ! is_array( $meta ) || ! isset( $meta['recipes'] ) ) {
                 continue;
@@ -841,7 +842,8 @@ class Updates {
         $failed_count  = 0;
 
         foreach ( $user_ids as $user_id ) {
-            $meta = get_user_meta( $user_id, 'cooked_user_meta', true );
+            $user_id = (int) $user_id;
+            $meta    = get_user_meta( $user_id, 'cooked_user_meta', true );
 
             if ( ! is_array( $meta ) || ! array_intersect( $session_keys, array_keys( $meta ) ) ) {
                 continue;

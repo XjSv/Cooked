@@ -574,7 +574,7 @@ class PostTypes {
         if ( ! empty( $post_types ) ) {
             foreach ( $post_types as $slug => $args ) {
                 $slug = sanitize_key( $slug );
-                if ( '' === $slug ) {
+                if ( ! $slug ) {
                     continue;
                 }
                 register_post_type( $slug, $args );

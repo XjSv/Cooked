@@ -233,6 +233,28 @@ class SettingsTest extends TestCase {
         }
     }
 
+    public function test_browse_defaults_share_one_group() {
+        $add_field = static function ( $tabs ) {
+            $tabs['recipe_settings']['fields']['browse_default_cp_recipe_cuisine'] = [ 'title' => 'Default Cuisine', 'type' => 'select' ];
+            return $tabs;
+        };
+        add_filter( 'cooked_settings_tabs_fields', $add_field );
+
+        try {
+            $tab = Cooked_Settings::tabs_fields()['recipe_settings'];
+        } finally {
+            remove_filter( 'cooked_settings_tabs_fields', $add_field );
+        }
+
+        $grouped = array_column( $tab['fields'], 'group' );
+
+        $this->assertArrayHasKey( 'browse_defaults', $tab['groups'] );
+        $this->assertCount( 3, $grouped );
+        $this->assertSame( 'browse_defaults', $tab['fields']['browse_default_cp_recipe_cuisine']['group'] );
+        $this->assertSame( 'browse_defaults', $tab['fields']['browse_default_sort']['group'] );
+        $this->assertArrayNotHasKey( 'group', $tab['fields']['section_heading_default_html_tag'] );
+    }
+
     private function render_select( $stored, $options ) {
         global $_cooked_settings;
         $previous         = $_cooked_settings;

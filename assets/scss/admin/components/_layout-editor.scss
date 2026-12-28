@@ -320,21 +320,29 @@
     .cooked-layout-choices {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-        gap: 6px;
+        gap: 10px;
         margin: 10px 0 0;
-        padding: 8px;
+        padding: 14px;
+        background: var(--cooked-color-surface-muted);
 
-        > li + li {
-            border: 0;
+        > li {
+            display: flex;
+
+            & + li {
+                border: 0;
+            }
         }
 
         button {
-            display: block;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
             width: 100%;
-            padding: 8px 10px;
-            border: 0;
+            padding: 12px 14px;
+            border: 1px solid var(--cooked-color-border);
             border-radius: var(--cooked-radius-sm);
-            background: none;
+            background: var(--cooked-color-surface);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
             color: var(--cooked-color-text);
             font-size: 12px;
             line-height: 1.5;
@@ -342,6 +350,7 @@
             cursor: pointer;
 
             &:hover {
+                border-color: var(--cooked-color-accent-strong);
                 background: var(--cooked-color-accent-soft);
             }
 
@@ -352,6 +361,7 @@
 
         strong {
             display: block;
+            margin-bottom: 2px;
             font-size: 13px;
             font-weight: 600;
         }

@@ -125,7 +125,7 @@
     min-width: min(ck(20), calc(100vw - ck(2)));
     max-width: min(ck(48), calc(100vw - ck(2)));
     max-height: min(70vh, ck(32));
-    padding: ck(1.25);
+    padding: ck(1.5);
     overflow: auto;
     border: 1px solid var(--cooked-color-border);
     border-radius: var(--cooked-radius);
@@ -261,6 +261,59 @@
     font-weight: 700;
 }
 
+/* Three or more lists: the panel is as wide as the search box, and lists that do not fit go on a
+   second row. Small screens have their own rules (layout/_responsive.scss). */
+@media not screen and (max-width: 750px) {
+    .cooked-recipe-search:not(.cooked-search-compact) .cooked-fields-wrap:not(.cooked-1-search-fields, .cooked-2-search-fields) {
+        .cooked-field-wrap-select {
+            position: static;
+        }
+
+        .cooked-browse-select-block {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(ck(9), 1fr));
+            width: 100%;
+            min-width: 0;
+            max-width: none;
+        }
+    }
+}
+
+/* Room for the rows' hover color, which is wider than their text. */
+.cooked-recipe-search :is(.cooked-browse-select-block, .cooked-browse-select-inline-block) .cooked-tax-column > div:not(.cooked-tax-column-head) {
+    margin-right: ck(-0.4);
+    margin-left: ck(-0.4);
+    padding-right: ck(0.4);
+    padding-left: ck(0.4);
+}
+
+/* The selected term: its arrow and name on one line. */
+.cooked-recipe-search :is(.cooked-browse-select-block, .cooked-browse-select-inline-block) .cooked-tax-column strong {
+    display: flex;
+    align-items: center;
+    margin: 0 ck(-0.4);
+    padding: 0 ck(0.4);
+    border-radius: var(--cooked-radius-sm);
+    background: var(--cooked-color-accent-soft);
+    color: var(--cooked-color-accent-strong);
+
+    i.cooked-icon {
+        flex: none;
+        margin: 0;
+        color: inherit;
+        font-size: ck(0.75);
+    }
+
+    a:not(.cooked-filter-all) {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        padding-right: 0;
+        padding-left: 0;
+        font-weight: 700;
+    }
+}
+
 /* Category checkboxes */
 .cooked-recipe-search .cooked-filter-options {
     display: flex;
@@ -275,10 +328,14 @@
     color: inherit;
     align-items: center;
     gap: ck(0.55);
-    margin: 0;
+    margin: 0 ck(-0.4);
     padding: ck(0.35) ck(0.4);
     border-radius: var(--cooked-radius-sm);
+    font-size: inherit;
+    font-weight: 400;
+    letter-spacing: normal;
     line-height: 1.4;
+    text-transform: none;
     cursor: pointer;
     transition: background-color var(--cooked-transition);
 
@@ -792,6 +849,7 @@
 
 .cooked-recipe-search.cooked-search-compact .cooked-browse-select-block {
     left: 0;
+    flex-wrap: wrap;
     width: 100%;
     min-width: 0;
     max-width: none;

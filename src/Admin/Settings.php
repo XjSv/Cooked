@@ -833,6 +833,13 @@ class Settings {
 				'recipe_settings' => [
 					'name'   => __( 'General', 'cooked' ),
 					'icon'   => 'gear',
+					'groups' => [
+						'browse_defaults' => [
+							'title' => __( 'Browse Defaults', 'cooked' ),
+							/* translators: %s: [cooked-browse] shortcode */
+							'desc'  => sprintf( __( 'What the %s shortcode shows until a visitor chooses a filter or a sort order.', 'cooked' ), '<code>[cooked-browse]</code>' ),
+						],
+					],
 					'fields' => [
 						'browse_page'                      => [
 							'title'   => __( 'Browse/Search Recipes Page', 'cooked' ),
@@ -1225,6 +1232,13 @@ class Settings {
             $pages_array,
             $categories_array
         );
+
+        // Cooked Pro adds a default for each of its taxonomies.
+        foreach ( $tabs['recipe_settings']['fields'] ?? [] as $name => $field ) {
+            if ( 0 === strpos( (string) $name, 'browse_default_' ) ) {
+                $tabs['recipe_settings']['fields'][ $name ]['group'] = 'browse_defaults';
+            }
+        }
 
         return $tabs;
     }

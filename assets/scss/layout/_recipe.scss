@@ -219,6 +219,24 @@ body .cooked-post-featured-image img {
     user-select: none;
 }
 
+/* A circle shows that the number can be ticked. The modern directions have their own. */
+.cooked-recipe-directions.cooked-directions-checkable:where(:not(.cooked-recipe-directions-modern)) .cooked-direction .cooked-direction-number {
+    top: ck(-0.3);
+    box-sizing: border-box;
+    width: ck(2.25);
+    height: ck(2.25);
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    font-size: ck(1.1);
+    line-height: calc(#{ck(2.25)} - 4px);
+    text-align: center;
+}
+
+.cooked-recipe-directions.cooked-directions-checkable:where(:not(.cooked-recipe-directions-modern)) .cooked-direction .cooked-dir-content {
+    min-height: ck(3);
+    padding-left: ck(3.25);
+}
+
 .cooked-directions-checkable .cooked-direction-number:active {
     transform: scale(0.9);
 }

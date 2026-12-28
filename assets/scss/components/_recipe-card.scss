@@ -138,9 +138,9 @@
 .cooked-recipe-card .cooked-recipe-card-sep {
     display: block;
     width: ck(2);
-    height: 2px;
+    height: 4px;
     margin: ck(0.35) 0 ck(0.45);
-    border-radius: 1px;
+    border-radius: 3px;
     background: var(--cooked-color-accent);
     opacity: 0.35;
     transition: width var(--cooked-transition), opacity var(--cooked-transition);

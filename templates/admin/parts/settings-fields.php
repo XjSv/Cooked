@@ -23,12 +23,28 @@ $cooked_rejected_fields = Cooked_Settings::rejected_fields();
 foreach ( $cooked_settings_tabs_fields as $cooked_tab_slug => $tab ) :
     echo '<div id="cooked-settings-tab-content-' . esc_attr( $cooked_tab_slug ) . '" class="cooked-settings-tab-content">';
 
+    $cooked_open_group = '';
+
     foreach ( $tab['fields'] as $cooked_name => $cooked_field ) :
 
         // A nonce is a hidden input: no row of its own.
         if ( isset( $cooked_field['type'] ) && 'nonce' === $cooked_field['type'] ) :
             $cooked_settings->field_nonce( $cooked_name );
             continue;
+        endif;
+
+        $cooked_group = isset( $cooked_field['group'], $tab['groups'][ $cooked_field['group'] ] ) ? $cooked_field['group'] : '';
+        if ( $cooked_group !== $cooked_open_group ) :
+            echo $cooked_open_group ? '</div>' : '';
+            if ( $cooked_group ) :
+                $cooked_group_id = 'cooked-settings-group-' . $cooked_group;
+                echo '<div class="cooked-settings-group" role="group" aria-labelledby="' . esc_attr( $cooked_group_id ) . '">';
+                echo '<div class="cooked-settings-group-head">';
+                echo '<div class="cooked-settings-group-title" id="' . esc_attr( $cooked_group_id ) . '">' . esc_html( $tab['groups'][ $cooked_group ]['title'] ) . '</div>';
+                echo '<div class="cooked-settings-desc">' . wp_kses_post( $tab['groups'][ $cooked_group ]['desc'] ) . '</div>';
+                echo '</div>';
+            endif;
+            $cooked_open_group = $cooked_group;
         endif;
 
         $cooked_notitle                 = false;
@@ -101,6 +117,7 @@ foreach ( $cooked_settings_tabs_fields as $cooked_tab_slug => $tab ) :
 
         endforeach;
 
+    echo $cooked_open_group ? '</div>' : '';
     echo '</div>';
 endforeach;
 

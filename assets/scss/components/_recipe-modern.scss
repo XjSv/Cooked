@@ -110,12 +110,12 @@ $panel-bar: '.cooked-recipe-ingredients-modern .cooked-recipe-info-modern:not(.c
     margin-top: ck(1);
 }
 
-.cooked-recipe-directions-modern .cooked-direction.cooked-direction-has-number .cooked-dir-content {
+.cooked-recipe-directions-modern .cooked-direction:is(.cooked-direction-has-number, .cooked-direction-has-number-wide) .cooked-dir-content {
     min-height: ck(2.5);
     padding-left: ck(3.6);
 }
 
-.cooked-recipe-directions-modern .cooked-direction.cooked-direction-has-number .cooked-direction-number {
+.cooked-recipe-directions-modern .cooked-direction:is(.cooked-direction-has-number, .cooked-direction-has-number-wide) .cooked-direction-number {
     top: ck(1.25);
     box-sizing: border-box;
     width: ck(2.5);

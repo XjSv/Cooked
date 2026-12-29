@@ -373,6 +373,9 @@ var cooked_loading = false;
             var browseResultsSelector = '[data-cooked-results]';
             var browsePageUrl         = null;
 
+            // The terms of the other taxonomies (e.g. cuisines) that Cooked Pro adds to the filter panel. An empty term is "All".
+            var browseTermSelector = 'a[data-cooked-filter-taxonomy]';
+
             function cookedStripTags(value) {
                 return wp.sanitize.stripTags(String(value || ''));
             }
@@ -481,14 +484,21 @@ var cooked_loading = false;
                 var segments       = [];
                 var taxonomyFields = [
                     { value: values.category, prefix: cooked_functions_js_vars.recipe_category_slug, multiple: true },
-                    { value: values.method, prefix: cooked_functions_js_vars.recipe_cooking_method_slug },
-                    { value: values.cuisine, prefix: cooked_functions_js_vars.recipe_cuisine_slug },
-                    { value: values.tags, prefix: cooked_functions_js_vars.recipe_tags_slug },
-                    { value: values.diet, prefix: cooked_functions_js_vars.recipe_diet_slug },
+                    { value: values.method, prefix: cooked_functions_js_vars.recipe_cooking_method_slug, name: 'cp_recipe_cooking_method' },
+                    { value: values.cuisine, prefix: cooked_functions_js_vars.recipe_cuisine_slug, name: 'cp_recipe_cuisine' },
+                    { value: values.tags, prefix: cooked_functions_js_vars.recipe_tags_slug, name: 'cp_recipe_tags' },
+                    { value: values.diet, prefix: cooked_functions_js_vars.recipe_diet_slug, name: 'cp_recipe_diet' },
                 ];
+                var queryFields    = [];
 
                 taxonomyFields.forEach(function(field) {
                     if (!field.value) {
+                        return;
+                    }
+
+                    // The rewrite rules read one taxonomy from the path. The others go in the query string.
+                    if (segments.length) {
+                        queryFields.push(field.name + '=' + cookedEncodeTaxonomyValue(field.value));
                         return;
                     }
 
@@ -520,6 +530,10 @@ var cooked_loading = false;
                 }
 
                 var browseUrl = (baseUrl + '/' + segments.join('/')).replace(/\/+/g, '/').replace(':/', '://') + baseQuery;
+
+                queryFields.forEach(function(field) {
+                    browseUrl += (browseUrl.indexOf('?') === -1 ? '?' : '&') + field;
+                });
 
                 if (searchInQuery) {
                     browseUrl += (browseUrl.indexOf('?') === -1 ? '?' : '&') + 'cooked_search_s=' + encodeURIComponent(values.search);
@@ -580,10 +594,54 @@ var cooked_loading = false;
                 cookedBrowseStatus(form, cooked_functions_i18n_js_vars.i18n_browse_results_many.replace('%s', count));
             }
 
+            // Sets the hidden field that holds a taxonomy's terms, and adds the field when the form has none.
+            function cookedSetHiddenTerms(form, taxonomy, value) {
+                var input = form.querySelector('input[type="hidden"][name="' + taxonomy + '"]');
+
+                if (!input && value) {
+                    input      = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = taxonomy;
+                    form.appendChild(input);
+                }
+
+                if (input) {
+                    input.value = value;
+                }
+            }
+
+            // Shows whether a term is selected, with the markup the server uses for it.
+            function cookedMarkBrowseTerm(link, isSelected) {
+                if (isSelected === link.hasAttribute('aria-current')) {
+                    return;
+                }
+
+                var hadFocus = document.activeElement === link;
+                var wrap     = link.parentNode;
+
+                if (isSelected) {
+                    wrap           = document.createElement('strong');
+                    wrap.innerHTML = '<i class="cooked-icon cooked-icon-angle-right"></i>&nbsp;&nbsp;';
+                    link.parentNode.insertBefore(wrap, link);
+                    wrap.appendChild(link);
+                    link.setAttribute('aria-current', 'true');
+                } else {
+                    if ('STRONG' === wrap.tagName) {
+                        wrap.replaceWith(link);
+                    }
+                    link.removeAttribute('aria-current');
+                }
+
+                // Moving a link in the page takes the focus away from it.
+                if (hadFocus) {
+                    link.focus({ preventScroll: true });
+                }
+            }
+
             // The state the server rendered into a list's search forms.
             function cookedReadBrowseControls(doc, results) {
                 var sections = cookedBrowseSections(doc, results);
-                var state    = { categories: {}, hidden: {}, search: null, sort: null, wrap: null, filtered: false };
+                var state    = { categories: {}, hidden: {}, terms: {}, showAll: false, search: null, sort: null, wrap: null, filtered: false };
 
                 sections.forEach(function(section) {
                     section.querySelectorAll('input[name="cooked_category_filter[]"]').forEach(function(input) {
@@ -594,6 +652,16 @@ var cooked_loading = false;
 
                     section.querySelectorAll('input[type="hidden"][name^="cp_recipe_"]').forEach(function(input) {
                         state.hidden[input.name] = input.defaultValue;
+                    });
+
+                    section.querySelectorAll(browseTermSelector).forEach(function(link) {
+                        var term = link.getAttribute('data-cooked-filter-term');
+
+                        if (!term) {
+                            state.showAll = state.showAll || 'none' !== link.style.display;
+                        } else if (link.hasAttribute('aria-current')) {
+                            state.terms[link.getAttribute('data-cooked-filter-taxonomy') + '/' + term] = true;
+                        }
                     });
 
                     var search   = section.querySelector('.cooked-browse-search');
@@ -636,8 +704,28 @@ var cooked_loading = false;
                         input.checked = Boolean(state.categories[input.value]);
                     });
 
+                    var form          = section.querySelector('form');
+                    var hasCategories = section.querySelector('input[name="cooked_category_filter[]"]');
+
                     section.querySelectorAll('input[type="hidden"][name^="cp_recipe_"]').forEach(function(input) {
                         input.value = state.hidden[input.name] || '';
+                    });
+
+                    Object.keys(state.hidden).forEach(function(taxonomy) {
+                        // The checkboxes already hold the categories.
+                        if (form && !('cp_recipe_category' === taxonomy && hasCategories)) {
+                            cookedSetHiddenTerms(form, taxonomy, state.hidden[taxonomy]);
+                        }
+                    });
+
+                    section.querySelectorAll(browseTermSelector).forEach(function(link) {
+                        var term = link.getAttribute('data-cooked-filter-term');
+
+                        if (term) {
+                            cookedMarkBrowseTerm(link, Boolean(state.terms[link.getAttribute('data-cooked-filter-taxonomy') + '/' + term]));
+                        } else {
+                            link.style.display = state.showAll ? '' : 'none';
+                        }
                     });
 
                     var search = section.querySelector('.cooked-browse-search');
@@ -927,6 +1015,22 @@ var cooked_loading = false;
 
                 e.preventDefault();
                 $(form).find('input[name="cooked_category_filter[]"]').prop('checked', false);
+                $(form).find('input[type="hidden"][name^="cp_recipe_"]').val('');
+
+                cookedRequestBrowse(form, cookedBrowseUrl(form), 'push');
+            });
+
+            // A cuisine, cooking method, diet or tag filters the list together with the other filters.
+            $('body').on('click', '.cooked-recipe-search ' + browseTermSelector, function(e) {
+                var form = cookedBrowseForm(this);
+
+                // Opening the term's own page in a new tab still works.
+                if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !form || !cookedBrowseResults(form)) {
+                    return;
+                }
+
+                e.preventDefault();
+                cookedSetHiddenTerms(form, this.getAttribute('data-cooked-filter-taxonomy'), this.getAttribute('data-cooked-filter-term'));
 
                 cookedRequestBrowse(form, cookedBrowseUrl(form), 'push');
             });

@@ -600,5 +600,12 @@ final class Plugin {
     public function load_textdomain() {
         // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- Bundled translations.
         load_plugin_textdomain( 'cooked', false, COOKED_FOLDER . '/languages' );
+
+        // WordPress reads a file in wp-content/languages/plugins instead of the bundled one. Texts it leaves out come from the bundled one.
+        $mofile = '/cooked-' . determine_locale() . '.mo';
+        if ( is_readable( WP_LANG_DIR . '/plugins' . $mofile ) && is_readable( COOKED_DIR . 'languages' . $mofile ) ) {
+            load_textdomain( 'cooked', WP_LANG_DIR . '/plugins' . $mofile );
+            load_textdomain( 'cooked', COOKED_DIR . 'languages' . $mofile );
+        }
     }
 }

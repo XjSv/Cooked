@@ -203,6 +203,27 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertSame( 10, (int) $GLOBALS['post']->ID );
     }
 
+    public function test_gallery_types_keeps_the_edited_recipe_as_the_current_post() {
+        $recipe = (object) [
+            'ID'         => 10,
+            'post_title' => 'Recipe Being Edited',
+        ];
+        // The recipe editor sets $post without a post in the main query.
+        $GLOBALS['post']                     = $recipe;
+        $GLOBALS['wp_query']                 = new WP_Query();
+        $GLOBALS['_cooked_test_query_posts'] = [
+            (object) [
+                'ID'         => 50,
+                'post_title' => 'Envira Gallery 50',
+            ],
+        ];
+
+        $types = Cooked_Recipes::gallery_types();
+
+        $this->assertSame( [ 50 => 'Envira Gallery 50' ], $types['envira']['posts'] );
+        $this->assertSame( $recipe, $GLOBALS['post'] );
+    }
+
     public function test_servings_switcher_options_filter_adds_to_the_dropdown() {
         $html = $this->with_filter(
             'cooked_servings_switcher_options',

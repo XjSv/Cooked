@@ -2253,12 +2253,13 @@ endif;
 						]
                     );
                     $gallery_query = new \WP_Query( $args );
-                    if ( $gallery_query->have_posts() ) :
-                        while ( $gallery_query->have_posts() ) :
-                            $gallery_query->the_post();
-                            $results[ get_the_ID() ] = get_the_title();
-                        endwhile;
-                    endif;
+                    // No the_post() here: on the editor, wp_reset_postdata() can't bring the recipe back.
+                    foreach ( $gallery_query->posts ?? [] as $gallery_item ) :
+                        $gallery_post = get_post( $gallery_item );
+                        if ( $gallery_post ) :
+                            $results[ $gallery_post->ID ] = get_the_title( $gallery_post );
+                        endif;
+                    endforeach;
 
                 endif;
 

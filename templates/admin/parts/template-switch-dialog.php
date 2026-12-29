@@ -84,6 +84,9 @@ foreach ( [ $cooked_site_key => '' ] + $cooked_names + [ Templates::CUSTOM => ''
                     <?php esc_html_e( 'The preview uses your theme, so fonts and colors match your site.', 'cooked' ); ?>
                     <a class="cooked-template-switch-open" href="#" target="_blank"><?php esc_html_e( 'Open it in a new tab', 'cooked' ); ?></a>
                 </p>
+                <?php if ( defined( 'ELEMENTOR_PRO_VERSION' ) ) : ?>
+                    <p class="cooked-template-switch-hint"><?php esc_html_e( 'Do both sides look the same? Then a template from Elementor\'s Theme Builder may control your recipe pages.', 'cooked' ); ?></p>
+                <?php endif; ?>
                 <p class="cooked-template-switch-error" role="alert" hidden><?php esc_html_e( 'The preview could not be shown here. Open it in a new tab instead.', 'cooked' ); ?></p>
             <?php elseif ( $cooked_no_pages ) : ?>
                 <p><?php esc_html_e( 'There is no preview because "Disable Public Recipes" is on, so recipes have no page of their own. You can still switch templates.', 'cooked' ); ?></p>
@@ -103,6 +106,10 @@ foreach ( [ $cooked_site_key => '' ] + $cooked_names + [ Templates::CUSTOM => ''
                         <?php /* translators: %s: name of a recipe template. */ ?>
                         <span class="cooked-template-switch-new" data-text="<?php esc_attr_e( 'Start with %s from now on.', 'cooked' ); ?>" data-text-site="<?php esc_attr_e( 'Already start with %s.', 'cooked' ); ?>"></span>
                     </span>
+                </label>
+                <label class="cooked-template-switch-all" hidden>
+                    <input type="checkbox">
+                    <span><strong><?php esc_html_e( 'Select all', 'cooked' ); ?></strong></span>
                 </label>
                 <?php foreach ( $cooked_groups as $cooked_key => $cooked_group ) : ?>
                     <label data-recipes="<?php echo esc_attr( (string) $cooked_group['recipes'] ); ?>">

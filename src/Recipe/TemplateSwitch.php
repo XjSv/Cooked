@@ -90,6 +90,18 @@ class TemplateSwitch {
     }
 
     /**
+     * Whether undoing the last switch brings back one of these templates.
+     *
+     * @param array<string|int> $keys Template keys.
+     * @return bool
+     */
+    public static function undo_needs( $keys ) {
+        $switch = self::last();
+
+        return $switch && array_intersect( $keys, array_merge( [ $switch['site'] ], array_keys( $switch['recipes'] ) ) );
+    }
+
+    /**
      * Undoes the last switch. What was changed since then stays: a recipe that no longer follows
      * the template, and another site template.
      *

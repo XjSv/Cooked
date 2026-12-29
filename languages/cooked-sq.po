@@ -439,7 +439,7 @@ msgstr "Të gjitha recetat"
 #: src/Admin/Menus.php:161
 #: src/Admin/Menus.php:233
 #: src/Admin/SetupWizard.php:626
-#: src/Admin/TemplatesScreen.php:206
+#: src/Admin/TemplatesScreen.php:207
 #: src/System/Telemetry.php:332
 msgid "You do not have sufficient permissions to access this page."
 msgstr "Nuk keni leje të mjaftueshme për të hyrë në këtë faqe."
@@ -625,7 +625,7 @@ msgid "Choose which taxonomies you want to enable for your recipes."
 msgstr "Zgjidhni cilat taksonomi doni të aktivizoni për recetat tuaja."
 
 #: src/Admin/Settings.php:868
-#: src/Recipe/Recipes.php:3120
+#: src/Recipe/Recipes.php:3121
 #: src/Recipe/Taxonomies.php:55
 #: src/Recipe/Taxonomies.php:65
 #: assets/blocks/index.js:3
@@ -735,9 +735,9 @@ msgstr "Koha totale"
 
 #: src/Admin/Settings.php:902
 #: src/Measurement/Measurements.php:387
-#: src/Recipe/Recipes.php:2524
-#: src/Recipe/Recipes.php:2607
-#: src/Recipe/Recipes.php:2653
+#: src/Recipe/Recipes.php:2525
+#: src/Recipe/Recipes.php:2608
+#: src/Recipe/Recipes.php:2654
 #: assets/blocks/index.js:1
 #: assets/blocks/index.js:27
 msgid "Servings"
@@ -1338,7 +1338,7 @@ msgid "Difficulty"
 msgstr "Vështirësia"
 
 #: src/Frontend/Shortcodes.php:1160
-#: src/Recipe/Recipes.php:2482
+#: src/Recipe/Recipes.php:2483
 msgid "Yields"
 msgstr "Del për"
 
@@ -2755,14 +2755,14 @@ msgstr "Jepni një element për rresht. Përdorni kutizat më poshtë për të s
 #. translators: %s: name of a recipe template.
 #: src/Recipe/RecipeMeta.php:774
 #: templates/admin/frame/recipe-nutrition.php:128
-#: templates/admin/parts/templates.php:199
+#: templates/admin/parts/templates.php:229
 #: assets/blocks/index.js:26
 #: assets/blocks/index.js:30
 msgid "Preview"
 msgstr "Paraparje"
 
 #: src/Recipe/RecipeMeta.php:783
-#: templates/admin/parts/template-switch-dialog.php:118
+#: templates/admin/parts/template-switch-dialog.php:125
 #: assets/blocks/index.js:2
 #: assets/blocks/index.js:23
 msgid "Cancel"
@@ -2823,31 +2823,31 @@ msgstr "Soliloquy Slider"
 msgid "Slider Revolution"
 msgstr "Slider Revolution"
 
-#: src/Recipe/Recipes.php:2360
+#: src/Recipe/Recipes.php:2361
 msgid "Metric"
 msgstr "Metrik"
 
-#: src/Recipe/Recipes.php:2361
+#: src/Recipe/Recipes.php:2362
 msgid "US Customary"
 msgstr "Amerikan"
 
-#: src/Recipe/Recipes.php:2416
+#: src/Recipe/Recipes.php:2417
 msgid "Units"
 msgstr "Njësi"
 
-#: src/Recipe/Recipes.php:2418
-#: src/Recipe/Recipes.php:2447
+#: src/Recipe/Recipes.php:2419
+#: src/Recipe/Recipes.php:2448
 msgid "Measurement System"
 msgstr "Sistem matjeje"
 
-#: src/Recipe/Recipes.php:2527
+#: src/Recipe/Recipes.php:2528
 msgid "Decrease servings"
 msgstr "Pakësoni racionet"
 
 #. translators: singular and plural "serving" sizes
-#: src/Recipe/Recipes.php:2502
-#: src/Recipe/Recipes.php:2530
-#: src/Recipe/Recipes.php:2666
+#: src/Recipe/Recipes.php:2503
+#: src/Recipe/Recipes.php:2531
+#: src/Recipe/Recipes.php:2667
 #: src/Recipe/Seo.php:235
 #, php-format
 msgid "%s Serving"
@@ -2855,34 +2855,34 @@ msgid_plural "%s Servings"
 msgstr[0] "%s racion"
 msgstr[1] "%s racione"
 
-#: src/Recipe/Recipes.php:2532
+#: src/Recipe/Recipes.php:2533
 msgid "Increase servings"
 msgstr "Shtoni racionet"
 
-#: src/Recipe/Recipes.php:2844
-#: src/Recipe/Recipes.php:2861
+#: src/Recipe/Recipes.php:2845
+#: src/Recipe/Recipes.php:2862
 msgid "or"
 msgstr "ose"
 
 #. translators: singular and plural "steps"
 #. translators: %d: step number
-#: src/Recipe/Recipes.php:2981
+#: src/Recipe/Recipes.php:2982
 #: src/Recipe/Seo.php:178
 #: assets/blocks/index.js:3
 #, php-format,js-format
 msgid "Step %d"
 msgstr "Hapi %d"
 
-#: src/Recipe/Recipes.php:3121
+#: src/Recipe/Recipes.php:3122
 msgid "Clear filters"
 msgstr "Spastroji filtrat"
 
-#: src/Recipe/Recipes.php:3150
+#: src/Recipe/Recipes.php:3151
 msgid "Browse"
 msgstr "Shfletoni"
 
 #. translators: %s: number of selected recipe filters.
-#: src/Recipe/Recipes.php:3158
+#: src/Recipe/Recipes.php:3159
 #, php-format
 msgid "%s filter"
 msgid_plural "%s filters"
@@ -2890,49 +2890,49 @@ msgstr[0] "%s filtër"
 msgstr[1] "%s filtra"
 
 #. translators: 1: visible browse label, 2: number of selected recipe filters.
-#: src/Recipe/Recipes.php:3166
+#: src/Recipe/Recipes.php:3167
 #, php-format
 msgid "%1$s, browse recipe filters, %2$s selected"
 msgstr "%1$s, shfletoni filtra recetash, %2$s të përzgjedhur"
 
-#: src/Recipe/Recipes.php:3170
+#: src/Recipe/Recipes.php:3171
 msgid "Browse recipe filters"
 msgstr "Shfletoni filtra recetash"
 
-#: src/Recipe/Recipes.php:3233
+#: src/Recipe/Recipes.php:3234
 msgid "Find a recipe..."
 msgstr "Gjeni një recetë..."
 
-#: src/Recipe/Recipes.php:3235
+#: src/Recipe/Recipes.php:3236
 msgid "Search"
 msgstr "Kërko"
 
-#: src/Recipe/Recipes.php:3252
+#: src/Recipe/Recipes.php:3253
 #: assets/blocks/index.js:31
 msgid "Newest first"
 msgstr "Më të rejat së pari"
 
-#: src/Recipe/Recipes.php:3256
+#: src/Recipe/Recipes.php:3257
 #: assets/blocks/index.js:31
 msgid "Oldest first"
 msgstr "Më të vjetrat së pari"
 
-#: src/Recipe/Recipes.php:3260
+#: src/Recipe/Recipes.php:3261
 #: assets/blocks/index.js:31
 msgid "Alphabetical (A-Z)"
 msgstr "Alfabetike (A-Z)"
 
-#: src/Recipe/Recipes.php:3264
+#: src/Recipe/Recipes.php:3265
 #: assets/blocks/index.js:31
 msgid "Alphabetical (Z-A)"
 msgstr "Alfabetike (Z-A)"
 
-#: src/Recipe/Recipes.php:3276
+#: src/Recipe/Recipes.php:3277
 msgid "Sort recipes by"
 msgstr "Renditi recetat sipas"
 
 #. translators: %s: recipe filter term name.
-#: src/Recipe/Recipes.php:3564
+#: src/Recipe/Recipes.php:3565
 #, php-format
 msgid "Remove %s filter"
 msgstr "Hiqe filtrin %s"
@@ -4129,7 +4129,7 @@ msgid "Screen to compare"
 msgstr "Skenë për krahasim"
 
 #: templates/admin/parts/layout-compare.php:47
-#: templates/admin/parts/templates.php:185
+#: templates/admin/parts/templates.php:215
 msgid "New"
 msgstr "E re"
 
@@ -4272,25 +4272,25 @@ msgstr "Pa njësi matëse, lëreni të zbrazët: <code>\"4||Vezë\"</code>."
 msgid "This recipe is for members only."
 msgstr "Kjo recetë është vetëm për anëtarët."
 
-#: src/Recipe/Recipes.php:2364
+#: src/Recipe/Recipes.php:2365
 msgctxt "measurement system toggle"
 msgid "Metric"
 msgstr "Metrik"
 
-#: src/Recipe/Recipes.php:2365
+#: src/Recipe/Recipes.php:2366
 msgctxt "measurement system toggle, short for US Customary"
 msgid "US"
 msgstr "SHBA"
 
 #. translators: %s: servings multiplier, e.g. 2 or ½
-#: src/Recipe/Recipes.php:2664
+#: src/Recipe/Recipes.php:2665
 #, php-format
 msgctxt "servings multiplier"
 msgid "%s×"
 msgstr "%s×"
 
 #. translators: %d: step number.
-#: src/Recipe/Recipes.php:2986
+#: src/Recipe/Recipes.php:2987
 #, php-format
 msgid "Mark step %d as done"
 msgstr "Vëri shenjë hapit %d si i kryer"
@@ -4687,7 +4687,7 @@ msgstr "U ndal. Postime të përditësuara: %1$s nga %2$s. Mund të provoni sër
 
 #. translators: %s: name of a recipe template.
 #: src/Admin/Enqueues.php:591
-#: templates/admin/parts/templates.php:197
+#: templates/admin/parts/templates.php:227
 #: assets/blocks/index.js:26
 #: assets/blocks/index.js:30
 msgid "Edit"
@@ -4696,7 +4696,7 @@ msgstr "Përpunoni"
 #. translators: %s: title of a post.
 #. translators: %s: name of a recipe template.
 #: src/Admin/Enqueues.php:593
-#: templates/admin/parts/templates.php:197
+#: templates/admin/parts/templates.php:227
 #, php-format
 msgid "Edit %s"
 msgstr "Përpunoni %s"
@@ -5111,24 +5111,24 @@ msgstr "Gjedhja origjinale u kthye."
 msgid "Template deleted."
 msgstr "Gjedhja u fshi."
 
-#: src/Admin/TemplatesScreen.php:101
+#: src/Admin/TemplatesScreen.php:102
 msgid "The switch was undone. Your recipes have their previous layouts again."
 msgstr "Ndërrimi u zhbë. Recetat tuaja kanë sërish skemat e mëparshme."
 
-#: src/Admin/TemplatesScreen.php:102
+#: src/Admin/TemplatesScreen.php:103
 msgid "The template could not be changed. It is safe to try again."
 msgstr "Gjedhja nuk u ndryshua dot. Mund të provoni sërish pa rrezik."
 
-#: src/Admin/TemplatesScreen.php:122
+#: src/Admin/TemplatesScreen.php:123
 msgid "Used by all new recipes"
 msgstr "E përdorur nga të gjitha recetat e reja"
 
-#: src/Admin/TemplatesScreen.php:122
+#: src/Admin/TemplatesScreen.php:123
 msgid "Not in use"
 msgstr "E papërdorur"
 
 #. translators: %s: number of recipes.
-#: src/Admin/TemplatesScreen.php:127
+#: src/Admin/TemplatesScreen.php:128
 #, php-format
 msgid "Used by %s recipe and all new ones"
 msgid_plural "Used by %s recipes and all new ones"
@@ -5136,7 +5136,7 @@ msgstr[0] "E përdorur nga %s recetë dhe nga të gjitha të rejat"
 msgstr[1] "E përdorur nga %s receta dhe nga të gjitha të rejat"
 
 #. translators: %s: number of recipes.
-#: src/Admin/TemplatesScreen.php:129
+#: src/Admin/TemplatesScreen.php:130
 #, php-format
 msgid "Used by %s recipe"
 msgid_plural "Used by %s recipes"
@@ -5144,32 +5144,32 @@ msgstr[0] "E përdorur nga %s recetë"
 msgstr[1] "E përdorur nga %s receta"
 
 #. translators: %s: name of a recipe template.
-#: src/Admin/TemplatesScreen.php:162
+#: src/Admin/TemplatesScreen.php:163
 #, php-format
 msgid "New recipes now start with %s."
 msgstr "Recetat e reja tani fillojnë me %s."
 
 #. translators: 1: number of recipes, 2: name of a recipe template.
-#: src/Admin/TemplatesScreen.php:166
+#: src/Admin/TemplatesScreen.php:167
 #, php-format
 msgid "%1$s recipe now uses %2$s, and so do new ones."
 msgid_plural "%1$s recipes now use %2$s, and so do new ones."
 msgstr[0] "%1$s recetë tani përdor %2$s, po ashtu edhe të rejat."
 msgstr[1] "%1$s receta tani përdorin %2$s, po ashtu edhe të rejat."
 
-#: src/Admin/TemplatesScreen.php:309
+#: src/Admin/TemplatesScreen.php:341
 msgid "Untitled template"
 msgstr "Gjedhe pa titull"
 
-#: src/Admin/TemplatesScreen.php:350
+#: src/Admin/TemplatesScreen.php:382
 msgid "All Templates"
 msgstr "Të gjitha gjedhet"
 
-#: src/Admin/TemplatesScreen.php:350
+#: src/Admin/TemplatesScreen.php:382
 msgid "Customized recipes"
 msgstr "Receta të përshtatura"
 
-#: src/Admin/TemplatesScreen.php:352
+#: src/Admin/TemplatesScreen.php:384
 msgid "Filter by template"
 msgstr "Filtroni sipas gjedhes"
 
@@ -5320,6 +5320,7 @@ msgid "Find Posts"
 msgstr "Gjeni postime"
 
 #: src/Import/Import.php:301
+#: templates/admin/parts/template-switch-dialog.php:112
 msgid "Select all"
 msgstr "Përzgjidhi të gjitha"
 
@@ -5656,46 +5657,46 @@ msgstr "Paraparja përdor temën tuaj, ndaj shkronjat dhe ngjyrat përputhen me 
 msgid "Open it in a new tab"
 msgstr "Hape në një skedë të re"
 
-#: templates/admin/parts/template-switch-dialog.php:87
+#: templates/admin/parts/template-switch-dialog.php:90
 msgid "The preview could not be shown here. Open it in a new tab instead."
 msgstr "Paraparja nuk u shfaq dot këtu. Hapeni në një skedë të re."
 
-#: templates/admin/parts/template-switch-dialog.php:89
+#: templates/admin/parts/template-switch-dialog.php:92
 msgid "There is no preview because \"Disable Public Recipes\" is on, so recipes have no page of their own. You can still switch templates."
 msgstr "Nuk ka paraparje, ngaqë „Çaktivizo recetat publike“ është aktive, ndaj recetat nuk kanë faqe të vetën. Megjithatë mund të ndërroni gjedhe."
 
-#: templates/admin/parts/template-switch-dialog.php:91
+#: templates/admin/parts/template-switch-dialog.php:94
 msgid "Publish a recipe to see it here with this template."
 msgstr "Botoni një recetë që ta shihni këtu me këtë gjedhe."
 
-#: templates/admin/parts/template-switch-dialog.php:98
+#: templates/admin/parts/template-switch-dialog.php:101
 msgid "Which recipes should switch?"
 msgstr "Cilat receta duhet të ndërrohen?"
 
-#: templates/admin/parts/template-switch-dialog.php:102
+#: templates/admin/parts/template-switch-dialog.php:105
 msgid "New recipes"
 msgstr "Receta të reja"
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/template-switch-dialog.php:104
+#: templates/admin/parts/template-switch-dialog.php:107
 #, php-format
 msgid "Start with %s from now on."
 msgstr "Fillojnë me %s këtej e tutje."
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/template-switch-dialog.php:104
+#: templates/admin/parts/template-switch-dialog.php:107
 #, php-format
 msgid "Already start with %s."
 msgstr "Fillojnë tashmë me %s."
 
 #. translators: %s: number of recipes.
-#: templates/admin/parts/template-switch-dialog.php:120
+#: templates/admin/parts/template-switch-dialog.php:127
 #, php-format
 msgid "Switch recipes (%s)"
 msgstr "Ndërro recetat (%s)"
 
 #. translators: %s: number of recipes.
-#: templates/admin/parts/template-switch-dialog.php:120
+#: templates/admin/parts/template-switch-dialog.php:127
 msgid "Use for new recipes only"
 msgstr "Përdore vetëm për receta të reja"
 
@@ -5716,7 +5717,7 @@ msgid "Edit template: %s"
 msgstr "Përpunoni gjedhen: %s"
 
 #: templates/admin/parts/templates.php:57
-#: templates/admin/parts/templates.php:183
+#: templates/admin/parts/templates.php:213
 msgid "Site template"
 msgstr "Gjedhja e sajtit"
 
@@ -5809,20 +5810,20 @@ msgid "Not now"
 msgstr "Jo tani"
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/templates.php:199
+#: templates/admin/parts/templates.php:229
 #, php-format
 msgid "Preview %s"
 msgstr "Parashihni %s"
 
 #. translators: %s: number of recipes.
-#: templates/admin/parts/templates.php:214
+#: templates/admin/parts/templates.php:244
 #, php-format
 msgid "%s recipe has its own customized layout and follows no template."
 msgid_plural "%s recipes have their own customized layout and follow no template."
 msgstr[0] "%s recetë ka skemën e vet të përshtatur dhe nuk ndjek asnjë gjedhe."
 msgstr[1] "%s receta kanë skemën e tyre të përshtatur dhe nuk ndjekin asnjë gjedhe."
 
-#: templates/admin/parts/templates.php:217
+#: templates/admin/parts/templates.php:247
 msgid "Show them"
 msgstr "Shfaqi"
 
@@ -6832,7 +6833,7 @@ msgid "Step photos"
 msgstr "Fotot e hapave"
 
 #. translators: singular and plural quarter "serving" size
-#: src/Recipe/Recipes.php:2564
+#: src/Recipe/Recipes.php:2565
 #, php-format
 msgid "Quarter (%s Serving)"
 msgid_plural "Quarter (%s Servings)"
@@ -6840,7 +6841,7 @@ msgstr[0] "Një e katërta (%s racion)"
 msgstr[1] "Një e katërta (%s racione)"
 
 #. translators: singular and plural half "serving" size
-#: src/Recipe/Recipes.php:2569
+#: src/Recipe/Recipes.php:2570
 #, php-format
 msgid "Half (%s Serving)"
 msgid_plural "Half (%s Servings)"
@@ -6848,7 +6849,7 @@ msgstr[0] "Gjysma (%s racion)"
 msgstr[1] "Gjysma (%s racione)"
 
 #. translators: singular and plural default "serving" size
-#: src/Recipe/Recipes.php:2574
+#: src/Recipe/Recipes.php:2575
 #, php-format
 msgid "Default (%s Serving)"
 msgid_plural "Default (%s Servings)"
@@ -6856,19 +6857,19 @@ msgstr[0] "Parazgjedhje (%s racion)"
 msgstr[1] "Parazgjedhje (%s racione)"
 
 #. translators: double "serving" size
-#: src/Recipe/Recipes.php:2579
+#: src/Recipe/Recipes.php:2580
 #, php-format
 msgid "Double (%s Servings)"
 msgstr "Dyfish (%s racione)"
 
 #. translators: triple "serving" size
-#: src/Recipe/Recipes.php:2584
+#: src/Recipe/Recipes.php:2585
 #, php-format
 msgid "Triple (%s Servings)"
 msgstr "Trefish (%s racione)"
 
 #. translators: %s: name of a step, such as "Step 2".
-#: src/Recipe/Recipes.php:3641
+#: src/Recipe/Recipes.php:3642
 #, php-format
 msgid "Enlarge photo: %s"
 msgstr "Zmadho foton: %s"
@@ -6945,14 +6946,46 @@ msgstr "Dieta"
 
 #: src/Admin/LayoutEditor.php:309
 msgid "Paste it into the text of a step."
-msgstr ""
+msgstr "Ngjiteni te teksti i një hapi."
 
 #: src/Admin/Settings.php:838
 msgid "Browse Defaults"
-msgstr ""
+msgstr "Parazgjedhje për shfletimin"
 
 #. translators: %s: [cooked-browse] shortcode
 #: src/Admin/Settings.php:840
 #, php-format
 msgid "What the %s shortcode shows until a visitor chooses a filter or a sort order."
-msgstr ""
+msgstr "Çfarë shfaq kodi i shkurtër %s derisa një vizitor të zgjedhë një filtër ose një renditje."
+
+#: src/Admin/TemplatesScreen.php:101
+msgid "Unused templates deleted."
+msgstr "Gjedhet e papërdorura u fshinë."
+
+#: templates/admin/parts/template-switch-dialog.php:88
+msgid "Do both sides look the same? Then a template from Elementor's Theme Builder may control your recipe pages."
+msgstr "A duken njësoj të dyja anët? Atëherë faqet e recetave tuaja mund t’i kontrollojë një gjedhe nga Theme Builder i Elementor-it."
+
+#. translators: %s: number of recipe templates.
+#: templates/admin/parts/templates.php:179
+#, php-format
+msgid "Delete %s unused template…"
+msgid_plural "Delete %s unused templates…"
+msgstr[0] "Fshi %s gjedhe të papërdorur…"
+msgstr[1] "Fshi %s gjedhe të papërdorura…"
+
+#: templates/admin/parts/templates.php:185
+msgid "These templates are deleted for good:"
+msgstr "Këto gjedhe fshihen përgjithmonë:"
+
+#: templates/admin/parts/templates.php:191
+msgid "If a shortcode or block shows a recipe with one of them, that recipe then looks the same as on its own page."
+msgstr "Nëse një kod i shkurtër ose bllok shfaq një recetë me njërën prej tyre, receta do të duket atje njësoj si në faqen e vet."
+
+#: templates/admin/parts/templates.php:193
+msgid "You can no longer undo the last switch after this."
+msgstr "Pas kësaj nuk mund ta zhbëni më ndërrimin e fundit."
+
+#: templates/admin/parts/templates.php:195
+msgid "Delete unused templates"
+msgstr "Fshiji gjedhet e papërdorura"

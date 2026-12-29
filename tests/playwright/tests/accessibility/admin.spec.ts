@@ -80,6 +80,7 @@ for (const theme of ['light', 'dark'] as const) {
     test('deleting a template, and the notice after a switch', async ({ adminContext }) => {
       expect(wpCliArgs(['eval', "echo wp_json_encode( get_option( 'cooked_template_switch' ) );"]), 'This site has a switch that this test would replace').toBe('false');
       const template = wpCliArgs(['post', 'create', '--post_type=cp_recipe_template', '--post_status=publish', '--post_title=E2E A11y', '--post_name=e2e-a11y', '--post_content=[cooked-image]', '--porcelain']);
+      const unused = wpCliArgs(['post', 'create', '--post_type=cp_recipe_template', '--post_status=publish', '--post_title=E2E Unused', '--porcelain']);
       const recipe = wpCliArgs(['post', 'create', '--post_type=cp_recipe', '--post_status=draft', '--post_title=E2E A11y Template', '--porcelain']);
       wpCliArgs(['post', 'meta', 'update', recipe, '_cooked_template', 'e2e-a11y']);
       wpCliArgs(['eval', "add_option( 'cooked_template_switch', [ 'to' => 'e2e-a11y', 'site' => 'classic', 'count' => 1, 'recipes' => [] ] );"]);
@@ -92,11 +93,13 @@ for (const theme of ['light', 'dark'] as const) {
 
         await openScreen(page, 'cooked_templates');
         await page.locator('.cooked-templates-switched').waitFor();
+        await page.locator('.cooked-templates-unused summary').click();
         await expectAccessible(page, { exclude: ['#adminmenumain'] });
       } finally {
         wpCliArgs(['eval', "delete_option( 'cooked_template_switch' );"]);
         deletePost(recipe);
         deletePost(template);
+        deletePost(unused);
       }
     });
 

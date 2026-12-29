@@ -8,6 +8,7 @@
 
 use Cooked\Admin\TemplatesScreen;
 use Cooked\Recipe\Templates;
+use Cooked\Recipe\TemplateSwitch;
 
 class TemplatesScreenTest extends FilterTestCase {
 
@@ -27,6 +28,7 @@ class TemplatesScreenTest extends FilterTestCase {
             $GLOBALS['_cooked_test_posts'],
             $GLOBALS['_cooked_test_get_posts'],
             $GLOBALS['_cooked_test_options'][ Templates::SITE_OPTION ],
+            $GLOBALS['_cooked_test_options'][ TemplateSwitch::OPTION ],
             $GLOBALS['_cooked_test_inserted_posts'],
             $GLOBALS['_cooked_test_updated_posts'],
             $GLOBALS['_cooked_test_deleted_posts'],
@@ -140,6 +142,64 @@ class TemplatesScreenTest extends FilterTestCase {
         $this->assertSame( 'failed', TemplatesScreen::process( [ 'do' => 'delete', 'template' => 'classic' ] )['message'] );
         $this->assertArrayNotHasKey( '_cooked_test_deleted_posts', $GLOBALS );
         $this->assertArrayNotHasKey( '_cooked_test_wpdb_updates', $GLOBALS );
+    }
+
+    private function add_unused_templates() {
+        // "classic" and "pro" are edited copies of built-in ones; Cooked Pro is off.
+        foreach ( [ 'holiday', 'summer', 'used', 'classic', 'pro' ] as $i => $key ) {
+            $this->add_template( $key, 900 + $i );
+        }
+        update_option( Templates::SITE_OPTION, 'modern' );
+        $GLOBALS['_cooked_test_wpdb_results'] = [ (object) [ 'template' => 'used', 'recipes' => '1' ] ];
+    }
+
+    public function test_only_listed_templates_that_are_still_unused_are_deleted() {
+        $this->add_unused_templates();
+        $this->assertSame( [ 'holiday' => 'Holiday', 'summer' => 'Summer' ], Templates::unused() );
+        $this->assertStringContainsString( 'name="unused" value="holiday,summer"', $this->screen() );
+
+        $this->assertSame( [ 'message' => 'unused' ], TemplatesScreen::process( [ 'do' => 'delete_unused', 'unused' => 'holiday,used,classic,pro,modern,gone' ] ) );
+        $this->assertSame( [ 900 ], $GLOBALS['_cooked_test_deleted_posts'] );
+        // Recipes in the trash follow the site template once they are restored.
+        $this->assertSame( [ 'meta_value' => 'modern' ], $GLOBALS['_cooked_test_wpdb_updates'][0][1] );
+    }
+
+    public function test_the_site_template_is_never_unused() {
+        $this->add_template( 'holiday' );
+        update_option( Templates::SITE_OPTION, 'holiday' );
+
+        $this->assertSame( [], Templates::unused() );
+        $this->assertStringNotContainsString( 'delete_unused', $this->screen() );
+    }
+
+    public function test_an_unused_template_stays_when_its_recipes_cannot_be_moved() {
+        $this->add_unused_templates();
+        $GLOBALS['_cooked_test_wpdb_update_fails'] = true;
+
+        $this->assertSame( [ 'message' => 'failed' ], TemplatesScreen::process( [ 'do' => 'delete_unused', 'unused' => 'holiday' ] ) );
+        $this->assertArrayNotHasKey( '_cooked_test_deleted_posts', $GLOBALS );
+    }
+
+    public function test_deleting_what_undo_needs_ends_undo() {
+        $this->add_unused_templates();
+        $warning = 'You can no longer undo the last switch after this.';
+        update_option( TemplateSwitch::OPTION, [ 'to' => 'modern', 'site' => 'classic', 'count' => 1, 'recipes' => [ 'summer' => '5' ] ] );
+        $this->assertStringContainsString( $warning, $this->screen() );
+
+        TemplatesScreen::process( [ 'do' => 'delete_unused', 'unused' => 'holiday' ] );
+        $this->assertNotNull( TemplateSwitch::last() );
+
+        TemplatesScreen::process( [ 'do' => 'delete_unused', 'unused' => 'summer' ] );
+        $this->assertNull( TemplateSwitch::last() );
+        $this->assertStringNotContainsString( $warning, $this->screen() );
+    }
+
+    public function test_the_preview_mentions_elementor_pro_while_it_is_active() {
+        $this->add_template( 'holiday' );
+        $this->assertStringNotContainsString( 'Theme Builder', $this->screen() );
+
+        define( 'ELEMENTOR_PRO_VERSION', '3.0.0' );
+        $this->assertStringContainsString( 'Theme Builder', $this->screen() );
     }
 
     public function test_only_a_built_in_template_can_be_restored() {

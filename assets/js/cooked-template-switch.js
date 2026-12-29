@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var PAGE_WIDTH = 1280,
         form = dialog.querySelector('form'),
         submit = form.querySelector('[type="submit"]'),
+        all = form.querySelector('.cooked-template-switch-all input'),
         compare = dialog.querySelector('.cooked-compare'),
         recipe = dialog.querySelector('#cooked-template-switch-recipe'),
         frames = Array.prototype.slice.call(dialog.querySelectorAll('iframe')),
@@ -27,10 +28,18 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function updateSubmit() {
-        var recipes = 0;
-        each('[data-recipes]', function(group) {
-            recipes += group.querySelector('input').checked ? Number(group.dataset.recipes) : 0;
+        var recipes = 0,
+            groups = 0,
+            checked = 0;
+        each('[data-recipes]:not([hidden])', function(group) {
+            var isChecked = group.querySelector('input').checked;
+            recipes += isChecked ? Number(group.dataset.recipes) : 0;
+            checked += isChecked ? 1 : 0;
+            groups++;
         });
+        all.closest('label').hidden = groups < 2;
+        all.checked = checked === groups;
+        all.indeterminate = checked > 0 && checked < groups;
         submit.textContent = recipes ? submit.dataset.text.replace('%s', recipes.toLocaleString(document.documentElement.lang || undefined)) : submit.dataset.textNone;
         submit.disabled = !recipes && current.isSite;
     }
@@ -148,7 +157,14 @@ document.addEventListener('DOMContentLoaded', function() {
             open(button);
         });
     });
-    form.addEventListener('change', updateSubmit);
+    form.addEventListener('change', function(e) {
+        if (e.target === all) {
+            each('[data-recipes]:not([hidden]) input', function(input) {
+                input.checked = all.checked;
+            });
+        }
+        updateSubmit();
+    });
     form.addEventListener('submit', function() {
         submit.disabled = true;
     });

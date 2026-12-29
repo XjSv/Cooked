@@ -120,6 +120,28 @@ test('visitors never see a preview', async ({ browser }) => {
   await context.close();
 });
 
+test('Select all chooses the recipes of every other template', async ({ adminContext }) => {
+  const page = await open(adminContext);
+  await page.getByRole('button', { name: 'Preview e2e-new' }).click();
+  const dialog = page.locator('#cooked-template-switch');
+  const all = dialog.getByLabel('Select all');
+  const others = dialog.locator('[data-recipes]:not([hidden]) input');
+  const isMixed = () => all.evaluate((input: HTMLInputElement) => input.indeterminate);
+  const total = await others.count();
+  expect(total).toBeGreaterThan(1);
+  expect(await isMixed()).toBe(true);
+
+  await all.check();
+  await expect(dialog.locator('[data-recipes]:not([hidden]) input:checked')).toHaveCount(total);
+  await group(page, 'custom').uncheck();
+  await expect(all).not.toBeChecked();
+  expect(await isMixed()).toBe(true);
+  await all.check();
+  await all.uncheck();
+  await expect(others.and(page.locator(':checked'))).toHaveCount(0);
+  await expect(dialog.locator('[type="submit"]')).toHaveText('Use for new recipes only');
+});
+
 test('switching the recipes of the site template, and undoing it', async ({ adminContext }) => {
   const page = await open(adminContext);
   await page.getByRole('button', { name: 'Preview e2e-new' }).click();
@@ -178,4 +200,20 @@ test('the notice about the new layout opens the dialog and can be hidden', async
   await submit(page, page.getByRole('button', { name: 'Not now' }));
   await expect(page.getByText(`The new ${name} layout is ready`)).toHaveCount(0);
   await expect(page.getByRole('button', { name: `Preview ${name}` })).toBeVisible();
+});
+
+test('unused templates are listed and deleted together', async ({ adminContext }) => {
+  createTemplate('e2e-spare', '<p>E2E spare layout</p>');
+  const page = await open(adminContext);
+  const panel = page.locator('.cooked-templates-unused');
+  await panel.locator('summary').click();
+  await expect(panel.getByRole('listitem').filter({ hasText: 'e2e-spare' })).toBeVisible();
+  await expect(panel.getByRole('listitem').filter({ hasText: 'e2e-new' })).toHaveCount(0);
+
+  // Only the test's own templates are sent, so that the site keeps its unused ones.
+  await panel.locator('input[name="unused"]').evaluate((input: HTMLInputElement) => { input.value = 'e2e-spare,e2e-new'; });
+  await submit(page, panel.getByRole('button', { name: 'Delete unused templates' }));
+  await expect(page.locator('.cooked-templates-message')).toContainText('Unused templates deleted.');
+  await expect(page.locator('.cooked-templates-card[data-template="e2e-spare"]')).toHaveCount(0);
+  await expect(page.locator('.cooked-templates-card[data-template="e2e-new"]')).toBeVisible();
 });

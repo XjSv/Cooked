@@ -98,6 +98,7 @@ class TemplatesScreen {
             'site'     => [ 'success', __( 'Site template changed. New recipes start with it.', 'cooked' ) ],
             'restored' => [ 'success', __( 'The original template is back.', 'cooked' ) ],
             'deleted'  => [ 'success', __( 'Template deleted.', 'cooked' ) ],
+            'unused'   => [ 'success', __( 'Unused templates deleted.', 'cooked' ) ],
             'undone'   => [ 'success', __( 'The switch was undone. Your recipes have their previous layouts again.', 'cooked' ) ],
             'failed'   => [ 'error', __( 'The template could not be changed. It is safe to try again.', 'cooked' ) ],
         ];
@@ -213,12 +214,17 @@ class TemplatesScreen {
     /**
      * Does what a form asks for.
      *
-     * @param array<string, mixed> $form Submitted form, unslashed: 'do' and the template's key, name, content, 'move_to' and 'from'.
+     * @param array<string, mixed> $form Submitted form, unslashed: 'do' and the template's key, name, content, 'move_to', 'from' and 'unused'.
      * @return array<string, string> Query arguments of the view to show next.
      */
     public static function process( $form ) {
-        $from     = isset( $form['from'] ) && is_array( $form['from'] ) ? array_filter( $form['from'], 'is_string' ) : [];
-        $form     = array_filter( $form, 'is_string' ) + array_fill_keys( [ 'do', 'template', 'name', 'content', 'move_to' ], '' );
+        $from = isset( $form['from'] ) && is_array( $form['from'] ) ? array_filter( $form['from'], 'is_string' ) : [];
+        $form = array_filter( $form, 'is_string' ) + array_fill_keys( [ 'do', 'template', 'name', 'content', 'move_to', 'unused' ], '' );
+
+        if ( 'delete_unused' === $form['do'] ) {
+            return [ 'message' => self::delete_unused( explode( ',', $form['unused'] ) ) ? 'unused' : 'failed' ];
+        }
+
         $template = Templates::get( $form['template'] );
         $key      = $template ? $template['key'] : '';
 
@@ -283,6 +289,32 @@ class TemplatesScreen {
         }
 
         return [ 'message' => 'failed' ];
+    }
+
+    /**
+     * Deletes the templates that were listed as unused, except those in use by now.
+     *
+     * @param string[] $keys Template keys.
+     * @return bool Whether all of them were deleted.
+     */
+    private static function delete_unused( $keys ) {
+        $keys = array_intersect( $keys, array_map( 'strval', array_keys( Templates::unused() ) ) );
+
+        // Undo would only bring back a part of the switch.
+        $last_switch = TemplateSwitch::last();
+        if ( $last_switch && TemplateSwitch::undo_needs( $keys ) ) {
+            TemplateSwitch::forget();
+            self::hide_notice_after_leaving( $last_switch['site'] );
+        }
+
+        $site_key   = Templates::site_template()['key'];
+        $is_deleted = true;
+        foreach ( $keys as $key ) {
+            // Recipes in the trash can still follow it.
+            $is_deleted = Templates::move_recipes( $key, $site_key ) && Templates::delete( $key ) && $is_deleted;
+        }
+
+        return $is_deleted;
     }
 
     /**

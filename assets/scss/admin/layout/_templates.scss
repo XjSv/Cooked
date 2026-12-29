@@ -322,6 +322,36 @@
     }
 }
 
+.cooked-templates-unused {
+    margin-top: 18px;
+
+    summary {
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    form p {
+        margin: 12px 0 8px;
+    }
+
+    ul {
+        overflow-y: auto;
+        max-height: 200px;
+        margin: 0;
+        padding: 10px 16px;
+        border: 1px solid var(--cooked-color-border);
+        border-radius: var(--cooked-radius);
+    }
+
+    li {
+        overflow-wrap: anywhere;
+        margin: 0 0 4px;
+    }
+}
+
 // The dialog that previews a template and switches recipes to it
 // (templates/admin/parts/template-switch-dialog.php).
 .cooked-dialog.cooked-template-switch {

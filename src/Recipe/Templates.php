@@ -406,6 +406,19 @@ class Templates {
     }
 
     /**
+     * The saved templates that no recipe follows and new ones do not start with. Not the built-in
+     * ones, nor Cooked Pro's while that is off.
+     *
+     * @return array<string|int, string> Names by template key.
+     */
+    public static function unused() {
+        $unused = array_diff_key( self::names(), self::usage(), self::built_in(), [ self::PRO => '' ] );
+        unset( $unused[ self::site_template()['key'] ] );
+
+        return $unused;
+    }
+
+    /**
      * Key of the template for sites that have not chosen one, also offered to the others: Cooked
      * Pro's while it is active, because Modern has none of Pro's parts.
      *

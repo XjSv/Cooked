@@ -439,7 +439,7 @@ msgstr "Όλες οι συνταγές"
 #: src/Admin/Menus.php:161
 #: src/Admin/Menus.php:233
 #: src/Admin/SetupWizard.php:626
-#: src/Admin/TemplatesScreen.php:206
+#: src/Admin/TemplatesScreen.php:207
 #: src/System/Telemetry.php:332
 msgid "You do not have sufficient permissions to access this page."
 msgstr "Δεν έχετε επαρκή δικαιώματα για πρόσβαση σε αυτή τη σελίδα."
@@ -605,7 +605,7 @@ msgid "Choose which taxonomies you want to enable for your recipes."
 msgstr "Επιλέξτε ποιες ταξινομίες θέλετε να ενεργοποιήσετε για τις συνταγές σας."
 
 #: src/Admin/Settings.php:868
-#: src/Recipe/Recipes.php:3120
+#: src/Recipe/Recipes.php:3121
 #: src/Recipe/Taxonomies.php:55
 #: src/Recipe/Taxonomies.php:65
 #: assets/blocks/index.js:3
@@ -704,9 +704,9 @@ msgstr "Συνολικός χρόνος"
 
 #: src/Admin/Settings.php:902
 #: src/Measurement/Measurements.php:387
-#: src/Recipe/Recipes.php:2524
-#: src/Recipe/Recipes.php:2607
-#: src/Recipe/Recipes.php:2653
+#: src/Recipe/Recipes.php:2525
+#: src/Recipe/Recipes.php:2608
+#: src/Recipe/Recipes.php:2654
 #: assets/blocks/index.js:1
 #: assets/blocks/index.js:27
 msgid "Servings"
@@ -1242,7 +1242,7 @@ msgid "Difficulty"
 msgstr "Δυσκολία"
 
 #: src/Frontend/Shortcodes.php:1160
-#: src/Recipe/Recipes.php:2482
+#: src/Recipe/Recipes.php:2483
 msgid "Yields"
 msgstr "Αποδίδει"
 
@@ -2634,14 +2634,14 @@ msgstr "Γράψτε ένα στοιχείο ανά γραμμή. Με τα πα
 #. translators: %s: name of a recipe template.
 #: src/Recipe/RecipeMeta.php:774
 #: templates/admin/frame/recipe-nutrition.php:128
-#: templates/admin/parts/templates.php:199
+#: templates/admin/parts/templates.php:229
 #: assets/blocks/index.js:26
 #: assets/blocks/index.js:30
 msgid "Preview"
 msgstr "Προεπισκόπηση"
 
 #: src/Recipe/RecipeMeta.php:783
-#: templates/admin/parts/template-switch-dialog.php:118
+#: templates/admin/parts/template-switch-dialog.php:125
 #: assets/blocks/index.js:2
 #: assets/blocks/index.js:23
 msgid "Cancel"
@@ -2690,23 +2690,23 @@ msgstr "Soliloquy Slider"
 msgid "Slider Revolution"
 msgstr "Slider Revolution"
 
-#: src/Recipe/Recipes.php:2360
+#: src/Recipe/Recipes.php:2361
 msgid "Metric"
 msgstr "Μετρικό"
 
-#: src/Recipe/Recipes.php:2416
+#: src/Recipe/Recipes.php:2417
 msgid "Units"
 msgstr "Μονάδες"
 
-#: src/Recipe/Recipes.php:2418
-#: src/Recipe/Recipes.php:2447
+#: src/Recipe/Recipes.php:2419
+#: src/Recipe/Recipes.php:2448
 msgid "Measurement System"
 msgstr "Σύστημα μέτρησης"
 
 #. translators: singular and plural "serving" sizes
-#: src/Recipe/Recipes.php:2502
-#: src/Recipe/Recipes.php:2530
-#: src/Recipe/Recipes.php:2666
+#: src/Recipe/Recipes.php:2503
+#: src/Recipe/Recipes.php:2531
+#: src/Recipe/Recipes.php:2667
 #: src/Recipe/Seo.php:235
 #, php-format
 msgid "%s Serving"
@@ -2714,30 +2714,30 @@ msgid_plural "%s Servings"
 msgstr[0] "%s μερίδα"
 msgstr[1] "%s μερίδες"
 
-#: src/Recipe/Recipes.php:2844
-#: src/Recipe/Recipes.php:2861
+#: src/Recipe/Recipes.php:2845
+#: src/Recipe/Recipes.php:2862
 msgid "or"
 msgstr "ή"
 
 #. translators: singular and plural "steps"
 #. translators: %d: step number
-#: src/Recipe/Recipes.php:2981
+#: src/Recipe/Recipes.php:2982
 #: src/Recipe/Seo.php:178
 #: assets/blocks/index.js:3
 #, php-format,js-format
 msgid "Step %d"
 msgstr "Βήμα %d"
 
-#: src/Recipe/Recipes.php:3121
+#: src/Recipe/Recipes.php:3122
 msgid "Clear filters"
 msgstr "Καθαρισμός φίλτρων"
 
-#: src/Recipe/Recipes.php:3150
+#: src/Recipe/Recipes.php:3151
 msgid "Browse"
 msgstr "Περιήγηση"
 
 #. translators: %s: number of selected recipe filters.
-#: src/Recipe/Recipes.php:3158
+#: src/Recipe/Recipes.php:3159
 #, php-format
 msgid "%s filter"
 msgid_plural "%s filters"
@@ -2745,49 +2745,49 @@ msgstr[0] "%s φίλτρο"
 msgstr[1] "%s φίλτρα"
 
 #. translators: 1: visible browse label, 2: number of selected recipe filters.
-#: src/Recipe/Recipes.php:3166
+#: src/Recipe/Recipes.php:3167
 #, php-format
 msgid "%1$s, browse recipe filters, %2$s selected"
 msgstr "%1$s, φίλτρα περιήγησης συνταγών, επιλεγμένα: %2$s"
 
-#: src/Recipe/Recipes.php:3170
+#: src/Recipe/Recipes.php:3171
 msgid "Browse recipe filters"
 msgstr "Φίλτρα περιήγησης συνταγών"
 
-#: src/Recipe/Recipes.php:3233
+#: src/Recipe/Recipes.php:3234
 msgid "Find a recipe..."
 msgstr "Βρείτε μια συνταγή..."
 
-#: src/Recipe/Recipes.php:3235
+#: src/Recipe/Recipes.php:3236
 msgid "Search"
 msgstr "Αναζήτηση"
 
-#: src/Recipe/Recipes.php:3252
+#: src/Recipe/Recipes.php:3253
 #: assets/blocks/index.js:31
 msgid "Newest first"
 msgstr "Νεότερες πρώτα"
 
-#: src/Recipe/Recipes.php:3256
+#: src/Recipe/Recipes.php:3257
 #: assets/blocks/index.js:31
 msgid "Oldest first"
 msgstr "Παλαιότερες πρώτα"
 
-#: src/Recipe/Recipes.php:3260
+#: src/Recipe/Recipes.php:3261
 #: assets/blocks/index.js:31
 msgid "Alphabetical (A-Z)"
 msgstr "Αλφαβητικά (Α-Ω)"
 
-#: src/Recipe/Recipes.php:3264
+#: src/Recipe/Recipes.php:3265
 #: assets/blocks/index.js:31
 msgid "Alphabetical (Z-A)"
 msgstr "Αλφαβητικά (Ω-Α)"
 
-#: src/Recipe/Recipes.php:3276
+#: src/Recipe/Recipes.php:3277
 msgid "Sort recipes by"
 msgstr "Ταξινόμηση συνταγών κατά"
 
 #. translators: %s: recipe filter term name.
-#: src/Recipe/Recipes.php:3564
+#: src/Recipe/Recipes.php:3565
 #, php-format
 msgid "Remove %s filter"
 msgstr "Αφαίρεση φίλτρου %s"
@@ -3973,7 +3973,7 @@ msgid "Classic"
 msgstr "Κλασική"
 
 #: templates/admin/parts/layout-compare.php:47
-#: templates/admin/parts/templates.php:185
+#: templates/admin/parts/templates.php:215
 msgid "New"
 msgstr "Νέα"
 
@@ -4165,15 +4165,15 @@ msgstr "Προηγούμενη σελίδα"
 msgid "Next page"
 msgstr "Επόμενη σελίδα"
 
-#: src/Recipe/Recipes.php:2361
+#: src/Recipe/Recipes.php:2362
 msgid "US Customary"
 msgstr "Αμερικανικό σύστημα"
 
-#: src/Recipe/Recipes.php:2527
+#: src/Recipe/Recipes.php:2528
 msgid "Decrease servings"
 msgstr "Μείωση μερίδων"
 
-#: src/Recipe/Recipes.php:2532
+#: src/Recipe/Recipes.php:2533
 msgid "Increase servings"
 msgstr "Αύξηση μερίδων"
 
@@ -4272,25 +4272,25 @@ msgstr "Χωρίς μονάδα μέτρησης, αφήστε το πεδίο �
 msgid "This recipe is for members only."
 msgstr "Αυτή η συνταγή είναι μόνο για μέλη."
 
-#: src/Recipe/Recipes.php:2364
+#: src/Recipe/Recipes.php:2365
 msgctxt "measurement system toggle"
 msgid "Metric"
 msgstr "Μετρικό"
 
-#: src/Recipe/Recipes.php:2365
+#: src/Recipe/Recipes.php:2366
 msgctxt "measurement system toggle, short for US Customary"
 msgid "US"
 msgstr "ΗΠΑ"
 
 #. translators: %s: servings multiplier, e.g. 2 or ½
-#: src/Recipe/Recipes.php:2664
+#: src/Recipe/Recipes.php:2665
 #, php-format
 msgctxt "servings multiplier"
 msgid "%s×"
 msgstr "%s×"
 
 #. translators: %d: step number.
-#: src/Recipe/Recipes.php:2986
+#: src/Recipe/Recipes.php:2987
 #, php-format
 msgid "Mark step %d as done"
 msgstr "Σήμανση του βήματος %d ως ολοκληρωμένου"
@@ -4687,7 +4687,7 @@ msgstr "Διακόπηκε. Άρθρα που ενημερώθηκαν: %1$s α�
 
 #. translators: %s: name of a recipe template.
 #: src/Admin/Enqueues.php:591
-#: templates/admin/parts/templates.php:197
+#: templates/admin/parts/templates.php:227
 #: assets/blocks/index.js:26
 #: assets/blocks/index.js:30
 msgid "Edit"
@@ -4696,7 +4696,7 @@ msgstr "Επεξεργασία"
 #. translators: %s: title of a post.
 #. translators: %s: name of a recipe template.
 #: src/Admin/Enqueues.php:593
-#: templates/admin/parts/templates.php:197
+#: templates/admin/parts/templates.php:227
 #, php-format
 msgid "Edit %s"
 msgstr "Επεξεργασία: %s"
@@ -5111,24 +5111,24 @@ msgstr "Το αρχικό πρότυπο επανήλθε."
 msgid "Template deleted."
 msgstr "Το πρότυπο διαγράφηκε."
 
-#: src/Admin/TemplatesScreen.php:101
+#: src/Admin/TemplatesScreen.php:102
 msgid "The switch was undone. Your recipes have their previous layouts again."
 msgstr "Η αλλαγή αναιρέθηκε. Οι συνταγές σας έχουν πάλι τις προηγούμενες διατάξεις τους."
 
-#: src/Admin/TemplatesScreen.php:102
+#: src/Admin/TemplatesScreen.php:103
 msgid "The template could not be changed. It is safe to try again."
 msgstr "Δεν ήταν δυνατή η αλλαγή του προτύπου. Μπορείτε να δοκιμάσετε ξανά με ασφάλεια."
 
-#: src/Admin/TemplatesScreen.php:122
+#: src/Admin/TemplatesScreen.php:123
 msgid "Used by all new recipes"
 msgstr "Χρησιμοποιείται από όλες τις νέες συνταγές"
 
-#: src/Admin/TemplatesScreen.php:122
+#: src/Admin/TemplatesScreen.php:123
 msgid "Not in use"
 msgstr "Δεν χρησιμοποιείται"
 
 #. translators: %s: number of recipes.
-#: src/Admin/TemplatesScreen.php:127
+#: src/Admin/TemplatesScreen.php:128
 #, php-format
 msgid "Used by %s recipe and all new ones"
 msgid_plural "Used by %s recipes and all new ones"
@@ -5136,7 +5136,7 @@ msgstr[0] "Χρησιμοποιείται από %s συνταγή και όλε
 msgstr[1] "Χρησιμοποιείται από %s συνταγές και όλες τις νέες"
 
 #. translators: %s: number of recipes.
-#: src/Admin/TemplatesScreen.php:129
+#: src/Admin/TemplatesScreen.php:130
 #, php-format
 msgid "Used by %s recipe"
 msgid_plural "Used by %s recipes"
@@ -5144,32 +5144,32 @@ msgstr[0] "Χρησιμοποιείται από %s συνταγή"
 msgstr[1] "Χρησιμοποιείται από %s συνταγές"
 
 #. translators: %s: name of a recipe template.
-#: src/Admin/TemplatesScreen.php:162
+#: src/Admin/TemplatesScreen.php:163
 #, php-format
 msgid "New recipes now start with %s."
 msgstr "Οι νέες συνταγές ξεκινούν πλέον με το %s."
 
 #. translators: 1: number of recipes, 2: name of a recipe template.
-#: src/Admin/TemplatesScreen.php:166
+#: src/Admin/TemplatesScreen.php:167
 #, php-format
 msgid "%1$s recipe now uses %2$s, and so do new ones."
 msgid_plural "%1$s recipes now use %2$s, and so do new ones."
 msgstr[0] "%1$s συνταγή χρησιμοποιεί πλέον το %2$s, όπως και οι νέες."
 msgstr[1] "%1$s συνταγές χρησιμοποιούν πλέον το %2$s, όπως και οι νέες."
 
-#: src/Admin/TemplatesScreen.php:309
+#: src/Admin/TemplatesScreen.php:341
 msgid "Untitled template"
 msgstr "Πρότυπο χωρίς τίτλο"
 
-#: src/Admin/TemplatesScreen.php:350
+#: src/Admin/TemplatesScreen.php:382
 msgid "All Templates"
 msgstr "Όλα τα πρότυπα"
 
-#: src/Admin/TemplatesScreen.php:350
+#: src/Admin/TemplatesScreen.php:382
 msgid "Customized recipes"
 msgstr "Προσαρμοσμένες συνταγές"
 
-#: src/Admin/TemplatesScreen.php:352
+#: src/Admin/TemplatesScreen.php:384
 msgid "Filter by template"
 msgstr "Φίλτρο ανά πρότυπο"
 
@@ -5320,6 +5320,7 @@ msgid "Find Posts"
 msgstr "Εύρεση άρθρων"
 
 #: src/Import/Import.php:301
+#: templates/admin/parts/template-switch-dialog.php:112
 msgid "Select all"
 msgstr "Επιλογή όλων"
 
@@ -5656,46 +5657,46 @@ msgstr "Η προεπισκόπηση χρησιμοποιεί το θέμα σ�
 msgid "Open it in a new tab"
 msgstr "Άνοιγμα σε νέα καρτέλα"
 
-#: templates/admin/parts/template-switch-dialog.php:87
+#: templates/admin/parts/template-switch-dialog.php:90
 msgid "The preview could not be shown here. Open it in a new tab instead."
 msgstr "Δεν ήταν δυνατή η εμφάνιση της προεπισκόπησης εδώ. Ανοίξτε την σε νέα καρτέλα."
 
-#: templates/admin/parts/template-switch-dialog.php:89
+#: templates/admin/parts/template-switch-dialog.php:92
 msgid "There is no preview because \"Disable Public Recipes\" is on, so recipes have no page of their own. You can still switch templates."
 msgstr "Δεν υπάρχει προεπισκόπηση επειδή η «Απενεργοποίηση δημόσιων συνταγών» είναι ενεργή, οπότε οι συνταγές δεν έχουν δική τους σελίδα. Μπορείτε και πάλι να αλλάξετε πρότυπο."
 
-#: templates/admin/parts/template-switch-dialog.php:91
+#: templates/admin/parts/template-switch-dialog.php:94
 msgid "Publish a recipe to see it here with this template."
 msgstr "Δημοσιεύστε μια συνταγή για να τη δείτε εδώ με αυτό το πρότυπο."
 
-#: templates/admin/parts/template-switch-dialog.php:98
+#: templates/admin/parts/template-switch-dialog.php:101
 msgid "Which recipes should switch?"
 msgstr "Ποιες συνταγές να αλλάξουν;"
 
-#: templates/admin/parts/template-switch-dialog.php:102
+#: templates/admin/parts/template-switch-dialog.php:105
 msgid "New recipes"
 msgstr "Νέες συνταγές"
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/template-switch-dialog.php:104
+#: templates/admin/parts/template-switch-dialog.php:107
 #, php-format
 msgid "Start with %s from now on."
 msgstr "Από εδώ και πέρα ξεκινούν με το %s."
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/template-switch-dialog.php:104
+#: templates/admin/parts/template-switch-dialog.php:107
 #, php-format
 msgid "Already start with %s."
 msgstr "Ξεκινούν ήδη με το %s."
 
 #. translators: %s: number of recipes.
-#: templates/admin/parts/template-switch-dialog.php:120
+#: templates/admin/parts/template-switch-dialog.php:127
 #, php-format
 msgid "Switch recipes (%s)"
 msgstr "Αλλαγή συνταγών (%s)"
 
 #. translators: %s: number of recipes.
-#: templates/admin/parts/template-switch-dialog.php:120
+#: templates/admin/parts/template-switch-dialog.php:127
 msgid "Use for new recipes only"
 msgstr "Χρήση μόνο για νέες συνταγές"
 
@@ -5716,7 +5717,7 @@ msgid "Edit template: %s"
 msgstr "Επεξεργασία προτύπου: %s"
 
 #: templates/admin/parts/templates.php:57
-#: templates/admin/parts/templates.php:183
+#: templates/admin/parts/templates.php:213
 msgid "Site template"
 msgstr "Πρότυπο ιστότοπου"
 
@@ -5809,20 +5810,20 @@ msgid "Not now"
 msgstr "Όχι τώρα"
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/templates.php:199
+#: templates/admin/parts/templates.php:229
 #, php-format
 msgid "Preview %s"
 msgstr "Προεπισκόπηση: %s"
 
 #. translators: %s: number of recipes.
-#: templates/admin/parts/templates.php:214
+#: templates/admin/parts/templates.php:244
 #, php-format
 msgid "%s recipe has its own customized layout and follows no template."
 msgid_plural "%s recipes have their own customized layout and follow no template."
 msgstr[0] "%s συνταγή έχει δική της προσαρμοσμένη διάταξη και δεν ακολουθεί κανένα πρότυπο."
 msgstr[1] "%s συνταγές έχουν δική τους προσαρμοσμένη διάταξη και δεν ακολουθούν κανένα πρότυπο."
 
-#: templates/admin/parts/templates.php:217
+#: templates/admin/parts/templates.php:247
 msgid "Show them"
 msgstr "Εμφάνισή τους"
 
@@ -6832,7 +6833,7 @@ msgid "Step photos"
 msgstr "Φωτογραφίες βημάτων"
 
 #. translators: singular and plural quarter "serving" size
-#: src/Recipe/Recipes.php:2564
+#: src/Recipe/Recipes.php:2565
 #, php-format
 msgid "Quarter (%s Serving)"
 msgid_plural "Quarter (%s Servings)"
@@ -6840,7 +6841,7 @@ msgstr[0] "Ένα τέταρτο (%s μερίδα)"
 msgstr[1] "Ένα τέταρτο (%s μερίδες)"
 
 #. translators: singular and plural half "serving" size
-#: src/Recipe/Recipes.php:2569
+#: src/Recipe/Recipes.php:2570
 #, php-format
 msgid "Half (%s Serving)"
 msgid_plural "Half (%s Servings)"
@@ -6848,7 +6849,7 @@ msgstr[0] "Μισό (%s μερίδα)"
 msgstr[1] "Μισό (%s μερίδες)"
 
 #. translators: singular and plural default "serving" size
-#: src/Recipe/Recipes.php:2574
+#: src/Recipe/Recipes.php:2575
 #, php-format
 msgid "Default (%s Serving)"
 msgid_plural "Default (%s Servings)"
@@ -6856,19 +6857,19 @@ msgstr[0] "Προεπιλογή (%s μερίδα)"
 msgstr[1] "Προεπιλογή (%s μερίδες)"
 
 #. translators: double "serving" size
-#: src/Recipe/Recipes.php:2579
+#: src/Recipe/Recipes.php:2580
 #, php-format
 msgid "Double (%s Servings)"
 msgstr "Διπλάσιο (%s μερίδες)"
 
 #. translators: triple "serving" size
-#: src/Recipe/Recipes.php:2584
+#: src/Recipe/Recipes.php:2585
 #, php-format
 msgid "Triple (%s Servings)"
 msgstr "Τριπλάσιο (%s μερίδες)"
 
 #. translators: %s: name of a step, such as "Step 2".
-#: src/Recipe/Recipes.php:3641
+#: src/Recipe/Recipes.php:3642
 #, php-format
 msgid "Enlarge photo: %s"
 msgstr "Μεγέθυνση φωτογραφίας: %s"
@@ -6945,14 +6946,46 @@ msgstr "Διατροφές"
 
 #: src/Admin/LayoutEditor.php:309
 msgid "Paste it into the text of a step."
-msgstr ""
+msgstr "Επικολλήστε το στο κείμενο ενός βήματος."
 
 #: src/Admin/Settings.php:838
 msgid "Browse Defaults"
-msgstr ""
+msgstr "Προεπιλογές περιήγησης"
 
 #. translators: %s: [cooked-browse] shortcode
 #: src/Admin/Settings.php:840
 #, php-format
 msgid "What the %s shortcode shows until a visitor chooses a filter or a sort order."
-msgstr ""
+msgstr "Τι εμφανίζει το shortcode %s μέχρι ένας επισκέπτης να επιλέξει φίλτρο ή ταξινόμηση."
+
+#: src/Admin/TemplatesScreen.php:101
+msgid "Unused templates deleted."
+msgstr "Τα πρότυπα που δεν χρησιμοποιούνται διαγράφηκαν."
+
+#: templates/admin/parts/template-switch-dialog.php:88
+msgid "Do both sides look the same? Then a template from Elementor's Theme Builder may control your recipe pages."
+msgstr "Φαίνονται ίδιες και οι δύο πλευρές; Τότε ίσως ένα πρότυπο από το Theme Builder του Elementor ελέγχει τις σελίδες των συνταγών σας."
+
+#. translators: %s: number of recipe templates.
+#: templates/admin/parts/templates.php:179
+#, php-format
+msgid "Delete %s unused template…"
+msgid_plural "Delete %s unused templates…"
+msgstr[0] "Διαγραφή %s προτύπου που δεν χρησιμοποιείται…"
+msgstr[1] "Διαγραφή %s προτύπων που δεν χρησιμοποιούνται…"
+
+#: templates/admin/parts/templates.php:185
+msgid "These templates are deleted for good:"
+msgstr "Αυτά τα πρότυπα διαγράφονται οριστικά:"
+
+#: templates/admin/parts/templates.php:191
+msgid "If a shortcode or block shows a recipe with one of them, that recipe then looks the same as on its own page."
+msgstr "Αν ένα shortcode ή μπλοκ εμφανίζει μια συνταγή με ένα από αυτά, η συνταγή θα φαίνεται πλέον εκεί όπως στη δική της σελίδα."
+
+#: templates/admin/parts/templates.php:193
+msgid "You can no longer undo the last switch after this."
+msgstr "Μετά από αυτό δεν θα μπορείτε πλέον να αναιρέσετε την τελευταία αλλαγή."
+
+#: templates/admin/parts/templates.php:195
+msgid "Delete unused templates"
+msgstr "Διαγραφή προτύπων που δεν χρησιμοποιούνται"

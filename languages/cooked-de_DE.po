@@ -724,7 +724,7 @@ msgstr "Angehalten. Aktualisierte Beiträge: %1$s von %2$s. Du kannst es gefahrl
 
 #. translators: %s: name of a recipe template.
 #: src/Admin/Enqueues.php:591
-#: templates/admin/parts/templates.php:197
+#: templates/admin/parts/templates.php:227
 #: assets/blocks/index.js:26
 #: assets/blocks/index.js:30
 msgid "Edit"
@@ -733,7 +733,7 @@ msgstr "Bearbeiten"
 #. translators: %s: title of a post.
 #. translators: %s: name of a recipe template.
 #: src/Admin/Enqueues.php:593
-#: templates/admin/parts/templates.php:197
+#: templates/admin/parts/templates.php:227
 #, php-format
 msgid "Edit %s"
 msgstr "%s bearbeiten"
@@ -1511,7 +1511,7 @@ msgstr "Alle Rezepte"
 #: src/Admin/Menus.php:161
 #: src/Admin/Menus.php:233
 #: src/Admin/SetupWizard.php:626
-#: src/Admin/TemplatesScreen.php:206
+#: src/Admin/TemplatesScreen.php:207
 #: src/System/Telemetry.php:332
 msgid "You do not have sufficient permissions to access this page."
 msgstr "Du bist leider nicht berechtigt, auf diese Seite zuzugreifen."
@@ -1697,7 +1697,7 @@ msgid "Choose which taxonomies you want to enable for your recipes."
 msgstr "Wähle aus, welche Taxonomien du für deine Rezepte aktivieren möchtest."
 
 #: src/Admin/Settings.php:868
-#: src/Recipe/Recipes.php:3120
+#: src/Recipe/Recipes.php:3121
 #: src/Recipe/Taxonomies.php:55
 #: src/Recipe/Taxonomies.php:65
 #: assets/blocks/index.js:3
@@ -1724,9 +1724,9 @@ msgstr "Schwierigkeitsgrad"
 
 #: src/Admin/Settings.php:902
 #: src/Measurement/Measurements.php:387
-#: src/Recipe/Recipes.php:2524
-#: src/Recipe/Recipes.php:2607
-#: src/Recipe/Recipes.php:2653
+#: src/Recipe/Recipes.php:2525
+#: src/Recipe/Recipes.php:2608
+#: src/Recipe/Recipes.php:2654
 #: assets/blocks/index.js:1
 #: assets/blocks/index.js:27
 msgid "Servings"
@@ -2350,24 +2350,24 @@ msgstr "Die ursprüngliche Vorlage ist wiederhergestellt."
 msgid "Template deleted."
 msgstr "Vorlage gelöscht."
 
-#: src/Admin/TemplatesScreen.php:101
+#: src/Admin/TemplatesScreen.php:102
 msgid "The switch was undone. Your recipes have their previous layouts again."
 msgstr "Der Wechsel wurde rückgängig gemacht. Deine Rezepte haben wieder ihre vorherigen Layouts."
 
-#: src/Admin/TemplatesScreen.php:102
+#: src/Admin/TemplatesScreen.php:103
 msgid "The template could not be changed. It is safe to try again."
 msgstr "Die Vorlage konnte nicht geändert werden. Du kannst es gefahrlos erneut versuchen."
 
-#: src/Admin/TemplatesScreen.php:122
+#: src/Admin/TemplatesScreen.php:123
 msgid "Used by all new recipes"
 msgstr "Von allen neuen Rezepten verwendet"
 
-#: src/Admin/TemplatesScreen.php:122
+#: src/Admin/TemplatesScreen.php:123
 msgid "Not in use"
 msgstr "Nicht in Verwendung"
 
 #. translators: %s: number of recipes.
-#: src/Admin/TemplatesScreen.php:127
+#: src/Admin/TemplatesScreen.php:128
 #, php-format
 msgid "Used by %s recipe and all new ones"
 msgid_plural "Used by %s recipes and all new ones"
@@ -2375,7 +2375,7 @@ msgstr[0] "Von %s Rezept und allen neuen verwendet"
 msgstr[1] "Von %s Rezepten und allen neuen verwendet"
 
 #. translators: %s: number of recipes.
-#: src/Admin/TemplatesScreen.php:129
+#: src/Admin/TemplatesScreen.php:130
 #, php-format
 msgid "Used by %s recipe"
 msgid_plural "Used by %s recipes"
@@ -2383,32 +2383,32 @@ msgstr[0] "Von %s Rezept verwendet"
 msgstr[1] "Von %s Rezepten verwendet"
 
 #. translators: %s: name of a recipe template.
-#: src/Admin/TemplatesScreen.php:162
+#: src/Admin/TemplatesScreen.php:163
 #, php-format
 msgid "New recipes now start with %s."
 msgstr "Neue Rezepte beginnen jetzt mit „%s“."
 
 #. translators: 1: number of recipes, 2: name of a recipe template.
-#: src/Admin/TemplatesScreen.php:166
+#: src/Admin/TemplatesScreen.php:167
 #, php-format
 msgid "%1$s recipe now uses %2$s, and so do new ones."
 msgid_plural "%1$s recipes now use %2$s, and so do new ones."
 msgstr[0] "%1$s Rezept verwendet jetzt „%2$s“, neue Rezepte ebenfalls."
 msgstr[1] "%1$s Rezepte verwenden jetzt „%2$s“, neue Rezepte ebenfalls."
 
-#: src/Admin/TemplatesScreen.php:309
+#: src/Admin/TemplatesScreen.php:341
 msgid "Untitled template"
 msgstr "Vorlage ohne Namen"
 
-#: src/Admin/TemplatesScreen.php:350
+#: src/Admin/TemplatesScreen.php:382
 msgid "All Templates"
 msgstr "Alle Vorlagen"
 
-#: src/Admin/TemplatesScreen.php:350
+#: src/Admin/TemplatesScreen.php:382
 msgid "Customized recipes"
 msgstr "Angepasste Rezepte"
 
-#: src/Admin/TemplatesScreen.php:352
+#: src/Admin/TemplatesScreen.php:384
 msgid "Filter by template"
 msgstr "Nach Vorlage filtern"
 
@@ -2430,7 +2430,7 @@ msgstr "Cooked konnte die Aktualisierung seiner Daten nicht abschließen."
 
 #: src/Admin/Updates.php:489
 msgid "Flush rewrite rules"
-msgstr "Rewrite-Regeln leeren"
+msgstr "Rewrite-Regeln neu erstellen"
 
 #: src/Admin/Updates.php:490
 msgid "Refreshes permalink rules for recipe and profile URLs."
@@ -2678,7 +2678,7 @@ msgid "Go to slide %d"
 msgstr "Zu Bild %d gehen"
 
 #: src/Frontend/Shortcodes.php:1160
-#: src/Recipe/Recipes.php:2482
+#: src/Recipe/Recipes.php:2483
 msgid "Yields"
 msgstr "Ergibt"
 
@@ -3419,6 +3419,7 @@ msgid "Find Posts"
 msgstr "Beiträge suchen"
 
 #: src/Import/Import.php:301
+#: templates/admin/parts/template-switch-dialog.php:112
 msgid "Select all"
 msgstr "Alle auswählen"
 
@@ -4289,7 +4290,7 @@ msgstr "Gib einen Eintrag pro Zeile ein. Mit den Kontrollkästchen unten markier
 #. translators: %s: name of a recipe template.
 #: src/Recipe/RecipeMeta.php:774
 #: templates/admin/frame/recipe-nutrition.php:128
-#: templates/admin/parts/templates.php:199
+#: templates/admin/parts/templates.php:229
 #: assets/blocks/index.js:26
 #: assets/blocks/index.js:30
 msgid "Preview"
@@ -4300,7 +4301,7 @@ msgid "Please review the parsed fields before adding. Automatic parsing may misr
 msgstr "Bitte prüfe die erkannten Felder vor dem Hinzufügen. Bei der automatischen Erkennung können Mengen falsch gelesen werden. Bereiche wie 2-3 werden nicht als Menge unterstützt und bleiben im Namen der Zutat."
 
 #: src/Recipe/RecipeMeta.php:783
-#: templates/admin/parts/template-switch-dialog.php:118
+#: templates/admin/parts/template-switch-dialog.php:125
 #: assets/blocks/index.js:2
 #: assets/blocks/index.js:23
 msgid "Cancel"
@@ -4365,37 +4366,37 @@ msgstr "Soliloquy Slider"
 msgid "Slider Revolution"
 msgstr "Slider Revolution"
 
-#: src/Recipe/Recipes.php:2360
+#: src/Recipe/Recipes.php:2361
 msgid "Metric"
 msgstr "Metrisch"
 
-#: src/Recipe/Recipes.php:2361
+#: src/Recipe/Recipes.php:2362
 msgid "US Customary"
 msgstr "US-Maße"
 
-#: src/Recipe/Recipes.php:2364
+#: src/Recipe/Recipes.php:2365
 msgctxt "measurement system toggle"
 msgid "Metric"
 msgstr "Metrisch"
 
-#: src/Recipe/Recipes.php:2365
+#: src/Recipe/Recipes.php:2366
 msgctxt "measurement system toggle, short for US Customary"
 msgid "US"
 msgstr "US"
 
-#: src/Recipe/Recipes.php:2416
+#: src/Recipe/Recipes.php:2417
 msgid "Units"
 msgstr "Einheiten"
 
-#: src/Recipe/Recipes.php:2418
-#: src/Recipe/Recipes.php:2447
+#: src/Recipe/Recipes.php:2419
+#: src/Recipe/Recipes.php:2448
 msgid "Measurement System"
 msgstr "Maßsystem"
 
 #. translators: singular and plural "serving" sizes
-#: src/Recipe/Recipes.php:2502
-#: src/Recipe/Recipes.php:2530
-#: src/Recipe/Recipes.php:2666
+#: src/Recipe/Recipes.php:2503
+#: src/Recipe/Recipes.php:2531
+#: src/Recipe/Recipes.php:2667
 #: src/Recipe/Seo.php:235
 #, php-format
 msgid "%s Serving"
@@ -4403,16 +4404,16 @@ msgid_plural "%s Servings"
 msgstr[0] "%s Portion"
 msgstr[1] "%s Portionen"
 
-#: src/Recipe/Recipes.php:2527
+#: src/Recipe/Recipes.php:2528
 msgid "Decrease servings"
 msgstr "Weniger Portionen"
 
-#: src/Recipe/Recipes.php:2532
+#: src/Recipe/Recipes.php:2533
 msgid "Increase servings"
 msgstr "Mehr Portionen"
 
 #. translators: singular and plural quarter "serving" size
-#: src/Recipe/Recipes.php:2564
+#: src/Recipe/Recipes.php:2565
 #, php-format
 msgid "Quarter (%s Serving)"
 msgid_plural "Quarter (%s Servings)"
@@ -4420,7 +4421,7 @@ msgstr[0] "Viertel (%s Portion)"
 msgstr[1] "Viertel (%s Portionen)"
 
 #. translators: singular and plural half "serving" size
-#: src/Recipe/Recipes.php:2569
+#: src/Recipe/Recipes.php:2570
 #, php-format
 msgid "Half (%s Serving)"
 msgid_plural "Half (%s Servings)"
@@ -4428,7 +4429,7 @@ msgstr[0] "Hälfte (%s Portion)"
 msgstr[1] "Hälfte (%s Portionen)"
 
 #. translators: singular and plural default "serving" size
-#: src/Recipe/Recipes.php:2574
+#: src/Recipe/Recipes.php:2575
 #, php-format
 msgid "Default (%s Serving)"
 msgid_plural "Default (%s Servings)"
@@ -4436,32 +4437,32 @@ msgstr[0] "Standard (%s Portion)"
 msgstr[1] "Standard (%s Portionen)"
 
 #. translators: double "serving" size
-#: src/Recipe/Recipes.php:2579
+#: src/Recipe/Recipes.php:2580
 #, php-format
 msgid "Double (%s Servings)"
 msgstr "Doppelt (%s Portionen)"
 
 #. translators: triple "serving" size
-#: src/Recipe/Recipes.php:2584
+#: src/Recipe/Recipes.php:2585
 #, php-format
 msgid "Triple (%s Servings)"
 msgstr "Dreifach (%s Portionen)"
 
 #. translators: %s: servings multiplier, e.g. 2 or ½
-#: src/Recipe/Recipes.php:2664
+#: src/Recipe/Recipes.php:2665
 #, php-format
 msgctxt "servings multiplier"
 msgid "%s×"
 msgstr "%s×"
 
-#: src/Recipe/Recipes.php:2844
-#: src/Recipe/Recipes.php:2861
+#: src/Recipe/Recipes.php:2845
+#: src/Recipe/Recipes.php:2862
 msgid "or"
 msgstr "oder"
 
 #. translators: singular and plural "steps"
 #. translators: %d: step number
-#: src/Recipe/Recipes.php:2981
+#: src/Recipe/Recipes.php:2982
 #: src/Recipe/Seo.php:178
 #: assets/blocks/index.js:3
 #, php-format,js-format
@@ -4469,21 +4470,21 @@ msgid "Step %d"
 msgstr "Schritt %d"
 
 #. translators: %d: step number.
-#: src/Recipe/Recipes.php:2986
+#: src/Recipe/Recipes.php:2987
 #, php-format
 msgid "Mark step %d as done"
 msgstr "Schritt %d als erledigt markieren"
 
-#: src/Recipe/Recipes.php:3121
+#: src/Recipe/Recipes.php:3122
 msgid "Clear filters"
 msgstr "Filter zurücksetzen"
 
-#: src/Recipe/Recipes.php:3150
+#: src/Recipe/Recipes.php:3151
 msgid "Browse"
 msgstr "Stöbern"
 
 #. translators: %s: number of selected recipe filters.
-#: src/Recipe/Recipes.php:3158
+#: src/Recipe/Recipes.php:3159
 #, php-format
 msgid "%s filter"
 msgid_plural "%s filters"
@@ -4491,55 +4492,55 @@ msgstr[0] "%s Filter"
 msgstr[1] "%s Filter"
 
 #. translators: 1: visible browse label, 2: number of selected recipe filters.
-#: src/Recipe/Recipes.php:3166
+#: src/Recipe/Recipes.php:3167
 #, php-format
 msgid "%1$s, browse recipe filters, %2$s selected"
 msgstr "%1$s, Rezeptfilter durchstöbern, %2$s ausgewählt"
 
-#: src/Recipe/Recipes.php:3170
+#: src/Recipe/Recipes.php:3171
 msgid "Browse recipe filters"
 msgstr "Rezeptfilter durchstöbern"
 
-#: src/Recipe/Recipes.php:3233
+#: src/Recipe/Recipes.php:3234
 msgid "Find a recipe..."
 msgstr "Rezept finden …"
 
-#: src/Recipe/Recipes.php:3235
+#: src/Recipe/Recipes.php:3236
 msgid "Search"
 msgstr "Suchen"
 
-#: src/Recipe/Recipes.php:3252
+#: src/Recipe/Recipes.php:3253
 #: assets/blocks/index.js:31
 msgid "Newest first"
 msgstr "Neueste zuerst"
 
-#: src/Recipe/Recipes.php:3256
+#: src/Recipe/Recipes.php:3257
 #: assets/blocks/index.js:31
 msgid "Oldest first"
 msgstr "Älteste zuerst"
 
-#: src/Recipe/Recipes.php:3260
+#: src/Recipe/Recipes.php:3261
 #: assets/blocks/index.js:31
 msgid "Alphabetical (A-Z)"
 msgstr "Alphabetisch (A–Z)"
 
-#: src/Recipe/Recipes.php:3264
+#: src/Recipe/Recipes.php:3265
 #: assets/blocks/index.js:31
 msgid "Alphabetical (Z-A)"
 msgstr "Alphabetisch (Z–A)"
 
-#: src/Recipe/Recipes.php:3276
+#: src/Recipe/Recipes.php:3277
 msgid "Sort recipes by"
 msgstr "Rezepte sortieren nach"
 
 #. translators: %s: recipe filter term name.
-#: src/Recipe/Recipes.php:3564
+#: src/Recipe/Recipes.php:3565
 #, php-format
 msgid "Remove %s filter"
 msgstr "Filter „%s“ entfernen"
 
 #. translators: %s: name of a step, such as "Step 2".
-#: src/Recipe/Recipes.php:3641
+#: src/Recipe/Recipes.php:3642
 #, php-format
 msgid "Enlarge photo: %s"
 msgstr "Foto vergrößern: %s"
@@ -5569,7 +5570,7 @@ msgid "Screen to compare"
 msgstr "Bildschirm für den Vergleich"
 
 #: templates/admin/parts/layout-compare.php:47
-#: templates/admin/parts/templates.php:185
+#: templates/admin/parts/templates.php:215
 msgid "New"
 msgstr "Neu"
 
@@ -5769,46 +5770,46 @@ msgstr "Die Vorschau verwendet dein Theme, daher passen Schriften und Farben zu 
 msgid "Open it in a new tab"
 msgstr "In neuem Tab öffnen"
 
-#: templates/admin/parts/template-switch-dialog.php:87
+#: templates/admin/parts/template-switch-dialog.php:90
 msgid "The preview could not be shown here. Open it in a new tab instead."
 msgstr "Die Vorschau konnte hier nicht angezeigt werden. Öffne sie stattdessen in einem neuen Tab."
 
-#: templates/admin/parts/template-switch-dialog.php:89
+#: templates/admin/parts/template-switch-dialog.php:92
 msgid "There is no preview because \"Disable Public Recipes\" is on, so recipes have no page of their own. You can still switch templates."
 msgstr "Es gibt keine Vorschau, weil „Öffentliche Rezepte deaktivieren“ eingeschaltet ist und Rezepte daher keine eigene Seite haben. Du kannst die Vorlage trotzdem wechseln."
 
-#: templates/admin/parts/template-switch-dialog.php:91
+#: templates/admin/parts/template-switch-dialog.php:94
 msgid "Publish a recipe to see it here with this template."
 msgstr "Veröffentliche ein Rezept, um es hier mit dieser Vorlage zu sehen."
 
-#: templates/admin/parts/template-switch-dialog.php:98
+#: templates/admin/parts/template-switch-dialog.php:101
 msgid "Which recipes should switch?"
 msgstr "Welche Rezepte sollen wechseln?"
 
-#: templates/admin/parts/template-switch-dialog.php:102
+#: templates/admin/parts/template-switch-dialog.php:105
 msgid "New recipes"
 msgstr "Neue Rezepte"
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/template-switch-dialog.php:104
+#: templates/admin/parts/template-switch-dialog.php:107
 #, php-format
 msgid "Start with %s from now on."
 msgstr "Beginnen ab jetzt mit „%s“."
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/template-switch-dialog.php:104
+#: templates/admin/parts/template-switch-dialog.php:107
 #, php-format
 msgid "Already start with %s."
 msgstr "Beginnen bereits mit „%s“."
 
 #. translators: %s: number of recipes.
-#: templates/admin/parts/template-switch-dialog.php:120
+#: templates/admin/parts/template-switch-dialog.php:127
 #, php-format
 msgid "Switch recipes (%s)"
 msgstr "Rezepte umstellen (%s)"
 
 #. translators: %s: number of recipes.
-#: templates/admin/parts/template-switch-dialog.php:120
+#: templates/admin/parts/template-switch-dialog.php:127
 msgid "Use for new recipes only"
 msgstr "Nur für neue Rezepte verwenden"
 
@@ -5829,7 +5830,7 @@ msgid "Edit template: %s"
 msgstr "Vorlage bearbeiten: %s"
 
 #: templates/admin/parts/templates.php:57
-#: templates/admin/parts/templates.php:183
+#: templates/admin/parts/templates.php:213
 msgid "Site template"
 msgstr "Website-Vorlage"
 
@@ -5928,20 +5929,20 @@ msgid "Not now"
 msgstr "Nicht jetzt"
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/templates.php:199
+#: templates/admin/parts/templates.php:229
 #, php-format
 msgid "Preview %s"
 msgstr "Vorschau von „%s“"
 
 #. translators: %s: number of recipes.
-#: templates/admin/parts/templates.php:214
+#: templates/admin/parts/templates.php:244
 #, php-format
 msgid "%s recipe has its own customized layout and follows no template."
 msgid_plural "%s recipes have their own customized layout and follow no template."
 msgstr[0] "%s Rezept hat ein eigenes angepasstes Layout und folgt keiner Vorlage."
 msgstr[1] "%s Rezepte haben ein eigenes angepasstes Layout und folgen keiner Vorlage."
 
-#: templates/admin/parts/templates.php:217
+#: templates/admin/parts/templates.php:247
 msgid "Show them"
 msgstr "Anzeigen"
 
@@ -6945,14 +6946,46 @@ msgstr "Countdown"
 
 #: src/Admin/LayoutEditor.php:309
 msgid "Paste it into the text of a step."
-msgstr ""
+msgstr "Füge ihn in den Text eines Schritts ein."
 
 #: src/Admin/Settings.php:838
 msgid "Browse Defaults"
-msgstr ""
+msgstr "Vorgaben für die Rezeptübersicht"
 
 #. translators: %s: [cooked-browse] shortcode
 #: src/Admin/Settings.php:840
 #, php-format
 msgid "What the %s shortcode shows until a visitor chooses a filter or a sort order."
-msgstr ""
+msgstr "Was der Shortcode %s anzeigt, bis ein Besucher einen Filter oder eine Sortierung wählt."
+
+#: src/Admin/TemplatesScreen.php:101
+msgid "Unused templates deleted."
+msgstr "Nicht verwendete Vorlagen gelöscht."
+
+#: templates/admin/parts/template-switch-dialog.php:88
+msgid "Do both sides look the same? Then a template from Elementor's Theme Builder may control your recipe pages."
+msgstr "Sehen beide Seiten gleich aus? Dann steuert möglicherweise eine Vorlage aus dem Theme Builder von Elementor deine Rezeptseiten."
+
+#. translators: %s: number of recipe templates.
+#: templates/admin/parts/templates.php:179
+#, php-format
+msgid "Delete %s unused template…"
+msgid_plural "Delete %s unused templates…"
+msgstr[0] "%s nicht verwendete Vorlage löschen…"
+msgstr[1] "%s nicht verwendete Vorlagen löschen…"
+
+#: templates/admin/parts/templates.php:185
+msgid "These templates are deleted for good:"
+msgstr "Diese Vorlagen werden endgültig gelöscht:"
+
+#: templates/admin/parts/templates.php:191
+msgid "If a shortcode or block shows a recipe with one of them, that recipe then looks the same as on its own page."
+msgstr "Wenn ein Shortcode oder Block ein Rezept mit einer davon anzeigt, sieht es dort danach so aus wie auf seiner eigenen Seite."
+
+#: templates/admin/parts/templates.php:193
+msgid "You can no longer undo the last switch after this."
+msgstr "Danach kannst du den letzten Wechsel nicht mehr rückgängig machen."
+
+#: templates/admin/parts/templates.php:195
+msgid "Delete unused templates"
+msgstr "Nicht verwendete Vorlagen löschen"

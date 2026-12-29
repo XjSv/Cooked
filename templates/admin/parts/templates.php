@@ -167,6 +167,36 @@ $cooked_form_fields = function ( $action, $key ) {
             </div>
         <?php endif; ?>
 
+        <?php
+        $cooked_unused = Templates::unused();
+        if ( $cooked_unused ) :
+            $cooked_unused_keys = array_keys( $cooked_unused );
+            ?>
+            <details class="cooked-templates-unused">
+                <summary class="button">
+                    <?php
+                    /* translators: %s: number of recipe templates. */
+                    echo esc_html( sprintf( _n( 'Delete %s unused template…', 'Delete %s unused templates…', count( $cooked_unused ), 'cooked' ), number_format_i18n( count( $cooked_unused ) ) ) );
+                    ?>
+                </summary>
+                <form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+                    <?php $cooked_form_fields( 'delete_unused', '' ); ?>
+                    <input type="hidden" name="unused" value="<?php echo esc_attr( implode( ',', $cooked_unused_keys ) ); ?>">
+                    <p id="cooked-templates-unused-label"><?php esc_html_e( 'These templates are deleted for good:', 'cooked' ); ?></p>
+                    <ul tabindex="0" aria-labelledby="cooked-templates-unused-label">
+                        <?php foreach ( $cooked_unused as $cooked_name ) : ?>
+                            <li><?php echo esc_html( $cooked_name ); ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <p><?php esc_html_e( 'If a shortcode or block shows a recipe with one of them, that recipe then looks the same as on its own page.', 'cooked' ); ?></p>
+                    <?php if ( TemplateSwitch::undo_needs( $cooked_unused_keys ) ) : ?>
+                        <p><strong><?php esc_html_e( 'You can no longer undo the last switch after this.', 'cooked' ); ?></strong></p>
+                    <?php endif; ?>
+                    <button type="submit" class="button cooked-templates-danger"><?php esc_html_e( 'Delete unused templates', 'cooked' ); ?></button>
+                </form>
+            </details>
+        <?php endif; ?>
+
         <ul class="cooked-templates-grid">
             <?php
             foreach ( $cooked_names as $cooked_key => $cooked_name ) :

@@ -222,9 +222,11 @@ class RecipeMaker {
             'items'     => [],
         ];
 
+        $servings = sanitize_text_field( $post_meta['wprm_servings'][0] ?? '' );
+
         // Nutrition Data.
         $new_cp_recipe_meta['nutrition']['serving_size'] = isset( $post_meta['wprm_nutrition_serving_size'][0] ) ? absint( $post_meta['wprm_nutrition_serving_size'][0] ) : '';
-        $new_cp_recipe_meta['nutrition']['servings']     = isset( $post_meta['wprm_servings'][0] ) ? absint( $post_meta['wprm_servings'][0] ) : '';
+        $new_cp_recipe_meta['nutrition']['servings']     = preg_match( '/[1-9]/', $servings ) ? (string) \Cooked_Measurements::servings_number( $servings ) : '';
         // WP Recipe Maker also stores calories from fat, vitamins D, E, K, B6 and B12, thiamin,
         // riboflavin, niacin, folate, biotin, pantothenic acid, phosphorus, iodine, magnesium,
         // zinc and more; Cooked has no nutrition fields for those, so they are not imported.

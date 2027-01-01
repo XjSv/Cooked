@@ -239,9 +239,13 @@ class DeliciousRecipes {
             }
         }
 
+        // The recipe's yield is noOfServings; servings is a field of the nutrition label.
+        $servings = ! empty( $delicious_recipe['noOfServings'] ) ? $delicious_recipe['noOfServings'] : ( $delicious_recipe['servings'] ?? '' );
+        $servings = sanitize_text_field( $servings );
+
         // Nutrition Data.
         $new_cp_recipe_meta['nutrition']['serving_size']     = isset( $delicious_recipe['servingSize'] ) ? absint( $delicious_recipe['servingSize'] ) : '';
-        $new_cp_recipe_meta['nutrition']['servings']         = isset( $delicious_recipe['servings'] ) ? absint( $delicious_recipe['servings'] ) : '';
+        $new_cp_recipe_meta['nutrition']['servings']         = preg_match( '/[1-9]/', $servings ) ? (string) \Cooked_Measurements::servings_number( $servings ) : '';
         $new_cp_recipe_meta['nutrition']['calories']         = isset( $delicious_recipe['calories'] ) ? sanitize_text_field( $delicious_recipe['calories'] ) : '';
         $new_cp_recipe_meta['nutrition']['calories_fat']     = isset( $delicious_recipe['caloriesFromFat'] ) ? sanitize_text_field( $delicious_recipe['caloriesFromFat'] ) : '';
         $new_cp_recipe_meta['nutrition']['fat']              = isset( $delicious_recipe['totalFat'] ) ? sanitize_text_field( $delicious_recipe['totalFat'] ) : '';

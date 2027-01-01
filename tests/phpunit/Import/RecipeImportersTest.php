@@ -281,4 +281,38 @@ class RecipeImportersTest extends TestCase {
             'empty list'            => [ [ 'wprm_prep_time' => '10', 'wprm_custom_time' => '0', 'wprm_custom_times' => serialize( [] ) ], [ 10, 0, 0, 10 ] ],
         ];
     }
+
+    /**
+     * @dataProvider servings
+     */
+    public function test_servings_are_imported( $importer, $meta, $expected ) {
+        $GLOBALS['_cooked_test_post_meta'][50] = $meta;
+
+        try {
+            $importer::import_recipe( 50 );
+            $saved = $GLOBALS['_cooked_test_post_meta'][1]['_recipe_settings'];
+        } finally {
+            unset( $GLOBALS['_cooked_test_post_meta'][50], $GLOBALS['_cooked_test_post_meta'][1] );
+        }
+
+        $this->assertSame( $expected, $saved['nutrition']['servings'] );
+    }
+
+    public function servings() {
+        $delicious = static function ( $fields ) {
+            return [ 'delicious_recipes_metadata' => serialize( $fields ) ];
+        };
+
+        return [
+            'WP Delicious yield'              => [ Cooked_Delicious_Recipes::class, $delicious( [ 'noOfServings' => '4' ] ), '4' ],
+            'WP Delicious yield before label' => [ Cooked_Delicious_Recipes::class, $delicious( [ 'noOfServings' => '4', 'servings' => '2' ] ), '4' ],
+            'WP Delicious label only'         => [ Cooked_Delicious_Recipes::class, $delicious( [ 'noOfServings' => '', 'servings' => '2' ] ), '2' ],
+            'WP Delicious fraction'           => [ Cooked_Delicious_Recipes::class, $delicious( [ 'noOfServings' => '2.5' ] ), '2.5' ],
+            'WP Delicious none'               => [ Cooked_Delicious_Recipes::class, $delicious( [ 'prepTime' => '5' ] ), '' ],
+            'WP Recipe Maker'                 => [ Cooked_Recipe_Maker_Recipes::class, [ 'wprm_servings' => '4' ], '4' ],
+            'WP Recipe Maker fraction'        => [ Cooked_Recipe_Maker_Recipes::class, [ 'wprm_servings' => '2.5' ], '2.5' ],
+            'WP Recipe Maker not set'         => [ Cooked_Recipe_Maker_Recipes::class, [ 'wprm_servings' => '0' ], '' ],
+            'WP Recipe Maker none'            => [ Cooked_Recipe_Maker_Recipes::class, [], '' ],
+        ];
+    }
 }

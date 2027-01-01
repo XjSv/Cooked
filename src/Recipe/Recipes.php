@@ -3507,11 +3507,12 @@ endif;
                     'taxonomy'   => $query['taxonomy'],
                     'terms'      => $objects,
                     'is_default' => $is_default,
+                    'has_chips'  => self::is_removable_filter( $query['taxonomy'] ),
                 ];
             }
         }
 
-        if ( empty( $entries ) ) {
+        if ( ! array_filter( array_column( $entries, 'has_chips' ) ) ) {
             return '';
         }
 
@@ -3529,6 +3530,11 @@ endif;
         $chips  = '';
 
         foreach ( $entries as $entry ) {
+            // The list's own filter cannot be removed, but the links of the other chips keep it.
+            if ( ! $entry['has_chips'] ) {
+                continue;
+            }
+
             foreach ( $entry['terms'] as $term ) {
                 $query_args = [];
 

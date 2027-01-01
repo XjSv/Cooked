@@ -297,7 +297,15 @@ test.describe('Browse page with several forms or lists', () => {
       setCookedSettings({ ...settings, browse_default_cp_recipe_category: breakfast });
       await page.goto(`/?page_id=${pageId}`, { waitUntil: 'networkidle' });
       await expect(titles(page).filter({ hasText: SEED_RECIPES.bread.title }).first()).toBeVisible();
-      await expect(page.locator('.cooked-filter-chip')).toHaveAttribute('data-term', 'e2e-bread');
+      await expect(browseForms(page).locator(category('e2e-bread'))).toBeChecked();
+
+      // The list's own category cannot be removed. One the visitor chose can, which brings back the list's own.
+      const chips = page.locator('.cooked-filter-chip');
+      await expect(chips).toHaveCount(0);
+      await page.goto(`/?page_id=${pageId}&cp_recipe_category=e2e-breakfast`, { waitUntil: 'networkidle' });
+      await expect(chips).toHaveAttribute('data-term', 'e2e-breakfast');
+      await chips.click();
+      await expect(chips).toHaveCount(0);
       await expect(browseForms(page).locator(category('e2e-bread'))).toBeChecked();
     } finally {
       setCookedSettings(settings);

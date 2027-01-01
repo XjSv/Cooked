@@ -1702,16 +1702,24 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertStringContainsString( 'cooked_search_s=mom%27s%20mac%20%26%20cheese"', $chips );
     }
 
-    public function test_browse_page_shortcode_filters_are_not_offered_for_removal() {
+    public function test_shortcode_filters_are_not_offered_for_removal() {
         $GLOBALS['_cooked_settings'] = [ 'recipe_taxonomies' => [ 'cp_recipe_cuisine' ], 'browse_page' => 1 ];
 
         $GLOBALS['_cooked_test_queried_object_id'] = 1;
         $this->assertSame( '', $this->filter_markup( [], 'cp_recipe_cuisine' )['chips'] );
         $this->assertStringContainsString( 'data-term="desserts"', $this->filter_markup( [ 'cp_recipe_cuisine' => 'desserts' ], 'cp_recipe_cuisine' )['chips'] );
 
-        // On another page, removing the filter opens the browse page without it.
         $GLOBALS['_cooked_test_queried_object_id'] = 2;
-        $this->assertStringContainsString( 'data-term="desserts"', $this->filter_markup( [], 'cp_recipe_cuisine' )['chips'] );
+        $this->assertSame( '', $this->filter_markup( [], 'cp_recipe_cuisine' )['chips'] );
+        $this->assertStringContainsString( 'data-term="desserts"', $this->filter_markup( [ 'cp_recipe_cuisine' => 'desserts' ], 'cp_recipe_cuisine' )['chips'] );
+    }
+
+    public function test_a_chip_link_keeps_the_filter_of_the_list_itself() {
+        $GLOBALS['_cooked_test_queried_object_id'] = 2;
+        $this->list_filters( [ 'category' => 'desserts' ], [ 'cp_recipe_cuisine' => 'italian' ] );
+
+        $this->assertSame( 1, substr_count( $this->list_html, 'class="cooked-filter-chip"' ) );
+        $this->assertMatchesRegularExpression( '/class="cooked-filter-chip" href="[^"]*cooked_category_filter=desserts[^>]*data-term="italian"/', $this->list_html );
     }
 
     /**

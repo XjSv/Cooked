@@ -1448,6 +1448,7 @@ CORE_PLURALS = {
     '%1$s recipe on %2$s': ('%1$s Rezept mit „%2$s“', '%1$s Rezepte mit „%2$s“'),
     'Saving changes the layout of %s recipe.': ('Beim Speichern ändert sich das Layout von %s Rezept.', 'Beim Speichern ändert sich das Layout von %s Rezepten.'),
     'Move its %s recipe to': ('Ihr %s Rezept verschieben nach', 'Ihre %s Rezepte verschieben nach'),
+    'This includes %s recipe in the trash.': ('Darunter ist %s Rezept im Papierkorb.', 'Darunter sind %s Rezepte im Papierkorb.'),
     'Delete %s unused template…': ('%s nicht verwendete Vorlage löschen…', '%s nicht verwendete Vorlagen löschen…'),
     '%s recipe has its own customized layout and follows no template.': ('%s Rezept hat ein eigenes angepasstes Layout und folgt keiner Vorlage.', '%s Rezepte haben ein eigenes angepasstes Layout und folgen keiner Vorlage.'),
     '%d more post': ('%d weiterer Beitrag', '%d weitere Beiträge'),

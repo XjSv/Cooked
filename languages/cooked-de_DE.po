@@ -6995,5 +6995,5 @@ msgstr "Nicht verwendete Vorlagen löschen"
 #, php-format
 msgid "This includes %s recipe in the trash."
 msgid_plural "This includes %s recipes in the trash."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Darunter ist %s Rezept im Papierkorb."
+msgstr[1] "Darunter sind %s Rezepte im Papierkorb."

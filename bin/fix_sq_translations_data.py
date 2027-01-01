@@ -1471,6 +1471,7 @@ CORE_PLURALS = {
     '%1$s recipe on %2$s': ('%1$s recetë me %2$s', '%1$s receta me %2$s'),
     'Saving changes the layout of %s recipe.': ('Ruajtja ndryshon skemën e %s recete.', 'Ruajtja ndryshon skemën e %s recetave.'),
     'Move its %s recipe to': ('Kalo %s recetën e saj te', 'Kalo %s recetat e saj te'),
+    'This includes %s recipe in the trash.': ('Këtu përfshihet %s recetë te koshi.', 'Këtu përfshihen %s receta te koshi.'),
     'Delete %s unused template…': ('Fshi %s gjedhe të papërdorur…', 'Fshi %s gjedhe të papërdorura…'),
     '%s recipe has its own customized layout and follows no template.': ('%s recetë ka skemën e vet të përshtatur dhe nuk ndjek asnjë gjedhe.', '%s receta kanë skemën e tyre të përshtatur dhe nuk ndjekin asnjë gjedhe.'),
     '%d more post': ('%d postim tjetër', '%d postime të tjera'),

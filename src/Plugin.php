@@ -314,6 +314,7 @@ final class Plugin {
             self::$instance->setup_constants();
 
             add_action( 'init', [ self::$instance, 'load_textdomain' ] );
+            add_action( 'change_locale', [ self::$instance, 'load_textdomain' ] );
             add_action( 'plugins_loaded', [ self::$instance, 'check_plugin_update' ] );
 
             if ( COOKED_DEV ) {

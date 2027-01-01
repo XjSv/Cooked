@@ -113,7 +113,6 @@ class SEOTest extends TestCase {
         $this->assertArrayHasKey( 'name', $result );
         $this->assertArrayHasKey( 'recipeIngredient', $result );
         $this->assertArrayHasKey( 'recipeInstructions', $result );
-        $this->assertArrayHasKey( 'nutrition', $result );
     }
 
     public function test_schema_values_uses_unencoded_seo_description() {
@@ -221,7 +220,7 @@ class SEOTest extends TestCase {
             ]
         );
 
-        $this->assertSame( $expected, $result['nutrition']['unsaturatedFatContent'] );
+        $this->assertSame( $expected, $result['nutrition']['unsaturatedFatContent'] ?? '' );
     }
 
     public function unsaturated_fats() {
@@ -253,13 +252,13 @@ class SEOTest extends TestCase {
             ]
         )['nutrition'];
 
-        $this->assertSame( '1250 calories', $nutrition['calories'] );
+        $this->assertSame( '1250 Calories', $nutrition['calories'] );
         $this->assertSame( '1.5 g', $nutrition['fatContent'] );
         $this->assertSame( '<1 g', $nutrition['carbohydrateContent'] );
         $this->assertSame( '1 1/2 g', $nutrition['proteinContent'] );
         $this->assertSame( '20 mg', $nutrition['sodiumContent'] );
         $this->assertSame( '1,5 cups', $nutrition['servingSize'] );
-        $this->assertSame( '', $nutrition['sugarContent'] );
+        $this->assertArrayNotHasKey( 'sugarContent', $nutrition );
     }
 
     /**
@@ -281,12 +280,48 @@ class SEOTest extends TestCase {
 
     public function recipe_yields() {
         return [
-            'one'           => [ '1', '1 serving' ],
-            'several'       => [ 4, '4 servings' ],
-            'decimal'       => [ '4.5', '4.5 servings' ],
-            'decimal comma' => [ '1,5', '1.5 servings' ],
-            'half'          => [ '0.5', '0.5 serving' ],
-            'empty'         => [ '', '1 serving' ],
+            'one'           => [ '1', '1 Serving' ],
+            'several'       => [ 4, '4 Servings' ],
+            'decimal'       => [ '4.5', '4.5 Servings' ],
+            'decimal comma' => [ '1,5', '1.5 Servings' ],
+            'half'          => [ '0.5', '0.5 Serving' ],
+            'empty'         => [ '', '1 Serving' ],
         ];
+    }
+
+    /**
+     * @dataProvider nutrition_without_values
+     */
+    public function test_schema_values_has_no_nutrition_without_values( $nutrition ) {
+        $GLOBALS['_cooked_settings']['advanced']          = [];
+        $GLOBALS['_cooked_settings']['recipe_taxonomies'] = [];
+
+        $this->assertArrayNotHasKey( 'nutrition', Cooked_SEO::schema_values( [ 'id' => 1, 'nutrition' => $nutrition ] ) );
+    }
+
+    public static function nutrition_without_values() {
+        return [
+            'nothing'           => [ [] ],
+            'empty fields'      => [ [ 'servings' => '4', 'calories' => '', 'fat' => '', 'sodium' => false ] ],
+            'serving size only' => [ [ 'servings' => '4', 'serving_size' => '1 cup', 'calories' => '' ] ],
+        ];
+    }
+
+    public function test_schema_values_leaves_out_calories_when_only_other_values_are_filled_in() {
+        $GLOBALS['_cooked_settings']['advanced']          = [];
+        $GLOBALS['_cooked_settings']['recipe_taxonomies'] = [];
+
+        $result = Cooked_SEO::schema_values( [ 'id' => 1, 'nutrition' => [ 'calories' => '', 'fat' => '5' ] ] );
+
+        $this->assertSame( [ '@type' => 'NutritionInformation', 'fatContent' => '5 g' ], $result['nutrition'] );
+    }
+
+    public function test_schema_values_has_no_image_for_a_step_without_a_photo() {
+        $GLOBALS['_cooked_settings']['advanced']          = [];
+        $GLOBALS['_cooked_settings']['recipe_taxonomies'] = [];
+
+        $result = Cooked_SEO::schema_values( [ 'id' => 1, 'directions' => [ [ 'content' => 'Mix well' ] ] ] );
+
+        $this->assertArrayNotHasKey( 'image', $result['recipeInstructions'][0] );
     }
 }

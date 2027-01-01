@@ -33,4 +33,39 @@ class PluginTest extends FilterTestCase {
             'not a multisite'        => [ [], [ $yoast => 1 ], false, false ],
         ];
     }
+
+    /** @dataProvider own_translations */
+    public function test_a_sites_own_translation_follows_the_locale_filter( $locale, $has_bundled ) {
+        $own = WP_LANG_DIR . '/plugins/cooked-' . $locale . '.mo';
+        if ( ! is_dir( dirname( $own ) ) ) {
+            mkdir( dirname( $own ), 0777, true );
+        }
+        touch( $own );
+        $GLOBALS['_cooked_test_loaded_mofiles'] = [];
+        add_filter(
+            'plugin_locale',
+            static function ( $current, $domain ) use ( $locale ) {
+                return 'cooked' === $domain ? $locale : $current;
+            },
+            10,
+            2
+        );
+
+        try {
+            ( new ReflectionClass( \Cooked\Plugin::class ) )->newInstanceWithoutConstructor()->load_textdomain();
+            $loaded = $GLOBALS['_cooked_test_loaded_mofiles'];
+        } finally {
+            unlink( $own );
+            unset( $GLOBALS['_cooked_test_loaded_mofiles'] );
+        }
+
+        $this->assertSame( $has_bundled ? [ $own, COOKED_DIR . 'languages/cooked-' . $locale . '.mo' ] : [ $own ], $loaded );
+    }
+
+    public static function own_translations() {
+        return [
+            'also bundled' => [ 'de_DE', true ],
+            'not bundled'  => [ 'es_ES', false ],
+        ];
+    }
 }

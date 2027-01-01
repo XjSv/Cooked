@@ -365,12 +365,40 @@ class SetupWizard {
     }
 
     /**
-     * Whether a step is neither done nor skipped, also one the current user cannot take.
+     * Whether a step is neither done nor skipped, also one that only another user can take.
      *
      * @return bool
      */
     private static function has_open_steps() {
-        return (bool) array_diff_key( self::all_steps(), self::state()['steps'], [ self::LAST_STEP => true ] );
+        foreach ( array_diff_key( self::all_steps(), self::state()['steps'], [ self::LAST_STEP => true ] ) as $step ) {
+            if ( self::can_anyone_take( $step ) ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether a user of the site can take a step.
+     *
+     * @param array<string, mixed> $step Step.
+     * @return bool
+     */
+    private static function can_anyone_take( $step ) {
+        // Super admins have every capability, but are not found by it.
+        if ( empty( $step['capability'] ) || current_user_can( $step['capability'] ) || is_multisite() ) {
+            return true;
+        }
+
+        // A query for both capabilities misses users who have them from the same role.
+        foreach ( get_users( [ 'capability' => self::CAPABILITY ] ) as $user ) {
+            if ( user_can( $user, $step['capability'] ) ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

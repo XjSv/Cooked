@@ -11,6 +11,7 @@
 
 define( 'ABSPATH', __DIR__ . '/../../' );
 define( 'COOKED_DIR', __DIR__ . '/../../' );
+define( 'WP_LANG_DIR', sys_get_temp_dir() . '/cooked-test-languages' );
 define( 'COOKED_VERSION', '1.16.0' );
 define( 'COOKED_REQUIRES_PRO', '2.0.0' );
 define( 'COOKED_DEV', false );
@@ -277,7 +278,10 @@ function restore_previous_locale() {
     unset( $GLOBALS['_cooked_test_switched_locale'] );
     return determine_locale();
 }
-function load_textdomain( $domain, $mofile ) { return true; }
+function load_textdomain( $domain, $mofile ) {
+    $GLOBALS['_cooked_test_loaded_mofiles'][] = $mofile;
+    return true;
+}
 function load_plugin_textdomain( $domain, $deprecated, $plugin_rel_path ) { return true; }
 
 /**
@@ -883,7 +887,9 @@ function current_user_can( $capability, ...$args ) {
     }
     return true;
 }
-function user_can( $user, $capability, ...$args ) { return current_user_can( $capability, ...$args ); }
+function user_can( $user, $capability, ...$args ) {
+    return isset( $GLOBALS['_cooked_test_user_can'] ) ? $GLOBALS['_cooked_test_user_can']( $user, $capability ) : current_user_can( $capability, ...$args );
+}
 function wp_nonce_field( $action = -1, $name = '_wpnonce', $referer = true, $echo = true ) { return '<input type="hidden" name="' . $name . '" value="test_nonce" />'; }
 function wp_referer_field( $echo = true ) { return '<input type="hidden" name="_wp_http_referer" value="/" />'; }
 function wp_doing_ajax() { return false; }

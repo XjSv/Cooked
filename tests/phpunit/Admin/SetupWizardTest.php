@@ -16,7 +16,7 @@ class SetupWizardTest extends FilterTestCase {
     }
 
     protected function tearDown(): void {
-        unset( $GLOBALS['_cooked_test_transients'], $GLOBALS['_cooked_test_is_network_admin'], $GLOBALS['_cooked_test_insert_post_fails'], $GLOBALS['_cooked_test_on_insert_post'], $GLOBALS['_cooked_test_screen'], $GLOBALS['pagenow'], $_SERVER['REQUEST_METHOD'] );
+        unset( $GLOBALS['_cooked_test_transients'], $GLOBALS['_cooked_test_is_network_admin'], $GLOBALS['_cooked_test_insert_post_fails'], $GLOBALS['_cooked_test_on_insert_post'], $GLOBALS['_cooked_test_screen'], $GLOBALS['_cooked_test_users'], $GLOBALS['_cooked_test_user_can'], $GLOBALS['pagenow'], $_SERVER['REQUEST_METHOD'] );
         $GLOBALS['_cooked_test_settings_errors'] = [];
         Cooked_Settings::flush_cache();
         parent::tearDown();
@@ -207,7 +207,11 @@ class SetupWizardTest extends FilterTestCase {
         ];
     }
 
-    public function test_the_wizard_stays_open_for_steps_the_current_user_cannot_take() {
+    public function test_the_wizard_stays_open_for_steps_only_another_user_can_take() {
+        $GLOBALS['_cooked_test_users']            = [ 1, 2 ];
+        $GLOBALS['_cooked_test_user_can']         = static function ( $user ) {
+            return 2 === $user;
+        };
         $wizard                                   = new SetupWizard();
         $GLOBALS['_cooked_test_screen']           = (object) [ 'id' => 'edit-cp_recipe', 'post_type' => 'cp_recipe', 'parent_base' => 'edit' ];
         $GLOBALS['_cooked_test_current_user_can'] = static function ( $capability ) {
@@ -225,6 +229,17 @@ class SetupWizardTest extends FilterTestCase {
         $this->assertStringContainsString( 'Continue setup', $this->capture_output( [ $wizard, 'pending_notice' ] ) );
         $this->assertSame( 'template', SetupWizard::current_step() );
         $this->assertStringEndsWith( 'step=finish', SetupWizard::advance( 'template', 'done' ) );
+        $this->assertSame( 'completed', $this->state()['status'] );
+    }
+
+    public function test_steps_that_no_user_can_take_do_not_keep_the_wizard_open() {
+        $GLOBALS['_cooked_test_users']            = [ 1, 2 ];
+        $GLOBALS['_cooked_test_current_user_can'] = static function ( $capability ) {
+            return TemplatesScreen::CAPABILITY !== $capability;
+        };
+        update_option( SetupWizard::OPTION, [ 'status' => 'pending', 'steps' => array_fill_keys( [ 'welcome', 'recipes_page', 'display', 'design' ], 'done' ) ] );
+
+        $this->assertStringEndsWith( 'step=finish', SetupWizard::advance( 'usage_data', 'done' ) );
         $this->assertSame( 'completed', $this->state()['status'] );
     }
 

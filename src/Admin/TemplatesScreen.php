@@ -295,10 +295,13 @@ class TemplatesScreen {
      * Deletes the templates that were listed as unused, except those in use by now.
      *
      * @param string[] $keys Template keys.
-     * @return bool Whether all of them were deleted.
+     * @return bool Whether templates were deleted, and none of them failed.
      */
     private static function delete_unused( $keys ) {
         $keys = array_intersect( $keys, array_map( 'strval', array_keys( Templates::unused() ) ) );
+        if ( ! $keys ) {
+            return false;
+        }
 
         // Undo would only bring back a part of the switch.
         $last_switch = TemplateSwitch::last();

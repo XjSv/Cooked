@@ -164,6 +164,15 @@ class TemplatesScreenTest extends FilterTestCase {
         $this->assertSame( [ 'meta_value' => 'modern' ], $GLOBALS['_cooked_test_wpdb_updates'][0][1] );
     }
 
+    public function test_deleting_no_unused_template_is_not_a_success() {
+        $this->add_unused_templates();
+
+        foreach ( [ '', 'gone', 'used' ] as $unused ) {
+            $this->assertSame( [ 'message' => 'failed' ], TemplatesScreen::process( [ 'do' => 'delete_unused', 'unused' => $unused ] ) );
+        }
+        $this->assertArrayNotHasKey( '_cooked_test_deleted_posts', $GLOBALS );
+    }
+
     private function trash_recipes_of( $key, $in_trash, $others = 0 ) {
         $GLOBALS['_cooked_test_wpdb_results'] = function ( $query ) use ( $key, $in_trash, $others ) {
             $recipes = false === strpos( $query, "'trash'" ) ? $in_trash + $others : $others;

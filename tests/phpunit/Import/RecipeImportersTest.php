@@ -315,4 +315,38 @@ class RecipeImportersTest extends TestCase {
             'WP Recipe Maker none'            => [ Cooked_Recipe_Maker_Recipes::class, [], '' ],
         ];
     }
+
+    /**
+     * @dataProvider serving_sizes
+     */
+    public function test_serving_size_keeps_its_unit_and_fraction( $importer, $meta, $expected, $settings = [] ) {
+        $GLOBALS['_cooked_test_post_meta'][50] = $meta;
+        update_option( 'wprm_settings', $settings );
+
+        try {
+            $importer::import_recipe( 50 );
+            $saved = $GLOBALS['_cooked_test_post_meta'][1]['_recipe_settings'];
+        } finally {
+            unset( $GLOBALS['_cooked_test_post_meta'][50], $GLOBALS['_cooked_test_post_meta'][1], $GLOBALS['_cooked_test_options']['wprm_settings'] );
+        }
+
+        $this->assertSame( $expected, $saved['nutrition']['serving_size'] );
+    }
+
+    public function serving_sizes() {
+        $delicious = static function ( $size ) {
+            return [ 'delicious_recipes_metadata' => serialize( [ 'servingSize' => $size ] ) ];
+        };
+
+        return [
+            'WP Delicious unit'            => [ Cooked_Delicious_Recipes::class, $delicious( '100 g' ), '100 g' ],
+            'WP Delicious fraction'        => [ Cooked_Delicious_Recipes::class, $delicious( '1/2 cup' ), '1/2 cup' ],
+            'WP Delicious empty'           => [ Cooked_Delicious_Recipes::class, $delicious( '' ), '' ],
+            'WP Recipe Maker unit'         => [ Cooked_Recipe_Maker_Recipes::class, [ 'wprm_nutrition_serving_size' => '1.5', 'wprm_nutrition_serving_unit' => ' cups' ], '1.5 cups' ],
+            'WP Recipe Maker no unit'      => [ Cooked_Recipe_Maker_Recipes::class, [ 'wprm_nutrition_serving_size' => '150', 'wprm_nutrition_serving_unit' => '' ], '150 g' ],
+            'WP Recipe Maker default unit' => [ Cooked_Recipe_Maker_Recipes::class, [ 'wprm_nutrition_serving_size' => '150' ], '150 ml', [ 'nutrition_default_serving_unit' => 'ml' ] ],
+            'WP Recipe Maker no default'   => [ Cooked_Recipe_Maker_Recipes::class, [ 'wprm_nutrition_serving_size' => '150' ], '150', [ 'nutrition_default_serving_unit' => '' ] ],
+            'WP Recipe Maker no size'      => [ Cooked_Recipe_Maker_Recipes::class, [ 'wprm_nutrition_serving_size' => '', 'wprm_nutrition_serving_unit' => 'g' ], '' ],
+        ];
+    }
 }

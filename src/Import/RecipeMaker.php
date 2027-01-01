@@ -224,8 +224,16 @@ class RecipeMaker {
 
         $servings = sanitize_text_field( $post_meta['wprm_servings'][0] ?? '' );
 
+        // WP Recipe Maker shows its default unit when the recipe has none.
+        $serving_size = ! empty( $post_meta['wprm_nutrition_serving_size'][0] ) ? $post_meta['wprm_nutrition_serving_size'][0] : '';
+        if ( $serving_size ) {
+            $wprm_settings = get_option( 'wprm_settings', [] );
+            $serving_unit  = ! empty( $post_meta['wprm_nutrition_serving_unit'][0] ) ? $post_meta['wprm_nutrition_serving_unit'][0] : ( $wprm_settings['nutrition_default_serving_unit'] ?? 'g' );
+            $serving_size  = trim( sanitize_text_field( $serving_size . ' ' . trim( $serving_unit ) ) );
+        }
+
         // Nutrition Data.
-        $new_cp_recipe_meta['nutrition']['serving_size'] = isset( $post_meta['wprm_nutrition_serving_size'][0] ) ? absint( $post_meta['wprm_nutrition_serving_size'][0] ) : '';
+        $new_cp_recipe_meta['nutrition']['serving_size'] = $serving_size;
         $new_cp_recipe_meta['nutrition']['servings']     = preg_match( '/[1-9]/', $servings ) ? (string) \Cooked_Measurements::servings_number( $servings ) : '';
         // WP Recipe Maker also stores calories from fat, vitamins D, E, K, B6 and B12, thiamin,
         // riboflavin, niacin, folate, biotin, pantothenic acid, phosphorus, iodine, magnesium,

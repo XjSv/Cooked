@@ -263,6 +263,7 @@
 
 .cooked-bulk-add-parsed-amount {
     width: 72px;
+    margin: 0;
     flex-shrink: 0;
     border: 1px solid #ddd;
     border-radius: var(--cooked-radius-sm);
@@ -273,6 +274,7 @@
 
 .cooked-bulk-add-parsed-unit {
     width: 108px;
+    margin: 0;
     flex-shrink: 0;
     border: 1px solid #ddd;
     border-radius: var(--cooked-radius-sm);
@@ -289,6 +291,7 @@
 
 .cooked-bulk-add-parsed-name {
     flex: 1;
+    margin: 0;
     border: 1px solid #ddd;
     border-radius: var(--cooked-radius-sm);
     padding: 4px 6px;

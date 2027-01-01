@@ -210,6 +210,9 @@ function cooked_init_bulk_add($) {
             $row.append($cb).append($headingWrap).append($amt).append($unit).append($name);
             $previewList.append($row);
         }
+
+        // The toggle's label sets its width, so the column titles follow it in every language.
+        $previewList.find('.cooked-bulk-add-col-heading').width($previewList.find('.cooked-bulk-add-heading-toggle')[0].getBoundingClientRect().width);
     }
 
     /** Marks a preview row whose line starts with a range, until it has a single amount or the name no longer starts with one. */

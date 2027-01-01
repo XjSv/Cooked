@@ -156,6 +156,21 @@ test.describe('Bulk Add ingredients preview', () => {
     expect(values.slice(-3)).toEqual(['cup', 'tbsp', '']);
   });
 
+  test('the column titles line up with their fields when the heading label is long', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    const { paste } = await openWithHeldParses(page);
+    await page.evaluate(() => {
+      (window as any).cooked_bulk_add_js_vars.i18n_bulk_add_section_heading = 'Abschnittsüberschrift';
+    });
+    await paste(['2 cups flour']);
+
+    for (const column of ['amount', 'unit', 'name']) {
+      const title = await page.locator(`.cooked-bulk-add-col-${column}`).boundingBox();
+      const field = await page.locator(`.cooked-bulk-add-parsed-${column}`).boundingBox();
+      expect(Math.abs(title!.x - field!.x)).toBeLessThan(2);
+    }
+  });
+
   test('the ingredients can be added only once they are parsed', async ({ adminContext }) => {
     const page = await adminContext.newPage();
     const { paste, answer } = await openWithHeldParses(page);

@@ -310,7 +310,7 @@ class TemplatesScreen {
         $site_key   = Templates::site_template()['key'];
         $is_deleted = true;
         foreach ( $keys as $key ) {
-            // Recipes in the trash can still follow it.
+            // A recipe that was not saved yet can still follow it.
             $is_deleted = Templates::move_recipes( $key, $site_key ) && Templates::delete( $key ) && $is_deleted;
         }
 

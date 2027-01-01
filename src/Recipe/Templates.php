@@ -361,17 +361,19 @@ class Templates {
     /**
      * How many recipes follow each template. Customized recipes are counted under self::CUSTOM.
      *
+     * @param bool $with_trash Whether to count recipes in the trash too.
      * @return array<string|int, int> Numbers of recipes by template key.
      */
-    public static function usage() {
+    public static function usage( $with_trash = false ) {
         global $wpdb;
 
-        // The statuses the recipe list leaves out of "All".
+        // Without the trash, these are the recipes the recipe list counts under "All".
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- WordPress has no function to count posts by a meta value.
         $rows = $wpdb->get_results(
             $wpdb->prepare(
-                "SELECT m.meta_value AS template, COUNT( DISTINCT p.ID ) AS recipes FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = %s AND p.post_type = 'cp_recipe' AND p.post_status NOT IN ( 'trash', 'auto-draft' ) GROUP BY m.meta_value",
-                self::META_KEY
+                "SELECT m.meta_value AS template, COUNT( DISTINCT p.ID ) AS recipes FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = %s AND p.post_type = 'cp_recipe' AND p.post_status NOT IN ( 'auto-draft', %s ) GROUP BY m.meta_value",
+                self::META_KEY,
+                $with_trash ? 'auto-draft' : 'trash'
             )
         );
 
@@ -406,13 +408,13 @@ class Templates {
     }
 
     /**
-     * The saved templates that no recipe follows and new ones do not start with. Not the built-in
-     * ones, nor Cooked Pro's while that is off.
+     * The saved templates that no recipe follows, not even one in the trash, and new ones do not
+     * start with. Not the built-in ones, nor Cooked Pro's while that is off.
      *
      * @return array<string|int, string> Names by template key.
      */
     public static function unused() {
-        $unused = array_diff_key( self::names(), self::usage(), self::built_in(), [ self::PRO => '' ] );
+        $unused = array_diff_key( self::names(), self::usage( true ), self::built_in(), [ self::PRO => '' ] );
         unset( $unused[ self::site_template()['key'] ] );
 
         return $unused;

@@ -204,16 +204,25 @@ test('the notice about the new layout opens the dialog and can be hidden', async
 
 test('unused templates are listed and deleted together', async ({ adminContext }) => {
   createTemplate('e2e-spare', '<p>E2E spare layout</p>');
+  createTemplate('e2e-trashed', '<p>E2E trashed layout</p>');
+  createRecipe('trashed', 'e2e-trashed');
+  wpCliArgs(['eval', `wp_trash_post( ${recipes.trashed} );`]);
   const page = await open(adminContext);
   const panel = page.locator('.cooked-templates-unused');
   await panel.locator('summary').click();
   await expect(panel.getByRole('listitem').filter({ hasText: 'e2e-spare' })).toBeVisible();
   await expect(panel.getByRole('listitem').filter({ hasText: 'e2e-new' })).toHaveCount(0);
+  await expect(panel.getByRole('listitem').filter({ hasText: 'e2e-trashed' })).toHaveCount(0);
 
   // Only the test's own templates are sent, so that the site keeps its unused ones.
-  await panel.locator('input[name="unused"]').evaluate((input: HTMLInputElement) => { input.value = 'e2e-spare,e2e-new'; });
+  await panel.locator('input[name="unused"]').evaluate((input: HTMLInputElement) => { input.value = 'e2e-spare,e2e-new,e2e-trashed'; });
   await submit(page, panel.getByRole('button', { name: 'Delete unused templates' }));
   await expect(page.locator('.cooked-templates-message')).toContainText('Unused templates deleted.');
   await expect(page.locator('.cooked-templates-card[data-template="e2e-spare"]')).toHaveCount(0);
   await expect(page.locator('.cooked-templates-card[data-template="e2e-new"]')).toBeVisible();
+
+  // Its own Delete form says that a recipe in the trash moves too.
+  await page.goto('/wp-admin/admin.php?page=cooked_templates&template=e2e-trashed', { waitUntil: 'networkidle' });
+  await page.locator('.cooked-templates summary', { hasText: 'Delete' }).click();
+  await expect(page.getByText('This includes 1 recipe in the trash.')).toBeVisible();
 });

@@ -160,8 +160,45 @@ class TemplatesScreenTest extends FilterTestCase {
 
         $this->assertSame( [ 'message' => 'unused' ], TemplatesScreen::process( [ 'do' => 'delete_unused', 'unused' => 'holiday,used,classic,pro,modern,gone' ] ) );
         $this->assertSame( [ 900 ], $GLOBALS['_cooked_test_deleted_posts'] );
-        // Recipes in the trash follow the site template once they are restored.
+        // A recipe that was not saved yet follows the site template from now on.
         $this->assertSame( [ 'meta_value' => 'modern' ], $GLOBALS['_cooked_test_wpdb_updates'][0][1] );
+    }
+
+    private function trash_recipes_of( $key, $in_trash, $others = 0 ) {
+        $GLOBALS['_cooked_test_wpdb_results'] = function ( $query ) use ( $key, $in_trash, $others ) {
+            $recipes = false === strpos( $query, "'trash'" ) ? $in_trash + $others : $others;
+            return $recipes ? [ (object) [ 'template' => $key, 'recipes' => (string) $recipes ] ] : [];
+        };
+    }
+
+    public function test_a_template_of_a_recipe_in_the_trash_is_not_unused() {
+        $this->add_template( 'holiday' );
+        $this->add_template( 'summer', 901 );
+        $this->trash_recipes_of( 'holiday', 1 );
+
+        $this->assertSame( [], Templates::usage() );
+        $this->assertSame( [ 'summer' => 'Summer' ], Templates::unused() );
+
+        TemplatesScreen::process( [ 'do' => 'delete_unused', 'unused' => 'holiday,summer' ] );
+        $this->assertSame( [ 901 ], $GLOBALS['_cooked_test_deleted_posts'] );
+    }
+
+    public function test_deleting_a_template_mentions_its_recipes_in_the_trash() {
+        $this->add_template( 'holiday' );
+        $_GET['template'] = 'holiday';
+
+        $this->assertStringNotContainsString( 'name="move_to"', $this->screen() );
+
+        $this->trash_recipes_of( 'holiday', 0, 2 );
+        $screen = $this->screen();
+        $this->assertStringContainsString( 'Move its 2 recipes to', $screen );
+        $this->assertStringNotContainsString( 'in the trash', $screen );
+
+        $this->trash_recipes_of( 'holiday', 1, 2 );
+        $screen = $this->screen();
+        $this->assertStringContainsString( 'Move its 3 recipes to', $screen );
+        $this->assertStringContainsString( 'This includes 1 recipe in the trash.', $screen );
+        $this->assertStringContainsString( 'Saving changes the layout of 2 recipes.', $screen );
     }
 
     public function test_the_site_template_is_never_unused() {

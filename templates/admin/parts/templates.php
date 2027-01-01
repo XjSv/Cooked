@@ -99,18 +99,22 @@ $cooked_form_fields = function ( $action, $key ) {
                             <button type="submit" class="button cooked-templates-danger"><?php esc_html_e( 'Delete my changes', 'cooked' ); ?></button>
                         </form>
                     </details>
-                <?php elseif ( ! $cooked_built_in && ! $cooked_is_site ) : ?>
+                    <?php
+                elseif ( ! $cooked_built_in && ! $cooked_is_site ) :
+                    $cooked_to_move = Templates::usage( true )[ $cooked_key ] ?? 0;
+                    $cooked_trashed = $cooked_to_move - $cooked_recipes;
+                    ?>
                     <details>
                         <summary class="button"><?php esc_html_e( 'Delete…', 'cooked' ); ?></summary>
                         <form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
                             <?php $cooked_form_fields( 'delete', $cooked_key ); ?>
                             <p><?php esc_html_e( 'The template is deleted for good.', 'cooked' ); ?></p>
-                            <?php if ( $cooked_recipes ) : ?>
+                            <?php if ( $cooked_to_move ) : ?>
                                 <p>
                                     <label for="cooked-template-move-to">
                                         <?php
                                         /* translators: %s: number of recipes. */
-                                        echo esc_html( sprintf( _n( 'Move its %s recipe to', 'Move its %s recipes to', $cooked_recipes, 'cooked' ), number_format_i18n( $cooked_recipes ) ) );
+                                        echo esc_html( sprintf( _n( 'Move its %s recipe to', 'Move its %s recipes to', $cooked_to_move, 'cooked' ), number_format_i18n( $cooked_to_move ) ) );
                                         ?>
                                     </label>
                                     <select id="cooked-template-move-to" name="move_to">
@@ -121,6 +125,14 @@ $cooked_form_fields = function ( $action, $key ) {
                                         <?php endforeach; ?>
                                     </select>
                                 </p>
+                                <?php if ( $cooked_trashed ) : ?>
+                                    <p>
+                                        <?php
+                                        /* translators: %s: number of recipes. */
+                                        echo esc_html( sprintf( _n( 'This includes %s recipe in the trash.', 'This includes %s recipes in the trash.', $cooked_trashed, 'cooked' ), number_format_i18n( $cooked_trashed ) ) );
+                                        ?>
+                                    </p>
+                                <?php endif; ?>
                             <?php endif; ?>
                             <button type="submit" class="button cooked-templates-danger"><?php esc_html_e( 'Delete template', 'cooked' ); ?></button>
                         </form>

@@ -1770,6 +1770,20 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertSame( [ 'cp_recipe_category' => [ 'desserts' ] ], $terms( $this->list_filters( [ 'category' => 'desserts' ], [ 'cp_recipe_category' => 'unknown' ] ) ) );
     }
 
+    public function test_only_chosen_and_default_filters_are_removable() {
+        $removable = function ( $atts, $requested = [] ) {
+            $this->list_filters( $atts, $requested );
+            // The list reloads the settings once it is rendered.
+            $GLOBALS['_cooked_settings']['browse_default_cp_recipe_category'] = 5;
+
+            return array_values( array_filter( [ 'cp_recipe_category', 'cp_recipe_cuisine' ], [ 'Cooked_Recipes', 'is_removable_filter' ] ) );
+        };
+
+        $this->assertSame( [ 'cp_recipe_category' ], $removable( [] ) );
+        $this->assertSame( [], $removable( [ 'category' => 'desserts' ] ) );
+        $this->assertSame( [ 'cp_recipe_category', 'cp_recipe_cuisine' ], $removable( [ 'category' => 'desserts' ], [ 'cp_recipe_category' => 'mains', 'cp_recipe_cuisine' => 'italian' ] ) );
+    }
+
     public function test_a_list_can_be_shown_without_the_browse_defaults() {
         $this->assertSame( [], $this->list_filters( [ 'browse_defaults' => false ] ) );
     }

@@ -3456,6 +3456,17 @@ endif;
     }
 
     /**
+     * Whether a taxonomy is filtered by the visitor or the site's default, and not only by the list's own options.
+     *
+     * @since 2.0.0
+     * @param string $taxonomy Taxonomy.
+     * @return bool
+     */
+    public static function is_removable_filter( $taxonomy ) {
+        return self::is_requested_filter( $taxonomy ) || self::has_default_setting( $taxonomy );
+    }
+
+    /**
      * Renders the active taxonomy filters as removable chips.
      *
      * @param array<string, mixed> $recipe_args Recipe query arguments.

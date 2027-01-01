@@ -1824,7 +1824,7 @@ msgid "Row %1$d: Title is required"
 msgstr "Rreshti %1$d: Titulli është i domosdoshëm"
 
 #: src/Import/DeliciousRecipes.php:109
-#: src/Import/DeliciousRecipes.php:288
+#: src/Import/DeliciousRecipes.php:292
 msgid "Error importing WP Delicious recipe."
 msgstr "Gabim gjatë importimit të recetës WP Delicious."
 
@@ -2039,7 +2039,7 @@ msgid "view your recipes"
 msgstr "shihni recetat tuaja"
 
 #: src/Import/RecipeMaker.php:107
-#: src/Import/RecipeMaker.php:252
+#: src/Import/RecipeMaker.php:262
 msgid "Error importing WP Recipe Maker recipe."
 msgstr "Gabim gjatë importimit të recetës WP Recipe Maker."
 
@@ -2755,7 +2755,7 @@ msgstr "Jepni një element për rresht. Përdorni kutizat më poshtë për të s
 #. translators: %s: name of a recipe template.
 #: src/Recipe/RecipeMeta.php:774
 #: templates/admin/frame/recipe-nutrition.php:128
-#: templates/admin/parts/templates.php:229
+#: templates/admin/parts/templates.php:241
 #: assets/blocks/index.js:26
 #: assets/blocks/index.js:30
 msgid "Preview"
@@ -2848,7 +2848,7 @@ msgstr "Pakësoni racionet"
 #: src/Recipe/Recipes.php:2503
 #: src/Recipe/Recipes.php:2531
 #: src/Recipe/Recipes.php:2667
-#: src/Recipe/Seo.php:235
+#: src/Recipe/Seo.php:238
 #, php-format
 msgid "%s Serving"
 msgid_plural "%s Servings"
@@ -2972,7 +2972,7 @@ msgid "No Categories"
 msgstr "Pa kategori"
 
 #. translators: for displaying singular or plural versions depending on the number.
-#: src/Recipe/Taxonomies.php:184
+#: src/Recipe/Taxonomies.php:185
 #, php-format
 msgid "%s Recipe"
 msgid_plural "%s Recipes"
@@ -4129,7 +4129,7 @@ msgid "Screen to compare"
 msgstr "Skenë për krahasim"
 
 #: templates/admin/parts/layout-compare.php:47
-#: templates/admin/parts/templates.php:215
+#: templates/admin/parts/templates.php:227
 msgid "New"
 msgstr "E re"
 
@@ -4687,7 +4687,7 @@ msgstr "U ndal. Postime të përditësuara: %1$s nga %2$s. Mund të provoni sër
 
 #. translators: %s: name of a recipe template.
 #: src/Admin/Enqueues.php:591
-#: templates/admin/parts/templates.php:227
+#: templates/admin/parts/templates.php:239
 #: assets/blocks/index.js:26
 #: assets/blocks/index.js:30
 msgid "Edit"
@@ -4696,7 +4696,7 @@ msgstr "Përpunoni"
 #. translators: %s: title of a post.
 #. translators: %s: name of a recipe template.
 #: src/Admin/Enqueues.php:593
-#: templates/admin/parts/templates.php:227
+#: templates/admin/parts/templates.php:239
 #, php-format
 msgid "Edit %s"
 msgstr "Përpunoni %s"
@@ -5436,7 +5436,7 @@ msgid "the, a, an, your, mixture"
 msgstr "i mbetur, e mbetur, të mbetur, të mbetura"
 
 #: src/Recipe/Templates.php:94
-#: templates/admin/parts/templates.php:133
+#: templates/admin/parts/templates.php:145
 msgid "Recipe Templates"
 msgstr "Gjedhe recetash"
 
@@ -5706,7 +5706,7 @@ msgstr "Të gjitha gjedhet"
 
 #. translators: %s: name of a recipe template.
 #: templates/admin/parts/templates.php:53
-#: templates/admin/parts/templates.php:134
+#: templates/admin/parts/templates.php:146
 msgid "Add New Template"
 msgstr "Shtoni gjedhe të re"
 
@@ -5717,7 +5717,7 @@ msgid "Edit template: %s"
 msgstr "Përpunoni gjedhen: %s"
 
 #: templates/admin/parts/templates.php:57
-#: templates/admin/parts/templates.php:213
+#: templates/admin/parts/templates.php:225
 msgid "Site template"
 msgstr "Gjedhja e sajtit"
 
@@ -5761,69 +5761,69 @@ msgstr "Ndryshimet tuaja te kjo gjedhe fshihen dhe përdoret sërish skema që v
 msgid "Delete my changes"
 msgstr "Fshiji ndryshimet e mia"
 
-#: templates/admin/parts/templates.php:104
+#: templates/admin/parts/templates.php:108
 msgid "Delete…"
 msgstr "Fshije…"
 
-#: templates/admin/parts/templates.php:107
+#: templates/admin/parts/templates.php:111
 msgid "The template is deleted for good."
 msgstr "Gjedhja fshihet përgjithmonë."
 
 #. translators: %s: number of recipes.
-#: templates/admin/parts/templates.php:113
+#: templates/admin/parts/templates.php:117
 #, php-format
 msgid "Move its %s recipe to"
 msgid_plural "Move its %s recipes to"
 msgstr[0] "Kalo %s recetën e saj te"
 msgstr[1] "Kalo %s recetat e saj te"
 
-#: templates/admin/parts/templates.php:125
+#: templates/admin/parts/templates.php:137
 msgid "Delete template"
 msgstr "Fshije gjedhen"
 
-#: templates/admin/parts/templates.php:137
+#: templates/admin/parts/templates.php:149
 msgid "A template sets the order of the parts on a recipe page. Recipes follow their template unless you customize one recipe on its own."
 msgstr "Një gjedhe cakton renditjen e pjesëve në një faqe recete. Recetat ndjekin gjedhen e tyre, veç nëse përshtatni një recetë më vete."
 
-#: templates/admin/parts/templates.php:143
+#: templates/admin/parts/templates.php:155
 msgid "The other templates are kept, so you can switch back here at any time."
 msgstr "Gjedhet e tjera ruhen, ndaj mund të ktheheni tek ato këtu në çdo kohë."
 
-#: templates/admin/parts/templates.php:147
+#: templates/admin/parts/templates.php:159
 msgid "Undo"
 msgstr "Zhbëje"
 
-#: templates/admin/parts/templates.php:151
+#: templates/admin/parts/templates.php:163
 msgid "Keep it"
 msgstr "Mbaje"
 
-#: templates/admin/parts/templates.php:160
+#: templates/admin/parts/templates.php:172
 msgid "Try it on one of your recipes first. Nothing changes until you choose which recipes to switch."
 msgstr "Provojeni së pari me një nga recetat tuaja. Nuk ndryshon asgjë derisa të zgjidhni cilat receta të ndërrohen."
 
-#: templates/admin/parts/templates.php:162
+#: templates/admin/parts/templates.php:174
 msgid "Preview and switch"
 msgstr "Parashihni dhe ndërroni"
 
-#: templates/admin/parts/templates.php:165
+#: templates/admin/parts/templates.php:177
 msgid "Not now"
 msgstr "Jo tani"
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/templates.php:229
+#: templates/admin/parts/templates.php:241
 #, php-format
 msgid "Preview %s"
 msgstr "Parashihni %s"
 
 #. translators: %s: number of recipes.
-#: templates/admin/parts/templates.php:244
+#: templates/admin/parts/templates.php:256
 #, php-format
 msgid "%s recipe has its own customized layout and follows no template."
 msgid_plural "%s recipes have their own customized layout and follow no template."
 msgstr[0] "%s recetë ka skemën e vet të përshtatur dhe nuk ndjek asnjë gjedhe."
 msgstr[1] "%s receta kanë skemën e tyre të përshtatur dhe nuk ndjekin asnjë gjedhe."
 
-#: templates/admin/parts/templates.php:247
+#: templates/admin/parts/templates.php:259
 msgid "Show them"
 msgstr "Shfaqi"
 
@@ -6903,7 +6903,7 @@ msgid "Set to false to leave out the button with the full label."
 msgstr "Vëreni false për të hequr butonin me etiketën e plotë."
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/templates.php:159
+#: templates/admin/parts/templates.php:171
 #, php-format
 msgid "The new %s layout is ready"
 msgstr "Skema e re %s është gati"
@@ -6967,25 +6967,33 @@ msgid "Do both sides look the same? Then a template from Elementor's Theme Build
 msgstr "A duken njësoj të dyja anët? Atëherë faqet e recetave tuaja mund t’i kontrollojë një gjedhe nga Theme Builder i Elementor-it."
 
 #. translators: %s: number of recipe templates.
-#: templates/admin/parts/templates.php:179
+#: templates/admin/parts/templates.php:191
 #, php-format
 msgid "Delete %s unused template…"
 msgid_plural "Delete %s unused templates…"
 msgstr[0] "Fshi %s gjedhe të papërdorur…"
 msgstr[1] "Fshi %s gjedhe të papërdorura…"
 
-#: templates/admin/parts/templates.php:185
+#: templates/admin/parts/templates.php:197
 msgid "These templates are deleted for good:"
 msgstr "Këto gjedhe fshihen përgjithmonë:"
 
-#: templates/admin/parts/templates.php:191
+#: templates/admin/parts/templates.php:203
 msgid "If a shortcode or block shows a recipe with one of them, that recipe then looks the same as on its own page."
 msgstr "Nëse një kod i shkurtër ose bllok shfaq një recetë me njërën prej tyre, receta do të duket atje njësoj si në faqen e vet."
 
-#: templates/admin/parts/templates.php:193
+#: templates/admin/parts/templates.php:205
 msgid "You can no longer undo the last switch after this."
 msgstr "Pas kësaj nuk mund ta zhbëni më ndërrimin e fundit."
 
-#: templates/admin/parts/templates.php:195
+#: templates/admin/parts/templates.php:207
 msgid "Delete unused templates"
 msgstr "Fshiji gjedhet e papërdorura"
+
+#. translators: %s: number of recipes.
+#: templates/admin/parts/templates.php:132
+#, php-format
+msgid "This includes %s recipe in the trash."
+msgid_plural "This includes %s recipes in the trash."
+msgstr[0] ""
+msgstr[1] ""

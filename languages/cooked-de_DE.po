@@ -724,7 +724,7 @@ msgstr "Angehalten. Aktualisierte Beiträge: %1$s von %2$s. Du kannst es gefahrl
 
 #. translators: %s: name of a recipe template.
 #: src/Admin/Enqueues.php:591
-#: templates/admin/parts/templates.php:227
+#: templates/admin/parts/templates.php:239
 #: assets/blocks/index.js:26
 #: assets/blocks/index.js:30
 msgid "Edit"
@@ -733,7 +733,7 @@ msgstr "Bearbeiten"
 #. translators: %s: title of a post.
 #. translators: %s: name of a recipe template.
 #: src/Admin/Enqueues.php:593
-#: templates/admin/parts/templates.php:227
+#: templates/admin/parts/templates.php:239
 #, php-format
 msgid "Edit %s"
 msgstr "%s bearbeiten"
@@ -3207,7 +3207,7 @@ msgid "The recipe could not be saved."
 msgstr "Das Rezept konnte nicht gespeichert werden."
 
 #: src/Import/DeliciousRecipes.php:109
-#: src/Import/DeliciousRecipes.php:288
+#: src/Import/DeliciousRecipes.php:292
 msgid "Error importing WP Delicious recipe."
 msgstr "Fehler beim Importieren des WP-Delicious-Rezepts."
 
@@ -3514,7 +3514,7 @@ msgid "This post could not be saved."
 msgstr "Dieser Beitrag konnte nicht gespeichert werden."
 
 #: src/Import/RecipeMaker.php:107
-#: src/Import/RecipeMaker.php:252
+#: src/Import/RecipeMaker.php:262
 msgid "Error importing WP Recipe Maker recipe."
 msgstr "Fehler beim Importieren des WP-Recipe-Maker-Rezepts."
 
@@ -3720,19 +3720,19 @@ msgstr "Stangen"
 
 #: src/Measurement/Measurements.php:262
 msgid "lb"
-msgstr "lb"
+msgstr "lb (US-Pfund)"
 
 #: src/Measurement/Measurements.php:263
 msgid "lbs"
-msgstr "lb"
+msgstr "lb (US-Pfund)"
 
 #: src/Measurement/Measurements.php:264
 msgid "pound"
-msgstr "Pfund"
+msgstr "lb (US-Pfund)"
 
 #: src/Measurement/Measurements.php:265
 msgid "pounds"
-msgstr "Pfund"
+msgstr "lb (US-Pfund)"
 
 #: src/Measurement/Measurements.php:270
 #: src/Measurement/Measurements.php:272
@@ -4290,7 +4290,7 @@ msgstr "Gib einen Eintrag pro Zeile ein. Mit den Kontrollkästchen unten markier
 #. translators: %s: name of a recipe template.
 #: src/Recipe/RecipeMeta.php:774
 #: templates/admin/frame/recipe-nutrition.php:128
-#: templates/admin/parts/templates.php:229
+#: templates/admin/parts/templates.php:241
 #: assets/blocks/index.js:26
 #: assets/blocks/index.js:30
 msgid "Preview"
@@ -4397,7 +4397,7 @@ msgstr "Maßsystem"
 #: src/Recipe/Recipes.php:2503
 #: src/Recipe/Recipes.php:2531
 #: src/Recipe/Recipes.php:2667
-#: src/Recipe/Seo.php:235
+#: src/Recipe/Seo.php:238
 #, php-format
 msgid "%s Serving"
 msgid_plural "%s Servings"
@@ -4616,7 +4616,7 @@ msgid "No Categories"
 msgstr "Keine Kategorien"
 
 #. translators: for displaying singular or plural versions depending on the number.
-#: src/Recipe/Taxonomies.php:184
+#: src/Recipe/Taxonomies.php:185
 #, php-format
 msgid "%s Recipe"
 msgid_plural "%s Recipes"
@@ -4624,7 +4624,7 @@ msgstr[0] "%s Rezept"
 msgstr[1] "%s Rezepte"
 
 #: src/Recipe/Templates.php:94
-#: templates/admin/parts/templates.php:133
+#: templates/admin/parts/templates.php:145
 msgid "Recipe Templates"
 msgstr "Rezeptvorlagen"
 
@@ -5570,7 +5570,7 @@ msgid "Screen to compare"
 msgstr "Bildschirm für den Vergleich"
 
 #: templates/admin/parts/layout-compare.php:47
-#: templates/admin/parts/templates.php:215
+#: templates/admin/parts/templates.php:227
 msgid "New"
 msgstr "Neu"
 
@@ -5819,7 +5819,7 @@ msgstr "Alle Vorlagen"
 
 #. translators: %s: name of a recipe template.
 #: templates/admin/parts/templates.php:53
-#: templates/admin/parts/templates.php:134
+#: templates/admin/parts/templates.php:146
 msgid "Add New Template"
 msgstr "Neue Vorlage hinzufügen"
 
@@ -5830,7 +5830,7 @@ msgid "Edit template: %s"
 msgstr "Vorlage bearbeiten: %s"
 
 #: templates/admin/parts/templates.php:57
-#: templates/admin/parts/templates.php:213
+#: templates/admin/parts/templates.php:225
 msgid "Site template"
 msgstr "Website-Vorlage"
 
@@ -5874,75 +5874,75 @@ msgstr "Deine Änderungen an dieser Vorlage werden gelöscht, und das mitgeliefe
 msgid "Delete my changes"
 msgstr "Meine Änderungen löschen"
 
-#: templates/admin/parts/templates.php:104
+#: templates/admin/parts/templates.php:108
 msgid "Delete…"
 msgstr "Löschen …"
 
-#: templates/admin/parts/templates.php:107
+#: templates/admin/parts/templates.php:111
 msgid "The template is deleted for good."
 msgstr "Die Vorlage wird endgültig gelöscht."
 
 #. translators: %s: number of recipes.
-#: templates/admin/parts/templates.php:113
+#: templates/admin/parts/templates.php:117
 #, php-format
 msgid "Move its %s recipe to"
 msgid_plural "Move its %s recipes to"
 msgstr[0] "Ihr %s Rezept verschieben nach"
 msgstr[1] "Ihre %s Rezepte verschieben nach"
 
-#: templates/admin/parts/templates.php:125
+#: templates/admin/parts/templates.php:137
 msgid "Delete template"
 msgstr "Vorlage löschen"
 
-#: templates/admin/parts/templates.php:137
+#: templates/admin/parts/templates.php:149
 msgid "A template sets the order of the parts on a recipe page. Recipes follow their template unless you customize one recipe on its own."
 msgstr "Eine Vorlage legt die Reihenfolge der Teile auf einer Rezeptseite fest. Rezepte folgen ihrer Vorlage, außer du passt ein einzelnes Rezept an."
 
-#: templates/admin/parts/templates.php:143
+#: templates/admin/parts/templates.php:155
 msgid "The other templates are kept, so you can switch back here at any time."
 msgstr "Die anderen Vorlagen bleiben erhalten, du kannst also jederzeit hier zurückwechseln."
 
-#: templates/admin/parts/templates.php:147
+#: templates/admin/parts/templates.php:159
 msgid "Undo"
 msgstr "Rückgängig"
 
-#: templates/admin/parts/templates.php:151
+#: templates/admin/parts/templates.php:163
 msgid "Keep it"
 msgstr "Beibehalten"
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/templates.php:159
+#: templates/admin/parts/templates.php:171
 #, php-format
 msgid "The new %s layout is ready"
 msgstr "Das neue Layout „%s“ ist bereit"
 
-#: templates/admin/parts/templates.php:160
+#: templates/admin/parts/templates.php:172
 msgid "Try it on one of your recipes first. Nothing changes until you choose which recipes to switch."
 msgstr "Probiere es zuerst mit einem deiner Rezepte aus. Es ändert sich nichts, bis du auswählst, welche Rezepte wechseln sollen."
 
-#: templates/admin/parts/templates.php:162
+#: templates/admin/parts/templates.php:174
 msgid "Preview and switch"
 msgstr "Vorschau und Wechsel"
 
-#: templates/admin/parts/templates.php:165
+#: templates/admin/parts/templates.php:177
 msgid "Not now"
 msgstr "Nicht jetzt"
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/templates.php:229
+#: templates/admin/parts/templates.php:241
 #, php-format
 msgid "Preview %s"
 msgstr "Vorschau von „%s“"
 
 #. translators: %s: number of recipes.
-#: templates/admin/parts/templates.php:244
+#: templates/admin/parts/templates.php:256
 #, php-format
 msgid "%s recipe has its own customized layout and follows no template."
 msgid_plural "%s recipes have their own customized layout and follow no template."
 msgstr[0] "%s Rezept hat ein eigenes angepasstes Layout und folgt keiner Vorlage."
 msgstr[1] "%s Rezepte haben ein eigenes angepasstes Layout und folgen keiner Vorlage."
 
-#: templates/admin/parts/templates.php:247
+#: templates/admin/parts/templates.php:259
 msgid "Show them"
 msgstr "Anzeigen"
 
@@ -6967,25 +6967,33 @@ msgid "Do both sides look the same? Then a template from Elementor's Theme Build
 msgstr "Sehen beide Seiten gleich aus? Dann steuert möglicherweise eine Vorlage aus dem Theme Builder von Elementor deine Rezeptseiten."
 
 #. translators: %s: number of recipe templates.
-#: templates/admin/parts/templates.php:179
+#: templates/admin/parts/templates.php:191
 #, php-format
 msgid "Delete %s unused template…"
 msgid_plural "Delete %s unused templates…"
 msgstr[0] "%s nicht verwendete Vorlage löschen…"
 msgstr[1] "%s nicht verwendete Vorlagen löschen…"
 
-#: templates/admin/parts/templates.php:185
+#: templates/admin/parts/templates.php:197
 msgid "These templates are deleted for good:"
 msgstr "Diese Vorlagen werden endgültig gelöscht:"
 
-#: templates/admin/parts/templates.php:191
+#: templates/admin/parts/templates.php:203
 msgid "If a shortcode or block shows a recipe with one of them, that recipe then looks the same as on its own page."
 msgstr "Wenn ein Shortcode oder Block ein Rezept mit einer davon anzeigt, sieht es dort danach so aus wie auf seiner eigenen Seite."
 
-#: templates/admin/parts/templates.php:193
+#: templates/admin/parts/templates.php:205
 msgid "You can no longer undo the last switch after this."
 msgstr "Danach kannst du den letzten Wechsel nicht mehr rückgängig machen."
 
-#: templates/admin/parts/templates.php:195
+#: templates/admin/parts/templates.php:207
 msgid "Delete unused templates"
 msgstr "Nicht verwendete Vorlagen löschen"
+
+#. translators: %s: number of recipes.
+#: templates/admin/parts/templates.php:132
+#, php-format
+msgid "This includes %s recipe in the trash."
+msgid_plural "This includes %s recipes in the trash."
+msgstr[0] ""
+msgstr[1] ""

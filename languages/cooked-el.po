@@ -1731,7 +1731,7 @@ msgid "Row %1$d: Title is required"
 msgstr "Γραμμή %1$d: Ο τίτλος είναι υποχρεωτικός"
 
 #: src/Import/DeliciousRecipes.php:109
-#: src/Import/DeliciousRecipes.php:288
+#: src/Import/DeliciousRecipes.php:292
 msgid "Error importing WP Delicious recipe."
 msgstr "Σφάλμα κατά την εισαγωγή συνταγής WP Delicious."
 
@@ -1922,7 +1922,7 @@ msgid "view your recipes"
 msgstr "δείτε τις συνταγές σας"
 
 #: src/Import/RecipeMaker.php:107
-#: src/Import/RecipeMaker.php:252
+#: src/Import/RecipeMaker.php:262
 msgid "Error importing WP Recipe Maker recipe."
 msgstr "Σφάλμα κατά την εισαγωγή συνταγής WP Recipe Maker."
 
@@ -2634,7 +2634,7 @@ msgstr "Γράψτε ένα στοιχείο ανά γραμμή. Με τα πα
 #. translators: %s: name of a recipe template.
 #: src/Recipe/RecipeMeta.php:774
 #: templates/admin/frame/recipe-nutrition.php:128
-#: templates/admin/parts/templates.php:229
+#: templates/admin/parts/templates.php:241
 #: assets/blocks/index.js:26
 #: assets/blocks/index.js:30
 msgid "Preview"
@@ -2707,7 +2707,7 @@ msgstr "Σύστημα μέτρησης"
 #: src/Recipe/Recipes.php:2503
 #: src/Recipe/Recipes.php:2531
 #: src/Recipe/Recipes.php:2667
-#: src/Recipe/Seo.php:235
+#: src/Recipe/Seo.php:238
 #, php-format
 msgid "%s Serving"
 msgid_plural "%s Servings"
@@ -2827,7 +2827,7 @@ msgid "No Categories"
 msgstr "Καμία κατηγορία"
 
 #. translators: for displaying singular or plural versions depending on the number.
-#: src/Recipe/Taxonomies.php:184
+#: src/Recipe/Taxonomies.php:185
 #, php-format
 msgid "%s Recipe"
 msgid_plural "%s Recipes"
@@ -3973,7 +3973,7 @@ msgid "Classic"
 msgstr "Κλασική"
 
 #: templates/admin/parts/layout-compare.php:47
-#: templates/admin/parts/templates.php:215
+#: templates/admin/parts/templates.php:227
 msgid "New"
 msgstr "Νέα"
 
@@ -4687,7 +4687,7 @@ msgstr "Διακόπηκε. Άρθρα που ενημερώθηκαν: %1$s α�
 
 #. translators: %s: name of a recipe template.
 #: src/Admin/Enqueues.php:591
-#: templates/admin/parts/templates.php:227
+#: templates/admin/parts/templates.php:239
 #: assets/blocks/index.js:26
 #: assets/blocks/index.js:30
 msgid "Edit"
@@ -4696,7 +4696,7 @@ msgstr "Επεξεργασία"
 #. translators: %s: title of a post.
 #. translators: %s: name of a recipe template.
 #: src/Admin/Enqueues.php:593
-#: templates/admin/parts/templates.php:227
+#: templates/admin/parts/templates.php:239
 #, php-format
 msgid "Edit %s"
 msgstr "Επεξεργασία: %s"
@@ -5436,7 +5436,7 @@ msgid "the, a, an, your, mixture"
 msgstr "που περίσσεψε, που έμεινε, που απέμεινε"
 
 #: src/Recipe/Templates.php:94
-#: templates/admin/parts/templates.php:133
+#: templates/admin/parts/templates.php:145
 msgid "Recipe Templates"
 msgstr "Πρότυπα συνταγών"
 
@@ -5706,7 +5706,7 @@ msgstr "Όλα τα πρότυπα"
 
 #. translators: %s: name of a recipe template.
 #: templates/admin/parts/templates.php:53
-#: templates/admin/parts/templates.php:134
+#: templates/admin/parts/templates.php:146
 msgid "Add New Template"
 msgstr "Προσθήκη νέου προτύπου"
 
@@ -5717,7 +5717,7 @@ msgid "Edit template: %s"
 msgstr "Επεξεργασία προτύπου: %s"
 
 #: templates/admin/parts/templates.php:57
-#: templates/admin/parts/templates.php:213
+#: templates/admin/parts/templates.php:225
 msgid "Site template"
 msgstr "Πρότυπο ιστότοπου"
 
@@ -5761,69 +5761,69 @@ msgstr "Οι αλλαγές σας σε αυτό το πρότυπο διαγρ�
 msgid "Delete my changes"
 msgstr "Διαγραφή των αλλαγών μου"
 
-#: templates/admin/parts/templates.php:104
+#: templates/admin/parts/templates.php:108
 msgid "Delete…"
 msgstr "Διαγραφή…"
 
-#: templates/admin/parts/templates.php:107
+#: templates/admin/parts/templates.php:111
 msgid "The template is deleted for good."
 msgstr "Το πρότυπο διαγράφεται οριστικά."
 
 #. translators: %s: number of recipes.
-#: templates/admin/parts/templates.php:113
+#: templates/admin/parts/templates.php:117
 #, php-format
 msgid "Move its %s recipe to"
 msgid_plural "Move its %s recipes to"
 msgstr[0] "Μετακίνηση της %s συνταγής του σε"
 msgstr[1] "Μετακίνηση των %s συνταγών του σε"
 
-#: templates/admin/parts/templates.php:125
+#: templates/admin/parts/templates.php:137
 msgid "Delete template"
 msgstr "Διαγραφή προτύπου"
 
-#: templates/admin/parts/templates.php:137
+#: templates/admin/parts/templates.php:149
 msgid "A template sets the order of the parts on a recipe page. Recipes follow their template unless you customize one recipe on its own."
 msgstr "Ένα πρότυπο ορίζει τη σειρά των μερών σε μια σελίδα συνταγής. Οι συνταγές ακολουθούν το πρότυπό τους, εκτός αν προσαρμόσετε κάποια ξεχωριστά."
 
-#: templates/admin/parts/templates.php:143
+#: templates/admin/parts/templates.php:155
 msgid "The other templates are kept, so you can switch back here at any time."
 msgstr "Τα άλλα πρότυπα διατηρούνται, οπότε μπορείτε να επιστρέψετε σε αυτά από εδώ οποιαδήποτε στιγμή."
 
-#: templates/admin/parts/templates.php:147
+#: templates/admin/parts/templates.php:159
 msgid "Undo"
 msgstr "Αναίρεση"
 
-#: templates/admin/parts/templates.php:151
+#: templates/admin/parts/templates.php:163
 msgid "Keep it"
 msgstr "Διατήρηση"
 
-#: templates/admin/parts/templates.php:160
+#: templates/admin/parts/templates.php:172
 msgid "Try it on one of your recipes first. Nothing changes until you choose which recipes to switch."
 msgstr "Δοκιμάστε την πρώτα σε μία από τις συνταγές σας. Τίποτα δεν αλλάζει μέχρι να επιλέξετε ποιες συνταγές θα αλλάξουν."
 
-#: templates/admin/parts/templates.php:162
+#: templates/admin/parts/templates.php:174
 msgid "Preview and switch"
 msgstr "Προεπισκόπηση και αλλαγή"
 
-#: templates/admin/parts/templates.php:165
+#: templates/admin/parts/templates.php:177
 msgid "Not now"
 msgstr "Όχι τώρα"
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/templates.php:229
+#: templates/admin/parts/templates.php:241
 #, php-format
 msgid "Preview %s"
 msgstr "Προεπισκόπηση: %s"
 
 #. translators: %s: number of recipes.
-#: templates/admin/parts/templates.php:244
+#: templates/admin/parts/templates.php:256
 #, php-format
 msgid "%s recipe has its own customized layout and follows no template."
 msgid_plural "%s recipes have their own customized layout and follow no template."
 msgstr[0] "%s συνταγή έχει δική της προσαρμοσμένη διάταξη και δεν ακολουθεί κανένα πρότυπο."
 msgstr[1] "%s συνταγές έχουν δική τους προσαρμοσμένη διάταξη και δεν ακολουθούν κανένα πρότυπο."
 
-#: templates/admin/parts/templates.php:247
+#: templates/admin/parts/templates.php:259
 msgid "Show them"
 msgstr "Εμφάνισή τους"
 
@@ -6903,7 +6903,7 @@ msgid "Set to false to leave out the button with the full label."
 msgstr "Ορίστε false για να αφαιρέσετε το κουμπί με την πλήρη ετικέτα."
 
 #. translators: %s: name of a recipe template.
-#: templates/admin/parts/templates.php:159
+#: templates/admin/parts/templates.php:171
 #, php-format
 msgid "The new %s layout is ready"
 msgstr "Η νέα διάταξη %s είναι έτοιμη"
@@ -6967,25 +6967,33 @@ msgid "Do both sides look the same? Then a template from Elementor's Theme Build
 msgstr "Φαίνονται ίδιες και οι δύο πλευρές; Τότε ίσως ένα πρότυπο από το Theme Builder του Elementor ελέγχει τις σελίδες των συνταγών σας."
 
 #. translators: %s: number of recipe templates.
-#: templates/admin/parts/templates.php:179
+#: templates/admin/parts/templates.php:191
 #, php-format
 msgid "Delete %s unused template…"
 msgid_plural "Delete %s unused templates…"
 msgstr[0] "Διαγραφή %s προτύπου που δεν χρησιμοποιείται…"
 msgstr[1] "Διαγραφή %s προτύπων που δεν χρησιμοποιούνται…"
 
-#: templates/admin/parts/templates.php:185
+#: templates/admin/parts/templates.php:197
 msgid "These templates are deleted for good:"
 msgstr "Αυτά τα πρότυπα διαγράφονται οριστικά:"
 
-#: templates/admin/parts/templates.php:191
+#: templates/admin/parts/templates.php:203
 msgid "If a shortcode or block shows a recipe with one of them, that recipe then looks the same as on its own page."
 msgstr "Αν ένα shortcode ή μπλοκ εμφανίζει μια συνταγή με ένα από αυτά, η συνταγή θα φαίνεται πλέον εκεί όπως στη δική της σελίδα."
 
-#: templates/admin/parts/templates.php:193
+#: templates/admin/parts/templates.php:205
 msgid "You can no longer undo the last switch after this."
 msgstr "Μετά από αυτό δεν θα μπορείτε πλέον να αναιρέσετε την τελευταία αλλαγή."
 
-#: templates/admin/parts/templates.php:195
+#: templates/admin/parts/templates.php:207
 msgid "Delete unused templates"
 msgstr "Διαγραφή προτύπων που δεν χρησιμοποιούνται"
+
+#. translators: %s: number of recipes.
+#: templates/admin/parts/templates.php:132
+#, php-format
+msgid "This includes %s recipe in the trash."
+msgid_plural "This includes %s recipes in the trash."
+msgstr[0] ""
+msgstr[1] ""

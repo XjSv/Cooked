@@ -1129,4 +1129,25 @@ class ShortcodesFiltersTest extends FilterTestCase {
         ];
         $this->assertSame( '', $this->shortcodes->cooked_gallery_shortcode( [] ) );
     }
+
+    public function test_category_card_can_hide_the_recipe_count() {
+        $GLOBALS['_cooked_test_terms'] = [
+            (object) [
+                'term_id'  => 3,
+                'name'     => 'Dinner',
+                'slug'     => 'dinner',
+                'taxonomy' => 'cp_recipe_category',
+                'parent'   => 0,
+            ],
+        ];
+
+        $hidden = $this->shortcodes->cooked_recipe_card_shortcode( [ 'category' => '3', 'hide_total' => 'true' ] );
+        $shown  = $this->shortcodes->cooked_recipe_card_shortcode( [ 'category' => '3', 'hide_total' => 'false' ] );
+
+        $this->assertStringContainsString( 'Dinner', $hidden );
+        $this->assertStringNotContainsString( 'cooked-recipe-card-author', $hidden );
+        $this->assertStringNotContainsString( 'cooked-recipe-card-sep', $hidden );
+        $this->assertStringContainsString( 'cooked-recipe-card-sep', $shown );
+        $this->assertMatchesRegularExpression( '/cooked-recipe-card-author">\d+ Recipe/', $shown );
+    }
 }

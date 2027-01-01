@@ -177,12 +177,14 @@ endif;
 
                     echo '<span class="cooked-recipe-card-title">' . wp_kses_post( $term_name ) . '</span>';
 
-                    echo '<span class="cooked-recipe-card-sep"></span>';
+			if ( ! $hide_total ) :
+				echo '<span class="cooked-recipe-card-sep"></span>';
 
-                    echo '<span class="cooked-recipe-card-author">';
-                        /* translators: for displaying singular or plural versions depending on the number. */
-                        echo esc_html( sprintf( _n( '%s Recipe', '%s Recipes', $total_recipes, 'cooked' ), number_format( $total_recipes, 0 ) ) );
-                    echo '</span>';
+				echo '<span class="cooked-recipe-card-author">';
+					/* translators: for displaying singular or plural versions depending on the number. */
+					echo esc_html( sprintf( _n( '%s Recipe', '%s Recipes', $total_recipes, 'cooked' ), number_format( $total_recipes, 0 ) ) );
+				echo '</span>';
+			endif;
 
                 echo '</span>';
 

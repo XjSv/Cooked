@@ -138,6 +138,20 @@ test.describe('Browse page with several forms or lists', () => {
     await expect(lists.nth(1).locator('.cooked-filter-chip')).toHaveCount(0);
   });
 
+  test('a search announces all matching recipes, not only the ones on the page', async ({ page }) => {
+    const pageId = createPage('E2E One Per Page', '[cooked-browse show="1"]');
+    created.push(pageId);
+    const seeded = wpCliArgs(['post', 'list', '--post_type=cp_recipe', '--post_status=publish', '--field=post_title'])
+      .split('\n').filter((title) => title.startsWith('E2E Seed'));
+    await page.goto(`/?page_id=${pageId}`, { waitUntil: 'networkidle' });
+    const results = page.locator('[data-cooked-results]');
+
+    await browseForms(page).locator('.cooked-browse-search').fill('E2E Seed');
+    await expect(results).toHaveAttribute('data-cooked-recipe-total', String(seeded.length));
+    await expect(results).toHaveAttribute('data-cooked-recipe-count', '1');
+    await expect(browseForms(page).locator('.cooked-browse-status')).toHaveText(`${seeded.length} recipes found.`);
+  });
+
   test('a header search follows only the list it filters', async ({ page }) => {
     const content = wpCliArgs(['post', 'get', browsePageId, '--field=post_content']);
     wpCliArgs(['post', 'update', browsePageId, `--post_content=${HEADER_SEARCH}\n\n[cooked-browse]\n\n[cooked-browse]`]);

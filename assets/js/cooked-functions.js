@@ -575,7 +575,12 @@ var cooked_loading = false;
             }
 
             function cookedAnnounceResults(form, results) {
-                var count = parseInt(results.getAttribute('data-cooked-recipe-count'), 10);
+                var count = parseInt(results.getAttribute('data-cooked-recipe-total'), 10);
+
+                // A theme's own list template may not print the total.
+                if (isNaN(count)) {
+                    count = parseInt(results.getAttribute('data-cooked-recipe-count'), 10);
+                }
 
                 if (isNaN(count)) {
                     count = results.querySelectorAll('.cooked-recipe').length;

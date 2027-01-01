@@ -133,6 +133,37 @@ class TemplateFiltersTest extends FilterTestCase {
         $this->assertStringContainsString( 'cooked-recipe-sentinel', $html );
     }
 
+    public function test_recipe_list_prints_the_count_of_the_page_and_the_total() {
+        $this->seed_recipe();
+        $query              = new WP_Query();
+        $query->found_posts = 30;
+        $recipe             = [ 'id' => 1, 'title' => 'Test Recipe' ];
+
+        $this->assertStringContainsString( 'data-cooked-recipe-count="2" data-cooked-recipe-total="30"', $this->recipe_list_html( [ $recipe, $recipe, 'raw' => $query ] ) );
+        $this->assertStringContainsString( 'data-cooked-recipe-count="2" data-cooked-recipe-total="2"', $this->recipe_list_html( [ $recipe, $recipe ] ) );
+        $this->assertStringContainsString( 'data-cooked-recipe-count="0" data-cooked-recipe-total="0"', $this->recipe_list_html( null ) );
+    }
+
+    private function recipe_list_html( $recipes ) {
+        $GLOBALS['recipes']             = $recipes;
+        $GLOBALS['recipe_args']         = [];
+        $GLOBALS['current_recipe_page'] = 1;
+        $GLOBALS['list_id_counter']     = 0;
+        $GLOBALS['atts']                = $this->list_view_atts(
+            [
+                'search'     => false,
+                'pagination' => false,
+                'layout'     => 'grid',
+            ]
+        );
+
+        return $this->capture_output(
+            function () {
+                include COOKED_DIR . 'templates/front/recipe-list.php';
+            }
+        );
+    }
+
     public function test_cooked_single_recipe_classes_appear_on_card() {
         $this->seed_recipe();
         $GLOBALS['recipe_classes'] = false;

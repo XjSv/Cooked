@@ -97,7 +97,10 @@ else :
         endforeach;
     endif;
 
-    echo '<div class="cooked-recipe-results" data-cooked-results data-cooked-recipe-count="' . esc_attr( $cooked_recipe_count ) . '">';
+    // All matching recipes, not only the ones on this page.
+    $cooked_recipe_total = isset( $recipes['raw'] ) ? (int) $recipes['raw']->found_posts : $cooked_recipe_count;
+
+    echo '<div class="cooked-recipe-results" data-cooked-results data-cooked-recipe-count="' . esc_attr( $cooked_recipe_count ) . '" data-cooked-recipe-total="' . esc_attr( $cooked_recipe_total ) . '">';
 
     echo \Cooked_Recipes::filter_chips( $recipe_args, $atts ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped while the chips are built.
 

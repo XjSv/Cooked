@@ -138,6 +138,24 @@ test.describe('Bulk Add ingredients preview', () => {
     await expect(rows.nth(3).locator('.cooked-bulk-add-parsed-amount')).toHaveValue('1');
   });
 
+  test('the unit is shown by its name and can be changed', async ({ adminContext }) => {
+    const page = await adminContext.newPage();
+    const { paste, answer } = await openWithHeldParses(page);
+    const units = page.locator('.cooked-bulk-add-parsed-unit');
+    const added = page.locator('#cooked-ingredients-builder select[data-ingredient-part="measurement"]');
+
+    await paste(['2 cups flour', '3 cups sugar', '1 egg']);
+    await answer(0);
+    await expect(units.nth(0)).toHaveValue('cup');
+    await expect(units.nth(0).locator('option:checked')).toHaveText('cups');
+    await expect(units.nth(2)).toHaveValue('');
+    await units.nth(1).selectOption('tbsp');
+    await page.locator('.cooked-bulk-add-submit').click();
+
+    const values = await added.evaluateAll((selects) => selects.map((select) => (select as HTMLSelectElement).value));
+    expect(values.slice(-3)).toEqual(['cup', 'tbsp', '']);
+  });
+
   test('the ingredients can be added only once they are parsed', async ({ adminContext }) => {
     const page = await adminContext.newPage();
     const { paste, answer } = await openWithHeldParses(page);

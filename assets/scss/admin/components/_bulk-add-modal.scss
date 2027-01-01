@@ -280,6 +280,13 @@
     font-size: 13px;
 }
 
+// Selects in the recipe box lose their arrow, which a wrapper draws instead.
+#cooked_recipe_settings .cooked-bulk-add-parsed-unit {
+    appearance: auto;
+    padding: 0 4px 0 6px;
+    font-size: 13px;
+}
+
 .cooked-bulk-add-parsed-name {
     flex: 1;
     border: 1px solid #ddd;

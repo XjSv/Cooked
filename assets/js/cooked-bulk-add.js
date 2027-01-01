@@ -190,6 +190,8 @@ function cooked_init_bulk_add($) {
             );
         }
 
+        var $unitOptions = $('#cooked-ingredients-builder').parent().find('.cooked-ingredient-template [data-ingredient-part="measurement"] option');
+
         for (var i = 0; i < lines.length; i++) {
             var $row = reusePreviewRow(rows, lines[i], i);
             if ($row) {
@@ -203,7 +205,7 @@ function cooked_init_bulk_add($) {
             var $lineInput = $('<input type="text" class="cooked-bulk-add-preview-text" data-index="' + i + '" />').val(lines[i]);
             $headingWrap.append($headingLbl).append($lineInput);
             var $amt = $('<input type="text" class="cooked-bulk-add-parsed-amount" data-index="' + i + '" />');
-            var $unit = $('<input type="text" class="cooked-bulk-add-parsed-unit" data-index="' + i + '" />');
+            var $unit = $('<select class="cooked-bulk-add-parsed-unit" data-index="' + i + '"></select>').append($unitOptions.clone());
             var $name = $('<input type="text" class="cooked-bulk-add-parsed-name" data-index="' + i + '" />').val(lines[i]);
             $row.append($cb).append($headingWrap).append($amt).append($unit).append($name);
             $previewList.append($row);
@@ -337,7 +339,7 @@ function cooked_init_bulk_add($) {
                     items.push({
                         heading: false,
                         amount: $row.find('.cooked-bulk-add-parsed-amount').val().trim(),
-                        measurement: $row.find('.cooked-bulk-add-parsed-unit').val().trim(),
+                        measurement: $row.find('.cooked-bulk-add-parsed-unit').val() || '',
                         name: $row.find('.cooked-bulk-add-parsed-name').val().trim() || text
                     });
                 }

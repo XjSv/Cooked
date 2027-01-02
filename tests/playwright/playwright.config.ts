@@ -18,6 +18,7 @@ export default defineConfig({
   testDir: './tests',
   outputDir: path.join(__dirname, 'test-results'),
   globalSetup: require.resolve('./global-setup.ts'),
+  globalTeardown: require.resolve('./global-teardown.ts'),
   fullyParallel: false,
   forbidOnly: true,
   retries: process.env.CI ? 1 : 0,

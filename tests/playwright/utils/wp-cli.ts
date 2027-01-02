@@ -10,11 +10,26 @@ export function isDdev(): boolean {
 }
 
 /**
+ * Notes what WP-CLI creates during a run, so the global teardown deletes exactly that. It does
+ * nothing when site-state.ts has not saved the site's state. No single quotes: wpCli() adds them.
+ */
+const TRACK_CREATED = `--exec=${[
+  '$e2e = function ( $type, $item ) { $state = get_option( "e2e_site_state" ); if ( $state ) { $state["created"][ $type ][] = $item; update_option( "e2e_site_state", $state, false ); } };',
+  'WP_CLI::add_wp_hook( "wp_insert_post", function ( $id, $post, $update ) use ( $e2e ) { if ( ! $update ) { $e2e( "posts", $id ); } }, 10, 3 );',
+  'WP_CLI::add_wp_hook( "add_attachment", function ( $id ) use ( $e2e ) { $e2e( "posts", $id ); } );',
+  'WP_CLI::add_wp_hook( "created_term", function ( $id, $tt_id, $taxonomy ) use ( $e2e ) { $e2e( "terms", [ $id, $taxonomy ] ); }, 10, 3 );',
+  'WP_CLI::add_wp_hook( "woocommerce_attribute_added", function ( $id ) use ( $e2e ) { $e2e( "attributes", $id ); } );',
+  'WP_CLI::add_wp_hook( "user_register", function ( $id ) use ( $e2e ) { $e2e( "users", $id ); } );',
+  'WP_CLI::add_wp_hook( "activated_plugin", function ( $plugin ) use ( $e2e ) { $e2e( "plugins", $plugin ); } );',
+].join(' ')}`;
+
+/**
  * Run WP-CLI. `cmd` includes the `wp` binary, e.g. `wp post list ...`.
  * Inside DDEV, `wp` is on PATH. Otherwise wp-env is used from the plugin root.
  */
 export function wpCli(cmd: string): string {
-  const command = isDdev() ? cmd : `bunx wp-env run cli ${cmd}`;
+  const tracked = cmd.replace(/^wp /, () => `wp '${TRACK_CREATED}' `);
+  const command = isDdev() ? tracked : `bunx wp-env run cli ${tracked}`;
   return execSync(command, {
     encoding: 'utf8',
     stdio: 'pipe',
@@ -28,7 +43,7 @@ export function wpCli(cmd: string): string {
  */
 export function wpCliArgs(args: string[]): string {
   if (isDdev()) {
-    return execFileSync('wp', args, {
+    return execFileSync('wp', [TRACK_CREATED, ...args], {
       encoding: 'utf8',
       stdio: 'pipe',
       cwd: WP_ROOT,
@@ -36,7 +51,7 @@ export function wpCliArgs(args: string[]): string {
   }
 
   // No shell, so PHP passed to `wp eval` keeps its $variables.
-  return execFileSync('bunx', ['wp-env', 'run', 'cli', 'wp', ...args], {
+  return execFileSync('bunx', ['wp-env', 'run', 'cli', 'wp', TRACK_CREATED, ...args], {
     encoding: 'utf8',
     stdio: 'pipe',
     cwd: PLUGIN_ROOT,

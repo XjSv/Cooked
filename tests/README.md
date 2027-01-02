@@ -21,7 +21,8 @@ tests/
 │   └── .cache/              PHPUnit result cache (ignored)
 └── playwright/              Playwright against wp-env or DDEV
     ├── playwright.config.ts
-    ├── global-setup.ts      creates the test users before the run
+    ├── global-setup.ts      creates the test users and seed content before the run
+    ├── global-teardown.ts   deletes what the run created and restores the site
     ├── reporters/           accessibility HTML/JSON reporter
     ├── tests/
     │   ├── admin/           settings, recipes, CSV import, bulk add
@@ -76,6 +77,18 @@ bun run test:e2e:report
 The Playwright suite is intentionally serial because the admin tests change
 settings and import data that later tests depend on. Keep tests that mutate
 shared state in the same `test.describe.configure({ mode: 'serial' })` block.
+
+`playwright/global-teardown.ts` puts the site back after each run, through `playwright/utils/site-state.ts`
+and `site-state.php`:
+
+- It deletes what the run created: everything made with `wpCli()` or `wpCliArgs()`, and all posts the
+  `e2e_*` accounts made in the browser. Content that was there before is never deleted.
+- It restores the Cooked options, the test accounts and the seed's pages to their earlier values.
+
+Specs still clean up after themselves. That matters most for what a guest or a newly registered user
+creates in the browser, because the teardown does not see it. After a killed run, the next run does
+the cleanup, and keeps settings and pages that were edited in between. `site-state.php` is the
+same file in Cooked and Cooked Pro.
 
 ## Future work
 

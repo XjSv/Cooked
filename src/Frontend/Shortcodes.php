@@ -1611,18 +1611,13 @@ class Shortcodes {
         if ( ! empty( $_cooked_settings['recipe_info_display_options'] ) && in_array( 'timing_total', $_cooked_settings['recipe_info_display_options'], true ) ) {
             $total_time = isset( $recipe['total_time'] ) ? \Cooked_Measurements::normalize_minutes( $recipe['total_time'] ) : 0;
 
-            if ( $total_time ) {
-                echo '<span class="cooked-total-time cooked-time"><span class="cooked-time-icon"><i class="cooked-icon cooked-icon-clock"></i></span><strong class="cooked-meta-title">' . esc_html__( 'Total Time', 'cooked' ) . '</strong>' . wp_kses_post( (string) \Cooked_Measurements::time_format( $total_time ) ) . '</span>';
-            } else {
-                $prep_time = isset( $recipe['prep_time'] ) ? \Cooked_Measurements::normalize_minutes( $recipe['prep_time'] ) : 0;
-                $cook_time = isset( $recipe['cook_time'] ) ? \Cooked_Measurements::normalize_minutes( $recipe['cook_time'] ) : 0;
-                $rest_time = isset( $recipe['rest_time'] ) ? \Cooked_Measurements::normalize_minutes( $recipe['rest_time'] ) : 0;
-
-                if ( $prep_time && $cook_time ) {
-                    $total_time = $prep_time + $rest_time + $cook_time;
-                    echo $total_time ? '<span class="cooked-total-time cooked-time"><span class="cooked-time-icon"><i class="cooked-icon cooked-icon-clock"></i></span><strong class="cooked-meta-title">' . esc_html__( 'Total Time', 'cooked' ) . '</strong>' . wp_kses_post( (string) \Cooked_Measurements::time_format( $total_time ) ) . '</span>' : '';
+            if ( ! $total_time ) {
+                foreach ( [ 'prep_time', 'rest_time', 'cook_time' ] as $part ) {
+                    $total_time += isset( $recipe[ $part ] ) ? \Cooked_Measurements::normalize_minutes( $recipe[ $part ] ) : 0;
                 }
             }
+
+            echo $total_time ? '<span class="cooked-total-time cooked-time"><span class="cooked-time-icon"><i class="cooked-icon cooked-icon-clock"></i></span><strong class="cooked-meta-title">' . esc_html__( 'Total Time', 'cooked' ) . '</strong>' . wp_kses_post( (string) \Cooked_Measurements::time_format( $total_time ) ) . '</span>' : '';
         }
     }
 

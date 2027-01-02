@@ -1068,6 +1068,41 @@ class ShortcodesFiltersTest extends FilterTestCase {
         $this->assertStringContainsString( '50 mins', $html );
     }
 
+    /**
+     * @dataProvider single_time_fields
+     */
+    public function test_cooked_info_total_time_fallback_needs_only_one_time( $field ) {
+        $GLOBALS['_cooked_settings']['recipe_info_display_options'] = [ 'timing_total' ];
+
+        $html = $this->capture_output(
+            function () use ( $field ) {
+                Cooked_Shortcodes::cooked_info_total_time( [
+                    'total_time' => '',
+                    $field       => 25,
+                ] );
+            }
+        );
+
+        $this->assertStringContainsString( 'cooked-total-time', $html );
+        $this->assertStringContainsString( '25 mins', $html );
+    }
+
+    public static function single_time_fields() {
+        return [ [ 'prep_time' ], [ 'rest_time' ], [ 'cook_time' ] ];
+    }
+
+    public function test_cooked_info_total_time_hidden_without_times() {
+        $GLOBALS['_cooked_settings']['recipe_info_display_options'] = [ 'timing_total' ];
+
+        $html = $this->capture_output(
+            function () {
+                Cooked_Shortcodes::cooked_info_total_time( [ 'total_time' => '' ] );
+            }
+        );
+
+        $this->assertSame( '', $html );
+    }
+
     public function test_cooked_info_default_set_renders_difficulty() {
         $GLOBALS['recipe_settings']['difficulty_level'] = 2;
 

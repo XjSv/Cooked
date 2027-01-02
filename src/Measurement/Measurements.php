@@ -325,6 +325,13 @@ class Measurements {
 					'plural'        => __( 'cloves', 'cooked' ),
 					'variations'    => [ 'clove', 'cloves' ],
 				],
+				'bunch'   => [
+					'singular_abbr' => __( 'bunch', 'cooked' ),
+					'plural_abbr'   => __( 'bunches', 'cooked' ),
+					'singular'      => __( 'bunch', 'cooked' ),
+					'plural'        => __( 'bunches', 'cooked' ),
+					'variations'    => [ 'bunch', 'bunches' ],
+				],
 				'jar'     => [
 					'singular_abbr' => __( 'jar', 'cooked' ),
 					'plural_abbr'   => __( 'jars', 'cooked' ),

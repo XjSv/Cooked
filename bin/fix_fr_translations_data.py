@@ -60,6 +60,8 @@ CORE_SINGULAR = {
     'Drizzle': 'Filet',
     'clove': 'gousse',
     'cloves': 'gousses',
+    'bunch': 'botte',
+    'bunches': 'bottes',
     'jar': 'pot',
     'jars': 'pots',
     'can': 'boîte',

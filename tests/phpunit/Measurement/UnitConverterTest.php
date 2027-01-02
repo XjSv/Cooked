@@ -75,7 +75,7 @@ class UnitConverterTest extends TestCase {
     }
 
     public function test_neutral_units_return_null() {
-        $neutral_units = [ 'stick', 'dash', 'drop', 'pinch', 'drizzle', 'clove', 'jar', 'can' ];
+        $neutral_units = [ 'stick', 'dash', 'drop', 'pinch', 'drizzle', 'clove', 'bunch', 'jar', 'can' ];
         foreach ( $neutral_units as $unit ) {
             $this->assertNull( UnitConverter::convert( 1, $unit, 'ml' ) );
             $this->assertNull( UnitConverter::get_target_unit( $unit ) );

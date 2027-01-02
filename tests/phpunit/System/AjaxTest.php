@@ -249,15 +249,15 @@ class AjaxTest extends TestCase {
     public function test_bulk_ingredients_find_a_unit_before_punctuation() {
         $GLOBALS['_cooked_test_logged_in'] = true;
         $GLOBALS['_cooked_test_json']      = [];
-        $_POST = [ 'nonce' => 'x', 'lines' => [ '2 cups, flour', '3 tbsp., sugar', '1 cup: milk', '2 cups , rice', '2 cloves, minced', '2 cloves garlic', '2 cups,' ] ];
+        $_POST = [ 'nonce' => 'x', 'lines' => [ '2 cups, flour', '3 tbsp., sugar', '1 cup: milk', '2 cups , rice', '2 cloves, minced', '2 cloves garlic', '1 bunch, chopped', '2 bunches parsley', '2 cups,' ] ];
 
         ( new ReflectionClass( Cooked_Ajax::class ) )->newInstanceWithoutConstructor()->parse_bulk_ingredients();
         $parsed = $GLOBALS['_cooked_test_json'][0]['data']['parsed'];
         $_POST  = [];
         unset( $GLOBALS['_cooked_test_json'] );
 
-        $this->assertSame( [ 'cup', 'tbsp', 'cup', 'cup', '', 'clove', '' ], array_column( $parsed, 'measurement' ) );
-        $this->assertSame( [ 'flour', 'sugar', 'milk', 'rice', 'cloves, minced', 'garlic', '2 cups,' ], array_column( $parsed, 'name' ) );
+        $this->assertSame( [ 'cup', 'tbsp', 'cup', 'cup', '', 'clove', '', 'bunch', '' ], array_column( $parsed, 'measurement' ) );
+        $this->assertSame( [ 'flour', 'sugar', 'milk', 'rice', 'cloves, minced', 'garlic', 'bunch, chopped', 'parsley', '2 cups,' ], array_column( $parsed, 'name' ) );
     }
 
     public function test_csv_import_continues_after_a_row_throws_and_deletes_the_file() {

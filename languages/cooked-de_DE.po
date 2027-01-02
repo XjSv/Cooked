@@ -1510,7 +1510,7 @@ msgstr "Alle Rezepte"
 
 #: src/Admin/Menus.php:161
 #: src/Admin/Menus.php:233
-#: src/Admin/SetupWizard.php:626
+#: src/Admin/SetupWizard.php:654
 #: src/Admin/TemplatesScreen.php:207
 #: src/System/Telemetry.php:332
 msgid "You do not have sufficient permissions to access this page."
@@ -1723,7 +1723,7 @@ msgid "Difficulty Level"
 msgstr "Schwierigkeitsgrad"
 
 #: src/Admin/Settings.php:902
-#: src/Measurement/Measurements.php:387
+#: src/Measurement/Measurements.php:394
 #: src/Recipe/Recipes.php:2525
 #: src/Recipe/Recipes.php:2608
 #: src/Recipe/Recipes.php:2654
@@ -2266,37 +2266,37 @@ msgstr "Fertigstellen"
 msgid "Cooked is ready. Here is what you can do next."
 msgstr "Cooked ist bereit. Das kannst du als Nächstes tun."
 
-#: src/Admin/SetupWizard.php:520
+#: src/Admin/SetupWizard.php:548
 msgid "Choose a page, or skip this step."
 msgstr "Wähle eine Seite aus oder überspringe diesen Schritt."
 
-#: src/Admin/SetupWizard.php:551
+#: src/Admin/SetupWizard.php:579
 msgid "That template no longer exists. Choose another one."
 msgstr "Diese Vorlage existiert nicht mehr. Wähle eine andere aus."
 
-#: src/Admin/SetupWizard.php:668
+#: src/Admin/SetupWizard.php:696
 msgid "Setup"
 msgstr "Einrichtung"
 
 #. translators: 1: number of the step, 2: number of steps, 3: name of the step
-#: src/Admin/SetupWizard.php:726
+#: src/Admin/SetupWizard.php:754
 #, php-format
 msgid "Step %1$d of %2$d: %3$s"
 msgstr "Schritt %1$d von %2$d: %3$s"
 
-#: src/Admin/SetupWizard.php:748
+#: src/Admin/SetupWizard.php:776
 msgid "Finish setting up Cooked"
 msgstr "Einrichtung von Cooked abschließen"
 
-#: src/Admin/SetupWizard.php:749
+#: src/Admin/SetupWizard.php:777
 msgid "A few short steps get your recipe pages ready."
 msgstr "Ein paar kurze Schritte machen deine Rezeptseiten startklar."
 
-#: src/Admin/SetupWizard.php:751
+#: src/Admin/SetupWizard.php:779
 msgid "Dismiss"
 msgstr "Ausblenden"
 
-#: src/Admin/SetupWizard.php:752
+#: src/Admin/SetupWizard.php:780
 msgid "Continue setup"
 msgstr "Einrichtung fortsetzen"
 
@@ -2396,19 +2396,19 @@ msgid_plural "%1$s recipes now use %2$s, and so do new ones."
 msgstr[0] "%1$s Rezept verwendet jetzt „%2$s“, neue Rezepte ebenfalls."
 msgstr[1] "%1$s Rezepte verwenden jetzt „%2$s“, neue Rezepte ebenfalls."
 
-#: src/Admin/TemplatesScreen.php:341
+#: src/Admin/TemplatesScreen.php:344
 msgid "Untitled template"
 msgstr "Vorlage ohne Namen"
 
-#: src/Admin/TemplatesScreen.php:382
+#: src/Admin/TemplatesScreen.php:385
 msgid "All Templates"
 msgstr "Alle Vorlagen"
 
-#: src/Admin/TemplatesScreen.php:382
+#: src/Admin/TemplatesScreen.php:385
 msgid "Customized recipes"
 msgstr "Angepasste Rezepte"
 
-#: src/Admin/TemplatesScreen.php:384
+#: src/Admin/TemplatesScreen.php:387
 msgid "Filter by template"
 msgstr "Nach Vorlage filtern"
 
@@ -2705,13 +2705,13 @@ msgid "Clear"
 msgstr "Zurücksetzen"
 
 #: src/Frontend/Shortcodes.php:2082
-#: src/Measurement/Measurements.php:398
+#: src/Measurement/Measurements.php:405
 #: src/Recipe/Checklist.php:131
 msgid "Calories"
 msgstr "Kalorien"
 
 #: src/Frontend/Shortcodes.php:2083
-#: src/Measurement/Measurements.php:473
+#: src/Measurement/Measurements.php:480
 msgid "Protein"
 msgstr "Eiweiß"
 
@@ -2728,7 +2728,7 @@ msgid "Fiber"
 msgstr "Ballaststoffe"
 
 #: src/Frontend/Shortcodes.php:2087
-#: src/Measurement/Measurements.php:441
+#: src/Measurement/Measurements.php:448
 msgid "Sodium"
 msgstr "Natrium"
 
@@ -3595,7 +3595,7 @@ msgstr "Kilogramm"
 
 #: src/Measurement/Measurements.php:183
 #: src/Measurement/Measurements.php:184
-#: src/Measurement/Measurements.php:379
+#: src/Measurement/Measurements.php:386
 msgid "mg"
 msgstr "mg"
 
@@ -3829,228 +3829,228 @@ msgstr "Zehe"
 msgid "cloves"
 msgstr "Zehen"
 
-#: src/Measurement/Measurements.php:329
-#: src/Measurement/Measurements.php:331
+#: src/Measurement/Measurements.php:336
+#: src/Measurement/Measurements.php:338
 msgid "jar"
 msgstr "Glas"
 
-#: src/Measurement/Measurements.php:330
-#: src/Measurement/Measurements.php:332
+#: src/Measurement/Measurements.php:337
+#: src/Measurement/Measurements.php:339
 msgid "jars"
 msgstr "Gläser"
 
-#: src/Measurement/Measurements.php:336
-#: src/Measurement/Measurements.php:338
+#: src/Measurement/Measurements.php:343
+#: src/Measurement/Measurements.php:345
 msgid "can"
 msgstr "Dose"
 
-#: src/Measurement/Measurements.php:337
-#: src/Measurement/Measurements.php:339
+#: src/Measurement/Measurements.php:344
+#: src/Measurement/Measurements.php:346
 msgid "cans"
 msgstr "Dosen"
 
-#: src/Measurement/Measurements.php:378
+#: src/Measurement/Measurements.php:385
 msgid "g"
 msgstr "g"
 
-#: src/Measurement/Measurements.php:380
+#: src/Measurement/Measurements.php:387
 msgid "mcg"
 msgstr "µg"
 
-#: src/Measurement/Measurements.php:391
+#: src/Measurement/Measurements.php:398
 msgid "Serving size"
 msgstr "Portionsgröße"
 
-#: src/Measurement/Measurements.php:405
+#: src/Measurement/Measurements.php:412
 msgid "Total Fat"
 msgstr "Fett gesamt"
 
-#: src/Measurement/Measurements.php:411
+#: src/Measurement/Measurements.php:418
 msgid "Saturated Fat"
 msgstr "Gesättigte Fettsäuren"
 
-#: src/Measurement/Measurements.php:417
+#: src/Measurement/Measurements.php:424
 msgid "Trans Fat"
 msgstr "Transfettsäuren"
 
-#: src/Measurement/Measurements.php:418
+#: src/Measurement/Measurements.php:425
 msgid "<i>Trans</i> Fat"
 msgstr "<i>Trans</i>fettsäuren"
 
-#: src/Measurement/Measurements.php:423
+#: src/Measurement/Measurements.php:430
 msgid "Monounsaturated Fat"
 msgstr "Einfach ungesättigte Fettsäuren"
 
-#: src/Measurement/Measurements.php:428
+#: src/Measurement/Measurements.php:435
 msgid "Polyunsaturated Fat"
 msgstr "Mehrfach ungesättigte Fettsäuren"
 
-#: src/Measurement/Measurements.php:435
+#: src/Measurement/Measurements.php:442
 msgid "Cholesterol"
 msgstr "Cholesterin"
 
-#: src/Measurement/Measurements.php:447
+#: src/Measurement/Measurements.php:454
 msgid "Total Carbohydrate"
 msgstr "Kohlenhydrate gesamt"
 
-#: src/Measurement/Measurements.php:447
+#: src/Measurement/Measurements.php:454
 msgid "Net Carbohydrate"
 msgstr "Netto-Kohlenhydrate"
 
-#: src/Measurement/Measurements.php:453
+#: src/Measurement/Measurements.php:460
 msgid "Dietary Fiber"
 msgstr "Ballaststoffe"
 
-#: src/Measurement/Measurements.php:459
+#: src/Measurement/Measurements.php:466
 msgid "Total Sugars"
 msgstr "Zucker gesamt"
 
-#: src/Measurement/Measurements.php:465
+#: src/Measurement/Measurements.php:472
 msgid "Added Sugars"
 msgstr "Zugesetzter Zucker"
 
-#: src/Measurement/Measurements.php:482
+#: src/Measurement/Measurements.php:489
 msgid "Vitamin A"
 msgstr "Vitamin A"
 
-#: src/Measurement/Measurements.php:488
+#: src/Measurement/Measurements.php:495
 msgid "Vitamin C"
 msgstr "Vitamin C"
 
-#: src/Measurement/Measurements.php:494
+#: src/Measurement/Measurements.php:501
 msgid "Calcium"
 msgstr "Kalzium"
 
-#: src/Measurement/Measurements.php:500
+#: src/Measurement/Measurements.php:507
 msgid "Iron"
 msgstr "Eisen"
 
-#: src/Measurement/Measurements.php:506
+#: src/Measurement/Measurements.php:513
 msgid "Potassium"
 msgstr "Kalium"
 
-#: src/Measurement/Measurements.php:512
+#: src/Measurement/Measurements.php:519
 msgid "Vitamin D"
 msgstr "Vitamin D"
 
-#: src/Measurement/Measurements.php:518
+#: src/Measurement/Measurements.php:525
 msgid "Vitamin E"
 msgstr "Vitamin E"
 
-#: src/Measurement/Measurements.php:524
+#: src/Measurement/Measurements.php:531
 msgid "Vitamin K"
 msgstr "Vitamin K"
 
-#: src/Measurement/Measurements.php:530
+#: src/Measurement/Measurements.php:537
 msgid "Thiamin"
 msgstr "Thiamin"
 
-#: src/Measurement/Measurements.php:536
+#: src/Measurement/Measurements.php:543
 msgid "Riboflavin"
 msgstr "Riboflavin"
 
-#: src/Measurement/Measurements.php:542
+#: src/Measurement/Measurements.php:549
 msgid "Niacin"
 msgstr "Niacin"
 
-#: src/Measurement/Measurements.php:548
+#: src/Measurement/Measurements.php:555
 msgid "Vitamin B6"
 msgstr "Vitamin B6"
 
-#: src/Measurement/Measurements.php:554
+#: src/Measurement/Measurements.php:561
 msgid "Folate"
 msgstr "Folat"
 
-#: src/Measurement/Measurements.php:560
+#: src/Measurement/Measurements.php:567
 msgid "Vitamin B12"
 msgstr "Vitamin B12"
 
-#: src/Measurement/Measurements.php:566
+#: src/Measurement/Measurements.php:573
 msgid "Biotin"
 msgstr "Biotin"
 
-#: src/Measurement/Measurements.php:572
+#: src/Measurement/Measurements.php:579
 msgid "Pantothenic Acid"
 msgstr "Pantothensäure"
 
-#: src/Measurement/Measurements.php:578
+#: src/Measurement/Measurements.php:585
 msgid "Phosphorus"
 msgstr "Phosphor"
 
-#: src/Measurement/Measurements.php:584
+#: src/Measurement/Measurements.php:591
 msgid "Iodine"
 msgstr "Jod"
 
-#: src/Measurement/Measurements.php:590
+#: src/Measurement/Measurements.php:597
 msgid "Magnesium"
 msgstr "Magnesium"
 
-#: src/Measurement/Measurements.php:596
+#: src/Measurement/Measurements.php:603
 msgid "Zinc"
 msgstr "Zink"
 
-#: src/Measurement/Measurements.php:602
+#: src/Measurement/Measurements.php:609
 msgid "Selenium"
 msgstr "Selen"
 
-#: src/Measurement/Measurements.php:608
+#: src/Measurement/Measurements.php:615
 msgid "Copper"
 msgstr "Kupfer"
 
-#: src/Measurement/Measurements.php:614
+#: src/Measurement/Measurements.php:621
 msgid "Manganese"
 msgstr "Mangan"
 
-#: src/Measurement/Measurements.php:620
+#: src/Measurement/Measurements.php:627
 msgid "Chromium"
 msgstr "Chrom"
 
-#: src/Measurement/Measurements.php:626
+#: src/Measurement/Measurements.php:633
 msgid "Molybdenum"
 msgstr "Molybdän"
 
-#: src/Measurement/Measurements.php:632
+#: src/Measurement/Measurements.php:639
 msgid "Chloride"
 msgstr "Chlorid"
 
 #. translators: singular and plural number of minutes (shorthand)
-#: src/Measurement/Measurements.php:1097
 #: src/Measurement/Measurements.php:1104
-#: src/Measurement/Measurements.php:1118
+#: src/Measurement/Measurements.php:1111
+#: src/Measurement/Measurements.php:1125
 #, php-format
 msgid "%d min"
 msgstr "%d Min."
 
 #. translators: singular and plural number of minutes (shorthand)
-#: src/Measurement/Measurements.php:1097
 #: src/Measurement/Measurements.php:1104
-#: src/Measurement/Measurements.php:1118
+#: src/Measurement/Measurements.php:1111
+#: src/Measurement/Measurements.php:1125
 #, php-format
 msgid "%d mins"
 msgstr "%d Min."
 
 #. translators: singular and plural number of hours (shorthand)
-#: src/Measurement/Measurements.php:1102
-#: src/Measurement/Measurements.php:1116
+#: src/Measurement/Measurements.php:1109
+#: src/Measurement/Measurements.php:1123
 #, php-format
 msgid "%d hr"
 msgstr "%d Std."
 
 #. translators: singular and plural number of hours (shorthand)
-#: src/Measurement/Measurements.php:1102
-#: src/Measurement/Measurements.php:1116
+#: src/Measurement/Measurements.php:1109
+#: src/Measurement/Measurements.php:1123
 #, php-format
 msgid "%d hrs"
 msgstr "%d Std."
 
 #. translators: singular and plural number of days
-#: src/Measurement/Measurements.php:1114
+#: src/Measurement/Measurements.php:1121
 #, php-format
 msgid "%d day"
 msgstr "%d Tag"
 
 #. translators: singular and plural number of days
-#: src/Measurement/Measurements.php:1114
+#: src/Measurement/Measurements.php:1121
 #, php-format
 msgid "%d days"
 msgstr "%d Tage"
@@ -4534,13 +4534,13 @@ msgid "Sort recipes by"
 msgstr "Rezepte sortieren nach"
 
 #. translators: %s: recipe filter term name.
-#: src/Recipe/Recipes.php:3565
+#: src/Recipe/Recipes.php:3582
 #, php-format
 msgid "Remove %s filter"
 msgstr "Filter „%s“ entfernen"
 
 #. translators: %s: name of a step, such as "Step 2".
-#: src/Recipe/Recipes.php:3642
+#: src/Recipe/Recipes.php:3659
 #, php-format
 msgid "Enlarge photo: %s"
 msgstr "Foto vergrößern: %s"
@@ -6997,3 +6997,13 @@ msgid "This includes %s recipe in the trash."
 msgid_plural "This includes %s recipes in the trash."
 msgstr[0] "Darunter ist %s Rezept im Papierkorb."
 msgstr[1] "Darunter sind %s Rezepte im Papierkorb."
+
+#: src/Measurement/Measurements.php:329
+#: src/Measurement/Measurements.php:331
+msgid "bunch"
+msgstr "Bund"
+
+#: src/Measurement/Measurements.php:330
+#: src/Measurement/Measurements.php:332
+msgid "bunches"
+msgstr "Bund"

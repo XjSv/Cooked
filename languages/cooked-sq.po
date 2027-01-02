@@ -438,7 +438,7 @@ msgstr "Të gjitha recetat"
 
 #: src/Admin/Menus.php:161
 #: src/Admin/Menus.php:233
-#: src/Admin/SetupWizard.php:626
+#: src/Admin/SetupWizard.php:654
 #: src/Admin/TemplatesScreen.php:207
 #: src/System/Telemetry.php:332
 msgid "You do not have sufficient permissions to access this page."
@@ -734,7 +734,7 @@ msgid "Total Time"
 msgstr "Koha totale"
 
 #: src/Admin/Settings.php:902
-#: src/Measurement/Measurements.php:387
+#: src/Measurement/Measurements.php:394
 #: src/Recipe/Recipes.php:2525
 #: src/Recipe/Recipes.php:2608
 #: src/Recipe/Recipes.php:2654
@@ -2120,7 +2120,7 @@ msgstr "kilogramë"
 
 #: src/Measurement/Measurements.php:183
 #: src/Measurement/Measurements.php:184
-#: src/Measurement/Measurements.php:379
+#: src/Measurement/Measurements.php:386
 msgid "mg"
 msgstr "mg"
 
@@ -2354,244 +2354,244 @@ msgstr "thelb"
 msgid "cloves"
 msgstr "thelpinj"
 
-#: src/Measurement/Measurements.php:329
-#: src/Measurement/Measurements.php:331
+#: src/Measurement/Measurements.php:336
+#: src/Measurement/Measurements.php:338
 msgid "jar"
 msgstr "kavanoz"
 
-#: src/Measurement/Measurements.php:330
-#: src/Measurement/Measurements.php:332
+#: src/Measurement/Measurements.php:337
+#: src/Measurement/Measurements.php:339
 msgid "jars"
 msgstr "kavanozë"
 
-#: src/Measurement/Measurements.php:336
-#: src/Measurement/Measurements.php:338
+#: src/Measurement/Measurements.php:343
+#: src/Measurement/Measurements.php:345
 msgid "can"
 msgstr "kanoçe"
 
-#: src/Measurement/Measurements.php:337
-#: src/Measurement/Measurements.php:339
+#: src/Measurement/Measurements.php:344
+#: src/Measurement/Measurements.php:346
 msgid "cans"
 msgstr "kanoçe"
 
-#: src/Measurement/Measurements.php:378
+#: src/Measurement/Measurements.php:385
 msgid "g"
 msgstr "g"
 
-#: src/Measurement/Measurements.php:380
+#: src/Measurement/Measurements.php:387
 msgid "mcg"
 msgstr "mcg"
 
-#: src/Measurement/Measurements.php:391
+#: src/Measurement/Measurements.php:398
 msgid "Serving size"
 msgstr "Madhësi racioni"
 
 #: src/Frontend/Shortcodes.php:2082
-#: src/Measurement/Measurements.php:398
+#: src/Measurement/Measurements.php:405
 #: src/Recipe/Checklist.php:131
 msgid "Calories"
 msgstr "Kalori"
 
-#: src/Measurement/Measurements.php:405
+#: src/Measurement/Measurements.php:412
 msgid "Total Fat"
 msgstr "Yndyrna gjithsej"
 
-#: src/Measurement/Measurements.php:411
+#: src/Measurement/Measurements.php:418
 msgid "Saturated Fat"
 msgstr "Yndyrna të ngopura"
 
-#: src/Measurement/Measurements.php:417
+#: src/Measurement/Measurements.php:424
 msgid "Trans Fat"
 msgstr "Yndyrna trans"
 
-#: src/Measurement/Measurements.php:418
+#: src/Measurement/Measurements.php:425
 msgid "<i>Trans</i> Fat"
 msgstr "Yndyrna <i>trans</i>"
 
-#: src/Measurement/Measurements.php:423
+#: src/Measurement/Measurements.php:430
 msgid "Monounsaturated Fat"
 msgstr "Yndyrna njëfish të pangopura"
 
-#: src/Measurement/Measurements.php:428
+#: src/Measurement/Measurements.php:435
 msgid "Polyunsaturated Fat"
 msgstr "Yndyrna shumëfish të pangopura"
 
-#: src/Measurement/Measurements.php:435
+#: src/Measurement/Measurements.php:442
 msgid "Cholesterol"
 msgstr "Kolesterol"
 
 #: src/Frontend/Shortcodes.php:2087
-#: src/Measurement/Measurements.php:441
+#: src/Measurement/Measurements.php:448
 msgid "Sodium"
 msgstr "Natrium"
 
-#: src/Measurement/Measurements.php:447
+#: src/Measurement/Measurements.php:454
 msgid "Total Carbohydrate"
 msgstr "Karbohidrate gjithsej"
 
-#: src/Measurement/Measurements.php:447
+#: src/Measurement/Measurements.php:454
 msgid "Net Carbohydrate"
 msgstr "Karbohidrate neto"
 
-#: src/Measurement/Measurements.php:453
+#: src/Measurement/Measurements.php:460
 msgid "Dietary Fiber"
 msgstr "Fibra ushqimore"
 
-#: src/Measurement/Measurements.php:459
+#: src/Measurement/Measurements.php:466
 msgid "Total Sugars"
 msgstr "Sheqerna gjithsej"
 
-#: src/Measurement/Measurements.php:465
+#: src/Measurement/Measurements.php:472
 msgid "Added Sugars"
 msgstr "Sheqerna të shtuara"
 
 #: src/Frontend/Shortcodes.php:2083
-#: src/Measurement/Measurements.php:473
+#: src/Measurement/Measurements.php:480
 msgid "Protein"
 msgstr "Proteina"
 
-#: src/Measurement/Measurements.php:482
+#: src/Measurement/Measurements.php:489
 msgid "Vitamin A"
 msgstr "Vitaminë A"
 
-#: src/Measurement/Measurements.php:488
+#: src/Measurement/Measurements.php:495
 msgid "Vitamin C"
 msgstr "Vitaminë C"
 
-#: src/Measurement/Measurements.php:494
+#: src/Measurement/Measurements.php:501
 msgid "Calcium"
 msgstr "Kalcium"
 
-#: src/Measurement/Measurements.php:500
+#: src/Measurement/Measurements.php:507
 msgid "Iron"
 msgstr "Hekur"
 
-#: src/Measurement/Measurements.php:506
+#: src/Measurement/Measurements.php:513
 msgid "Potassium"
 msgstr "Kalium"
 
-#: src/Measurement/Measurements.php:512
+#: src/Measurement/Measurements.php:519
 msgid "Vitamin D"
 msgstr "Vitaminë D"
 
-#: src/Measurement/Measurements.php:518
+#: src/Measurement/Measurements.php:525
 msgid "Vitamin E"
 msgstr "Vitaminë E"
 
-#: src/Measurement/Measurements.php:524
+#: src/Measurement/Measurements.php:531
 msgid "Vitamin K"
 msgstr "Vitaminë K"
 
-#: src/Measurement/Measurements.php:530
+#: src/Measurement/Measurements.php:537
 msgid "Thiamin"
 msgstr "Tiaminë"
 
-#: src/Measurement/Measurements.php:536
+#: src/Measurement/Measurements.php:543
 msgid "Riboflavin"
 msgstr "Riboflavinë"
 
-#: src/Measurement/Measurements.php:542
+#: src/Measurement/Measurements.php:549
 msgid "Niacin"
 msgstr "Niacinë"
 
-#: src/Measurement/Measurements.php:548
+#: src/Measurement/Measurements.php:555
 msgid "Vitamin B6"
 msgstr "Vitaminë B6"
 
-#: src/Measurement/Measurements.php:554
+#: src/Measurement/Measurements.php:561
 msgid "Folate"
 msgstr "Folat"
 
-#: src/Measurement/Measurements.php:560
+#: src/Measurement/Measurements.php:567
 msgid "Vitamin B12"
 msgstr "Vitaminë B12"
 
-#: src/Measurement/Measurements.php:566
+#: src/Measurement/Measurements.php:573
 msgid "Biotin"
 msgstr "Biotinë"
 
-#: src/Measurement/Measurements.php:572
+#: src/Measurement/Measurements.php:579
 msgid "Pantothenic Acid"
 msgstr "Acid pantotenik"
 
-#: src/Measurement/Measurements.php:578
+#: src/Measurement/Measurements.php:585
 msgid "Phosphorus"
 msgstr "Fosfor"
 
-#: src/Measurement/Measurements.php:584
+#: src/Measurement/Measurements.php:591
 msgid "Iodine"
 msgstr "Jod"
 
-#: src/Measurement/Measurements.php:590
+#: src/Measurement/Measurements.php:597
 msgid "Magnesium"
 msgstr "Magnez"
 
-#: src/Measurement/Measurements.php:596
+#: src/Measurement/Measurements.php:603
 msgid "Zinc"
 msgstr "Zink"
 
-#: src/Measurement/Measurements.php:602
+#: src/Measurement/Measurements.php:609
 msgid "Selenium"
 msgstr "Selen"
 
-#: src/Measurement/Measurements.php:608
+#: src/Measurement/Measurements.php:615
 msgid "Copper"
 msgstr "Bakër"
 
-#: src/Measurement/Measurements.php:614
+#: src/Measurement/Measurements.php:621
 msgid "Manganese"
 msgstr "Mangan"
 
-#: src/Measurement/Measurements.php:620
+#: src/Measurement/Measurements.php:627
 msgid "Chromium"
 msgstr "Krom"
 
-#: src/Measurement/Measurements.php:626
+#: src/Measurement/Measurements.php:633
 msgid "Molybdenum"
 msgstr "Molibden"
 
-#: src/Measurement/Measurements.php:632
+#: src/Measurement/Measurements.php:639
 msgid "Chloride"
 msgstr "Klorur"
 
 #. translators: singular and plural number of minutes (shorthand)
-#: src/Measurement/Measurements.php:1097
 #: src/Measurement/Measurements.php:1104
-#: src/Measurement/Measurements.php:1118
+#: src/Measurement/Measurements.php:1111
+#: src/Measurement/Measurements.php:1125
 #, php-format
 msgid "%d min"
 msgstr "%d min"
 
 #. translators: singular and plural number of minutes (shorthand)
-#: src/Measurement/Measurements.php:1097
 #: src/Measurement/Measurements.php:1104
-#: src/Measurement/Measurements.php:1118
+#: src/Measurement/Measurements.php:1111
+#: src/Measurement/Measurements.php:1125
 #, php-format
 msgid "%d mins"
 msgstr "%d min"
 
 #. translators: singular and plural number of hours (shorthand)
-#: src/Measurement/Measurements.php:1102
-#: src/Measurement/Measurements.php:1116
+#: src/Measurement/Measurements.php:1109
+#: src/Measurement/Measurements.php:1123
 #, php-format
 msgid "%d hr"
 msgstr "%d orë"
 
 #. translators: singular and plural number of hours (shorthand)
-#: src/Measurement/Measurements.php:1102
-#: src/Measurement/Measurements.php:1116
+#: src/Measurement/Measurements.php:1109
+#: src/Measurement/Measurements.php:1123
 #, php-format
 msgid "%d hrs"
 msgstr "%d orë"
 
 #. translators: singular and plural number of days
-#: src/Measurement/Measurements.php:1114
+#: src/Measurement/Measurements.php:1121
 #, php-format
 msgid "%d day"
 msgstr "%d ditë"
 
 #. translators: singular and plural number of days
-#: src/Measurement/Measurements.php:1114
+#: src/Measurement/Measurements.php:1121
 #, php-format
 msgid "%d days"
 msgstr "%d ditë"
@@ -2932,7 +2932,7 @@ msgid "Sort recipes by"
 msgstr "Renditi recetat sipas"
 
 #. translators: %s: recipe filter term name.
-#: src/Recipe/Recipes.php:3565
+#: src/Recipe/Recipes.php:3582
 #, php-format
 msgid "Remove %s filter"
 msgstr "Hiqe filtrin %s"
@@ -5027,37 +5027,37 @@ msgstr "Përfundoje"
 msgid "Cooked is ready. Here is what you can do next."
 msgstr "Cooked është gati. Ja çfarë mund të bëni më tej."
 
-#: src/Admin/SetupWizard.php:520
+#: src/Admin/SetupWizard.php:548
 msgid "Choose a page, or skip this step."
 msgstr "Zgjidhni një faqe ose anashkalojeni këtë hap."
 
-#: src/Admin/SetupWizard.php:551
+#: src/Admin/SetupWizard.php:579
 msgid "That template no longer exists. Choose another one."
 msgstr "Kjo gjedhe nuk ekziston më. Zgjidhni një tjetër."
 
-#: src/Admin/SetupWizard.php:668
+#: src/Admin/SetupWizard.php:696
 msgid "Setup"
 msgstr "Ujdisje"
 
 #. translators: 1: number of the step, 2: number of steps, 3: name of the step
-#: src/Admin/SetupWizard.php:726
+#: src/Admin/SetupWizard.php:754
 #, php-format
 msgid "Step %1$d of %2$d: %3$s"
 msgstr "Hapi %1$d nga %2$d: %3$s"
 
-#: src/Admin/SetupWizard.php:748
+#: src/Admin/SetupWizard.php:776
 msgid "Finish setting up Cooked"
 msgstr "Përfundoni ujdisjen e Cooked"
 
-#: src/Admin/SetupWizard.php:749
+#: src/Admin/SetupWizard.php:777
 msgid "A few short steps get your recipe pages ready."
 msgstr "Disa hapa të shkurtër i bëjnë gati faqet tuaja të recetave."
 
-#: src/Admin/SetupWizard.php:751
+#: src/Admin/SetupWizard.php:779
 msgid "Dismiss"
 msgstr "Hidhe tej"
 
-#: src/Admin/SetupWizard.php:752
+#: src/Admin/SetupWizard.php:780
 msgid "Continue setup"
 msgstr "Vazhdoni ujdisjen"
 
@@ -5157,19 +5157,19 @@ msgid_plural "%1$s recipes now use %2$s, and so do new ones."
 msgstr[0] "%1$s recetë tani përdor %2$s, po ashtu edhe të rejat."
 msgstr[1] "%1$s receta tani përdorin %2$s, po ashtu edhe të rejat."
 
-#: src/Admin/TemplatesScreen.php:341
+#: src/Admin/TemplatesScreen.php:344
 msgid "Untitled template"
 msgstr "Gjedhe pa titull"
 
-#: src/Admin/TemplatesScreen.php:382
+#: src/Admin/TemplatesScreen.php:385
 msgid "All Templates"
 msgstr "Të gjitha gjedhet"
 
-#: src/Admin/TemplatesScreen.php:382
+#: src/Admin/TemplatesScreen.php:385
 msgid "Customized recipes"
 msgstr "Receta të përshtatura"
 
-#: src/Admin/TemplatesScreen.php:384
+#: src/Admin/TemplatesScreen.php:387
 msgid "Filter by template"
 msgstr "Filtroni sipas gjedhes"
 
@@ -6869,7 +6869,7 @@ msgid "Triple (%s Servings)"
 msgstr "Trefish (%s racione)"
 
 #. translators: %s: name of a step, such as "Step 2".
-#: src/Recipe/Recipes.php:3642
+#: src/Recipe/Recipes.php:3659
 #, php-format
 msgid "Enlarge photo: %s"
 msgstr "Zmadho foton: %s"
@@ -6997,3 +6997,13 @@ msgid "This includes %s recipe in the trash."
 msgid_plural "This includes %s recipes in the trash."
 msgstr[0] "Këtu përfshihet %s recetë te koshi."
 msgstr[1] "Këtu përfshihen %s receta te koshi."
+
+#: src/Measurement/Measurements.php:329
+#: src/Measurement/Measurements.php:331
+msgid "bunch"
+msgstr "tufë"
+
+#: src/Measurement/Measurements.php:330
+#: src/Measurement/Measurements.php:332
+msgid "bunches"
+msgstr "tufa"

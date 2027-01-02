@@ -438,7 +438,7 @@ msgstr "Όλες οι συνταγές"
 
 #: src/Admin/Menus.php:161
 #: src/Admin/Menus.php:233
-#: src/Admin/SetupWizard.php:626
+#: src/Admin/SetupWizard.php:654
 #: src/Admin/TemplatesScreen.php:207
 #: src/System/Telemetry.php:332
 msgid "You do not have sufficient permissions to access this page."
@@ -703,7 +703,7 @@ msgid "Total Time"
 msgstr "Συνολικός χρόνος"
 
 #: src/Admin/Settings.php:902
-#: src/Measurement/Measurements.php:387
+#: src/Measurement/Measurements.php:394
 #: src/Recipe/Recipes.php:2525
 #: src/Recipe/Recipes.php:2608
 #: src/Recipe/Recipes.php:2654
@@ -2003,7 +2003,7 @@ msgstr "κιλά"
 
 #: src/Measurement/Measurements.php:183
 #: src/Measurement/Measurements.php:184
-#: src/Measurement/Measurements.php:379
+#: src/Measurement/Measurements.php:386
 msgid "mg"
 msgstr "mg"
 
@@ -2237,244 +2237,244 @@ msgstr "σκελίδα"
 msgid "cloves"
 msgstr "σκελίδες"
 
-#: src/Measurement/Measurements.php:329
-#: src/Measurement/Measurements.php:331
+#: src/Measurement/Measurements.php:336
+#: src/Measurement/Measurements.php:338
 msgid "jar"
 msgstr "βάζο"
 
-#: src/Measurement/Measurements.php:330
-#: src/Measurement/Measurements.php:332
+#: src/Measurement/Measurements.php:337
+#: src/Measurement/Measurements.php:339
 msgid "jars"
 msgstr "βάζα"
 
-#: src/Measurement/Measurements.php:336
-#: src/Measurement/Measurements.php:338
+#: src/Measurement/Measurements.php:343
+#: src/Measurement/Measurements.php:345
 msgid "can"
 msgstr "κονσέρβα"
 
-#: src/Measurement/Measurements.php:337
-#: src/Measurement/Measurements.php:339
+#: src/Measurement/Measurements.php:344
+#: src/Measurement/Measurements.php:346
 msgid "cans"
 msgstr "κονσέρβες"
 
-#: src/Measurement/Measurements.php:378
+#: src/Measurement/Measurements.php:385
 msgid "g"
 msgstr "γρ."
 
-#: src/Measurement/Measurements.php:380
+#: src/Measurement/Measurements.php:387
 msgid "mcg"
 msgstr "mcg"
 
-#: src/Measurement/Measurements.php:391
+#: src/Measurement/Measurements.php:398
 msgid "Serving size"
 msgstr "Μέγεθος μερίδας"
 
 #: src/Frontend/Shortcodes.php:2082
-#: src/Measurement/Measurements.php:398
+#: src/Measurement/Measurements.php:405
 #: src/Recipe/Checklist.php:131
 msgid "Calories"
 msgstr "Θερμίδες"
 
-#: src/Measurement/Measurements.php:405
+#: src/Measurement/Measurements.php:412
 msgid "Total Fat"
 msgstr "Συνολικά λιπαρά"
 
-#: src/Measurement/Measurements.php:411
+#: src/Measurement/Measurements.php:418
 msgid "Saturated Fat"
 msgstr "Κορεσμένα λιπαρά"
 
-#: src/Measurement/Measurements.php:417
+#: src/Measurement/Measurements.php:424
 msgid "Trans Fat"
 msgstr "Τρανς λιπαρά"
 
-#: src/Measurement/Measurements.php:418
+#: src/Measurement/Measurements.php:425
 msgid "<i>Trans</i> Fat"
 msgstr "<i>Τρανς</i> λιπαρά"
 
-#: src/Measurement/Measurements.php:423
+#: src/Measurement/Measurements.php:430
 msgid "Monounsaturated Fat"
 msgstr "Μονοακόρεστα λιπαρά"
 
-#: src/Measurement/Measurements.php:428
+#: src/Measurement/Measurements.php:435
 msgid "Polyunsaturated Fat"
 msgstr "Πολυακόρεστα λιπαρά"
 
-#: src/Measurement/Measurements.php:435
+#: src/Measurement/Measurements.php:442
 msgid "Cholesterol"
 msgstr "Χοληστερόλη"
 
 #: src/Frontend/Shortcodes.php:2087
-#: src/Measurement/Measurements.php:441
+#: src/Measurement/Measurements.php:448
 msgid "Sodium"
 msgstr "Νάτριο"
 
-#: src/Measurement/Measurements.php:447
+#: src/Measurement/Measurements.php:454
 msgid "Total Carbohydrate"
 msgstr "Συνολικοί υδατάνθρακες"
 
-#: src/Measurement/Measurements.php:447
+#: src/Measurement/Measurements.php:454
 msgid "Net Carbohydrate"
 msgstr "Καθαροί υδατάνθρακες"
 
-#: src/Measurement/Measurements.php:453
+#: src/Measurement/Measurements.php:460
 msgid "Dietary Fiber"
 msgstr "Φυτικές ίνες"
 
-#: src/Measurement/Measurements.php:459
+#: src/Measurement/Measurements.php:466
 msgid "Total Sugars"
 msgstr "Συνολικά σάκχαρα"
 
-#: src/Measurement/Measurements.php:465
+#: src/Measurement/Measurements.php:472
 msgid "Added Sugars"
 msgstr "Πρόσθετα σάκχαρα"
 
 #: src/Frontend/Shortcodes.php:2083
-#: src/Measurement/Measurements.php:473
+#: src/Measurement/Measurements.php:480
 msgid "Protein"
 msgstr "Πρωτεΐνη"
 
-#: src/Measurement/Measurements.php:482
+#: src/Measurement/Measurements.php:489
 msgid "Vitamin A"
 msgstr "Βιταμίνη A"
 
-#: src/Measurement/Measurements.php:488
+#: src/Measurement/Measurements.php:495
 msgid "Vitamin C"
 msgstr "Βιταμίνη C"
 
-#: src/Measurement/Measurements.php:494
+#: src/Measurement/Measurements.php:501
 msgid "Calcium"
 msgstr "Ασβέστιο"
 
-#: src/Measurement/Measurements.php:500
+#: src/Measurement/Measurements.php:507
 msgid "Iron"
 msgstr "Σίδηρος"
 
-#: src/Measurement/Measurements.php:506
+#: src/Measurement/Measurements.php:513
 msgid "Potassium"
 msgstr "Κάλιο"
 
-#: src/Measurement/Measurements.php:512
+#: src/Measurement/Measurements.php:519
 msgid "Vitamin D"
 msgstr "Βιταμίνη D"
 
-#: src/Measurement/Measurements.php:518
+#: src/Measurement/Measurements.php:525
 msgid "Vitamin E"
 msgstr "Βιταμίνη E"
 
-#: src/Measurement/Measurements.php:524
+#: src/Measurement/Measurements.php:531
 msgid "Vitamin K"
 msgstr "Βιταμίνη K"
 
-#: src/Measurement/Measurements.php:530
+#: src/Measurement/Measurements.php:537
 msgid "Thiamin"
 msgstr "Θειαμίνη"
 
-#: src/Measurement/Measurements.php:536
+#: src/Measurement/Measurements.php:543
 msgid "Riboflavin"
 msgstr "Ριβοφλαβίνη"
 
-#: src/Measurement/Measurements.php:542
+#: src/Measurement/Measurements.php:549
 msgid "Niacin"
 msgstr "Νιασίνη"
 
-#: src/Measurement/Measurements.php:548
+#: src/Measurement/Measurements.php:555
 msgid "Vitamin B6"
 msgstr "Βιταμίνη B6"
 
-#: src/Measurement/Measurements.php:554
+#: src/Measurement/Measurements.php:561
 msgid "Folate"
 msgstr "Φυλλικό οξύ"
 
-#: src/Measurement/Measurements.php:560
+#: src/Measurement/Measurements.php:567
 msgid "Vitamin B12"
 msgstr "Βιταμίνη B12"
 
-#: src/Measurement/Measurements.php:566
+#: src/Measurement/Measurements.php:573
 msgid "Biotin"
 msgstr "Βιοτίνη"
 
-#: src/Measurement/Measurements.php:572
+#: src/Measurement/Measurements.php:579
 msgid "Pantothenic Acid"
 msgstr "Παντοθενικό οξύ"
 
-#: src/Measurement/Measurements.php:578
+#: src/Measurement/Measurements.php:585
 msgid "Phosphorus"
 msgstr "Φώσφορος"
 
-#: src/Measurement/Measurements.php:584
+#: src/Measurement/Measurements.php:591
 msgid "Iodine"
 msgstr "Ιώδιο"
 
-#: src/Measurement/Measurements.php:590
+#: src/Measurement/Measurements.php:597
 msgid "Magnesium"
 msgstr "Μαγνήσιο"
 
-#: src/Measurement/Measurements.php:596
+#: src/Measurement/Measurements.php:603
 msgid "Zinc"
 msgstr "Ψευδάργυρος"
 
-#: src/Measurement/Measurements.php:602
+#: src/Measurement/Measurements.php:609
 msgid "Selenium"
 msgstr "Σελήνιο"
 
-#: src/Measurement/Measurements.php:608
+#: src/Measurement/Measurements.php:615
 msgid "Copper"
 msgstr "Χαλκός"
 
-#: src/Measurement/Measurements.php:614
+#: src/Measurement/Measurements.php:621
 msgid "Manganese"
 msgstr "Μαγγάνιο"
 
-#: src/Measurement/Measurements.php:620
+#: src/Measurement/Measurements.php:627
 msgid "Chromium"
 msgstr "Χρώμιο"
 
-#: src/Measurement/Measurements.php:626
+#: src/Measurement/Measurements.php:633
 msgid "Molybdenum"
 msgstr "Μολυβδαίνιο"
 
-#: src/Measurement/Measurements.php:632
+#: src/Measurement/Measurements.php:639
 msgid "Chloride"
 msgstr "Χλωρίδιο"
 
 #. translators: singular and plural number of minutes (shorthand)
-#: src/Measurement/Measurements.php:1097
 #: src/Measurement/Measurements.php:1104
-#: src/Measurement/Measurements.php:1118
+#: src/Measurement/Measurements.php:1111
+#: src/Measurement/Measurements.php:1125
 #, php-format
 msgid "%d min"
 msgstr "%d λεπ."
 
 #. translators: singular and plural number of minutes (shorthand)
-#: src/Measurement/Measurements.php:1097
 #: src/Measurement/Measurements.php:1104
-#: src/Measurement/Measurements.php:1118
+#: src/Measurement/Measurements.php:1111
+#: src/Measurement/Measurements.php:1125
 #, php-format
 msgid "%d mins"
 msgstr "%d λεπ."
 
 #. translators: singular and plural number of hours (shorthand)
-#: src/Measurement/Measurements.php:1102
-#: src/Measurement/Measurements.php:1116
+#: src/Measurement/Measurements.php:1109
+#: src/Measurement/Measurements.php:1123
 #, php-format
 msgid "%d hr"
 msgstr "%d ώρα"
 
 #. translators: singular and plural number of hours (shorthand)
-#: src/Measurement/Measurements.php:1102
-#: src/Measurement/Measurements.php:1116
+#: src/Measurement/Measurements.php:1109
+#: src/Measurement/Measurements.php:1123
 #, php-format
 msgid "%d hrs"
 msgstr "%d ώρες"
 
 #. translators: singular and plural number of days
-#: src/Measurement/Measurements.php:1114
+#: src/Measurement/Measurements.php:1121
 #, php-format
 msgid "%d day"
 msgstr "%d ημέρα"
 
 #. translators: singular and plural number of days
-#: src/Measurement/Measurements.php:1114
+#: src/Measurement/Measurements.php:1121
 #, php-format
 msgid "%d days"
 msgstr "%d ημέρες"
@@ -2787,7 +2787,7 @@ msgid "Sort recipes by"
 msgstr "Ταξινόμηση συνταγών κατά"
 
 #. translators: %s: recipe filter term name.
-#: src/Recipe/Recipes.php:3565
+#: src/Recipe/Recipes.php:3582
 #, php-format
 msgid "Remove %s filter"
 msgstr "Αφαίρεση φίλτρου %s"
@@ -5027,37 +5027,37 @@ msgstr "Ολοκλήρωση"
 msgid "Cooked is ready. Here is what you can do next."
 msgstr "Το Cooked είναι έτοιμο. Δείτε τι μπορείτε να κάνετε στη συνέχεια."
 
-#: src/Admin/SetupWizard.php:520
+#: src/Admin/SetupWizard.php:548
 msgid "Choose a page, or skip this step."
 msgstr "Επιλέξτε μια σελίδα ή παραλείψτε αυτό το βήμα."
 
-#: src/Admin/SetupWizard.php:551
+#: src/Admin/SetupWizard.php:579
 msgid "That template no longer exists. Choose another one."
 msgstr "Αυτό το πρότυπο δεν υπάρχει πια. Επιλέξτε ένα άλλο."
 
-#: src/Admin/SetupWizard.php:668
+#: src/Admin/SetupWizard.php:696
 msgid "Setup"
 msgstr "Αρχική ρύθμιση"
 
 #. translators: 1: number of the step, 2: number of steps, 3: name of the step
-#: src/Admin/SetupWizard.php:726
+#: src/Admin/SetupWizard.php:754
 #, php-format
 msgid "Step %1$d of %2$d: %3$s"
 msgstr "Βήμα %1$d από %2$d: %3$s"
 
-#: src/Admin/SetupWizard.php:748
+#: src/Admin/SetupWizard.php:776
 msgid "Finish setting up Cooked"
 msgstr "Ολοκληρώστε τη ρύθμιση του Cooked"
 
-#: src/Admin/SetupWizard.php:749
+#: src/Admin/SetupWizard.php:777
 msgid "A few short steps get your recipe pages ready."
 msgstr "Λίγα σύντομα βήματα αρκούν για να ετοιμάσετε τις σελίδες συνταγών σας."
 
-#: src/Admin/SetupWizard.php:751
+#: src/Admin/SetupWizard.php:779
 msgid "Dismiss"
 msgstr "Απόρριψη"
 
-#: src/Admin/SetupWizard.php:752
+#: src/Admin/SetupWizard.php:780
 msgid "Continue setup"
 msgstr "Συνέχεια ρύθμισης"
 
@@ -5157,19 +5157,19 @@ msgid_plural "%1$s recipes now use %2$s, and so do new ones."
 msgstr[0] "%1$s συνταγή χρησιμοποιεί πλέον το %2$s, όπως και οι νέες."
 msgstr[1] "%1$s συνταγές χρησιμοποιούν πλέον το %2$s, όπως και οι νέες."
 
-#: src/Admin/TemplatesScreen.php:341
+#: src/Admin/TemplatesScreen.php:344
 msgid "Untitled template"
 msgstr "Πρότυπο χωρίς τίτλο"
 
-#: src/Admin/TemplatesScreen.php:382
+#: src/Admin/TemplatesScreen.php:385
 msgid "All Templates"
 msgstr "Όλα τα πρότυπα"
 
-#: src/Admin/TemplatesScreen.php:382
+#: src/Admin/TemplatesScreen.php:385
 msgid "Customized recipes"
 msgstr "Προσαρμοσμένες συνταγές"
 
-#: src/Admin/TemplatesScreen.php:384
+#: src/Admin/TemplatesScreen.php:387
 msgid "Filter by template"
 msgstr "Φίλτρο ανά πρότυπο"
 
@@ -6869,7 +6869,7 @@ msgid "Triple (%s Servings)"
 msgstr "Τριπλάσιο (%s μερίδες)"
 
 #. translators: %s: name of a step, such as "Step 2".
-#: src/Recipe/Recipes.php:3642
+#: src/Recipe/Recipes.php:3659
 #, php-format
 msgid "Enlarge photo: %s"
 msgstr "Μεγέθυνση φωτογραφίας: %s"
@@ -6997,3 +6997,13 @@ msgid "This includes %s recipe in the trash."
 msgid_plural "This includes %s recipes in the trash."
 msgstr[0] "Περιλαμβάνεται %s συνταγή στα απορρίμματα."
 msgstr[1] "Περιλαμβάνονται %s συνταγές στα απορρίμματα."
+
+#: src/Measurement/Measurements.php:329
+#: src/Measurement/Measurements.php:331
+msgid "bunch"
+msgstr "ματσάκι"
+
+#: src/Measurement/Measurements.php:330
+#: src/Measurement/Measurements.php:332
+msgid "bunches"
+msgstr "ματσάκια"

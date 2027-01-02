@@ -799,6 +799,8 @@ CORE_SINGULAR = {
     'Drizzle': 'Schuss',
     'clove': 'Zehe',
     'cloves': 'Zehen',
+    'bunch': 'Bund',
+    'bunches': 'Bund',
     'jar': 'Glas',
     'jars': 'Gläser',
     'can': 'Dose',

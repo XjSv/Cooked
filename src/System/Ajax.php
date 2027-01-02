@@ -982,7 +982,7 @@ class Ajax {
                 $unit = (string) \Cooked_Measurements::match( $match[1], $measurements );
 
                 // "2 cloves, minced" names the ingredient itself, "2 cups, flour" does not.
-                if ( empty( $match[2] ) || ! in_array( $unit, [ 'stick', 'clove', 'jar', 'can' ], true ) ) {
+                if ( empty( $match[2] ) || ! in_array( $unit, [ 'stick', 'clove', 'bunch', 'jar', 'can' ], true ) ) {
                     $measurement = $unit;
                     $raw         = trim( substr( $raw, strlen( $match[0] ) ) );
                 }

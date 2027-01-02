@@ -474,6 +474,8 @@ CORE_SINGULAR = {
     'Drizzle': 'Spërkatje',
     'clove': 'thelb',
     'cloves': 'thelpinj',
+    'bunch': 'tufë',
+    'bunches': 'tufa',
     'jar': 'kavanoz',
     'jars': 'kavanozë',
     'can': 'kanoçe',

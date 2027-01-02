@@ -2,6 +2,8 @@
 # Add or change msgid -> Greek here, then run: bun run i18n
 
 CORE_SINGULAR = {
+    'bunch': 'ματσάκι',
+    'bunches': 'ματσάκια',
     'Rest Time': 'Χρόνος αναμονής',
     'Unit Conversion': 'Μετατροπή μονάδων',
     'Used when the measurement system switcher is turned on.': 'Χρησιμοποιείται όταν είναι ενεργή η αλλαγή συστήματος μέτρησης.',

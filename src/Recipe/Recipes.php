@@ -43,6 +43,14 @@ class Recipes {
     private static $list_filters = [];
 
     /**
+     * Whether a recipe list is being rendered, so a search form printed now belongs to it.
+     *
+     * @since 2.0.0
+     * @var bool
+     */
+    private static $is_rendering_list = false;
+
+    /**
      * Whether the page already has a search form.
      *
      * @since 2.0.0
@@ -1669,12 +1677,14 @@ endif;
 
         try {
             ob_start();
-            $recipes = \Cooked_Recipes::get( $recipe_args );
+            $recipes                 = \Cooked_Recipes::get( $recipe_args );
+            self::$is_rendering_list = true;
             load_template( TemplateLoader::locate( 'recipe-list.php', COOKED_DIR . 'templates/front/recipe-list.php' ), false );
             \Cooked_Settings::reset();
 
             return ob_get_clean();
         } finally {
+            self::$is_rendering_list = false;
             remove_filter( 'cooked_single_recipe_settings', $excerpt_filter, PHP_INT_MAX );
             if ( $suspend_cache ) {
                 wp_suspend_cache_addition( $cache_suspended );
@@ -3101,6 +3111,11 @@ endif;
             $selected_category_ids = array_values( array_unique( array_map( 'absint', $selected_category_ids ) ) );
         endif;
 
+        // The Browse page does not tick a list's own category, so there the visitor can remove it.
+        $is_browse_page     = self::is_browse_page();
+        $has_clear_link     = $selected_category_ids && ( $is_browse_page || ! self::has_only_list_terms( 'cp_recipe_category' ) );
+        $locked_category_id = $is_browse_page ? 0 : self::locked_term_id( 'cp_recipe_category' );
+
         $page_id       = (int) \Cooked_Multilingual::get_browse_page_id();
         $page_id       = $page_id ? $page_id : (int) get_the_ID();
         $form_redirect = $page_id ? get_permalink( $page_id ) : false;
@@ -3117,13 +3132,13 @@ endif;
             do_action( 'cooked_before_search_filter_columns' );
 
             if ( in_array( 'cp_recipe_category', $_cooked_settings['recipe_taxonomies'], true ) ) :
-                $category_options = self::category_filter_options( 0, $selected_category_ids, $total_taxonomies, false, \Cooked_Settings::terms_by_parent( 'cp_recipe_category', true ) );
+                $category_options = self::category_filter_options( 0, $selected_category_ids, $total_taxonomies, false, \Cooked_Settings::terms_by_parent( 'cp_recipe_category', true ), $locked_category_id );
 
                 if ( '' !== $category_options ) :
                     echo '<span class="cooked-tax-column cooked-tax-column-categories">';
                         echo '<div class="cooked-tax-column-head">';
                             echo '<span class="cooked-tax-column-title">' . esc_html__( 'Categories', 'cooked' ) . '</span>';
-                            echo '<a class="cooked-filter-all' . ( empty( $selected_category_ids ) ? ' cooked-filter-all-hidden' : '' ) . '" href="' . esc_url( self::default_filters_cleared() ? add_query_arg( 'cooked_show_all', 1, $form_redirect ) : $form_redirect ) . '">' . esc_html__( 'Clear filters', 'cooked' ) . '</a>';
+                            echo '<a class="cooked-filter-all' . ( $has_clear_link ? '' : ' cooked-filter-all-hidden' ) . '" href="' . esc_url( self::default_filters_cleared() ? add_query_arg( 'cooked_show_all', 1, $form_redirect ) : $form_redirect ) . '">' . esc_html__( 'Clear filters', 'cooked' ) . '</a>';
                         echo '</div>';
                         echo '<div class="cooked-tax-scrollable">';
                             echo '<div class="cooked-filter-options">';
@@ -3147,9 +3162,11 @@ endif;
 
         $browse_allowed_html          = wp_kses_allowed_html( 'post' );
         $browse_allowed_html['input'] = array_fill_keys(
-            [ 'type', 'name', 'value', 'checked', 'class', 'id', 'disabled', 'aria-label', 'aria-labelledby' ],
+            [ 'type', 'name', 'value', 'checked', 'class', 'id', 'disabled', 'aria-disabled', 'aria-label', 'aria-labelledby' ],
             true
         );
+
+        $browse_allowed_html['a']['aria-disabled'] = true;
 
         $taxonomy_search_fields = false;
         $browse_label           = __( 'Browse', 'cooked' );
@@ -3310,9 +3327,7 @@ endif;
      * @return string
      */
     public static function search_box_state() {
-        $browse_page_id = (int) \Cooked_Multilingual::get_browse_page_id();
-
-        if ( ! self::$search_box_printed || ! $browse_page_id || get_queried_object_id() !== $browse_page_id ) {
+        if ( ! self::$search_box_printed || ! self::is_browse_page() ) {
             return '';
         }
 
@@ -3340,10 +3355,11 @@ endif;
      * @param int                       $total     Running count of rendered terms.
      * @param bool                      $is_child  Whether these options are nested.
      * @param array<string, mixed>|null $grouped Result of Cooked_Settings::terms_by_parent(), loaded once for the list.
+     * @param int                       $locked_id Term ID the visitor cannot untick, or 0.
      * @phpstan-param array{parents: array<int|string, string>, children: array<int, array<int|string, string>>, objects: array<int, \WP_Term>}|null $grouped
      * @return string
      */
-    private static function category_filter_options( $parent_id, $selected, &$total, $is_child = false, $grouped = null ) {
+    private static function category_filter_options( $parent_id, $selected, &$total, $is_child = false, $grouped = null, $locked_id = 0 ) {
         if ( ! $is_child && is_array( $grouped ) ) {
             $terms_array = $grouped['parents'];
         } elseif ( is_array( $grouped ) && isset( $grouped['children'][ (int) $parent_id ] ) ) {
@@ -3382,13 +3398,13 @@ endif;
             $name = apply_filters( 'cooked_term_name', $term_name, $term->term_id, $term->taxonomy );
 
             $html .= '<label class="cooked-filter-option">';
-            $html .= '<input type="checkbox" name="' . esc_attr( self::taxonomy_filter_field( 'cp_recipe_category' ) ) . '[]" value="' . esc_attr( $term->slug ) . '"' . checked( in_array( (int) $term->term_id, $selected, true ), true, false ) . '>';
+            $html .= '<input type="checkbox" name="' . esc_attr( self::taxonomy_filter_field( 'cp_recipe_category' ) ) . '[]" value="' . esc_attr( $term->slug ) . '"' . checked( in_array( (int) $term->term_id, $selected, true ), true, false ) . ( $term_id === $locked_id ? ' aria-disabled="true"' : '' ) . '>';
             $html .= '<span class="cooked-filter-option-label">' . wp_kses_post( $name ) . '</span>';
             $html .= '</label>';
 
             ++$total;
 
-            $children = self::category_filter_options( $term->term_id, $selected, $total, true, $grouped );
+            $children = self::category_filter_options( $term->term_id, $selected, $total, true, $grouped, $locked_id );
 
             if ( '' !== $children ) {
                 $html .= $children;
@@ -3454,17 +3470,15 @@ endif;
     }
 
     /**
-     * Whether the visitor chose the same terms as the list's own filter, so removing them changes nothing.
-     *
-     * The search form sends the list's own terms along with every other choice.
+     * The terms of a taxonomy that the recipe list itself is limited to.
      *
      * @since 2.0.0
      * @param string $taxonomy Taxonomy.
-     * @return bool
+     * @return int[]
      */
-    private static function is_own_list_filter( $taxonomy ) {
+    private static function list_term_ids( $taxonomy ) {
         if ( 'OR' === strtoupper( self::$list_filters['relation'] ?? 'AND' ) ) {
-            return false;
+            return [];
         }
 
         $terms = [];
@@ -3475,10 +3489,67 @@ endif;
             }
         }
 
-        $own       = $terms ? self::existing_term_ids( $taxonomy, implode( ',', $terms ) ) : [];
+        return $terms ? self::existing_term_ids( $taxonomy, implode( ',', $terms ) ) : [];
+    }
+
+    /**
+     * Whether the visitor chose the same terms as the list's own filter, so removing them changes nothing.
+     *
+     * The search form sends the list's own terms along with every other choice.
+     *
+     * @since 2.0.0
+     * @param string $taxonomy Taxonomy.
+     * @return bool
+     */
+    private static function is_own_list_filter( $taxonomy ) {
+        $own       = self::list_term_ids( $taxonomy );
         $requested = self::requested_term_ids( $taxonomy );
 
         return $own && ! array_diff( $own, $requested ) && ! array_diff( $requested, $own );
+    }
+
+    /**
+     * Whether the list being rendered is filtered by its own terms of a taxonomy and no others.
+     *
+     * Only for a list that its search form reloads. Other forms open the Browse page, where the terms can be removed.
+     *
+     * @since 2.0.0
+     * @param string $taxonomy Taxonomy.
+     * @return bool
+     */
+    private static function has_only_list_terms( $taxonomy ) {
+        if ( ! self::$is_rendering_list || '' === \Cooked_Enqueues::list_page_url() ) {
+            return false;
+        }
+
+        return self::is_requested_filter( $taxonomy ) ? self::is_own_list_filter( $taxonomy ) : (bool) self::list_term_ids( $taxonomy );
+    }
+
+    /**
+     * The list's own term that its search form shows as selected and that the visitor cannot remove, or 0.
+     *
+     * With several own terms, each one still narrows the list.
+     *
+     * @since 2.0.0
+     * @param string $taxonomy Taxonomy.
+     * @return int
+     */
+    public static function locked_term_id( $taxonomy ) {
+        $own = self::has_only_list_terms( $taxonomy ) ? self::list_term_ids( $taxonomy ) : [];
+
+        return 1 === count( $own ) ? (int) reset( $own ) : 0;
+    }
+
+    /**
+     * Whether the current page is the Browse page.
+     *
+     * @since 2.0.0
+     * @return bool
+     */
+    private static function is_browse_page() {
+        $browse_page_id = (int) \Cooked_Multilingual::get_browse_page_id();
+
+        return $browse_page_id && get_queried_object_id() === $browse_page_id;
     }
 
     /**
@@ -3498,9 +3569,7 @@ endif;
             return true;
         }
 
-        $browse_page_id = (int) \Cooked_Multilingual::get_browse_page_id();
-
-        return $browse_page_id && get_queried_object_id() === $browse_page_id;
+        return self::is_browse_page();
     }
 
     /**

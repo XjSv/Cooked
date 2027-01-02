@@ -644,11 +644,24 @@ var cooked_loading = false;
                 }
             }
 
+            // A list's own category or other term, which the visitor cannot remove.
+            function cookedIsLockedFilter(element) {
+                return 'true' === element.getAttribute('aria-disabled');
+            }
+
+            function cookedLockFilter(element, isLocked) {
+                if (isLocked) {
+                    element.setAttribute('aria-disabled', 'true');
+                } else {
+                    element.removeAttribute('aria-disabled');
+                }
+            }
+
             // The state the server rendered into a list's search forms.
             function cookedReadBrowseControls(doc, results) {
                 var sections = cookedBrowseSections(doc, results);
                 var template = results.querySelector('template[data-cooked-search-state]');
-                var state    = { categories: {}, hidden: {}, terms: {}, allLinks: {}, search: null, sort: null, wrap: null, filtered: false };
+                var state    = { categories: {}, locked: {}, hidden: {}, terms: {}, allLinks: {}, search: null, sort: null, wrap: null, filtered: false };
 
                 // Forms printed before the list do not know its filters.
                 if (template) {
@@ -659,6 +672,9 @@ var cooked_loading = false;
                     section.querySelectorAll('input[name="cooked_category_filter[]"]').forEach(function(input) {
                         if (input.defaultChecked) {
                             state.categories[input.value] = true;
+                        }
+                        if (cookedIsLockedFilter(input)) {
+                            state.locked['cp_recipe_category/' + input.value] = true;
                         }
                     });
 
@@ -674,6 +690,10 @@ var cooked_loading = false;
                             state.allLinks[taxonomy] = state.allLinks[taxonomy] || 'none' !== link.style.display;
                         } else if (link.hasAttribute('aria-current')) {
                             state.terms[taxonomy + '/' + term] = true;
+
+                            if (cookedIsLockedFilter(link)) {
+                                state.locked[taxonomy + '/' + term] = true;
+                            }
                         }
                     });
 
@@ -715,6 +735,7 @@ var cooked_loading = false;
                 cookedBrowseSections(document, results).forEach(function(section) {
                     section.querySelectorAll('input[name="cooked_category_filter[]"]').forEach(function(input) {
                         input.checked = Boolean(state.categories[input.value]);
+                        cookedLockFilter(input, state.locked['cp_recipe_category/' + input.value]);
                     });
 
                     var form          = section.querySelector('form');
@@ -737,6 +758,7 @@ var cooked_loading = false;
 
                         if (term) {
                             cookedMarkBrowseTerm(link, Boolean(state.terms[taxonomy + '/' + term]));
+                            cookedLockFilter(link, state.locked[taxonomy + '/' + term]);
                         } else {
                             link.style.display = state.allLinks[taxonomy] ? '' : 'none';
                         }
@@ -998,6 +1020,14 @@ var cooked_loading = false;
 
                 // Typing replaces the current history entry; Enter remains a deliberate navigation.
                 cookedRequestBrowse(form, cookedBrowseUrl(form), 'replace', 300);
+            });
+
+            // Bound before the other filter handlers, so those never see the click.
+            $('body').on('click', '.cooked-recipe-search input[name="cooked_category_filter[]"], .cooked-recipe-search ' + browseTermSelector, function(e) {
+                if (cookedIsLockedFilter(this)) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                }
             });
 
             $('body').on('change', '.cooked-recipe-search input[name="cooked_category_filter[]"]', function() {

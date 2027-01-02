@@ -1821,6 +1821,46 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertSame( [ 'desserts' ], $chips( [], [ 'cooked_category_filter' => [ 'desserts' ] ], $either ) );
     }
 
+    public function test_a_lists_only_own_category_is_ticked_but_cannot_be_unticked() {
+        $GLOBALS['_cooked_test_do_shortcode'] = static function () {
+            return Cooked_Recipes::recipe_search_box();
+        };
+        $GLOBALS['_cooked_test_queried_object_id'] = 2;
+
+        // The ticked and the locked categories, and whether "Clear filters" shows.
+        $state = function ( $atts, $requested = [], $is_singular = true ) {
+            $GLOBALS['_cooked_test_is_singular'] = $is_singular;
+            $this->list_filters( $atts, $requested );
+            preg_match_all( '/value="([^"]+)" checked/', $this->list_html, $ticked );
+            preg_match_all( '/value="([^"]+)"[^>]* aria-disabled="true"/', $this->list_html, $locked );
+            $this->assertStringContainsString( 'cooked-filter-all', $this->list_html );
+
+            return [ $ticked[1], $locked[1], false === strpos( $this->list_html, 'cooked-filter-all-hidden' ) ];
+        };
+        $own   = [ 'category' => 'desserts' ];
+
+        $this->assertSame( [ [ 'desserts' ], [ 'desserts' ], false ], $state( $own ) );
+        $this->assertSame( [ [ 'desserts' ], [ 'desserts' ], false ], $state( $own, [ 'cooked_category_filter' => [ 'desserts' ] ] ) );
+
+        // With another category, unticking the list's own changes the list.
+        $this->assertSame( [ [ 'mains', 'desserts' ], [], true ], $state( $own, [ 'cooked_category_filter' => [ 'mains', 'desserts' ] ] ) );
+        $this->assertSame( [ [ 'mains' ], [], true ], $state( $own, [ 'cooked_category_filter' => [ 'mains' ] ] ) );
+
+        // Unticking one of several own categories narrows the list.
+        $this->assertSame( [ [ 'mains', 'desserts' ], [], false ], $state( [ 'category' => 'mains,desserts' ] ) );
+
+        // These forms open the Browse page, where the category can be removed.
+        $this->assertSame( [ [ 'desserts' ], [], true ], $state( $own, [], false ) );
+        $GLOBALS['_cooked_test_is_singular'] = true;
+        $this->assertSame( 0, Cooked_Recipes::locked_term_id( 'cp_recipe_category' ) );
+
+        $GLOBALS['_cooked_test_queried_object_id'] = 1;
+        $this->assertSame( [ [], [], false ], $state( $own ) );
+        $this->assertSame( [ [ 'desserts' ], [], true ], $state( $own, [ 'cooked_category_filter' => [ 'desserts' ] ] ) );
+
+        unset( $GLOBALS['_cooked_test_do_shortcode'] );
+    }
+
     public function test_a_list_prints_the_default_filters_it_uses() {
         $this->list_filters( [ 'search' => 'false' ] );
         $this->assertStringContainsString( ' data-cooked-default-filters="' . esc_attr( '{"cp_recipe_category":"mains"}' ) . '"', $this->list_html );

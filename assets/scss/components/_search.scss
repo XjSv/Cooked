@@ -368,6 +368,14 @@
     text-overflow: ellipsis;
 }
 
+/* A list's own category or other term, which cannot be removed. */
+.cooked-recipe-search .cooked-filter-option input[aria-disabled="true"],
+.cooked-recipe-search .cooked-filter-option input[aria-disabled="true"] + .cooked-filter-option-label,
+.cooked-recipe-search .cooked-tax-column a[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
 .cooked-recipe-search .cooked-filter-sub-options {
     margin-left: ck(1.35);
 }

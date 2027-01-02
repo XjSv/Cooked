@@ -194,10 +194,8 @@ test.describe('Browse page with several forms or lists', () => {
     await expect(footer.locator(category('e2e-breakfast'))).toBeChecked();
 
     await markDocument(page);
-    // Without a category in the URL, each list goes back to its own.
-    await form.locator('.cooked-browse-select').click();
-    await form.locator(category('e2e-bread')).uncheck();
-    await expect(page.locator('[data-cooked-results]').first()).toHaveAttribute('data-cooked-url', /cooked_browse_sort_by=/);
+    await form.locator('.cooked-browse-search').fill('E2E Seed');
+    await expect(page.locator('[data-cooked-results]').first()).toHaveAttribute('data-cooked-url', /cooked_search_s=/);
 
     await expect(form.locator(category('e2e-bread'))).toBeChecked();
     await expect(form.locator(category('e2e-breakfast'))).not.toBeChecked();
@@ -301,7 +299,8 @@ test.describe('Browse page with several forms or lists', () => {
       setCookedSettings({ ...settings, browse_default_cp_recipe_category: breakfast });
       await page.goto(`/?page_id=${pageId}`, { waitUntil: 'networkidle' });
       await expect(titles(page).filter({ hasText: SEED_RECIPES.bread.title }).first()).toBeVisible();
-      await expect(browseForms(page).locator(category('e2e-bread'))).toBeChecked();
+      const bread = browseForms(page).locator(category('e2e-bread'));
+      await expect(bread).toBeChecked();
 
       // The list's own category cannot be removed. One the visitor chose can, which brings back the list's own.
       const chips = page.locator('.cooked-filter-chip');
@@ -310,10 +309,49 @@ test.describe('Browse page with several forms or lists', () => {
       await expect(chips).toHaveAttribute('data-term', 'e2e-breakfast');
       await chips.click();
       await expect(chips).toHaveCount(0);
-      await expect(browseForms(page).locator(category('e2e-bread'))).toBeChecked();
+      await expect(bread).toBeChecked();
+      await expect(bread).toHaveAttribute('aria-disabled', 'true');
     } finally {
       setCookedSettings(settings);
     }
+  });
+
+  test('the only category of a list cannot be unticked until another one is ticked', async ({ page }) => {
+    const pageId = createPage('E2E Locked Bread', '[cooked-browse category="e2e-bread"]');
+    created.push(pageId);
+    const bread = browseForms(page).locator(category('e2e-bread'));
+    const breakfast = browseForms(page).locator(category('e2e-breakfast'));
+    const clear = browseForms(page).locator('.cooked-filter-all');
+    const results = page.locator('[data-cooked-results]');
+
+    await page.goto(`/?page_id=${pageId}`, { waitUntil: 'networkidle' });
+    const url = page.url();
+    await browseForms(page).locator('.cooked-browse-select').click();
+    await expect(clear).toBeHidden();
+
+    await bread.evaluate((input: HTMLInputElement) => input.click());
+    await bread.press('Space');
+    await expect(bread).toBeChecked();
+    await expect(results).not.toHaveAttribute('aria-busy', 'true');
+    expect(page.url()).toBe(url);
+
+    // The list's own category is still sent, so the other one is added to it.
+    await breakfast.check();
+    await expect(page).toHaveURL(/e2e-bread.*e2e-breakfast|e2e-breakfast.*e2e-bread/);
+    await expect(clear).toBeVisible();
+    await expect(bread).toBeChecked();
+    await expect(bread).not.toHaveAttribute('aria-disabled');
+
+    await bread.uncheck();
+    await expect(page).not.toHaveURL(/e2e-bread/);
+    await expect(results).toHaveAttribute('aria-busy', 'false');
+    await expect(bread).not.toBeChecked();
+
+    await clear.click();
+    await expect(bread).toBeChecked();
+    await expect(bread).toHaveAttribute('aria-disabled', 'true');
+    await expect(breakfast).not.toBeChecked();
+    await expect(clear).toBeHidden();
   });
 
   test('a search form above a list without its own search keeps the filters and sort order', async ({ page }) => {

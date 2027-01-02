@@ -421,13 +421,21 @@ class TemplateFiltersTest extends FilterTestCase {
         $render     = function () use ( $shortcodes ) {
             $shortcodes->cooked_info_taxonomies();
         };
+        $category   = function () use ( $shortcodes ) {
+            $shortcodes->cooked_info_category( [ 'id' => 1 ] );
+        };
 
         $empty = $this->capture_output( $render );
         $GLOBALS['_cooked_test_object_terms']['1:cp_recipe_category'] = [ (object) [ 'name' => 'Soups' ], (object) [ 'name' => 'Fish & Chips' ] ];
         $filled = $this->capture_output( $render );
+        $alone  = $this->capture_output( $category );
+        $GLOBALS['_cooked_settings']['recipe_info_display_options'] = [];
+        $hidden = $this->capture_output( $category );
         unset( $GLOBALS['_cooked_test_object_terms'], $GLOBALS['clickable'], $GLOBALS['recipe_settings'] );
 
         $this->assertSame( '', trim( $empty ) );
         $this->assertStringContainsString( '</strong>Soups, Fish &amp; Chips</span>', $filled );
+        $this->assertSame( trim( $filled ), trim( $alone ) );
+        $this->assertSame( '', $hidden );
     }
 }

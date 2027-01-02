@@ -172,11 +172,6 @@ $stat-text: var(--cooked-color-accent-text);
     font-size: inherit;
 }
 
-// The stepper's number in the link colour; its "Servings" label muted.
-#{$bar} span.cooked-servings .cooked-servings-stepper {
-    color: color-mix(in srgb, currentColor 85%, transparent);
-}
-
 #{$bar} .cooked-servings-stepper .cooked-servings-step {
     color: $stat-text !important;
 }
@@ -207,13 +202,16 @@ $stat-text: var(--cooked-color-accent-text);
         gap: inherit;
     }
 
-    // Shares the row with the right section instead of pushing it down; the facts wrap inside.
-    #{$bar} > section.cooked-left:has(> .cooked-taxonomy) {
+    // Shares the row with the right section instead of pushing it down; the details wrap inside.
+    #{$bar} > section.cooked-left:has(> .cooked-taxonomy),
+    #{$bar} > section.cooked-left:has(+ section.cooked-right > :is(.cooked-print, .cooked-fsm-button, .cooked-favorite)) {
         flex: 1 1 ck(16);
+        flex-wrap: wrap;
     }
 
-    // Beside the byline, not halfway down the facts.
-    #{$bar} > section.cooked-left:has(> .cooked-taxonomy) + section.cooked-right {
+    // Beside the byline, not halfway down the details.
+    #{$bar} > section.cooked-left:has(> .cooked-taxonomy) + section.cooked-right,
+    #{$bar} > section.cooked-left + section.cooked-right:has(> :is(.cooked-print, .cooked-fsm-button, .cooked-favorite)) {
         align-self: flex-start;
     }
 

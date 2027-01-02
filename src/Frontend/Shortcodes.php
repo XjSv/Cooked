@@ -1157,7 +1157,7 @@ class Shortcodes {
             [
 				'author'     => __( 'Author', 'cooked' ),
 				'difficulty' => __( 'Difficulty', 'cooked' ),
-				'servings'   => __( 'Yields', 'cooked' ),
+				'servings'   => __( 'Servings', 'cooked' ),
 				'prep_time'  => __( 'Prep Time', 'cooked' ),
 				'rest_time'  => __( 'Rest Time', 'cooked' ),
 				'cook_time'  => __( 'Cook Time', 'cooked' ),
@@ -1217,6 +1217,7 @@ class Shortcodes {
 					'cooked_info_rest_time'       => 'Cooked_Recipes',
 					'cooked_info_cook_time'       => 'Cooked_Recipes',
 					'cooked_info_total_time'      => 'Cooked_Recipes',
+					'cooked_info_category'        => 'Cooked_Recipes',
 					'cooked_info_taxonomies'      => 'Cooked_Recipes',
 				]
             );
@@ -1622,7 +1623,51 @@ class Shortcodes {
     }
 
     /**
-     * Outputs the recipe categories for [cooked-info].
+     * The recipe's categories with their title, or an empty string when there are none.
+     *
+     * @param int  $recipe_id Recipe ID.
+     * @param bool $clickable Whether the categories link to their archives.
+     * @return string
+     */
+    private static function category_list( $recipe_id, $clickable ) {
+        global $_cooked_settings;
+
+        if ( empty( $_cooked_settings['recipe_taxonomies'] ) || ! in_array( 'cp_recipe_category', $_cooked_settings['recipe_taxonomies'], true ) ) {
+            return '';
+        }
+
+        $before = '<span class="cooked-taxonomy cooked-category"><strong class="cooked-meta-title">' . __( 'Category', 'cooked' ) . '</strong>';
+
+        if ( $clickable ) {
+            $list = get_the_term_list( $recipe_id, 'cp_recipe_category', $before, ', ', '</span>' );
+            return is_string( $list ) ? $list : '';
+        }
+
+        $terms = wp_get_object_terms( $recipe_id, 'cp_recipe_category' );
+        if ( empty( $terms ) || is_wp_error( $terms ) ) {
+            return '';
+        }
+
+        return $before . implode( ', ', array_map( 'esc_html', wp_list_pluck( $terms, 'name' ) ) ) . '</span>';
+    }
+
+    /**
+     * Outputs only the recipe's categories for [cooked-info], without the other taxonomies.
+     *
+     * @since 2.0.0
+     * @param array<string, mixed> $recipe Recipe settings.
+     * @return void
+     */
+    public static function cooked_info_category( $recipe ) {
+        global $_cooked_settings;
+
+        if ( in_array( 'taxonomies', (array) ( $_cooked_settings['recipe_info_display_options'] ?? [] ), true ) ) {
+            echo wp_kses_post( self::category_list( (int) $recipe['id'], ! \Cooked_Recipes::public_recipes_disabled() ) );
+        }
+    }
+
+    /**
+     * Outputs the recipe's taxonomies for [cooked-info].
      *
      * @return void
      */
@@ -1638,17 +1683,7 @@ class Shortcodes {
 
             do_action( 'cooked_info_taxonomies_shortcode_before', $recipe_settings );
 
-            if ( ! empty( $_cooked_settings['recipe_taxonomies'] ) && in_array( 'cp_recipe_category', $_cooked_settings['recipe_taxonomies'], true ) ) :
-                if ( $clickable ) :
-                    $category_list      = get_the_term_list( $recipe_settings['id'], 'cp_recipe_category', '<span class="cooked-taxonomy cooked-category"><strong class="cooked-meta-title">' . __( 'Category', 'cooked' ) . '</strong>', ', ', '</span>' );
-                    $recipe_terms_list .= is_string( $category_list ) ? $category_list : '';
-                else :
-                    $recipe_terms = wp_get_object_terms( $recipe_settings['id'], 'cp_recipe_category' );
-                    if ( ! empty( $recipe_terms ) && ! is_wp_error( $recipe_terms ) ) :
-                        $recipe_terms_list .= '<span class="cooked-taxonomy cooked-category"><strong class="cooked-meta-title">' . __( 'Category', 'cooked' ) . '</strong>' . implode( ', ', array_map( 'esc_html', wp_list_pluck( $recipe_terms, 'name' ) ) ) . '</span>';
-                    endif;
-                endif;
-            endif;
+            $recipe_terms_list .= self::category_list( (int) $recipe_settings['id'], $clickable );
 
             do_action( 'cooked_info_taxonomies_shortcode_after', $recipe_settings );
 

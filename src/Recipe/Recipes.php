@@ -2036,7 +2036,7 @@ endif;
          * @since 2.0.0
          * @param string $content Layout.
          */
-        return apply_filters( 'cooked_modern_content', '<p>[cooked-info style="modern" left="author,difficulty,taxonomies" right="print,cook_mode"]</p><p>[cooked-excerpt]</p><p>[cooked-image]</p><p>[cooked-info style="modern" include="prep_time,rest_time,cook_time,total_time"]</p><p>[cooked-info style="modern" include="allergens"]</p><p>[cooked-columns sticky="left"][cooked-ingredients style="modern" show_header=true][cooked-info style="modern" include="servings,servings_toggle,units"][/cooked-ingredients][cooked-directions style="modern" show_header=true media="right" media_toggle=true][cooked-notes show_header=true][cooked-nutrition style="tiles"][cooked-gallery][/cooked-columns]</p>' );
+        return apply_filters( 'cooked_modern_content', '<p>[cooked-info style="modern" left="author,difficulty" right="print,cook_mode"]</p><p>[cooked-info style="modern" include="category"]</p><p>[cooked-excerpt]</p><p>[cooked-image]</p><p>[cooked-info style="modern" include="prep_time,rest_time,cook_time,total_time"]</p><p>[cooked-info style="modern" include="allergens"]</p><p>[cooked-columns sticky="left"][cooked-ingredients style="modern" show_header=true][cooked-info style="modern" include="servings,servings_toggle,units"][/cooked-ingredients][cooked-directions style="modern" show_header=true media="right" media_toggle=true][cooked-notes show_header=true][cooked-nutrition style="tiles"][cooked-gallery][/cooked-columns]</p>' );
     }
 
     /**
@@ -2497,27 +2497,15 @@ endif;
         endif;
 
         echo '<span class="cooked-servings"><span class="cooked-servings-icon"><i class="cooked-icon ' . ( 'modern' === $style ? 'cooked-icon-people' : 'cooked-icon-recipe-icon' ) . '"></i></span>';
-        echo '<strong class="cooked-meta-title">' . esc_html__( 'Yields', 'cooked' ) . '</strong>';
+        echo '<strong class="cooked-meta-title">' . esc_html__( 'Servings', 'cooked' ) . '</strong>';
         if ( $text_only ) :
-            echo '<span>' . esc_html( self::servings_text( $servings ) ) . '</span>';
+            echo '<span>' . esc_html( (string) $servings ) . '</span>';
         elseif ( 'modern' === $style ) :
             self::servings_stepper( $servings );
         else :
             self::servings_dropdown( $servings, $default );
         endif;
         echo '</span>';
-    }
-
-    /**
-     * A number of servings as text, such as "4 Servings".
-     *
-     * @param float|int|string $servings Servings.
-     * @return string
-     */
-    private static function servings_text( $servings ) {
-        // Fractional servings round up for the plural form, so 1.5 reads "Servings".
-        /* translators: singular and plural "serving" sizes */
-        return sprintf( _n( '%s Serving', '%s Servings', (int) ceil( (float) $servings ), 'cooked' ), $servings );
     }
 
     /**
@@ -2543,10 +2531,7 @@ endif;
 
         echo '<span class="cooked-servings-stepper">';
             echo '<button type="button" class="cooked-servings-step" data-step="-1" aria-label="' . esc_attr__( 'Decrease servings', 'cooked' ) . '"' . ( $servings <= 1 ? ' disabled' : '' ) . '>&minus;</button>';
-            echo '<span class="cooked-servings-value">';
-            /* translators: singular and plural "serving" sizes */
-            printf( esc_html( _n( '%s Serving', '%s Servings', (int) ceil( $servings ), 'cooked' ) ), $input ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $input is built from escaped parts.
-            echo '</span>';
+            echo '<span class="cooked-servings-value">' . $input . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $input is built from escaped parts.
             echo '<button type="button" class="cooked-servings-step" data-step="1" aria-label="' . esc_attr__( 'Increase servings', 'cooked' ) . '">+</button>';
         echo '</span>';
     }
@@ -2578,28 +2563,28 @@ endif;
             'cooked_servings_switcher_options',
             [
                 'quarter' => [
-                    /* translators: singular and plural quarter "serving" size */
-                    'name'  => sprintf( _n( 'Quarter (%s Serving)', 'Quarter (%s Servings)', (int) ceil( $quarter ), 'cooked' ), $quarter ),
+                    /* translators: %s: number of servings */
+                    'name'  => sprintf( __( 'Quarter (%s)', 'cooked' ), $quarter ),
                     'value' => $quarter,
                 ],
                 'half'    => [
-                    /* translators: singular and plural half "serving" size */
-                    'name'  => sprintf( _n( 'Half (%s Serving)', 'Half (%s Servings)', (int) ceil( $half ), 'cooked' ), $half ),
+                    /* translators: %s: number of servings */
+                    'name'  => sprintf( __( 'Half (%s)', 'cooked' ), $half ),
                     'value' => $half,
                 ],
                 'default' => [
-                    /* translators: singular and plural default "serving" size */
-                    'name'  => sprintf( _n( 'Default (%s Serving)', 'Default (%s Servings)', (int) ceil( $default_servings ), 'cooked' ), $default_servings ),
+                    /* translators: %s: number of servings */
+                    'name'  => sprintf( __( 'Default (%s)', 'cooked' ), $default_servings ),
                     'value' => $default_servings,
                 ],
                 'double'  => [
-                    /* translators: double "serving" size */
-                    'name'  => sprintf( __( 'Double (%s Servings)', 'cooked' ), $double ),
+                    /* translators: %s: number of servings */
+                    'name'  => sprintf( __( 'Double (%s)', 'cooked' ), $double ),
                     'value' => $double,
                 ],
                 'triple'  => [
-                    /* translators: triple "serving" size */
-                    'name'  => sprintf( __( 'Triple (%s Servings)', 'cooked' ), $triple ),
+                    /* translators: %s: number of servings */
+                    'name'  => sprintf( __( 'Triple (%s)', 'cooked' ), $triple ),
                     'value' => $triple,
                 ],
             ],
@@ -2613,7 +2598,7 @@ endif;
         // A link can ask for any number of servings.
         if ( ! in_array( $servings, array_map( 'floatval', array_column( $options, 'value' ) ), true ) ) {
             $options[] = [
-                'name'  => self::servings_text( $servings ),
+                'name'  => (string) $servings,
                 'value' => $servings,
             ];
         }
@@ -2621,7 +2606,7 @@ endif;
         $id = self::servings_changer_id();
 
         // No href: the select on top of this text is the control.
-        echo '<a aria-hidden="true">' . esc_html( self::servings_text( $servings ) ) . '</a>';
+        echo '<a aria-hidden="true">' . esc_html( (string) $servings ) . '</a>';
         echo '<label for="' . esc_attr( $id ) . '" class="screen-reader-text">' . esc_html__( 'Servings', 'cooked' ) . '</label>';
         echo '<select id="' . esc_attr( $id ) . '" name="servings" class="cooked-servings-changer">';
         foreach ( $options as $option ) {

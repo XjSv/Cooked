@@ -69,7 +69,14 @@
     display: flex;
     flex-wrap: wrap;
     gap: ck(0.4);
-    margin: ck(0.35) 0 0;
+    margin: 0;
+}
+
+// The label and the allergens on one line.
+.cooked-recipe-info .cooked-allergens-info {
+    display: inline-flex;
+    align-items: baseline;
+    gap: ck(0.75);
 }
 
 // A soft warm chip, so the allergens stand out from the other details.

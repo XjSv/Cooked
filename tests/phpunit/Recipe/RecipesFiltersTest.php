@@ -253,7 +253,7 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertStringNotContainsString( 'cooked-servings-stepper', $html );
         $this->assertMatchesRegularExpression( '/<select id="cooked-servings-changer(?:-\d+)?" name="servings" class="cooked-servings-changer">/', $html );
         $this->assertSame( 5, substr_count( $html, '<option ' ) );
-        $this->assertStringContainsString( '<option value="4" selected>Default (4 Servings)</option>', $html );
+        $this->assertStringContainsString( '<option value="4" selected>Default (4)</option>', $html );
     }
 
     public function test_servings_dropdown_lists_other_servings_from_the_address() {
@@ -265,14 +265,14 @@ class RecipesFiltersTest extends FilterTestCase {
             }
         );
 
-        $this->assertStringContainsString( '<option value="7" selected>7 Servings</option>', $html );
+        $this->assertStringContainsString( '<option value="7" selected>7</option>', $html );
         $this->assertSame( 1, substr_count( $html, ' selected' ) );
     }
 
     public function test_servings_below_zero_in_the_address_show_the_default() {
         $GLOBALS['_cooked_test_query_vars']['servings'] = '-2';
 
-        foreach ( [ 'classic' => '<option value="4" selected>Default (4 Servings)</option>', 'modern' => 'value="4" min="1"' ] as $style => $expected ) {
+        foreach ( [ 'classic' => '<option value="4" selected>Default (4)</option>', 'modern' => 'value="4" min="1"' ] as $style => $expected ) {
             $html = $this->capture_output(
                 function () use ( $style ) {
                     Cooked_Recipes::serving_size_switcher( 4, $style );
@@ -280,7 +280,7 @@ class RecipesFiltersTest extends FilterTestCase {
             );
 
             $this->assertStringContainsString( $expected, $html );
-            $this->assertStringNotContainsString( '-2 Serving', $html );
+            $this->assertStringNotContainsString( '>-2<', $html );
         }
     }
 
@@ -322,7 +322,7 @@ class RecipesFiltersTest extends FilterTestCase {
         );
 
         $this->assertStringNotContainsString( 'cooked-servings-stepper', $html );
-        $this->assertStringContainsString( '<span>4 Servings</span>', $html );
+        $this->assertStringContainsString( '<span>4</span>', $html );
     }
 
     public function test_modern_servings_use_the_people_icon() {

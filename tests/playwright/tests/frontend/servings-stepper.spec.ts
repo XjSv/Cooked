@@ -101,7 +101,7 @@ test('the classic dropdown reloads with the chosen servings and keeps its place'
     await expect(servings).toHaveValue('4');
     await servings.scrollIntoViewIfNeeded();
 
-    await servings.selectOption('Double (8 Servings)');
+    await servings.selectOption('Double (8)');
     await page.waitForURL(/[?&]servings=8\b/);
     await expect(servings).toHaveValue('8');
     await expect(servings).toBeFocused();
@@ -195,7 +195,7 @@ test.describe('Servings stepper', () => {
     await page.goto(recipePath, { waitUntil: 'domcontentloaded' });
 
     await expect(page.locator('.cooked-servings-stepper')).toHaveCount(0);
-    await expect(page.locator('.cooked-servings')).toContainText('4 Servings');
+    await expect(page.locator('.cooked-servings')).toHaveText('Servings4');
     setSwitcherDisabled(false);
   });
 });

@@ -603,14 +603,18 @@ CORE_SINGULAR = {
     'Show key numbers, with the label behind a button.': 'Εμφανίζει τους βασικούς αριθμούς, με την ετικέτα πίσω από ένα κουμπί.',
     'Set to false to leave out the button with the full label.': 'Ορίστε false για να αφαιρέσετε το κουμπί με την πλήρη ετικέτα.',
     'Fullscreen': 'Πλήρης οθόνη',
-    'Double (%s Servings)': 'Διπλάσιο (%s μερίδες)',
-    'Triple (%s Servings)': 'Τριπλάσιο (%s μερίδες)',
+    'Double (%s)': 'Διπλάσιο (%s)',
+    'Triple (%s)': 'Τριπλάσιο (%s)',
     'Leave out these fields of cooked/get-recipe, they are refused here: status, url, can_edit, date, image, author, difficulty_label, terms, edit_url. To change the terms, send term_ids.': "Παραλείψτε αυτά τα πεδία του cooked/get-recipe, εδώ απορρίπτονται: status, url, can_edit, date, image, author, difficulty_label, terms, edit_url. Για να αλλάξετε τους όρους, στείλτε term_ids.",
     'This site is not live (its environment type is "%s"), so nothing is sent from it now.': "Αυτός ο ιστότοπος δεν είναι σε παραγωγική λειτουργία (ο τύπος περιβάλλοντός του είναι «%s»), οπότε προς το παρόν δεν αποστέλλεται τίποτα από αυτόν.",
     'WooCommerce Products': 'Προϊόντα WooCommerce',
     'Diets': 'Διατροφές',
     'Shopping List (Beta)': 'Λίστα αγορών (Beta)',
     'Meal Planner (Beta)': 'Προγραμματιστής γευμάτων (Beta)',
+    'Quarter (%s)': 'Ένα τέταρτο (%s)',
+    'Half (%s)': 'Μισό (%s)',
+    'Default (%s)': 'Προεπιλογή (%s)',
+    'Taxonomies': 'Ταξινομίες',
 }
 
 CORE_PLURALS = {
@@ -625,7 +629,4 @@ CORE_PLURALS = {
     'Delete %s unused template…': ('Διαγραφή %s προτύπου που δεν χρησιμοποιείται…', 'Διαγραφή %s προτύπων που δεν χρησιμοποιούνται…'),
     '%s recipe has its own customized layout and follows no template.': ('%s συνταγή έχει δική της προσαρμοσμένη διάταξη και δεν ακολουθεί κανένα πρότυπο.', '%s συνταγές έχουν δική τους προσαρμοσμένη διάταξη και δεν ακολουθούν κανένα πρότυπο.'),
     '%d more post': ('%d ακόμη άρθρο', '%d ακόμη άρθρα'),
-    'Quarter (%s Serving)': ('Ένα τέταρτο (%s μερίδα)', 'Ένα τέταρτο (%s μερίδες)'),
-    'Half (%s Serving)': ('Μισό (%s μερίδα)', 'Μισό (%s μερίδες)'),
-    'Default (%s Serving)': ('Προεπιλογή (%s μερίδα)', 'Προεπιλογή (%s μερίδες)'),
 }

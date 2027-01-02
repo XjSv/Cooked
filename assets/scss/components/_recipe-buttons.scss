@@ -28,7 +28,7 @@ span.cooked-jump-to-recipe > a,
     font-size: ck(0.875);
     font-weight: 500;
     line-height: 1.2;
-    text-decoration: none;
+    text-decoration: none !important; // Themes underline links with an ID.
     white-space: nowrap;
     cursor: pointer;
     transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;

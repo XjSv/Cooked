@@ -72,7 +72,7 @@
     "@types/node": "^26.6.12",
     "@wordpress/e2e-test-utils-playwright": "^3.5.1",
     "@wordpress/env": "^12.4.1",
-    "@wordpress/scripts": "^35.0.0",
+    "@wordpress/scripts": "^38.0.1",
     "bestzip": "^4.0.5",
     "dotenv": "^18.0.10",
     "gulp": "^5.0.1",
@@ -82,7 +82,7 @@
     "gulp-sass": "^6.0.1",
     "gulp-uglify": "^3.0.2",
     "playwright": "^1.66.1",
-    "sass": "^2.2.0",
+    "sass": "^2.3.0",
     "typescript": "^7.1.2"
   }
 }

@@ -324,4 +324,17 @@ class SEOTest extends TestCase {
 
         $this->assertArrayNotHasKey( 'image', $result['recipeInstructions'][0] );
     }
+
+    public function test_schema_values_has_an_image_only_for_a_recipe_with_a_featured_image() {
+        $GLOBALS['_cooked_settings']['advanced']          = [];
+        $GLOBALS['_cooked_settings']['recipe_taxonomies'] = [];
+
+        $this->assertArrayNotHasKey( 'image', Cooked_SEO::schema_values( [ 'id' => 1 ] ) );
+
+        $GLOBALS['_cooked_test_thumbnails'] = [ 1 => 42 ];
+        $result                             = Cooked_SEO::schema_values( [ 'id' => 1 ] );
+        unset( $GLOBALS['_cooked_test_thumbnails'] );
+
+        $this->assertSame( 'http://example.com/thumbnail.jpg', $result['image'] );
+    }
 }

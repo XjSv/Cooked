@@ -264,7 +264,6 @@ endif;
             ],
             'datePublished'      => get_the_date( 'Y-m-d', $rpost ),
             'name'               => ( isset( $recipe['title'] ) ? self::decode( $recipe['title'] ) : '' ),
-            'image'              => $recipe_thumbnail,
             'description'        => $description,
             'recipeIngredient'   => $ingredients,
             'recipeCategory'     => $category_name,
@@ -274,6 +273,10 @@ endif;
             'totalTime'          => \Cooked_Measurements::time_format( $total_time, 'iso' ),
             'recipeInstructions' => $directions,
         ];
+
+        if ( $recipe_thumbnail ) :
+            $schema_data['image'] = $recipe_thumbnail;
+        endif;
 
         // A serving size alone says nothing about the nutrition.
         if ( array_diff_key( $nutrition_values, [ 'servingSize' => '' ] ) ) :

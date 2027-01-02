@@ -169,6 +169,32 @@ class PerformanceTest extends TestCase {
         $this->assertStringContainsString( '2 Recipes', $filled );
     }
 
+    public function test_taxonomy_card_count_uses_the_sites_number_format() {
+        $GLOBALS['_cooked_test_terms'] = [
+            (object) [
+                'term_id'  => 3,
+                'name'     => 'Dinner',
+                'slug'     => 'dinner',
+                'taxonomy' => 'cp_recipe_category',
+                'parent'   => 0,
+            ],
+        ];
+        $GLOBALS['wp_locale'] = (object) [ 'number_format' => [ 'decimal_point' => ',', 'thousands_sep' => '.' ] ];
+        $count                = function () {
+            return 1234;
+        };
+        add_filter( 'cooked_taxonomy_card_count', $count );
+
+        try {
+            $html = Cooked_Taxonomies::card( 3 );
+        } finally {
+            remove_filter( 'cooked_taxonomy_card_count', $count );
+            unset( $GLOBALS['wp_locale'] );
+        }
+
+        $this->assertStringContainsString( '1.234 Recipes', $html );
+    }
+
     public function test_recipe_card_template_does_not_reload_a_full_row() {
         $GLOBALS['_cooked_settings'] = [
             'recipe_info_display_options' => [ 'author' ],

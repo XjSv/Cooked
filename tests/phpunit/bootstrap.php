@@ -221,7 +221,10 @@ function delete_option( $option ) {
 /**
  * Formatting and escaping stubs
  */
-function number_format_i18n( $number, $decimals = 0 ) { return number_format( $number, $decimals, '.', '' ); }
+function number_format_i18n( $number, $decimals = 0 ) {
+    $format = $GLOBALS['wp_locale']->number_format ?? [ 'decimal_point' => '.', 'thousands_sep' => '' ];
+    return number_format( $number, $decimals, $format['decimal_point'], $format['thousands_sep'] );
+}
 function esc_html( $text ) { return htmlspecialchars( $text ?? '', ENT_QUOTES, 'UTF-8' ); }
 function esc_attr( $text ) { return htmlspecialchars( $text ?? '', ENT_QUOTES, 'UTF-8' ); }
 function esc_url( $url ) { return filter_var( $url, FILTER_SANITIZE_URL ); }

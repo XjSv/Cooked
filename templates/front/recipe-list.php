@@ -104,6 +104,10 @@ else :
 
     echo '<div class="cooked-recipe-results" data-cooked-results data-cooked-recipe-count="' . esc_attr( $cooked_recipe_count ) . '" data-cooked-recipe-total="' . esc_attr( $cooked_recipe_total ) . '"' . ( $cooked_default_filters ? ' data-cooked-default-filters="' . esc_attr( wp_json_encode( $cooked_default_filters ) ) . '"' : '' ) . '>';
 
+    if ( $cooked_is_author_page || 'true' !== $atts['search'] ) :
+        echo \Cooked_Recipes::search_box_state(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped while the search form is built.
+    endif;
+
     echo \Cooked_Recipes::filter_chips( $recipe_args, $atts ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped while the chips are built.
 
     if ( ( ! empty( $recipes ) && ! isset( $recipes['raw'] ) && count( $recipes ) >= 1 ) || ( ! empty( $recipes ) && isset( $recipes['raw'] ) && count( $recipes ) > 1 ) ) :

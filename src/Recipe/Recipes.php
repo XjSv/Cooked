@@ -35,6 +35,14 @@ class Recipes {
     private static $list_taxonomies = [];
 
     /**
+     * Whether the page already has a search form.
+     *
+     * @since 2.0.0
+     * @var bool
+     */
+    private static $search_box_printed = false;
+
+    /**
      * Registers the recipe display hooks.
      */
     public function __construct() {
@@ -3052,6 +3060,8 @@ endif;
     public static function recipe_search_box( $options = false ) {
         global $_cooked_settings, $recipe_args, $tax_col_count, $active_taxonomy;
 
+        self::$search_box_printed = true;
+
         $tax_col_count          = 0; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Public global shared with Cooked Pro and theme templates.
         $selected_terms         = [];
         $selected_category_ids  = [];
@@ -3295,6 +3305,24 @@ endif;
         echo '</section>';
 
         return ob_get_clean();
+    }
+
+    /**
+     * The filters and sort order of a list on the Browse page, for a search form printed before it.
+     *
+     * Such a form does not know them yet. Cooked's script reads them from this inert copy.
+     *
+     * @since 2.0.0
+     * @return string
+     */
+    public static function search_box_state() {
+        $browse_page_id = (int) \Cooked_Multilingual::get_browse_page_id();
+
+        if ( ! self::$search_box_printed || ! $browse_page_id || get_queried_object_id() !== $browse_page_id ) {
+            return '';
+        }
+
+        return '<template data-cooked-search-state>' . self::recipe_search_box() . '</template>';
     }
 
     /**

@@ -1809,6 +1809,27 @@ class RecipesFiltersTest extends FilterTestCase {
         }
     }
 
+    public function test_a_list_gives_its_filters_to_a_search_form_printed_before_it() {
+        $printed = new ReflectionProperty( 'Cooked_Recipes', 'search_box_printed' );
+        $printed->setAccessible( true );
+        $state = function ( $is_printed, $page_id, $search = 'false' ) use ( $printed ) {
+            $printed->setValue( null, $is_printed );
+            $GLOBALS['_cooked_test_queried_object_id'] = $page_id;
+            $this->list_filters( [ 'search' => $search ], [ 'cp_recipe_cuisine' => 'italian' ] );
+
+            return preg_match( '/<template data-cooked-search-state>.*<\/template>/s', $this->list_html, $match ) ? $match[0] : '';
+        };
+
+        try {
+            $this->assertStringContainsString( '<input type="hidden" name="cp_recipe_cuisine" value="7">', $state( true, 1 ) );
+            $this->assertSame( '', $state( false, 1 ) );
+            $this->assertSame( '', $state( true, 2 ) );
+            $this->assertSame( '', $state( true, 1, 'true' ) );
+        } finally {
+            $printed->setValue( null, false );
+        }
+    }
+
     public function test_a_list_can_be_shown_without_the_browse_defaults() {
         $this->assertSame( [], $this->list_filters( [ 'browse_defaults' => false ] ) );
     }

@@ -312,6 +312,28 @@ test.describe('Browse page with several forms or lists', () => {
     }
   });
 
+  test('a search form above a list without its own search keeps the filters and sort order', async ({ page }) => {
+    const content = wpCliArgs(['post', 'get', browsePageId, '--field=post_content']);
+    wpCliArgs(['post', 'update', browsePageId, '--post_content=[cooked-search]\n\n[cooked-browse search="false"]']);
+
+    try {
+      await page.goto(`/${BROWSE_SLUG}/recipe-category/e2e-bread/sort/title_asc/`, { waitUntil: 'networkidle' });
+      const bread = page.locator(category('e2e-bread'));
+      const sort = page.locator('select.cooked-sortby-select');
+      await expect(bread).toBeChecked();
+      await expect(sort).toHaveValue('title_asc');
+      await expect(page.locator('.cooked-browse-select .cooked-field-title')).not.toHaveText('Browse');
+
+      await browseForms(page).locator('.cooked-browse-search').fill(SEED_RECIPES.bread.title);
+      await expect(page).toHaveURL(/recipe-category\/e2e-bread\/search\/.*sort\/title_asc/);
+      await expect(page.locator('[data-cooked-results]')).toHaveAttribute('aria-busy', 'false');
+      await expect(bread).toBeChecked();
+      await expect(sort).toHaveValue('title_asc');
+    } finally {
+      wpCliArgs(['post', 'update', browsePageId, `--post_content=${content}`]);
+    }
+  });
+
   test('a filter chip without a checkbox updates the list in place', async ({ page }) => {
     const content = wpCliArgs(['post', 'get', browsePageId, '--field=post_content']);
     wpCliArgs(['post', 'update', browsePageId, '--post_content=[cooked-browse hide_browse="true"]']);

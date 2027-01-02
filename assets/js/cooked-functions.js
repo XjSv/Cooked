@@ -647,7 +647,13 @@ var cooked_loading = false;
             // The state the server rendered into a list's search forms.
             function cookedReadBrowseControls(doc, results) {
                 var sections = cookedBrowseSections(doc, results);
+                var template = results.querySelector('template[data-cooked-search-state]');
                 var state    = { categories: {}, hidden: {}, terms: {}, allLinks: {}, search: null, sort: null, wrap: null, filtered: false };
+
+                // Forms printed before the list do not know its filters.
+                if (template) {
+                    sections.unshift(template.content);
+                }
 
                 sections.forEach(function(section) {
                     section.querySelectorAll('input[name="cooked_category_filter[]"]').forEach(function(input) {
@@ -1149,6 +1155,10 @@ var cooked_loading = false;
             $(browseResultsSelector).each(function() {
                 this.setAttribute('data-cooked-url', browsePageUrl);
                 this.cookedBrowseState = cookedReadBrowseControls(document, this);
+
+                if (this.querySelector('template[data-cooked-search-state]')) {
+                    cookedSyncBrowseControls(this, this.cookedBrowseState);
+                }
             });
 
             // Desktop: Tom Select for the sort menu. Touch devices keep the native picker,

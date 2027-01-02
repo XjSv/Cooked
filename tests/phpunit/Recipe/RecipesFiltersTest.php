@@ -1792,6 +1792,35 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertSame( [ 'cp_recipe_category', 'cp_recipe_cuisine' ], $removable( [ 'category' => 'desserts' ], [ 'cp_recipe_category' => 'mains', 'cp_recipe_cuisine' => 'italian' ] ) );
     }
 
+    public function test_a_lists_own_filter_sent_back_by_its_form_is_not_removable() {
+        $chips = function ( $atts, $requested, $callback = null ) {
+            $this->list_filters( $atts, $requested, $callback );
+            preg_match_all( '/class="cooked-filter-chip"[^>]*data-term="([^"]+)"/', $this->list_html, $found );
+
+            return $found[1];
+        };
+        $own   = [ 'category' => 'desserts' ];
+
+        $this->assertSame( [], $chips( $own, [ 'cooked_category_filter' => [ 'desserts' ] ] ) );
+        $this->assertSame( [], $chips( $own, [ 'cp_recipe_category' => '6' ] ) );
+        $this->assertSame( [ 'italian' ], $chips( $own, [ 'cooked_category_filter' => [ 'desserts' ], 'cp_recipe_cuisine' => 'italian' ] ) );
+        $this->assertSame( [], $chips( [ 'category' => 'mains,desserts' ], [ 'cooked_category_filter' => [ 'desserts', 'mains' ] ] ) );
+
+        // These choices change the list, so they can be removed.
+        $this->assertSame( [ 'mains' ], $chips( $own, [ 'cooked_category_filter' => [ 'mains' ] ] ) );
+        $this->assertSame( [ 'mains', 'desserts' ], $chips( $own, [ 'cooked_category_filter' => [ 'mains', 'desserts' ] ] ) );
+        $this->assertSame( [ 'desserts' ], $chips( [ 'category' => 'mains,desserts' ], [ 'cooked_category_filter' => [ 'desserts' ] ] ) );
+
+        $either = function () {
+            return [
+                'relation' => 'OR',
+                [ 'taxonomy' => 'cp_recipe_category', 'field' => 'slug', 'terms' => [ 'desserts' ] ],
+                [ 'taxonomy' => 'cp_recipe_cuisine', 'field' => 'slug', 'terms' => [ 'italian' ] ],
+            ];
+        };
+        $this->assertSame( [ 'desserts' ], $chips( [], [ 'cooked_category_filter' => [ 'desserts' ] ], $either ) );
+    }
+
     public function test_a_list_prints_the_default_filters_it_uses() {
         $this->list_filters( [ 'search' => 'false' ] );
         $this->assertStringContainsString( ' data-cooked-default-filters="' . esc_attr( '{"cp_recipe_category":"mains"}' ) . '"', $this->list_html );

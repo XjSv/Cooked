@@ -265,11 +265,15 @@ test.describe('Browse page with several forms or lists', () => {
     await expect(titles(page).filter({ hasText: SEED_RECIPES.bread.title }).first()).toBeVisible();
     await expect(titles(page).filter({ hasText: SEED_RECIPES.beef.title })).toHaveCount(0);
     await expect(markedDocument(page)).toHaveCount(1);
+    // The form also sends the list's own category, which cannot be removed.
+    await expect(page).toHaveURL(/e2e-bread/);
+    await expect(page.locator('.cooked-filter-chip')).toHaveCount(0);
 
     await page.reload({ waitUntil: 'networkidle' });
     await expect(titles(page).filter({ hasText: SEED_RECIPES.bread.title }).first()).toBeVisible();
     await expect(titles(page).filter({ hasText: SEED_RECIPES.beef.title })).toHaveCount(0);
     await expect(search).toHaveValue('E2E Seed');
+    await expect(page.locator('.cooked-filter-chip')).toHaveCount(0);
   });
 
   test('a search with a slash is sent in the query string', async ({ page }) => {

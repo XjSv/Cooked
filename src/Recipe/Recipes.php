@@ -35,6 +35,14 @@ class Recipes {
     private static $list_taxonomies = [];
 
     /**
+     * The taxonomy query from the current recipe list's own attributes.
+     *
+     * @since 2.0.0
+     * @var array<int|string, mixed>
+     */
+    private static $list_filters = [];
+
+    /**
      * Whether the page already has a search form.
      *
      * @since 2.0.0
@@ -1551,6 +1559,7 @@ endif;
         do_action( 'cooked_check_recipe_query' );
 
         $list_filters          = self::list_tax_query( $atts );
+        self::$list_filters    = $list_filters;
         self::$list_taxonomies = self::inclusion_taxonomies( $list_filters );
         $use_defaults          = ! isset( $atts['browse_defaults'] ) || $atts['browse_defaults'];
 
@@ -3434,6 +3443,17 @@ endif;
      * @return bool
      */
     private static function is_requested_filter( $taxonomy ) {
+        return (bool) self::requested_term_ids( $taxonomy );
+    }
+
+    /**
+     * The existing terms of a taxonomy that the visitor chose.
+     *
+     * @since 2.0.0
+     * @param string $taxonomy Taxonomy.
+     * @return int[]
+     */
+    private static function requested_term_ids( $taxonomy ) {
         global $wp_query;
 
         $query     = isset( $wp_query->query ) && is_array( $wp_query->query ) ? $wp_query->query : [];
@@ -3445,7 +3465,35 @@ endif;
             $requested = sanitize_text_field( wp_unslash( (string) $_GET[ $taxonomy ] ) );
         }
 
-        return $requested && self::existing_term_ids( $taxonomy, implode( ',', self::taxonomy_query_terms( $requested ) ) );
+        return $requested ? self::existing_term_ids( $taxonomy, implode( ',', self::taxonomy_query_terms( $requested ) ) ) : [];
+    }
+
+    /**
+     * Whether the visitor chose the same terms as the list's own filter, so removing them changes nothing.
+     *
+     * The search form sends the list's own terms along with every other choice.
+     *
+     * @since 2.0.0
+     * @param string $taxonomy Taxonomy.
+     * @return bool
+     */
+    private static function is_own_list_filter( $taxonomy ) {
+        if ( 'OR' === strtoupper( self::$list_filters['relation'] ?? 'AND' ) ) {
+            return false;
+        }
+
+        $terms = [];
+
+        foreach ( self::$list_filters as $clause ) {
+            if ( self::is_inclusion_clause( $clause ) && $taxonomy === $clause['taxonomy'] ) {
+                $terms = array_merge( $terms, self::taxonomy_query_terms( $clause['terms'] ?? [] ) );
+            }
+        }
+
+        $own       = $terms ? self::existing_term_ids( $taxonomy, implode( ',', $terms ) ) : [];
+        $requested = self::requested_term_ids( $taxonomy );
+
+        return $own && ! array_diff( $own, $requested ) && ! array_diff( $requested, $own );
     }
 
     /**
@@ -3491,7 +3539,7 @@ endif;
      * @return bool
      */
     public static function is_removable_filter( $taxonomy ) {
-        return self::is_requested_filter( $taxonomy ) || self::has_default_setting( $taxonomy );
+        return ( self::is_requested_filter( $taxonomy ) && ! self::is_own_list_filter( $taxonomy ) ) || self::has_default_setting( $taxonomy );
     }
 
     /**

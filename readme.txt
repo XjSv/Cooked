@@ -209,13 +209,14 @@ Major update with security fixes. Back up first. Existing recipes keep the class
 == Changelog ==
 
 = 2.0.0 =
+= 2.0.0 =
 * **NEW:** Redesigned admin screens with a settings search. The 1.x layout is still available under Settings > General > Admin Screens.
 * **NEW:** Redesigned recipe editor with a Details tab, live previews and a checklist of what each recipe still needs.
 * **NEW:** Write recipes right in your posts with the new Recipe block, or paste a whole recipe as text and let Cooked sort it out. The recipe is published with the post.
 * **NEW:** 16 blocks for the block editor, including recipe parts, cards, lists, browse, search, a cooking timer, and Jump to Recipe and Print buttons.
 * **NEW:** Recipe roundups with your own notes, through the Recipe Roundup block or the [cooked-roundup] shortcode.
 * **NEW:** After importing from WP Recipe Maker or WP Delicious, Cooked can replace their recipes in your posts and keeps a revision of each post.
-* **NEW:** Recipe templates. Manage them under Recipes > Templates, preview them on your own recipes and switch recipes in one click.
+* **NEW:** Recipe templates. Manage them under Recipes > Templates, preview them on your own recipes, switch recipes in one click and delete unused ones.
 * **NEW:** Modern look for recipes. Add style="modern" to [cooked-info], [cooked-ingredients] or [cooked-directions], or choose the Modern template. Existing recipes keep the classic look.
 * **NEW:** Step photos and videos can sit beside the text with [cooked-directions media="right"], and media_toggle="true" lets readers hide them.
 * **NEW:** The Modern template keeps the ingredients next to the directions while readers scroll.
@@ -240,7 +241,9 @@ Major update with security fixes. Back up first. Existing recipes keep the class
 * **NEW:** German, Greek and Albanian translations. The French translation is complete.
 * **TWEAK:** Full screen mode is redesigned as Cook Mode. The classic look keeps its Fullscreen button.
 * **TWEAK:** Ingredient amounts show more kitchen fractions, such as 3/8 and 5/6, and fractions you type stay as written.
-* **TWEAK:** Imports from WP Recipe Maker and WP Delicious keep each comment's rating, and CSV files saved from Excel import correctly.
+* **TWEAK:** Imports from WP Recipe Maker and WP Delicious keep each comment's rating, the servings and the serving size, and CSV files saved from Excel import correctly.
+* **TWEAK:** Bulk Add and imports read "bunch" as a unit, as in "1 bunch parsley".
+* **TWEAK:** On German sites, "Pfund" stays in the ingredient name instead of being saved as a US pound, and US pounds show as "lb (US-Pfund)".
 * **TWEAK:** The recipe editor, Bulk Add and imports warn about ingredient ranges such as 2-3, which aren't supported as amounts.
 * **TWEAK:** Recipes are readable on dark themes and use your Main Color for every accent.
 * **TWEAK:** Better accessibility, with keyboard support and colors that meet WCAG AA contrast.
@@ -248,6 +251,7 @@ Major update with security fixes. Back up first. Existing recipes keep the class
 * **TWEAK:** The Responsive Breakpoint settings are removed. Cooked now uses fixed breakpoints.
 * **TWEAK:** The "Measurement System Switcher" setting is removed. Place the units control anywhere in a recipe template with `[cooked-info include="units"]` (buttons) or `[cooked-info include="units_dropdown"]` (dropdown). Sites that had the setting on keep the dropdown in their saved templates.
 * **TWEAK:** Custom translation files in wp-content/languages/plugins/cooked/ are no longer read. Move them to wp-content/languages/plugins/.
+* **TWEAK:** A site's own translation file is used first, and texts missing from it come from the bundled translation.
 * **TWEAK:** The unused `cooked_languages_directory` filter is removed.
 * **TWEAK:** Works on multisite networks and is tested up to PHP 8.5. Older Cooked Pro versions pause until they are updated to 2.0.
 * **FIX:** Cook Mode now works in Elementor templates.

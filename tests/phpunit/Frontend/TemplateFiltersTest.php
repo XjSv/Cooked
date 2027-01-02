@@ -139,12 +139,17 @@ class TemplateFiltersTest extends FilterTestCase {
         $query->found_posts = 30;
         $recipe             = [ 'id' => 1, 'title' => 'Test Recipe' ];
 
-        $this->assertStringContainsString( 'data-cooked-recipe-count="2" data-cooked-recipe-total="30"', $this->recipe_list_html( [ $recipe, $recipe, 'raw' => $query ] ) );
+        $this->assertStringContainsString( 'data-cooked-recipe-count="2" data-cooked-recipe-total="30"', $this->recipe_list_html( [ $recipe, $recipe, 'raw' => $query ], 'true' ) );
+        $this->assertStringContainsString( 'data-cooked-recipe-count="2" data-cooked-recipe-total="2"', $this->recipe_list_html( [ $recipe, $recipe, 'raw' => $query ], 'false' ) );
         $this->assertStringContainsString( 'data-cooked-recipe-count="2" data-cooked-recipe-total="2"', $this->recipe_list_html( [ $recipe, $recipe ] ) );
         $this->assertStringContainsString( 'data-cooked-recipe-count="0" data-cooked-recipe-total="0"', $this->recipe_list_html( null ) );
+
+        // A query that does not count its matches.
+        $query->found_posts = 0;
+        $this->assertStringContainsString( 'data-cooked-recipe-count="2" data-cooked-recipe-total="2"', $this->recipe_list_html( [ $recipe, $recipe, 'raw' => $query ], 'true' ) );
     }
 
-    private function recipe_list_html( $recipes ) {
+    private function recipe_list_html( $recipes, $pagination = 'false' ) {
         $GLOBALS['recipes']             = $recipes;
         $GLOBALS['recipe_args']         = [];
         $GLOBALS['current_recipe_page'] = 1;
@@ -152,7 +157,7 @@ class TemplateFiltersTest extends FilterTestCase {
         $GLOBALS['atts']                = $this->list_view_atts(
             [
                 'search'     => false,
-                'pagination' => false,
+                'pagination' => $pagination,
                 'layout'     => 'grid',
             ]
         );

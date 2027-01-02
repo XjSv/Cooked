@@ -1030,24 +1030,23 @@ var cooked_loading = false;
 
             // Turns the site's default filters off, and keeps those of the other taxonomies as chosen filters.
             function cookedClearDefaultFilter(form, taxonomy) {
+                var defaults = JSON.parse(cookedBrowseResults(form).getAttribute('data-cooked-default-filters') || '{}');
+
                 cookedSetHiddenTerms(form, 'cooked_show_all', '1');
 
-                // Only the chips of default filters have no data-cooked-filter-chip.
-                cookedBrowseResults(form).querySelectorAll('.cooked-filter-chip:not([data-cooked-filter-chip])').forEach(function(chip) {
-                    var chipTaxonomy = chip.getAttribute('data-taxonomy');
-                    var term         = chip.getAttribute('data-term');
-                    var checkbox     = Array.from(form.querySelectorAll('input[name="' + chip.getAttribute('data-field') + '[]"]')).find(function(input) {
-                        return input.value === term;
-                    });
-
-                    if (chipTaxonomy === taxonomy) {
+                Object.keys(defaults).forEach(function(name) {
+                    if (name === taxonomy) {
                         return;
                     }
+
+                    var checkbox = 'cp_recipe_category' === name ? Array.from(form.querySelectorAll('input[name="cooked_category_filter[]"]')).find(function(input) {
+                        return input.value === defaults[name];
+                    }) : null;
 
                     if (checkbox) {
                         checkbox.checked = true;
                     } else {
-                        cookedSetHiddenTerms(form, chipTaxonomy, term);
+                        cookedSetHiddenTerms(form, name, defaults[name]);
                     }
                 });
             }

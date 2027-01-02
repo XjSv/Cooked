@@ -3467,6 +3467,36 @@ endif;
     }
 
     /**
+     * The site's default filters that a recipe list uses, as term slugs by taxonomy.
+     *
+     * @since 2.0.0
+     * @param array<string, mixed> $recipe_args Recipe query arguments.
+     * @return array<string, string>
+     */
+    public static function active_default_filters( $recipe_args ) {
+        $defaults = [];
+
+        foreach ( $recipe_args['tax_query'] ?? [] as $query ) {
+            if ( ! is_array( $query ) || empty( $query['taxonomy'] ) || empty( $query['terms'] ) || 'IN' !== ( $query['operator'] ?? 'IN' ) ) {
+                continue;
+            }
+
+            if ( self::is_requested_filter( $query['taxonomy'] ) || ! self::has_default_setting( $query['taxonomy'] ) ) {
+                continue;
+            }
+
+            $terms   = self::taxonomy_query_terms( $query['terms'] );
+            $objects = self::resolve_taxonomy_terms( $query['taxonomy'], $terms, $query['field'] ?? self::taxonomy_query_field( $terms ) );
+
+            if ( ! empty( $objects ) ) {
+                $defaults[ $query['taxonomy'] ] = reset( $objects )->slug;
+            }
+        }
+
+        return $defaults;
+    }
+
+    /**
      * Renders the active taxonomy filters as removable chips.
      *
      * @param array<string, mixed> $recipe_args Recipe query arguments.

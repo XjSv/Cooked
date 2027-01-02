@@ -100,7 +100,9 @@ else :
     // All matching recipes the visitor can get to, not only the ones on this page.
     $cooked_recipe_total = 'true' === $atts['pagination'] && isset( $recipes['raw'] ) ? max( (int) $recipes['raw']->found_posts, $cooked_recipe_count ) : $cooked_recipe_count;
 
-    echo '<div class="cooked-recipe-results" data-cooked-results data-cooked-recipe-count="' . esc_attr( $cooked_recipe_count ) . '" data-cooked-recipe-total="' . esc_attr( $cooked_recipe_total ) . '">';
+    $cooked_default_filters = Cooked_Recipes::active_default_filters( $recipe_args );
+
+    echo '<div class="cooked-recipe-results" data-cooked-results data-cooked-recipe-count="' . esc_attr( $cooked_recipe_count ) . '" data-cooked-recipe-total="' . esc_attr( $cooked_recipe_total ) . '"' . ( $cooked_default_filters ? ' data-cooked-default-filters="' . esc_attr( wp_json_encode( $cooked_default_filters ) ) . '"' : '' ) . '>';
 
     echo \Cooked_Recipes::filter_chips( $recipe_args, $atts ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped while the chips are built.
 

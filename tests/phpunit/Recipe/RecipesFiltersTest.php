@@ -1792,6 +1792,23 @@ class RecipesFiltersTest extends FilterTestCase {
         $this->assertSame( [ 'cp_recipe_category', 'cp_recipe_cuisine' ], $removable( [ 'category' => 'desserts' ], [ 'cp_recipe_category' => 'mains', 'cp_recipe_cuisine' => 'italian' ] ) );
     }
 
+    public function test_a_list_prints_the_default_filters_it_uses() {
+        $this->list_filters( [ 'search' => 'false' ] );
+        $this->assertStringContainsString( ' data-cooked-default-filters="' . esc_attr( '{"cp_recipe_category":"mains"}' ) . '"', $this->list_html );
+        $this->assertStringNotContainsString( 'cooked-filter-chip', $this->list_html );
+
+        $without = [
+            [ [ 'category' => 'desserts' ], [] ],
+            [ [ 'browse_defaults' => false ], [] ],
+            [ [], [ 'cp_recipe_category' => 'mains' ] ],
+        ];
+        foreach ( $without as list( $atts, $requested ) ) {
+            $this->list_filters( $atts, $requested );
+            $this->assertStringContainsString( 'data-cooked-results', $this->list_html );
+            $this->assertStringNotContainsString( 'data-cooked-default-filters', $this->list_html );
+        }
+    }
+
     public function test_a_list_can_be_shown_without_the_browse_defaults() {
         $this->assertSame( [], $this->list_filters( [ 'browse_defaults' => false ] ) );
     }

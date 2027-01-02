@@ -250,6 +250,31 @@ test.describe('Blocks for parts of a recipe', () => {
     expect(settingsOf(id).directions.d2.content).toBe('Bake.');
   });
 
+  test('the details block can show only the category', async ({ adminContext }) => {
+    const id = createRecipe();
+    const term = wpCliArgs(['term', 'create', 'cp_recipe_category', 'E2E Parts Category', '--porcelain']).trim();
+    try {
+      wpCliArgs(['post', 'term', 'set', String(id), 'cp_recipe_category', term, '--by=id']);
+      const page = await adminContext.newPage();
+      const canvas = await openEditor(page, create('post', 'draft', block('recipe-details', { id, details: ['prep_time'] })));
+      const details = type(canvas, 'recipe-details');
+      await expect(details.locator('.cooked-prep-time')).toBeVisible();
+      await expect(details.locator('.cooked-category')).toHaveCount(0);
+
+      await page.evaluate(() => {
+        const { select, dispatch } = (window as any).wp.data;
+        dispatch('core/block-editor').selectBlock(select('core/block-editor').getBlocks()[0].clientId);
+        dispatch('core/interface').enableComplementaryArea('core', 'edit-post/block');
+      });
+      const options = page.getByRole('region', { name: 'Editor settings' });
+      await expect(options.getByLabel('Taxonomies', { exact: true })).not.toBeChecked();
+      await options.getByLabel('Category', { exact: true }).check();
+      await expect(details.locator('.cooked-category')).toContainText('E2E Parts Category');
+    } finally {
+      wpCliArgs(['term', 'delete', 'cp_recipe_category', term]);
+    }
+  });
+
   test('the timer block needs no recipe', async ({ adminContext }) => {
     const post = create('post', 'publish', '');
     const page = await adminContext.newPage();

@@ -34,7 +34,8 @@ const DETAILS = [
     [ 'rest_time', __( 'Rest Time', 'cooked' ) ],
     [ 'cook_time', __( 'Cook Time', 'cooked' ) ],
     [ 'total_time', __( 'Total Time', 'cooked' ) ],
-    [ 'taxonomies', __( 'Categories', 'cooked' ) ],
+    [ 'category', __( 'Category', 'cooked' ) ],
+    [ 'taxonomies', __( 'Taxonomies', 'cooked' ) ],
     ...moreDetails.map( ( { value, label } ) => [ value, label ] ),
 ];
 

@@ -1,0 +1,78 @@
+@use '../abstracts/functions' as *;
+
+/* Action buttons in the recipe info bar: print and Cook Mode (Cooked Pro adds its favorite and
+   nutrition buttons in the same style). An outlined button with an icon and a label; on phones the
+   label goes under the icon (components/_recipe-info.scss). The classic info bar shows them as plain
+   icons (components/_recipe-info-classic.scss). */
+span.cooked-print,
+span.cooked-jump-to-recipe {
+    display: inline-flex;
+}
+
+span.cooked-print > a,
+span.cooked-print > button,
+span.cooked-jump-to-recipe > a,
+.cooked-recipe-info span.cooked-fsm-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: ck(0.5);
+    box-sizing: border-box;
+    min-height: ck(2.5);
+    padding: 0 ck(0.9);
+    border: 1px solid var(--cooked-color-border-soft);
+    border-radius: var(--cooked-radius-sm);
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: ck(0.875);
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none !important; // Themes underline links with an ID.
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+
+span.cooked-print > a:hover,
+span.cooked-print > button:hover,
+span.cooked-jump-to-recipe > a:hover,
+.cooked-recipe-info span.cooked-fsm-button:hover {
+    border-color: var(--cooked-main-color, #128666);
+    background: color-mix(in srgb, var(--cooked-main-color, #128666) 8%, transparent);
+    color: var(--cooked-color-accent-text);
+}
+
+// Cook Mode is the primary action: filled with the main colour.
+.cooked-recipe-info span.cooked-fsm-button:where(:not(.cooked-fullscreen-button)) {
+    border-color: var(--cooked-main-color, #128666);
+    background: var(--cooked-main-color, #128666);
+    color: #fff;
+}
+
+.cooked-recipe-info span.cooked-fsm-button:where(:not(.cooked-fullscreen-button)):hover {
+    border-color: var(--cooked-main-color-hover, #16765a);
+    background: var(--cooked-main-color-hover, #16765a);
+    color: #fff;
+}
+
+span.cooked-print > a:focus-visible,
+span.cooked-print > button:focus-visible,
+span.cooked-jump-to-recipe > a:focus-visible,
+.cooked-recipe-info span.cooked-fsm-button:focus-visible {
+    outline: var(--cooked-focus-ring);
+    outline-offset: 2px;
+}
+
+span.cooked-print .cooked-icon,
+span.cooked-jump-to-recipe .cooked-icon,
+.cooked-recipe-info span.cooked-fsm-button .cooked-icon {
+    font-size: ck(1.15);
+    line-height: 1;
+}
+
+// Jump to Recipe moves the focus here.
+.cooked-recipe-embed:focus,
+.cooked-recipe-part:focus {
+    outline: none;
+}

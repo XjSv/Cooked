@@ -1,0 +1,79 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "cooked/recipe-gallery",
+  "title": "Recipe Gallery",
+  "category": "cooked",
+  "description": "Show the photos and the video of a recipe.",
+  "keywords": [
+    "cooked",
+    "images",
+    "video"
+  ],
+  "textdomain": "cooked",
+  "attributes": {
+    "id": {
+      "type": "number"
+    },
+    "nav": {
+      "type": "string",
+      "enum": [
+        "",
+        "dots",
+        "thumbs",
+        "none"
+      ],
+      "default": ""
+    },
+    "ratio": {
+      "type": "string",
+      "enum": [
+        "",
+        "4/3",
+        "3/2",
+        "16/9",
+        "1/1"
+      ],
+      "default": ""
+    },
+    "fit": {
+      "type": "string",
+      "enum": [
+        "",
+        "cover",
+        "contain"
+      ],
+      "default": ""
+    },
+    "loop": {
+      "type": "string",
+      "enum": [
+        "",
+        "true",
+        "false"
+      ],
+      "default": ""
+    },
+    "autoplay": {
+      "type": "string",
+      "enum": [
+        "",
+        "true",
+        "false"
+      ],
+      "default": ""
+    },
+    "edits": {
+      "type": "object",
+      "role": "local"
+    }
+  },
+  "usesContext": [
+    "postId"
+  ],
+  "supports": {
+    "html": false
+  },
+  "editorScript": "cooked-blocks",
+  "editorStyle": "cooked-blocks-editor"
+}

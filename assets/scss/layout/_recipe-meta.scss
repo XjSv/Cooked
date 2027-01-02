@@ -1,0 +1,61 @@
+@use '../abstracts/functions' as *;
+
+/* Recipe Author */
+.cooked-recipe-info span.cooked-author,
+.cooked-recipe span.cooked-author {
+    padding-left: ck(3.25);
+}
+
+.cooked-recipe-info span.cooked-author.cooked-no-avatar,
+.cooked-recipe span.cooked-author.cooked-no-avatar {
+    padding-left: 0;
+}
+
+.cooked-recipe-info span.cooked-author-avatar,
+.cooked-recipe span.cooked-author-avatar {
+    width: ck(2.5);
+    height: ck(2.5);
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    margin: ck(-1.25) 0 0 0;
+}
+
+.cooked-recipe-info span.cooked-author-avatar img,
+.cooked-recipe span.cooked-author-avatar img {
+    margin: 0;
+    padding: 0;
+    display: block;
+    height: auto;
+    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 100px;
+}
+
+.cooked-author-avatar,
+.cooked-author-avatar img {
+    border-radius: ck(5);
+}
+
+/* Times w/Icon */
+.cooked-recipe-info span.cooked-time {
+    padding-left: ck(3);
+}
+
+.cooked-recipe-info span.cooked-time-icon {
+    opacity: 0.5;
+    width: ck(1);
+    height: ck(1);
+    font-size: ck(2.2);
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    margin: ck(-1.1) 0 0 0;
+}
+
+.cooked-recipe-info span.cooked-time-icon i.cooked-icon {
+    display: block;
+}

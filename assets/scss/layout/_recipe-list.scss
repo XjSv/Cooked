@@ -1,0 +1,93 @@
+@use '../abstracts/functions' as *;
+
+/* Taxonomy List */
+.cooked-recipe-term-list {
+}
+
+.cooked-recipe-term-list .cooked-term-item a {
+    display: block;
+    padding: 5px 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Recipe List */
+.cooked-shortcode-recipe-list {
+    margin: 0 auto ck(1);
+}
+
+.cooked-shortcode-recipe-list .cooked-srl-single {
+    box-sizing: border-box;
+    border: none;
+    border-top: 1px solid #ddd;
+    border-top: 1px solid rgba(0, 0, 0, 0.15);
+    position: relative;
+    display: block;
+    padding: ck(0.6) 0 0 0;
+    margin: 0 0 ck(1);
+}
+
+.cooked-shortcode-recipe-list .cooked-srl-single:hover {
+    border: none;
+    border-top: 1px solid #ddd;
+    border-top: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.cooked-shortcode-recipe-list .cooked-srl-single.cooked-srl-has-image {
+    padding-left: ck(4);
+    min-height: ck(3.75);
+}
+
+.cooked-shortcode-recipe-list .cooked-srl-image {
+    margin: 0;
+    padding: 0;
+}
+
+.cooked-shortcode-recipe-list .cooked-srl-image img {
+    width: ck(3);
+    height: ck(3);
+    border-radius: 3px;
+    position: absolute;
+    top: ck(0.9);
+    left: 0;
+    display: block;
+    margin: 0;
+    padding: 0;
+}
+
+.cooked-shortcode-recipe-list .cooked-srl-sep {
+    display: none;
+}
+
+.cooked-shortcode-recipe-list .cooked-srl-content {
+    line-height: ck(1.4);
+    padding: 0;
+    margin: 0;
+}
+
+.cooked-shortcode-recipe-list .cooked-srl-title {
+    line-height: ck(1.4);
+    display: block;
+    font-weight: 600;
+    margin: ck(0.25) 0;
+    font-size: ck(1);
+}
+
+.cooked-shortcode-recipe-list .cooked-srl-author {
+    line-height: ck(1.4);
+    margin: ck(0.25) 0;
+    font-size: ck(0.9);
+    opacity: 0.75;
+}
+
+.cooked-shortcode-recipe-list .cooked-srl-single:first-child {
+    border: none;
+    padding-top: 0;
+}
+
+.cooked-shortcode-recipe-list .cooked-srl-single:first-child .cooked-srl-image img {
+    top: 0;
+}
+
+.cooked-shortcode-recipe-list .cooked-srl-single.cooked-srl-has-image:first-child {
+    min-height: ck(3);
+}

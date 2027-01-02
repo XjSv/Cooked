@@ -1,0 +1,181 @@
+@use '../abstracts/functions' as *;
+
+/* Servings w/Icon */
+.cooked-recipe-info span.cooked-servings {
+    padding-left: ck(3);
+}
+
+.cooked-servings-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: ck(0.125);
+    margin-top: ck(0.25);
+    padding: ck(0.125);
+    border: 1px solid var(--cooked-color-border-soft);
+    border-radius: 999px;
+}
+
+.cooked-servings-stepper:has(.cooked-servings-changer:focus) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+// The !important values beat themes that paint every button (Basil's customizer does).
+.cooked-servings-stepper .cooked-servings-step {
+    position: relative;
+    flex: 0 0 auto;
+    width: ck(1.5);
+    height: ck(1.5);
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent !important;
+    color: inherit !important;
+    font-size: 0;
+    line-height: 0;
+    cursor: pointer;
+}
+
+// The − and + are drawn so both glyphs match in size and weight in any font.
+.cooked-servings-stepper .cooked-servings-step::before,
+.cooked-servings-stepper .cooked-servings-step[data-step="1"]::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: ck(0.625);
+    height: 2px;
+    margin: -1px 0 0 ck(-0.3125);
+    border-radius: 1px;
+    background: currentColor;
+    content: "";
+}
+
+.cooked-servings-stepper .cooked-servings-step[data-step="1"]::after {
+    transform: rotate(90deg);
+}
+
+.cooked-servings-stepper .cooked-servings-step:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent) !important;
+}
+
+.cooked-servings-stepper .cooked-servings-step:disabled {
+    opacity: 0.35;
+    cursor: default;
+    background: transparent !important;
+}
+
+.cooked-servings-stepper .cooked-servings-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    white-space: nowrap;
+}
+
+.cooked-servings-stepper input.cooked-servings-changer {
+    width: 3ch;
+    min-width: 1ch;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+@supports (field-sizing: content) {
+    .cooked-servings-stepper input.cooked-servings-changer {
+        width: auto;
+        field-sizing: content;
+    }
+}
+
+.cooked-servings-stepper input.cooked-servings-changer:focus {
+    outline: none;
+}
+
+.cooked-servings-stepper input.cooked-servings-changer::-webkit-outer-spin-button,
+.cooked-servings-stepper input.cooked-servings-changer::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.cooked-recipe-info span.cooked-servings-icon {
+    opacity: 0.5;
+    width: ck(1);
+    height: ck(1);
+    font-size: ck(2.2);
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    margin: ck(-1.1) 0 0 0;
+}
+
+.cooked-recipe-info span.cooked-servings-icon i.cooked-icon {
+    display: block;
+}
+
+/* Servings Toggle ([cooked-info] servings_toggle) */
+span.cooked-servings-toggle-options {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: ck(0.25);
+    padding: ck(0.1875);
+    border-radius: ck(0.5);
+    background: rgba(0, 0, 0, 0.06);
+    font-size: ck(0.875);
+    font-weight: 600;
+    line-height: 1;
+}
+
+label.cooked-servings-toggle-option:has(input:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+// The parent makes this win over themes that color every label.
+.cooked-servings-toggle-options label.cooked-servings-toggle-option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: ck(2.5);
+    box-sizing: border-box;
+    margin: 0;
+    padding: ck(0.3125) ck(0.625);
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: ck(0.3125);
+    background: #fff;
+    color: #111;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+label.cooked-servings-toggle-option:hover {
+    border-color: rgba(0, 0, 0, 0.3);
+}
+
+label.cooked-servings-toggle-option:has(input:checked) {
+    border-color: var(--cooked-main-color, #128666);
+    background: var(--cooked-main-color, #128666);
+    color: #fff;
+}
+
+label.cooked-servings-toggle-option input.cooked-servings-toggle-changer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}

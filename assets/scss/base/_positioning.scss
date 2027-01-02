@@ -1,0 +1,29 @@
+/* Positioning */
+// Some themes put spacing or a background on every <section>.
+.cooked-left,
+.cooked-right,
+.cooked-recipe-loader {
+    margin: 0;
+    padding: 0;
+    background: none;
+}
+
+.cooked-left {
+    float: left;
+    display: inline-block;
+    width: auto;
+}
+
+.cooked-right {
+    float: right;
+    display: inline-block;
+    width: auto;
+}
+
+/* Difficulty Levels */
+.cooked-difficulty-level-1,
+.cooked-difficulty-level-2,
+.cooked-difficulty-level-3 {
+}
+
+/* Recipe Gallery: assets/css/cooked-gallery.css */

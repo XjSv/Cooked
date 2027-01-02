@@ -1,0 +1,13 @@
+.wp-env.json
+.github/
+tests/
+build/
+bin/
+blocks-src/
+.gitattributes
+.editorconfig
+.distignore
+.cursor/
+.gitignore
+test-results/
+assets/fonts/.gitignore

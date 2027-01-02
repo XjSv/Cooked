@@ -1,0 +1,61 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Unable to resolve the template type T in call to function rest_sanitize_boolean$#'
+			identifier: argument.templateType
+			count: 1
+			path: src/Admin/Settings.php
+
+		-
+			message: '#^Static method Cooked\\Admin\\Updates\:\:copy_shared_user_meta_to_site\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Admin/Updates.php
+
+		-
+			message: '#^Static method Cooked\\Admin\\Updates\:\:add_units_dropdown_to_layouts\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Admin/Updates.php
+
+		-
+			message: '#^Static method Cooked\\Admin\\Updates\:\:restore_recipe_editor_caps\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Admin/Updates.php
+
+		-
+			message: '#^Static method Cooked\\Admin\\Updates\:\:show_rest_time\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Admin/Updates.php
+
+		-
+			message: '#^Static method Cooked\\Admin\\Updates\:\:fix_recipe_line_endings\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Admin/Updates.php
+
+		-
+			message: '#^Static method Cooked\\Admin\\Updates\:\:purge_legacy_related_recipes_cache\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Admin/Updates.php
+
+		-
+			message: '#^Static method Cooked\\Admin\\Updates\:\:remove_recipes_from_cooked_user_meta\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Admin/Updates.php
+
+		-
+			message: '#^Static method Cooked\\Admin\\Updates\:\:remove_session_keys_from_cooked_user_meta\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Admin/Updates.php
+
+		-
+			message: '#^Unable to resolve the template type T in call to function rest_sanitize_boolean$#'
+			identifier: argument.templateType
+			count: 1
+			path: src/Import/Import.php

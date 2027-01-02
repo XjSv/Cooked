@@ -1,0 +1,329 @@
+@use '../abstracts/functions' as *;
+
+// The modern recipe info bar ([cooked-info style="modern"]). The classic one, which is the default,
+// is in components/_recipe-info-classic.scss. `order` groups the items by kind: the byline (author,
+// difficulty; Pro's rating) first, then the action buttons (print, full screen; Pro's favorite and
+// nutrition), the facts (categories; Pro's taxonomies and tags) on a line of their own, the times and
+// servings as large numbers, and the allergens. On wide screens the items are grouped inside their
+// own section, so left stays left and right stays right. On small screens, and in a bar without
+// sections, the whole bar is one group.
+//
+// Only the recipe's own bars: list cards (Cooked Pro's list styles, inside .cooked-recipe-wrap)
+// keep the compact rules in layout/_recipe.scss and layout/_recipe-meta.scss. The :not() also
+// makes these rules win over those.
+
+$bar: '.cooked-recipe-info-modern:not(.cooked-recipe-wrap .cooked-recipe-info)';
+$info-gap-x: ck(1.5);
+$info-gap-y: ck(0.75);
+$stats-gap-x: ck(2);
+$stat-text: var(--cooked-color-accent-text);
+
+#{$bar} {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: $info-gap-y $info-gap-x;
+    margin-top: 0; // The side margins are the theme's: some center the content with them.
+    margin-bottom: ck(1.5);
+    padding: 0;
+}
+
+#{$bar} > section.cooked-left,
+#{$bar} > section.cooked-right {
+    display: contents;
+}
+
+// A label over its value: author, difficulty and the like.
+#{$bar} strong {
+    display: block;
+    color: var(--cooked-color-text-soft);
+    font-size: ck(0.75);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+// The bar is a .cooked-clearfix; its pseudo-elements would be flex items. The two below are used
+// only where they are needed.
+#{$bar}::before,
+#{$bar}::after {
+    content: none;
+}
+
+// Byline.
+#{$bar} .cooked-author { order: 1; }
+#{$bar} .cooked-difficulty-level { order: 3; }
+
+// The space that pushes the action buttons to the right (Cooked Pro adds its buttons to the :has()).
+#{$bar}:has(.cooked-print, .cooked-fsm-button)::before {
+    content: "";
+    order: 5;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+// Action buttons sit closer together than the other items.
+#{$bar} .cooked-print,
+#{$bar} .cooked-fsm-button {
+    order: 6;
+    margin-inline-start: calc(ck(0.5) - $info-gap-x);
+}
+
+// Facts: on their own line, each as "Label value".
+#{$bar}:has(.cooked-taxonomy)::after {
+    content: "";
+    order: 7;
+    flex-basis: 100%;
+    height: 0;
+    margin-top: calc(-1 * $info-gap-y);
+}
+
+#{$bar} .cooked-taxonomy {
+    order: 8;
+    font-size: ck(0.9);
+}
+
+#{$bar} .cooked-taxonomy strong {
+    display: inline;
+    margin-right: 0.3em;
+    font-size: inherit;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+// Times and servings: large numbers with their icons, between two rules, split by thin lines.
+// Clipped sideways only, so the line before the first number of each row is hidden and the
+// servings menu still opens downwards.
+#{$bar}:has(.cooked-time, .cooked-servings, .cooked-servings-toggle, .cooked-measurement-system) {
+    padding: ck(1) 0;
+    border-top: 1px solid var(--cooked-color-border-soft);
+    border-bottom: 1px solid var(--cooked-color-border-soft);
+    column-gap: $stats-gap-x;
+    overflow-x: clip;
+}
+
+#{$bar} .cooked-time,
+#{$bar} .cooked-servings,
+#{$bar} .cooked-measurement-system {
+    display: grid;
+    grid-template-columns: auto minmax(0, auto);
+    justify-content: start;
+    justify-items: start;
+    align-items: center;
+    column-gap: ck(0.75);
+    text-align: left;
+    padding: 0;
+    font-size: inherit;
+    font-weight: 400;
+    line-height: ck(1.25);
+
+    &::before {
+        position: absolute;
+        top: ck(0.25);
+        bottom: ck(0.25);
+        left: calc($stats-gap-x / -2);
+        width: 1px;
+        background: var(--cooked-color-border-soft);
+        content: "";
+    }
+
+    > strong {
+        grid-column: 2;
+        margin-bottom: ck(0.15);
+        line-height: 1.2;
+    }
+}
+
+// One order for all, so they show as listed.
+#{$bar} .cooked-time,
+#{$bar} .cooked-servings,
+#{$bar} .cooked-servings-toggle,
+#{$bar} .cooked-measurement-system {
+    order: 21;
+}
+
+#{$bar} span.cooked-time-icon,
+#{$bar} span.cooked-servings-icon,
+#{$bar} span.cooked-measurement-system-icon {
+    position: static;
+    display: block;
+    grid-row: span 2;
+    width: auto;
+    height: auto;
+    margin: 0;
+    color: var(--cooked-color-accent-text);
+    font-size: ck(2.2);
+    line-height: 1;
+    opacity: 1;
+
+    i.cooked-icon {
+        display: block;
+    }
+}
+
+// The servings and units values read as the number, in the link colour with their menu arrow.
+#{$bar} span.cooked-servings > a,
+#{$bar} span.cooked-measurement-system > a,
+#{$bar} span.cooked-servings .cooked-servings-stepper {
+    grid-column: 2;
+    color: $stat-text;
+    font-size: inherit;
+}
+
+#{$bar} .cooked-servings-stepper .cooked-servings-step {
+    color: $stat-text !important;
+}
+
+#{$bar} .cooked-servings-stepper .cooked-servings-value {
+    font-weight: 600;
+}
+
+#{$bar} .cooked-servings-stepper input.cooked-servings-changer {
+    background: transparent;
+    color: $stat-text;
+}
+
+#{$bar} .cooked-measurement-system.cooked-measurement-system-toggle {
+    display: flex;
+    align-items: center;
+}
+
+// Allergens last.
+#{$bar} .cooked-allergens-info {
+    order: 30;
+}
+
+@media not screen and (max-width: 750px) {
+    #{$bar} > section.cooked-left,
+    #{$bar} > section.cooked-right {
+        display: flex;
+        gap: inherit;
+    }
+
+    // Shares the row with the right section instead of pushing it down; the details wrap inside.
+    #{$bar} > section.cooked-left:has(> .cooked-taxonomy),
+    #{$bar} > section.cooked-left:has(+ section.cooked-right > :is(.cooked-print, .cooked-fsm-button, .cooked-favorite)) {
+        flex: 1 1 ck(16);
+        flex-wrap: wrap;
+    }
+
+    // Beside the byline, not halfway down the details.
+    #{$bar} > section.cooked-left:has(> .cooked-taxonomy) + section.cooked-right,
+    #{$bar} > section.cooked-left + section.cooked-right:has(> :is(.cooked-print, .cooked-fsm-button, .cooked-favorite)) {
+        align-self: flex-start;
+    }
+
+    // The sections place the buttons and the facts, so the bar's own spacers are not needed.
+    #{$bar}:has(> section.cooked-left, > section.cooked-right)::before,
+    #{$bar}:has(> section.cooked-left, > section.cooked-right)::after {
+        content: none;
+    }
+
+    #{$bar} > section:has(> .cooked-taxonomy)::after {
+        content: "";
+        order: 7;
+        flex-basis: 100%;
+        height: 0;
+        margin-top: calc(-1 * $info-gap-y);
+    }
+
+    // Only a button that follows another one moves closer to it.
+    #{$bar} > section > :is(.cooked-print, .cooked-fsm-button):not(:is(.cooked-print, .cooked-fsm-button, .cooked-favorite, .cooked-info-action) ~ *) {
+        margin-inline-start: 0;
+    }
+
+    // Hides the line before the first number of each row, as the bar does, but not the focus rings.
+    #{$bar} > section:has(> .cooked-time, > .cooked-servings, > .cooked-measurement-system) {
+        clip-path: inset(-100vmax -100vmax -100vmax 0);
+    }
+}
+
+@media screen and (max-width: 750px) {
+    #{$bar} {
+        --cooked-info-button-margin: #{ck(-0.5)};
+        column-gap: ck(1);
+    }
+
+    // The action buttons get a row of their own, equal widths, the label under the icon.
+    #{$bar}:has(.cooked-print, .cooked-fsm-button)::before {
+        flex-basis: 100%;
+        height: 0;
+        margin-top: calc(-1 * $info-gap-y);
+    }
+
+    #{$bar}:has(.cooked-print, .cooked-fsm-button)::after {
+        content: "";
+        order: 7;
+        flex-basis: 100%;
+        height: 0;
+        margin-top: calc(-1 * $info-gap-y);
+    }
+
+    #{$bar} .cooked-print,
+    #{$bar} .cooked-fsm-button {
+        flex: 1 1 0;
+        align-self: stretch;
+        min-width: 0;
+        margin-inline-start: var(--cooked-info-button-margin);
+    }
+
+    #{$bar} :is(.cooked-print, .cooked-fsm-button):not(:is(.cooked-print, .cooked-fsm-button, .cooked-favorite, .cooked-info-action) ~ *) {
+        margin-inline-start: 0;
+    }
+
+    #{$bar} span.cooked-print > a,
+    #{$bar} span.cooked-print > button,
+    #{$bar} span.cooked-fsm-button {
+        flex-direction: column;
+        gap: ck(0.25);
+        width: 100%;
+        min-height: ck(3.5);
+        padding: ck(0.4) ck(0.25);
+        font-size: ck(0.75);
+        white-space: normal;
+        text-align: center;
+    }
+
+    #{$bar} span.cooked-print > a,
+    #{$bar} span.cooked-print > button {
+        height: 100%;
+    }
+
+    #{$bar} span.cooked-print .cooked-icon,
+    #{$bar} span.cooked-fsm-button .cooked-icon {
+        font-size: ck(1.3);
+    }
+
+    // Two numbers to a row.
+    #{$bar}:has(.cooked-time, .cooked-servings, .cooked-servings-toggle, .cooked-measurement-system) {
+        --cooked-info-button-margin: #{ck(-1.5)};
+        column-gap: ck(2);
+    }
+
+    #{$bar} .cooked-time,
+    #{$bar} .cooked-servings,
+    #{$bar} .cooked-measurement-system {
+        flex: 1 1 calc(50% - ck(1));
+
+        &::before {
+            left: ck(-1);
+        }
+    }
+}
+
+// Too narrow for the stepper beside the icon: it moves under the icon and title.
+@media screen and (max-width: 480px) {
+    #{$bar} span.cooked-servings:has(.cooked-servings-stepper) {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    #{$bar} span.cooked-servings:has(.cooked-servings-stepper) span.cooked-servings-icon {
+        grid-row: auto;
+    }
+
+    #{$bar} span.cooked-servings .cooked-servings-stepper {
+        grid-column: 1 / -1;
+    }
+}

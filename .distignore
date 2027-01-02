@@ -5,6 +5,7 @@
 /node_modules
 /tests
 /bin
+/blocks-src
 /vendor/bin
 /vendor/squizlabs
 /vendor/phpunit
@@ -32,8 +33,11 @@ notes
 *.bak
 .env
 .env.example
+/.agents
+*.map
 /build
 /scripts
+/ddev.example.yaml
 /gulpfile.js
 /readme.md
 /CONTRIBUTING.md
@@ -41,3 +45,8 @@ notes
 /composer.json
 /composer.lock
 /.npmrc
+.gitattributes
+.pcpignore
+/test-results
+/playwright-report
+phpstan-baseline.neon

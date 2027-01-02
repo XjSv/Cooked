@@ -19,12 +19,8 @@ test.describe('Recipe meta post type', () => {
 
   test.beforeAll(() => {
     originalSettings = getCookedSettings();
-    const settings = JSON.parse(JSON.stringify(originalSettings)) as Record<string, unknown>;
-    const roles = settings.disable_dashboard_access_roles;
-    if (Array.isArray(roles) && roles.includes('contributor')) {
-      settings.disable_dashboard_access_roles = roles.filter((role) => role !== 'contributor');
-      setCookedSettings(settings);
-    }
+    // Cooked Pro blocks every non-admin role from wp-admin when no roles are selected.
+    setCookedSettings({ ...originalSettings, disable_dashboard_access: [] });
 
     const authorId = wpCliArgs(['user', 'get', CONTRIB_USER.user, '--field=ID']);
     postId = Number(

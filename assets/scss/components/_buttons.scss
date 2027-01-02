@@ -1,0 +1,39 @@
+@use '../abstracts/functions' as *;
+
+/* Buttons */
+.cooked-button,
+input[type="submit"].cooked-button,
+input[type="button"].cooked-button,
+button.cooked-button {
+    box-sizing: border-box;
+    cursor: pointer;
+    display: inline-block;
+    padding: ck(0.4) ck(0.65);
+    height: ck(2.1);
+    line-height: ck(1.25);
+    font-size: ck(0.9);
+    font-weight: 500;
+    letter-spacing: ck(0.03);
+    color: #fff;
+    -moz-border-radius: 3px;
+    -webkit-border-radius: 3px;
+    border-radius: 3px;
+}
+
+.cooked-button i.cooked-icon {
+    color: #fff;
+    font-size: ck(1);
+    font-weight: 400;
+}
+
+.cooked-button.cooked-square-button {
+    padding: 0;
+    width: ck(2.25);
+    height: ck(2.25);
+    line-height: ck(2.25);
+    text-align: center;
+}
+
+.cooked-button.cooked-square-button i.cooked-icon {
+    font-size: ck(1);
+}

@@ -4,7 +4,7 @@ Donate link: https://github.com/sponsors/XjSv
 Tags: recipe, food blog, cooking, nutrition, recipe schema
 Requires at least: 6.8
 Tested up to: 7.2
-Stable tag: 1.18.1
+Stable tag: 2.0.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -23,13 +23,17 @@ Be sure to check out the **[Live Preview](https://wordpress.org/plugins/cooked/?
 
 Using the drag & drop recipe builder, you can create your recipes quickly and without limitations. Add ingredients, directions — and then add a gallery, nutrition facts, cooking times and much more.
 
+= Write recipes where you write your posts =
+
+Add the Recipe block to a post and write the recipe right there, or paste a whole recipe as text and let Cooked sort out the ingredients and directions. The recipe is saved and published with your post, and it still shows up in your recipe browser, search and print view.
+
 = Google-friendly =
 
 Cooked automatically adds Google-ready Recipe structured data (JSON-LD, schema.org) to every recipe you publish, including ingredients, step-by-step instructions, times and nutrition, so your recipes can show up as rich results in search.
 
 = Built for readers, not just authors =
 
-Your readers can scale servings up or down and switch between Metric and US Customary with one click — and the conversion is smart about it: teaspoons and tablespoons stay as written, amounts round to kitchen-friendly numbers (235 ml, not 236.59 ml), and cups of recognized dry ingredients convert to grams. Interactive timers count down right on the recipe page, step photos and video clips walk readers through the tricky parts, and a full-screen cook mode keeps the screen awake while their hands are busy.
+Your readers can scale servings up or down and switch between Metric and US Customary with one click — and the conversion is smart about it: teaspoons and tablespoons stay as written, amounts round to kitchen-friendly numbers (235 ml, not 236.59 ml), and cups of recognized dry ingredients convert to grams. Interactive timers count down right on the recipe page, step photos and video clips walk readers through the tricky parts, and Cook Mode keeps the screen awake while their hands are busy.
 
 ![Switch between Metric and US Customary](https://ps.w.org/cooked/assets/screenshot-12.png)
 
@@ -39,28 +43,37 @@ Your readers can scale servings up or down and switch between Metric and US Cust
 
 Most recipe plugins require that you purchase a PRO version for features like nutrition facts, galleries, powerful searching, timers, etc. The standard version of Cooked includes all of these. Here's what you get out of the box:
 
-* Drag & drop recipe builder with section headings and Bulk Add for ingredients and directions.
+* Drag & drop recipe builder with section headings, Bulk Add, live previews and a checklist of what each recipe still needs.
+* Recipe templates: use Modern or Classic, or arrange your own layout, and switch recipes in one click.
+* 16 blocks for the block editor: create, edit and show recipes in your posts, in full or in parts, such as only the ingredients.
+* Recipe roundups with your own notes and ItemList schema for Google.
+* Jump to Recipe and Print buttons for your posts.
 * Google Recipe schema (JSON-LD) on every recipe.
 * Responsive recipe grid that adapts to any screen size.
 * Servings switcher and Metric / US Customary unit conversion, with kitchen-friendly rounding.
 * Allergen labels for the 14 major allergens, with icons.
-* Ingredient substitutions for dietary needs and preferences.
+* Ingredient substitutions for dietary needs and preferences, with more than one per ingredient.
+* Ingredient amounts shown right in the directions.
+* Checkboxes for ingredients and steps that remember a reader's progress.
 * Step images and step video clips.
-* Interactive cooking timers.
-* FDA-style Nutrition Facts label.
+* Interactive cooking timers, suggested from the times in your steps.
+* Nutrition Facts label in a modern or classic design, or the key numbers as tiles.
 * Printable recipes with print options and your site logo.
-* Full-Screen cook mode that keeps the screen awake.
-* Dark Mode (Off, On or Auto).
-* Powerful recipe search with categories and sorting.
+* Cook Mode: a full-screen view that keeps the screen awake.
+* Dark Mode (Off, On or Auto) for your recipes and the admin screens.
+* Powerful recipe search that updates as you type, with category filters and sorting.
 * Related recipes.
-* Photo galleries - including Envira Gallery, Soliloquy Slider and Slider Revolution.
-* Prep & cook times, difficulty levels and recipe notes.
+* Photo galleries with a full-screen viewer - also works with Envira Gallery, Soliloquy Slider and Slider Revolution.
+* Prep, cook and rest times, difficulty levels and recipe notes.
 * Author pages listing each author's recipes.
-* Import from WP Recipe Maker, Delicious Recipes or CSV.
+* Import from WP Recipe Maker, WP Delicious (Delicious Recipes) or CSV, and replace the old plugin's recipes in your posts.
 * Widgets for recipe lists, recipe cards, recipe search, recipe categories and nutrition.
-* WPML and Polylang support.
+* Members-only recipes with WooCommerce Memberships.
+* Setup wizard for new sites.
+* AI agents can search, read and scale your recipes (WordPress 6.9+ with the MCP Adapter plugin).
+* WPML and Polylang support, with French, German, Greek and Albanian translations included.
 * Works with Elementor and Divi.
-* Built for developers: 167 actions and filters, REST API and WP-CLI.
+* Built for developers: over 200 actions and filters, templates your theme can replace, REST API and WP-CLI.
 
 = Cooked Pro =
 
@@ -72,7 +85,9 @@ Want even more? [Cooked Pro](https://cooked.pro/get-cooked/) adds:
 * Sharing to Facebook, X / Twitter, Pinterest, Threads, Bluesky, Viber, BigOven and Email.
 * Cuisines, Cooking Methods, Diets and Tags.
 * Automatic nutrition via Edamam.
-* Modern Grid, Fitness, Full-Width and Compact layouts, with Load More or infinite scroll.
+* WooCommerce products on your recipes.
+* A Pro recipe template with ratings, favorites, sharing and a nutrition chart.
+* Modern Grid, Fitness, Full-Width and Compact recipe list styles, with Load More or infinite scroll.
 * Ingredient links (great for affiliate links).
 * Next & previous recipe navigation.
 * **Beta:** Shopping list that combines matching ingredients from recipes, with amounts scaled to the chosen servings and shown in Metric or US Customary, grouped by aisle (guests too).
@@ -86,7 +101,7 @@ Cooked has a whole bunch of actions and filters to customize Cooked as much as y
 
 1. Upload the plugin files to the `/wp-content/plugins/cooked` directory, or install the plugin through the WordPress plugins screen directly.
 2. Activate the plugin through the 'Plugins' screen in WordPress.
-3. Use the Recipes > Settings screen to configure the plugin.
+3. Follow the setup wizard, or use the Recipes > Settings screen to configure the plugin.
 4. Go to Recipes > Add New to start adding your recipes!
 5. Head over to the [Cooked Documentation](https://docs.cooked.pro/) for more help.
 
@@ -98,8 +113,11 @@ Check the [Cooked Documentation](https://docs.cooked.pro/) first. If you're stil
 = Does Cooked add recipe schema for Google? =
 Yes. Every recipe outputs Recipe structured data as JSON-LD. If another plugin already handles your schema, you can turn Cooked's off in the settings.
 
-= Can I switch from WP Recipe Maker or Delicious Recipes? =
-Yes. Cooked includes importers for both, plus CSV import for bulk recipes, with sample files included.
+= Can I switch from WP Recipe Maker or WP Delicious (Delicious Recipes)? =
+Yes. Cooked includes importers for both, plus CSV import for bulk recipes, with sample files included. After the import, Cooked can also replace the old plugin's blocks and shortcodes in your posts. It shows you the posts first and keeps a revision of each one.
+
+= Will updating to 2.0 change how my recipes look? =
+No. Existing recipes keep the classic look. You can switch them to the Modern template whenever you like.
 
 = Can readers change servings or units? =
 Yes. Readers can scale a recipe up or down and switch between Metric and US Customary. Ingredient amounts update instantly, including in the print view.
@@ -108,25 +126,60 @@ Yes. Readers can scale a recipe up or down and switch between Metric and US Cust
 Yes. Cooked shortcodes work in both.
 
 = Does Cooked use the block editor? =
-Recipes use Cooked's own drag & drop builder. To show a recipe in any post or page, use [cooked-recipe id="123"].
+Yes. With the Recipe block you create a recipe in the post you are writing, or show one you already have. There are also blocks for the parts of a recipe, roundups, recipe cards and lists, the recipe browser, search, categories, related recipes, timers and the Jump to Recipe and Print buttons.
+
+The full recipe editor under Recipes is still Cooked's own drag & drop builder. That is where you add nutrition facts, galleries, step videos, substitutions and allergens. If you prefer shortcodes, [cooked-recipe id="123"] shows a recipe in any post or page.
 
 = Can I translate Cooked? =
 Yes. It's translation-ready and supports WPML and Polylang.
 
 = Can I customize the output? =
-Yes. Each recipe has an editable shortcode template, and there are 167 actions and filters, a REST API (/wp-json/wp/v2/cooked_recipe) and WP-CLI commands.
+Yes. Pick or build a template under Recipes > Templates, or give a single recipe its own layout. Developers get over 200 actions and filters, templates a theme can replace, a REST API (/wp-json/wp/v2/cooked_recipe) and WP-CLI commands.
 
 = Does Cooked collect any data? =
-No. The free plugin doesn't send any data to us or to third parties.
+Not unless you ask it to. You can choose to share anonymous usage data, which helps us decide what to work on next. It is off by default. See "External services" below for exactly what is sent.
 
 = What's the difference between Cooked and Cooked Pro? =
-Cooked is fully featured and free forever. Cooked Pro adds community and growth features: ratings, favorites, user profiles, front-end recipe submissions, social sharing, extra taxonomies (Cuisine, Cooking Method, Diet, Tags), automatic nutrition and more layouts. See [cooked.pro](https://cooked.pro/get-cooked/).
+Cooked is fully featured and free forever. Cooked Pro adds community and growth features: ratings, favorites, user profiles, front-end recipe submissions, social sharing, extra taxonomies (Cuisine, Cooking Method, Diet, Tags), automatic nutrition, WooCommerce products, more recipe list styles, and a shopping list and meal planner (both in beta). See [cooked.pro](https://cooked.pro/get-cooked/).
 
 = Does Cooked Pro stop working if my license expires? =
 No. A license includes one year of support and updates. Cooked Pro keeps working after that, you just won't get new updates until you renew.
 
 = Where do I report security bugs found in this plugin? =
 Please report security bugs found in the source code of the Cooked plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/9e5fbd28-34aa-4ce6-9dfd-8a2024a2170f). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
+
+== External services ==
+
+= Usage data (optional, off by default) =
+
+Cooked can send an anonymous usage report to telemetry.cooked.pro, a service run by the makers of Cooked. Nothing is sent unless you turn on "Share anonymous usage data" in the setup wizard, in the question shown after your first recipe, or under Recipes > Settings. On a multisite network, each site decides for itself.
+
+While it is on, one report is sent about once a week. Sites that WordPress knows as a local, development or staging site do not send it. It contains:
+
+* The versions of Cooked and Cooked Pro, and the main versions of WordPress and PHP.
+* Whether your theme is Basil, and whether Elementor is active. Other themes are not named.
+* The site language, and the type of web server (Apache, Nginx, LiteSpeed or other).
+* A rough number of recipes: 0, 1-10, 11-100 or 100+.
+* Whether the site is part of a multisite network, and how Cooked was activated.
+* Which of these Cooked Pro features are on: meal planner, shopping list, shopping list for guests, recipe submissions and recipe submissions by guests. Also whether a membership plugin can restrict recipes.
+* A random ID, created when you opt in, so that reports from the same site are counted once.
+
+It never contains your site address, email addresses, user information, recipes or license keys, and IP addresses are not stored. The settings show the exact report under "This is what we send".
+
+You can turn it off at any time in the settings. Reports then stop right away, and the random ID is deleted. The ID is also deleted when you uninstall Cooked.
+
+Privacy policy: [https://cooked.pro/privacy-policy/](https://cooked.pro/privacy-policy/)
+
+= YouTube and Vimeo videos =
+
+If you add a YouTube or Vimeo video to a recipe's gallery, the player loads from youtube-nocookie.com or player.vimeo.com when a reader presses play. That site then receives the reader's IP address and browser details, as with any embedded video. Nothing is loaded from it before that.
+
+* YouTube: [terms of service](https://www.youtube.com/t/terms) and [privacy policy](https://policies.google.com/privacy).
+* Vimeo: [terms of service](https://vimeo.com/terms) and [privacy policy](https://vimeo.com/privacy).
+
+== Source Code ==
+
+The editor blocks in assets/blocks/ are compiled. Their source is in the blocks-src/ folder of the [public repository](https://github.com/XjSv/Cooked), along with the build tools. To build them, run `bun install` and `bun run build:blocks`. The sources of Cooked's other scripts and styles are included in the plugin, in assets/js/ and assets/scss/.
 
 == Screenshots ==
 
@@ -150,13 +203,63 @@ Please report security bugs found in the source code of the Cooked plugin throug
 
 == Upgrade Notice ==
 
-Version 1.18.0 makes switching between Metric and US Customary smarter: amounts round to easy kitchen numbers, spoon amounts stay as written, and dry cups switch to grams. It also closes two security gaps and speeds up recipe pages. If your site already shows converted amounts, some numbers will change.
+= 2.0.0 =
+Major update with security fixes. Back up first. Existing recipes keep the classic look. Cooked Pro pauses until updated to 2.0. Move custom translations to wp-content/languages/plugins/. Developers: custom recipe fields need the cooked_recipe_settings_keys filter or are lost on save.
 
 == Changelog ==
 
+= 2.0.0 =
+= 2.0.0 =
+* **NEW:** Redesigned admin screens with a settings search. The 1.x layout is still available under Settings > General > Admin Screens.
+* **NEW:** Redesigned recipe editor with a Details tab, live previews and a checklist of what each recipe still needs.
+* **NEW:** Write recipes right in your posts with the new Recipe block, or paste a whole recipe as text and let Cooked sort it out. The recipe is published with the post.
+* **NEW:** 16 blocks for the block editor, including recipe parts, cards, lists, browse, search, a cooking timer, and Jump to Recipe and Print buttons.
+* **NEW:** Recipe roundups with your own notes, through the Recipe Roundup block or the [cooked-roundup] shortcode.
+* **NEW:** After importing from WP Recipe Maker or WP Delicious, Cooked can replace their recipes in your posts and keeps a revision of each post.
+* **NEW:** Recipe templates. Manage them under Recipes > Templates, preview them on your own recipes, switch recipes in one click and delete unused ones.
+* **NEW:** Modern look for recipes. Add style="modern" to [cooked-info], [cooked-ingredients] or [cooked-directions], or choose the Modern template. Existing recipes keep the classic look.
+* **NEW:** Step photos and videos can sit beside the text with [cooked-directions media="right"], and media_toggle="true" lets readers hide them.
+* **NEW:** The Modern template keeps the ingredients next to the directions while readers scroll.
+* **NEW:** The layout editor shows each part of a recipe as a block you can move, hide and set up.
+* **NEW:** Dark mode for the admin screens and the recipe editor, set to Off, On or Auto under Settings > Design.
+* **NEW:** A setup wizard on new sites helps you pick a recipes page, recipe details, a template and the design.
+* **NEW:** On WordPress 6.9 or later, AI agents can search, read and scale your recipes and build shopping lists through the MCP Adapter plugin, seeing only what their WordPress user can see. Turn on Settings > General > AI Agents to let them write draft recipes too. They can never publish.
+* **NEW:** Optional usage data, off by default and sent only from live sites. You choose whether to share it, and Settings shows exactly what is sent.
+* **NEW:** Rest Time field for time a dish spends cooling, chilling or resting.
+* **NEW:** In the modern look, readers can set any number of servings with − and + buttons and a number field. Ingredient amounts, the nutrition label and the print link update to match. The classic look keeps the servings dropdown and its cooked_servings_switcher_options filter.
+* **NEW:** Direction Checkboxes let readers tick off each step, and ticked ingredients and steps are remembered for 48 hours.
+* **NEW:** Show an ingredient's amount where the directions first mention it.
+* **NEW:** The recipe editor suggests timers for times it finds in your steps.
+* **NEW:** Ingredients can have more than one substitution.
+* **NEW:** New gallery styles and a full-screen photo viewer.
+* **NEW:** The browse page updates as you type and can filter by several categories at once.
+* **NEW:** A US/Metric toggle and quick servings buttons for the [cooked-info] shortcode.
+* **NEW:** Choose between the new Nutrition Facts label and the classic one, or show the key numbers as tiles.
+* **NEW:** Members-only recipes stay hidden in lists, search, print and embeds, with WooCommerce Memberships or any plugin that uses the new `cooked_membership_restricted` filter.
+* **NEW:** Options to turn off the recipe category archive or send it to the Browse page.
+* **NEW:** Themes can replace any front-end template from a `cooked/` folder, and Site Health lists outdated copies.
+* **NEW:** German, Greek and Albanian translations. The French translation is complete.
+* **TWEAK:** Full screen mode is redesigned as Cook Mode. The classic look keeps its Fullscreen button.
+* **TWEAK:** Ingredient amounts show more kitchen fractions, such as 3/8 and 5/6, and fractions you type stay as written.
+* **TWEAK:** Imports from WP Recipe Maker and WP Delicious keep each comment's rating, the servings and the serving size, and CSV files saved from Excel import correctly.
+* **TWEAK:** Bulk Add and imports read "bunch" as a unit, as in "1 bunch parsley".
+* **TWEAK:** On German sites, "Pfund" stays in the ingredient name instead of being saved as a US pound, and US pounds show as "lb (US-Pfund)".
+* **TWEAK:** The recipe editor, Bulk Add and imports warn about ingredient ranges such as 2-3, which aren't supported as amounts.
+* **TWEAK:** Recipes are readable on dark themes and use your Main Color for every accent.
+* **TWEAK:** Better accessibility, with keyboard support and colors that meet WCAG AA contrast.
+* **TWEAK:** The Templates screen replaces the Save as Default, Apply to All and Reset buttons. The update moves existing layouts into templates.
+* **TWEAK:** The Responsive Breakpoint settings are removed. Cooked now uses fixed breakpoints.
+* **TWEAK:** The "Measurement System Switcher" setting is removed. Place the units control anywhere in a recipe template with `[cooked-info include="units"]` (buttons) or `[cooked-info include="units_dropdown"]` (dropdown). Sites that had the setting on keep the dropdown in their saved templates.
+* **TWEAK:** Custom translation files in wp-content/languages/plugins/cooked/ are no longer read. Move them to wp-content/languages/plugins/.
+* **TWEAK:** A site's own translation file is used first, and texts missing from it come from the bundled translation.
+* **TWEAK:** The unused `cooked_languages_directory` filter is removed.
+* **TWEAK:** Works on multisite networks and is tested up to PHP 8.5. Older Cooked Pro versions pause until they are updated to 2.0.
+* **FIX:** Cook Mode now works in Elementor templates.
+* **FIX:** Security improvements and many bug fixes, including imports, recipes in posts, the browse page, timers, galleries, settings, and the Recipe Editor role, which can edit recipes again.
+
 = 1.18.1 =
-* **NEW:** Added a Rest Time field next to Prep Time and Cook Time for time a dish spends cooling, chilling, or resting. It shows with the other recipe times, including the rest_time variable in the [cooked-info] shortcode, hides when empty, and counts toward the calculated Total Time and the totalTime in recipe structured data. Turn it on under Global Recipe Toggles.
-* **NEW:** Readers can now set any number of servings on a recipe. The servings dropdown is replaced by − and + buttons and a number field, so a recipe can be made for 3 or 7 servings, not only a quarter, half, double, or triple. Ingredient amounts, the nutrition label, and the print link update to match. The cooked_servings_switcher_options filter no longer has any effect and is deprecated.
+* **FIX:** Fixed bug where sites with thousands of recipes could run out of memory and show a critical error while a recipe author was logged in, on author recipe pages, or when editing the Recipe Card widget.
+* **FIX:** Fixed bug where the one-time recipe update for sites upgrading from versions older than 1.11.2 could run out of memory on large sites and repeat on every page load.
 
 = 1.18.0 =
 * **NEW:** Unit Conversion settings let you choose whether teaspoons and tablespoons stay as written, whether converted amounts are rounded to easy kitchen numbers, and whether cups of dry ingredients are shown in grams. All three are on by default.

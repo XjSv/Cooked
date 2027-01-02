@@ -1,0 +1,102 @@
+@use '../abstracts/functions' as *;
+
+/* Measurement System Switcher */
+span.cooked-measurement-system {
+    position: relative;
+    display: inline-block;
+    box-sizing: border-box;
+    vertical-align: top;
+    line-height: ck(1.25);
+    padding-left: ck(3);
+}
+
+span.cooked-measurement-system strong {
+    font-size: ck(0.75);
+    letter-spacing: ck(0.03);
+    font-weight: 800;
+    text-transform: uppercase;
+    display: block;
+}
+
+span.cooked-measurement-system select.cooked-measurement-system-changer {
+    opacity: 0;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    border: none;
+    background: none;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+}
+
+span.cooked-measurement-system-icon {
+    opacity: 0.5;
+    width: ck(1);
+    height: ck(1);
+    font-size: ck(2.2);
+    line-height: 1;
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    margin: ck(-1.1) 0 0 0;
+}
+
+span.cooked-measurement-system-icon i.cooked-icon {
+    display: block;
+}
+
+/* Measurement System Toggle ([cooked-info] units) */
+span.cooked-measurement-system.cooked-measurement-system-toggle {
+    padding-left: 0;
+}
+
+span.cooked-measurement-system-options {
+    display: inline-flex;
+    gap: ck(0.125);
+    padding: ck(0.1875);
+    border-radius: ck(0.5);
+    background: rgba(0, 0, 0, 0.06);
+    font-size: ck(0.875);
+    font-weight: 600;
+    line-height: 1;
+}
+
+span.cooked-measurement-system-options:has(input:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+// The parent makes this win over themes that color every label.
+.cooked-measurement-system-options label.cooked-measurement-system-option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: ck(0.375) ck(0.625);
+    border-radius: ck(0.3125);
+    color: var(--cooked-color-text-soft);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+label.cooked-measurement-system-option:has(input:checked) {
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
+    color: color-mix(in srgb, var(--cooked-main-color, #128666) 95%, #000);
+}
+
+label.cooked-measurement-system-option input.cooked-measurement-system-changer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}

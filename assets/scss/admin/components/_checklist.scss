@@ -1,0 +1,122 @@
+// Recipe editor: the Recipe Checklist box in the sidebar, and the dots on the tabs whose items are
+// missing (cooked-recipe-assistant.js). Same in the classic and the new layout.
+
+.cooked-checklist {
+    margin: 0;
+}
+
+.cooked-checklist-item {
+    margin: 0;
+
+    button {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        box-sizing: border-box;
+        width: calc(100% + 12px);
+        margin: 0 -6px;
+        padding: 5px 6px;
+        border: 0;
+        border-radius: var(--cooked-radius-sm);
+        background: none;
+        color: var(--cooked-color-text);
+        font-size: 13px;
+        line-height: 1.35;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover {
+            background: var(--cooked-color-surface-muted);
+            color: var(--cooked-color-accent-strong);
+        }
+
+        &:focus-visible {
+            outline: var(--cooked-focus-ring);
+            outline-offset: -2px;
+        }
+    }
+
+    &.is-done button:not(:hover) {
+        color: var(--cooked-color-text-muted);
+    }
+}
+
+// An empty ring, or a green circle with a check mark.
+.cooked-checklist-mark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #8c8f94;
+    border-radius: 50%;
+
+    .cooked-icon {
+        display: none;
+        color: #fff;
+        font-size: 10px;
+        line-height: 1;
+    }
+
+    .is-missing & {
+        border-color: var(--cooked-color-danger);
+    }
+
+    .is-optional & {
+        border-style: dashed;
+    }
+
+    .is-done & {
+        border-color: var(--cooked-color-accent-fill);
+        background: var(--cooked-color-accent-fill);
+    }
+
+    .is-done & .cooked-icon {
+        display: block;
+    }
+}
+
+.cooked-checklist-label {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.cooked-checklist-state {
+    flex: none;
+    color: var(--cooked-color-text-muted);
+    font-size: 12px;
+}
+
+.cooked-checklist-complete {
+    margin: 8px 0 0;
+    color: var(--cooked-color-accent-strong);
+    font-weight: 500;
+}
+
+// The ID outranks the tab list's own rules.
+#cooked-recipe-tabs li:has(> .cooked-tab-dot) {
+    position: relative;
+}
+
+// Out of the flow, so the tab widths, the underline and the arrows stay as they are.
+.cooked-tab-dot {
+    position: absolute;
+    top: 12px;
+    right: 9px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cooked-color-warning); // on the classic layout's dark tabs
+
+    li.active > &,
+    .cooked-recipe-editor & {
+        background: var(--cooked-color-danger);
+    }
+
+    .cooked-recipe-editor & {
+        top: 13px;
+        right: -6px; // the last tab that fits has 6px beside it before the list is cut off
+    }
+}

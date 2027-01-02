@@ -1,0 +1,31 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "cooked/categories",
+    "title": "Recipe Categories",
+    "category": "cooked",
+    "description": "Show the recipe categories as cards or as a list.",
+    "keywords": [ "cooked", "recipes", "terms" ],
+    "textdomain": "cooked",
+    "attributes": {
+        "style": {
+            "type": "string",
+            "enum": [ "block", "list" ],
+            "default": "block"
+        },
+        "childOf": {
+            "type": "number"
+        },
+        "showEmpty": {
+            "type": "boolean",
+            "default": false
+        }
+    },
+    "usesContext": [ "postId" ],
+    "supports": {
+        "align": [ "wide", "full" ],
+        "html": false
+    },
+    "editorScript": "cooked-blocks",
+    "editorStyle": "cooked-blocks-editor"
+}

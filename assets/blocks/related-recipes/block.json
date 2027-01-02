@@ -1,0 +1,81 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "cooked/related-recipes",
+  "title": "Related Recipes",
+  "category": "cooked",
+  "description": "Show recipes that have something in common with a recipe.",
+  "keywords": [
+    "cooked",
+    "recipe",
+    "similar"
+  ],
+  "textdomain": "cooked",
+  "attributes": {
+    "id": {
+      "type": "number"
+    },
+    "title": {
+      "type": "string"
+    },
+    "limit": {
+      "type": "number",
+      "default": 4
+    },
+    "columns": {
+      "type": "number",
+      "default": 2
+    },
+    "include": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "default": []
+    },
+    "match": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "categories",
+          "cuisines",
+          "cooking_methods",
+          "tags",
+          "diets"
+        ]
+      },
+      "default": [
+        "categories",
+        "cuisines",
+        "cooking_methods",
+        "tags",
+        "diets"
+      ]
+    },
+    "showImage": {
+      "type": "boolean",
+      "default": true
+    },
+    "showExcerpt": {
+      "type": "boolean",
+      "default": true
+    },
+    "showAuthor": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "usesContext": [
+    "postId"
+  ],
+  "supports": {
+    "align": [
+      "wide",
+      "full"
+    ],
+    "html": false
+  },
+  "editorScript": "cooked-blocks",
+  "editorStyle": "cooked-blocks-editor"
+}
